@@ -10,6 +10,7 @@
  * - US4: with roles swapped (the Tilw app reads, `link.player === 'remote'`), the studio is the remote: it shows the
  *   app's state and sends commands, with the same done / refused / not delivered results as the phone (Figma L7).
  */
+import { uuid } from '../../utils/uuid'
 import type { LinkPort, LinkRelayPort, RealtimeConnection, RealtimePort } from '../ports'
 import type { CommandResult } from './remote'
 import {
@@ -445,7 +446,7 @@ export function createLinkHost(deps: HostDeps) {
     async send(type: CommandType, extra: { paragraph?: number; wpm?: number } = {}) {
       const link = state.link
       if (!link || state.phase !== 'open' || link.player !== 'remote') return
-      const id = crypto.randomUUID()
+      const id = uuid()
       set({ sent: { ...state.sent, [id]: type }, lastResult: { type, outcome: 'sending' } })
       const notDelivered = () => {
         if (!state.sent[id]) return

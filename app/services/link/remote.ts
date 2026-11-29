@@ -10,6 +10,7 @@
  * - Forgets the pairing as soon as the link ends, this phone is replaced or declined, or the service refuses it.
  * - US2: reconnects on its own when the network or the page comes back; a pairing unused for 10 minutes ends as idle.
  */
+import { uuid } from '../../utils/uuid'
 import type { LinkRelayPort, RealtimeConnection, RealtimePort } from '../ports'
 import {
   LINK_RULES, isPortError, type CommandType, type ConnectionState, type LinkAuth, type LinkEndReason, type LinkEvent,
@@ -104,7 +105,7 @@ const PENDING_CHECK_MS = 3 * 60_000
 
 export function createLinkRemote(deps: RemoteDeps) {
   const now = deps.now ?? (() => Date.now())
-  const uuid = deps.uuid ?? (() => crypto.randomUUID())
+  const newId = deps.uuid ?? uuid
   const ackTimeoutMs = deps.ackTimeoutMs ?? LINK_RULES.ackTimeoutMs
   const reconnectMs = LINK_RULES.reconnectMinutes * 60_000
 
@@ -333,7 +334,7 @@ export function createLinkRemote(deps: RemoteDeps) {
 
     async send(type: CommandType, extra: { paragraph?: number; wpm?: number } = {}) {
       if (!pairing || state.phase !== 'connected') return
-      const id = uuid()
+      const id = newId()
       set({ pending: { ...state.pending, [id]: type }, lastResult: { type, outcome: 'sending' } })
       const notDelivered = () => {
         if (!state.pending[id]) return
