@@ -16,6 +16,7 @@ async function pairPhone(page: Page, context: BrowserContext) {
   await phone.goto('/remote')
   await phone.getByLabel('رمز من 6 أرقام').fill(code)
   await phone.getByRole('button', { name: 'اتصال' }).click()
+  await panel.getByRole('button', { name: 'قبول' }).click()
   await expect(phone.getByText('متصل بالاستوديو')).toBeVisible()
   await panel.getByRole('button', { name: 'تم' }).click()
   return phone

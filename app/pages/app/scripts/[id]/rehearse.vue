@@ -87,7 +87,7 @@ const linkRequest = computed(() => {
 })
 const linkBadge = computed(() => !!link.pendingRemote || !!link.state?.roleRequest)
 function acceptRequest() {
-  if (linkRequest.value?.kind === 'remote') void link.acceptRemote()
+  if (linkRequest.value?.kind === 'remote') void link.acceptRemote().then((ok) => { if (!ok) openLink() })
   else void link.answerRoles(true)
 }
 function declineRequest() {

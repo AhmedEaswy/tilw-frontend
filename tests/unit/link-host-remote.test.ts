@@ -65,7 +65,7 @@ describe('studio side (host)', () => {
     expect(linkStatus(t.host.state)).toBe('waiting')
     expect(t.host.state.code?.code).toMatch(/^\d{6}$/)
 
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     expect(linkStatus(t.host.state)).toBe('connected')
     expect(t.host.state.link?.remote?.kind).toBe('browser')
@@ -78,7 +78,7 @@ describe('studio side (host)', () => {
     const { p, player } = fakePlayer(t.scriptId)
     t.host.setPlayer(player)
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
 
     await t.remote.send('next')
@@ -98,7 +98,7 @@ describe('studio side (host)', () => {
 
   it('refuses commands with unsupported when no page reads this script', async () => {
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     await t.remote.send('play')
     await flush()
@@ -116,7 +116,7 @@ describe('studio side (host)', () => {
     const host = createLinkHost({ ...t.studioTab.services, coalesceMs: 40 })
     host.setPlayer(player)
     await host.open(t.scriptId)
-    await t.remote.pairWithCode(host.state.code!.code)
+    await t.remote.start(host.state.code!.url.split('#')[1]!)
     await flush()
     const seqs: number[] = []
     t.remote.subscribe(s => s.state && seqs.at(-1) !== s.state.seq && seqs.push(s.state.seq))
@@ -142,7 +142,7 @@ describe('studio side (host)', () => {
 
   it('ending from the studio tells the phone, which forgets its pairing', async () => {
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     expect(t.store.value).not.toBeNull()
     await t.host.end()
@@ -164,7 +164,7 @@ describe('studio side (host)', () => {
   it('resumes an open link after a studio reload without a new code', async () => {
     const { player } = fakePlayer(t.scriptId)
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     t.host.reset() // the tab reloads: nothing in memory
     const again = createLinkHost({ ...t.studioTab.services, coalesceMs: 0 })
@@ -199,7 +199,7 @@ describe('phone side (remote)', () => {
 
   it('marks a command not delivered when the studio is gone, and ignores a late answer', async () => {
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     t.host.reset() // studio tab closed: it leaves presence
     await flush()
@@ -211,7 +211,7 @@ describe('phone side (remote)', () => {
 
   it('times out after 5 s (here 200 ms) without an answer', async () => {
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     // A studio that receives commands but never answers.
     const silent = { ...t.studioTab.services.relay, ack: () => Promise.resolve() }
@@ -230,7 +230,7 @@ describe('phone side (remote)', () => {
     const { player } = fakePlayer(t.scriptId)
     t.host.setPlayer(player)
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     const shown = t.remote.state.state!.seq
     // An old state arriving late through the hub.
@@ -241,7 +241,7 @@ describe('phone side (remote)', () => {
 
   it('reconnects with a recent stored pairing, and forgets an old one', async () => {
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     t.remote.dispose()
     const again = createLinkRemote({ relay: t.phoneTab.services.relay, realtime: t.phoneTab.services.realtime, store: t.store })
@@ -267,7 +267,7 @@ describe('US2: a dropped signal (T030)', () => {
     const fake = fakePlayer(t.scriptId)
     t.host.setPlayer(fake.player)
     await t.host.open(t.scriptId)
-    await t.remote.pairWithCode(t.host.state.code!.code)
+    await t.remote.start(t.host.state.code!.url.split('#')[1]!)
     await flush()
     return fake
   }

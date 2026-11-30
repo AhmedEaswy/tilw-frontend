@@ -13,7 +13,9 @@ import { PortError } from '~/services/types'
 
 describe('costs and audio checks', () => {
   it('charges 1 credit per started 1,000 words or minute, minimum 1', () => {
-    expect([0, 1, 1000, 1001, 1500].map(creditsForWords)).toEqual([1, 1, 1, 2, 2])
+    expect([0, 1, 1000, 1001, 1500].map(w => creditsForWords(w, 0))).toEqual([1, 1, 1, 2, 2])
+    // Long text with few spaces counts as one word per 6 characters.
+    expect([creditsForWords(10, 6000), creditsForWords(10, 6001), creditsForWords(1500, 600)]).toEqual([1, 2, 2])
     expect([1, 60, 61, 125].map(creditsForSeconds)).toEqual([1, 1, 2, 3])
     expect(declaredSeconds(12.01)).toBe(13)
     expect(declaredSeconds(0.2)).toBe(1)

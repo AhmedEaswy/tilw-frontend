@@ -19,9 +19,13 @@ export function copyTitle(title: string, wrap: (title: string) => string, max = 
   return wrap(cut.trimEnd()).slice(0, max)
 }
 
+/** The words of a text, as `countWords` counts them (and so as the reader measures progress). */
+export function wordTokens(text: string): string[] {
+  return text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu) ?? []
+}
+
 export function countWords(text: string): number {
-  const m = text.trim().match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu)
-  return m ? m.length : 0
+  return wordTokens(text).length
 }
 
 /** Whole minutes at the given pace, never less than 1 for non-empty text. */

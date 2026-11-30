@@ -217,7 +217,7 @@ watch(id, () => {
 const formatState = computed(() => (ai.formatting[id.value] ? 'working' : ai.suggestions[id.value] ? 'waiting' : 'idle'))
 const formatHint = computed(() => {
   if (ai.key?.usable) return t('ai.tools.formatOwnKey')
-  const cost = credits(creditsForWords(editor.words))
+  const cost = credits(creditsForWords(editor.words, [...editor.body].length))
   return ai.balance === null ? cost : t('ai.tools.formatHint', { cost, balance: ai.balance })
 })
 </script>

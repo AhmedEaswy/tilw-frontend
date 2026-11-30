@@ -46,6 +46,8 @@ export interface HostState {
   code: PairingCode | null
   endReason: LinkEndReason | 'replaced' | null
   pendingRemote: LinkRemote | null
+  /** The request being accepted had already lapsed or been dropped: the panel says so until the next one. */
+  requestLapsed: boolean
   roleRequest: { player: LinkParty; expiresAt: string } | null
   partnerPresent: boolean
   /** When the phone (re)joined, for "Connected for 3 minutes". */
@@ -90,7 +92,7 @@ export function createLinkHost(deps: HostDeps) {
   const coalesceMs = deps.coalesceMs ?? 150
   const quiet = deps.quietLinks ?? deps.links
   const state: HostState = {
-    phase: 'idle', link: null, code: null, endReason: null, pendingRemote: null, roleRequest: null,
+    phase: 'idle', link: null, code: null, endReason: null, pendingRemote: null, requestLapsed: false, roleRequest: null,
     partnerPresent: false, partnerSince: null, connection: 'disconnected', error: null, limitError: null,
     appState: null, sent: {}, lastResult: null,
   }
@@ -219,14 +221,15 @@ export function createLinkHost(deps: HostDeps) {
     teardown()
     set({
       phase: 'ended', endReason: reason, partnerPresent: false, connection: 'disconnected', code: null, pendingRemote: null,
-      roleRequest: null, link: state.link ? { ...state.link, state: 'ended', endReason: (reason === 'replaced' ? null : reason) } : null,
+      requestLapsed: false, roleRequest: null, link: state.link ? { ...state.link, state: 'ended', endReason: (reason === 'replaced' ? null : reason) } : null,
     })
   }
 
   function onEvent(e: LinkEvent) {
     switch (e.name) {
       case 'command': return void handleCommand(e.data)
-      case 'remote.requested': return set({ pendingRemote: e.data.remote, code: null })
+      // The typed code is used up, so it goes; the request takes its place until it's answered.
+      case 'remote.requested': return set({ pendingRemote: e.data.remote, requestLapsed: false, code: null })
       case 'link.updated': return set({ link: state.link ? { ...state.link, previews: e.data.previews } : null })
       case 'roles.requested':
         set({ roleRequest: e.data })
@@ -347,7 +350,7 @@ export function createLinkHost(deps: HostDeps) {
     async open(scriptId: string) {
       if (!deps.realtime.settings()) return set({ phase: 'unavailable' })
       if (!(await claimTab())) return set({ phase: 'otherTab' })
-      set({ phase: 'starting', error: null, limitError: null, endReason: null })
+      set({ phase: 'starting', error: null, limitError: null, endReason: null, requestLapsed: false })
       try {
         const l = await deps.links.start(scriptId)
         const { code, ...link } = l
@@ -386,7 +389,7 @@ export function createLinkHost(deps: HostDeps) {
     async newCode() {
       if (!state.link?.scriptId) return
       try {
-        set({ code: await deps.links.newCode(state.link.id), error: null })
+        set({ code: await deps.links.newCode(state.link.id), error: null, requestLapsed: false })
       } catch (e) {
         set({ error: e })
       }
@@ -414,15 +417,29 @@ export function createLinkHost(deps: HostDeps) {
       endLocal('owner')
     },
 
-    async acceptRemote() {
-      if (!state.link || !state.pendingRemote) return
-      const l = await deps.links.acceptRemote(state.link.id, state.pendingRemote.id)
-      set({ link: l, pendingRemote: null })
+    /** False when it couldn't be accepted: the panel then says why. */
+    async acceptRemote(): Promise<boolean> {
+      if (!state.link || !state.pendingRemote) return true
+      const id = state.pendingRemote.id
+      try {
+        const l = await deps.links.acceptRemote(state.link.id, id)
+        set({ link: l, pendingRemote: null, error: null })
+        return true
+      } catch (e) {
+        if (!isPortError(e, 'not_found')) {
+          set({ error: e })
+          return false
+        }
+        // Lapsed after 2 minutes (the studio gets no event for that), or the link itself is gone.
+        if (state.pendingRemote?.id === id) set({ pendingRemote: null, requestLapsed: true, error: null })
+        await refresh()
+        return false
+      }
     },
     async declineRemote() {
       if (!state.link || !state.pendingRemote) return
       const id = state.pendingRemote.id
-      set({ pendingRemote: null })
+      set({ pendingRemote: null, error: null })
       await deps.links.declineRemote(state.link.id, id).catch(() => {})
     },
 
@@ -477,7 +494,7 @@ export function createLinkHost(deps: HostDeps) {
     reset() {
       teardown()
       set({
-        phase: 'idle', link: null, code: null, endReason: null, pendingRemote: null, roleRequest: null,
+        phase: 'idle', link: null, code: null, endReason: null, pendingRemote: null, requestLapsed: false, roleRequest: null,
         partnerPresent: false, partnerSince: null, connection: 'disconnected', error: null, limitError: null,
         appState: null, sent: {}, lastResult: null,
       })

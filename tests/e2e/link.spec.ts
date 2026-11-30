@@ -28,6 +28,7 @@ test('pair by code, then Play, Next and Faster from the phone drive the studio',
   await phone.goto('/remote')
   await phone.getByLabel('رمز من 6 أرقام').fill(code)
   await phone.getByRole('button', { name: 'اتصال' }).click()
+  await panel.getByRole('button', { name: 'قبول' }).click()
   await expect(phone.getByText('متصل بالاستوديو')).toBeVisible()
   await expect(phone.getByText(/الفقرة 1 من 3/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'الهاتف متصل' })).toBeVisible()
@@ -95,6 +96,7 @@ test('the phone rides out a dropped studio, a reload of its own, and ends after 
   await phone.goto('/remote')
   await phone.getByLabel('رمز من 6 أرقام').fill(code)
   await phone.getByRole('button', { name: 'اتصال' }).click()
+  await panel.getByRole('button', { name: 'قبول' }).click()
   await phone.getByRole('button', { name: 'الفقرة التالية' }).click()
   await expect(phone.getByText(/الفقرة 2 من 3/)).toBeVisible()
 
@@ -136,6 +138,13 @@ async function pairNewPhone(page: Page, context: BrowserContext, panel: ReturnTy
   return phone
 }
 
+/** A typed code waits for the owner: pair and accept in the open panel. */
+async function pairAccepted(page: Page, context: BrowserContext, panel: ReturnType<Page['getByRole']>) {
+  const phone = await pairNewPhone(page, context, panel)
+  await panel.getByRole('button', { name: 'قبول' }).click()
+  return phone
+}
+
 /** Another phone in the same browser: the mock lives in shared storage, so drop the pairing the last phone kept. */
 async function freshPhone(context: BrowserContext) {
   const phone = await context.newPage()
@@ -144,10 +153,34 @@ async function freshPhone(context: BrowserContext) {
   return phone
 }
 
-test('a second phone takes over after Accept; another is declined', async ({ page, context }) => {
+test('a typed code waits for Accept: from the open panel, then from the studio with the panel closed', async ({ page, context }) => {
   await signIn(page)
   const panel = await openPanel(page)
   const first = await pairNewPhone(page, context, panel)
+  await expect(first.getByRole('heading', { name: 'بانتظار موافقة الاستوديو' })).toBeVisible()
+  await expect(panel.getByText('يريد التحكم في هذا الاستوديو.')).toBeVisible()
+  await expect(panel.locator('.code')).toHaveCount(0)
+  expect((await new AxeBuilder({ page }).include('[data-link-panel]').analyze()).violations).toEqual([])
+  await panel.getByRole('button', { name: 'رفض' }).click()
+  await expect(first.getByText('لم يقبل الاستوديو هذا الهاتف.')).toBeVisible()
+
+  // After a decline a new code is offered.
+  await expect(panel.getByText('أنشئ رمزًا جديدًا لتوصيل هاتف.')).toBeVisible()
+  await panel.getByRole('button', { name: 'رمز جديد' }).click()
+  const code = (await panel.locator('.code').textContent())!.replace(/\D/g, '')
+  await panel.getByRole('button', { name: 'تم' }).click()
+  const second = await freshPhone(context)
+  await second.getByLabel('رمز من 6 أرقام').fill(code)
+  await second.getByRole('button', { name: 'اتصال' }).click()
+  await page.locator('[data-link-request]').getByRole('button', { name: 'قبول' }).click()
+  await expect(second.getByText('متصل بالاستوديو')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'الهاتف متصل' })).toBeVisible()
+})
+
+test('a second phone takes over after Accept; another is declined', async ({ page, context }) => {
+  await signIn(page)
+  const panel = await openPanel(page)
+  const first = await pairAccepted(page, context, panel)
   await expect(first.getByText('متصل بالاستوديو')).toBeVisible()
 
   await panel.getByRole('button', { name: 'رمز جديد' }).click()
@@ -167,7 +200,7 @@ test('a second phone takes over after Accept; another is declined', async ({ pag
 test('the request popover answers a second phone while the panel is closed', async ({ page, context }) => {
   await signIn(page)
   const panel = await openPanel(page)
-  const first = await pairNewPhone(page, context, panel)
+  const first = await pairAccepted(page, context, panel)
   await expect(first.getByText('متصل بالاستوديو')).toBeVisible()
   await panel.getByRole('button', { name: 'رمز جديد' }).click()
   const code = (await panel.locator('.code').first().textContent())!.replace(/\D/g, '')
@@ -185,7 +218,7 @@ test('the request popover answers a second phone while the panel is closed', asy
 test('previews off: the phone shows only the title and position', async ({ page, context }) => {
   await signIn(page)
   const panel = await openPanel(page)
-  const phone = await pairNewPhone(page, context, panel)
+  const phone = await pairAccepted(page, context, panel)
   await expect(phone.getByText(/الفقرة 1 من/)).toBeVisible()
   await panel.getByRole('switch', { name: 'عرض بداية الفقرة على الهاتف' }).click()
   await expect(phone.getByText('عرض النص على الهاتف متوقف.')).toBeVisible()
@@ -236,7 +269,7 @@ test('Settings → Phone links: empty, then open and ended links; End from there
   await expect(page.getByRole('heading', { name: 'لا توجد روابط هاتف بعد' })).toBeVisible()
 
   const panel = await openPanel(page)
-  const phone = await pairNewPhone(page, context, panel)
+  const phone = await pairAccepted(page, context, panel)
   await expect(phone.getByText('متصل بالاستوديو')).toBeVisible()
 
   await page.goto('/app/settings/phone-links')
@@ -257,7 +290,7 @@ for (const [reason, text] of [
   test(`an account action (${reason}) ends the link with its reason on both sides`, async ({ page, context }) => {
     await signIn(page)
     const panel = await openPanel(page)
-    const phone = await pairNewPhone(page, context, panel)
+    const phone = await pairAccepted(page, context, panel)
     await expect(phone.getByText('متصل بالاستوديو')).toBeVisible()
     const mock = await context.newPage()
     await mock.goto('/__mock')
@@ -290,6 +323,7 @@ for (const lang of ['ar', 'en'] as const) {
       await phone.locator('input[autocomplete="one-time-code"]').focus()
       await phone.keyboard.type(code)
       await phone.keyboard.press('Enter')
+      await panel.getByRole('button', { name: 'قبول' }).click()
       await expect(phone.locator('.status')).toBeVisible()
       expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual([])
     })
@@ -299,7 +333,7 @@ for (const lang of ['ar', 'en'] as const) {
 test('studio shortcuts keep working while a phone is linked', async ({ page, context }) => {
   await signIn(page)
   const panel = await openPanel(page)
-  const phone = await pairNewPhone(page, context, panel)
+  const phone = await pairAccepted(page, context, panel)
   await expect(phone.getByText('متصل بالاستوديو')).toBeVisible()
   // The connected panel (the reading page's own landmarks are release-1 scope, not this feature's).
   const panelA11y = await new AxeBuilder({ page }).include('[data-link-panel]').analyze()
