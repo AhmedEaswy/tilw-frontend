@@ -85,7 +85,7 @@ useEventListener('resize', () => hide(false))
 </script>
 
 <template>
-  <span ref="root" class="ui-menu" :class="{ open }">
+  <span ref="root" class="ui-menu" :class="{ 'is-open': open }">
     <button
       :id="`${id}-btn`"
       ref="trigger"
@@ -104,8 +104,8 @@ useEventListener('resize', () => hide(false))
       v-if="open"
       :id="`${id}-menu`"
       ref="list"
-      class="list"
-      :class="{ up }"
+      class="ui-menu__list"
+      :class="{ 'ui-menu__list--up': up }"
       role="menu"
       :aria-labelledby="`${id}-btn`"
       @keydown="onListKey"
@@ -115,7 +115,8 @@ useEventListener('resize', () => hide(false))
           type="button"
           role="menuitem"
           tabindex="-1"
-          :class="item.tone"
+          class="ui-menu__item"
+          :class="{ 'ui-menu__item--danger': item.tone === 'danger' }"
           :disabled="item.disabled"
           :data-key="item.key"
           @click="choose(item)"
@@ -127,82 +128,3 @@ useEventListener('resize', () => hide(false))
     </ul>
   </span>
 </template>
-
-<style scoped>
-.ui-menu {
-  position: relative;
-  display: inline-flex;
-}
-.ui-menu.open {
-  z-index: 30;
-}
-.list {
-  position: absolute;
-  inset-block-start: calc(100% + 4px);
-  inset-inline-end: 0;
-  z-index: 30;
-  display: grid;
-  gap: 2px;
-  min-inline-size: 220px;
-  margin: 0;
-  padding: 6px;
-  list-style: none;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  box-shadow: var(--tilw-shadow-pop);
-}
-.list.up {
-  inset-block-start: auto;
-  inset-block-end: calc(100% + 4px);
-}
-.list button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  inline-size: 100%;
-  min-block-size: var(--tilw-hit);
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tilw-text-ink);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  text-align: start;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.list button :deep(.ui-glyph) {
-  color: var(--tilw-text-muted);
-}
-.list button:hover,
-.list button:focus-visible {
-  background: var(--tilw-surface-quiet);
-  outline: none;
-}
-.list button:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
-}
-.list button.danger,
-.list button.danger :deep(.ui-glyph) {
-  color: var(--tilw-status-error);
-}
-.list button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .list {
-    animation: ui-menu-in 0.12s ease-out;
-  }
-  @keyframes ui-menu-in {
-    from { opacity: 0; transform: translateY(-4px); }
-  }
-  .list.up {
-    animation-name: ui-menu-in-up;
-  }
-  @keyframes ui-menu-in-up {
-    from { opacity: 0; transform: translateY(4px); }
-  }
-}
-</style>

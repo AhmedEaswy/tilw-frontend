@@ -1,0 +1,87 @@
+/* UiAutocomplete — block .ui-autocomplete on top of .ui-control (control.css); popup .ui-autocomplete__pop on top of
+   .ui-listbox (listbox.css). Elements __chips, __chip, __chip-label, __chip-remove, __spinner, __pop; modifier
+   .ui-autocomplete--multi; option state .is-active; status line .ui-listbox__note.is-error. */
+.ui-autocomplete {
+  & .ui-control__box {
+    @apply flex-wrap gap-4;
+    min-block-size: var(--ui-h);
+    padding-block: 3px;
+    padding-inline: var(--ui-pad) calc(var(--ui-pad) - 6px);
+    box-sizing: border-box;
+    cursor: text;
+  }
+  & .ui-control__lead {
+    @apply me-4;
+  }
+  & .ui-autocomplete__chips {
+    display: contents;
+    list-style: none;
+  }
+  & .ui-autocomplete__chip {
+    @apply inline-flex items-center gap-2 ps-10 pe-4 rounded-pill bg-selected;
+    max-inline-size: 100%;
+    block-size: calc(var(--ui-h) - 16px);
+    min-block-size: 24px;
+    font: 500 13px/1 var(--tilw-font-ar);
+  }
+  & .ui-autocomplete__chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .ui-autocomplete__chip-remove {
+    @apply grid place-items-center p-0 rounded-pill;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  & .ui-autocomplete__chip-remove:hover {
+    @apply bg-sand;
+  }
+  & .ui-autocomplete__chip-remove:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 1px;
+  }
+  & .ui-control__input {
+    flex: 1 1 80px;
+    min-inline-size: 60px;
+    block-size: calc(var(--ui-h) - 8px);
+  }
+  & .ui-autocomplete__spinner {
+    inline-size: 14px;
+    block-size: 14px;
+    flex: 0 0 auto;
+    border: 2px solid var(--tilw-border-subtle);
+    border-block-start-color: var(--tilw-action-primary);
+    border-radius: 50%;
+    animation: ui-autocomplete-spin 0.8s linear infinite;
+  }
+
+  & .ui-autocomplete__pop {
+    max-inline-size: min(480px, calc(100vw - 16px));
+
+    & .ui-listbox__opt.is-active {
+      @apply bg-selected;
+    }
+    & .ui-listbox__hint {
+      unicode-bidi: plaintext;
+    }
+    & .ui-listbox__note.is-error {
+      @apply text-error;
+    }
+  }
+}
+
+@keyframes ui-autocomplete-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-autocomplete .ui-autocomplete__spinner {
+    animation-duration: 2.4s;
+  }
+}

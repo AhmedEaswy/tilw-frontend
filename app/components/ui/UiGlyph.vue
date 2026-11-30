@@ -61,6 +61,7 @@ const mirror = computed(() => !rtl.value && RTL_NATIVE.has(props.name))
     :aria-hidden="label ? undefined : 'true'"
   >
     <i
+      class="ui-glyph__mask"
       :style="{
         inset: INSET[name] ?? '0',
         maskImage: `url(/glyphs/${file}.svg)`,
@@ -70,20 +71,3 @@ const mirror = computed(() => !rtl.value && RTL_NATIVE.has(props.name))
     />
   </span>
 </template>
-
-<style scoped>
-.ui-glyph {
-  position: relative;
-  display: inline-block;
-  flex: 0 0 auto;
-  vertical-align: middle;
-}
-.ui-glyph i {
-  position: absolute;
-  background: currentColor;
-  mask-repeat: no-repeat;
-  mask-size: 100% 100%;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-size: 100% 100%;
-}
-</style>

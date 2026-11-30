@@ -10,6 +10,7 @@ defineProps<{ options: { value: T; label: string }[]; label: string }>()
       v-for="o in options"
       :key="o.value"
       type="button"
+      class="ui-pills__pill"
       role="tab"
       :aria-selected="o.value === model"
       @click="model = o.value"
@@ -18,28 +19,3 @@ defineProps<{ options: { value: T; label: string }[]; label: string }>()
     </button>
   </div>
 </template>
-
-<style scoped>
-.ui-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-button {
-  min-inline-size: 93px;
-  block-size: 34px;
-  padding-inline: var(--tilw-space-16);
-  border: 0;
-  border-radius: 17px;
-  background: transparent;
-  color: var(--tilw-text-muted);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-}
-button:hover {
-  background: var(--tilw-surface-quiet);
-}
-button[aria-selected='true'] {
-  background: var(--tilw-text-ink);
-  color: var(--tilw-surface-white);
-}
-</style>

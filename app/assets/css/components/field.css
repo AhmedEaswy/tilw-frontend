@@ -1,0 +1,66 @@
+/* UiField — Figma "Field" (5:159). Block .ui-field; elements __top, __label, __icon, __box, __input, __reveal,
+   __msg (+ __msg--error); states .is-invalid, .is-disabled. */
+.ui-field {
+  @apply grid gap-8;
+
+  & .ui-field__top {
+    @apply flex items-baseline justify-between gap-12;
+  }
+  & .ui-field__label {
+    @apply text-ink;
+    font: 500 15px/1.53 var(--tilw-font-ar);
+  }
+  & .ui-field__icon {
+    @apply ms-16 text-ink;
+  }
+  & .ui-field__box {
+    @apply relative flex items-center bg-white rounded-field;
+    block-size: var(--tilw-field-h);
+    border: 1px solid var(--tilw-border-strong);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  & .ui-field__box:focus-within {
+    @apply border-focus;
+    box-shadow: 0 0 0 1px var(--tilw-focus-ring);
+  }
+  &.is-invalid .ui-field__box {
+    @apply border-error;
+  }
+  & .ui-field__input {
+    @apply flex-1 px-16 text-ink;
+    /* Without this the input's built-in ~20-character width becomes the form's minimum width (overflow at 320 px). */
+    inline-size: 0;
+    min-inline-size: 0;
+    block-size: 100%;
+    border: 0;
+    background: transparent;
+    font: 500 16px/1.34 var(--tilw-font-lat);
+    outline: none;
+  }
+  /* Empty, a text field has no dir (dir="auto" would pull its placeholder to LTR), so match on "not LTR". */
+  & .ui-field__input:not([dir='ltr']) {
+    @apply font-ar;
+  }
+  & .ui-field__input::placeholder {
+    @apply text-muted;
+  }
+  & .ui-field__input:read-only {
+    @apply text-muted;
+  }
+  & .ui-field__reveal {
+    @apply px-16 text-primary type-meta;
+    flex: 0 0 auto;
+    block-size: 100%;
+    border: 0;
+    background: none;
+  }
+  & .ui-field__msg {
+    @apply text-muted type-meta;
+  }
+  & .ui-field__msg.ui-field__msg--error {
+    @apply text-error;
+  }
+  &.is-disabled {
+    opacity: 0.6;
+  }
+}

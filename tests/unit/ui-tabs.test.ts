@@ -68,7 +68,7 @@ describe('UiTabs', () => {
     expect(t.map(x => x.attributes('aria-selected'))).toEqual(['true', 'false', 'false', 'false'])
     expect(t.map(x => x.attributes('tabindex'))).toEqual(['0', '-1', '-1', '-1'])
     expect(t[2]!.attributes('aria-disabled')).toBe('true')
-    expect(t[1]!.get('.badge').text()).toBe('3')
+    expect(t[1]!.get('.ui-tabs__badge').text()).toBe('3')
     const panel = w!.get('[role="tabpanel"]')
     expect(panel.attributes('aria-labelledby')).toBe(t[0]!.attributes('id'))
     expect(t[0]!.attributes('aria-controls')).toBe(panel.attributes('id'))

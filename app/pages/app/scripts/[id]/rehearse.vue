@@ -470,7 +470,7 @@ onBeforeUnmount(() => {
   border-radius: 25px;
   background: var(--tilw-stage-surface);
 }
-.transport-skel :deep(.ui-skel.t-stage) {
+.transport-skel :deep(.ui-skel.ui-skel--stage) {
   --skel-base: color-mix(in srgb, var(--tilw-stage-background) 75%, var(--tilw-stage-surface));
 }
 .t-main,

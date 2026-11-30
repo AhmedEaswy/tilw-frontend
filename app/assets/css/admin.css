@@ -629,6 +629,11 @@ textarea.adm-input {
 label.adm-line {
   cursor: default;
 }
+/* A UiToggle used as a settings line keeps its own flex row (label start, switch end); only the line's padding applies. */
+.ui-toggle.adm-line {
+  display: flex;
+  gap: var(--tilw-space-12);
+}
 .adm-lab {
   display: grid;
   gap: 3px;
@@ -884,9 +889,10 @@ p.adm-foot {
   }
 }
 
-/* Switches (role=switch checkboxes) and plain checkboxes: flat, no knob shadow. */
-.adm-page input[type='checkbox'][role='switch']:not(.native),
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native) {
+/* Switches (role=switch checkboxes) and plain checkboxes: flat, no knob shadow. The UI kit's own hidden native inputs
+   (UiToggle, UiCheckbox, UiChoiceGroup) are left alone. */
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native),
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native) {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
@@ -900,8 +906,8 @@ p.adm-foot {
   vertical-align: middle;
   transition: background-color 0.15s;
 }
-.adm-page input[type='checkbox'][role='switch']:not(.native)::before,
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native)::before {
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native)::before,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native)::before {
   content: '';
   position: absolute;
   inset-block-start: 3px;
@@ -912,36 +918,36 @@ p.adm-foot {
   background: var(--tilw-switch-knob-off);
   transition: inset-inline-start 0.15s;
 }
-.adm-page input[type='checkbox'][role='switch']:not(.native):checked,
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native):checked {
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked {
   background: var(--tilw-action-solid);
 }
-.adm-page input[type='checkbox'][role='switch']:not(.native):checked::before,
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native):checked::before {
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked::before,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked::before {
   inset-inline-start: 19px;
   background: var(--tilw-text-on-solid);
 }
-.adm-page input[type='checkbox'][role='switch']:not(.native):hover:not(:disabled):not(:checked),
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native):hover:not(:disabled):not(:checked) {
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):hover:not(:disabled):not(:checked),
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):hover:not(:disabled):not(:checked) {
   background: color-mix(in srgb, var(--tilw-switch-off) 80%, var(--tilw-border-strong));
 }
-.adm-page input[type='checkbox'][role='switch']:not(.native):focus-visible,
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native):focus-visible {
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):focus-visible,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):focus-visible {
   outline: 2px solid var(--tilw-focus-ring);
   outline-offset: 2px;
 }
-.adm-page input[type='checkbox'][role='switch']:not(.native):disabled,
-.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.native):disabled {
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):disabled,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.adm-page input[type='checkbox']:not([role='switch']):not(.native),
-.adm-html .ui-dialog input[type='checkbox']:not([role='switch']):not(.native) {
+.adm-page input[type='checkbox']:not([role='switch']):not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native),
+.adm-html .ui-dialog input[type='checkbox']:not([role='switch']):not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native) {
   accent-color: var(--tilw-action-solid);
 }
 @media (prefers-reduced-motion: reduce) {
-  .adm-page input[type='checkbox'][role='switch']:not(.native),
-  .adm-page input[type='checkbox'][role='switch']:not(.native)::before {
+  .adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native),
+  .adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native)::before {
     transition: none;
   }
 }

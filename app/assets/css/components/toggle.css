@@ -1,0 +1,112 @@
+/* UiToggle — labelled on/off switch. Block .ui-toggle; size .ui-toggle--{sm|md}, label side
+   .ui-toggle--label-{start|end}, .ui-toggle--hide-label; states .is-on, .is-disabled, .is-busy.
+   The hidden label uses the global .sr-only (base/a11y.css). */
+.ui-toggle {
+  --ui-w: 44px;
+  --ui-h: 26px;
+  --ui-pad: 3px;
+  --ui-font: 500 15px/1.4 var(--tilw-font-ar);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  @apply gap-12;
+  min-inline-size: 0;
+  @apply text-ink;
+
+  &.ui-toggle--sm {
+    --ui-w: 34px;
+    --ui-h: 20px;
+    --ui-pad: 2px;
+    --ui-font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  &.ui-toggle--label-end {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  &.ui-toggle--hide-label {
+    display: inline-flex;
+  }
+  & .ui-toggle__text {
+    @apply grid gap-2;
+    min-inline-size: 0;
+  }
+  & .ui-toggle__label {
+    font: var(--ui-font);
+    cursor: pointer;
+  }
+  & .ui-toggle__desc {
+    @apply text-muted type-caption;
+  }
+  & .ui-toggle__control {
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 auto;
+    inline-size: var(--ui-w);
+    block-size: var(--ui-h);
+  }
+  & .ui-toggle__native {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  & .ui-toggle__track {
+    position: relative;
+    @apply rounded-pill;
+    background: var(--tilw-toggle-off);
+    pointer-events: none;
+    transition: background-color 0.2s, box-shadow 0.15s;
+  }
+  & .ui-toggle__thumb {
+    position: absolute;
+    inset-block-start: var(--ui-pad);
+    inset-inline-start: var(--ui-pad);
+    inline-size: calc(var(--ui-h) - 2 * var(--ui-pad));
+    block-size: calc(var(--ui-h) - 2 * var(--ui-pad));
+    border-radius: 50%;
+    background: var(--tilw-toggle-knob-off);
+    box-shadow: var(--tilw-toggle-knob-shadow);
+    transition: inset-inline-start 0.2s, background-color 0.2s;
+  }
+  &.is-on .ui-toggle__track {
+    background: var(--tilw-action-solid);
+  }
+  &.is-on .ui-toggle__thumb {
+    background: var(--tilw-text-on-solid);
+    inset-inline-start: calc(var(--ui-w) - var(--ui-h) + var(--ui-pad));
+  }
+  & .ui-toggle__control:hover .ui-toggle__track {
+    filter: brightness(1.08);
+  }
+  & .ui-toggle__native:focus-visible + .ui-toggle__track {
+    box-shadow: 0 0 0 2px var(--tilw-surface-paper), 0 0 0 4px var(--tilw-focus-ring);
+  }
+  &.is-busy .ui-toggle__track {
+    opacity: 0.6;
+  }
+  &.is-busy .ui-toggle__native {
+    cursor: progress;
+  }
+  &.is-disabled .ui-toggle__track {
+    background: var(--tilw-border-subtle);
+  }
+  &.is-disabled.is-on .ui-toggle__track {
+    background: var(--tilw-border-strong);
+  }
+  &.is-disabled .ui-toggle__native,
+  &.is-disabled .ui-toggle__label {
+    cursor: not-allowed;
+  }
+  &.is-disabled .ui-toggle__label {
+    @apply text-muted;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .ui-toggle__thumb,
+    & .ui-toggle__track {
+      transition: none;
+    }
+  }
+}

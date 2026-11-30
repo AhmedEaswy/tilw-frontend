@@ -21,7 +21,7 @@ describe('UiSkeleton', () => {
     expect(el.getAttribute('aria-hidden')).toBe('true')
     expect(el.style.blockSize).toBe('21px')
     expect(el.style.inlineSize).toBe('40%')
-    expect(el.classList.contains('t-stage')).toBe(true)
+    expect(el.classList.contains('ui-skel--stage')).toBe(true)
   })
 
   it('leaves a size to CSS when given an empty string', () => {
@@ -73,7 +73,7 @@ describe('SkeletonCard', () => {
     expect(w.findAll('.pair')).toHaveLength(2)
     expect(w.findAll('.acts .ui-skel')).toHaveLength(2)
     // every shape on a stage card uses the stage tone
-    expect(w.findAll('.ui-skel').every(s => s.classes().includes('t-stage'))).toBe(true)
+    expect(w.findAll('.ui-skel').every(s => s.classes().includes('ui-skel--stage'))).toBe(true)
   })
 
   it('renders slot content between the text and the actions', () => {

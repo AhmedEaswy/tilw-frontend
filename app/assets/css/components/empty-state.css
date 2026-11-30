@@ -1,0 +1,21 @@
+/* UiEmptyState — centred empty state (6:22, 6:77). Block .ui-empty; elements __icon, __title, __text, __actions. */
+.ui-empty {
+  @apply grid justify-items-center gap-16 py-48 text-center;
+
+  & .ui-empty__icon {
+    @apply grid place-items-center rounded-lg bg-quiet text-primary;
+    inline-size: 64px;
+    block-size: 64px;
+  }
+  & .ui-empty__title {
+    @apply type-heading;
+  }
+  & .ui-empty__text {
+    @apply text-muted type-body;
+    max-inline-size: 42ch;
+  }
+  & .ui-empty__actions {
+    @apply flex flex-wrap justify-center gap-12;
+    margin-block-start: var(--tilw-space-8);
+  }
+}

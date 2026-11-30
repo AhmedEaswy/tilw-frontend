@@ -43,7 +43,7 @@ const since = computed(() => {
   if (!at) return ''
   const min = Math.max(1, Math.round((now.value.getTime() - at) / 60_000))
   // A duration ("3 minutes" / "3 دقائق"), read after "Connected for" / "متصل منذ".
-  return new Intl.NumberFormat(locale.value === 'ar' ? 'ar-u-nu-latn' : 'en', { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(min)
+  return new Intl.NumberFormat(localeTag(locale.value), { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(min)
 })
 
 // US4: role swap with the Tilw app (Figma L3, L7).

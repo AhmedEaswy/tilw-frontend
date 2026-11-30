@@ -1,0 +1,91 @@
+/*
+ * Text helpers. Replace the scoped `.lede`, `.note`/`.muted`, `.hint`, `.err`, `.kicker`, `.lbl` copies — only where
+ * the copies are the same rule. Every helper sets margin: 0 (the reset already zeroes <p>/<h*>).
+ * Copies that differ from every helper keep their own rule; they're listed per class.
+ *
+ * .ui-lede — muted intro paragraph, 400 17px/1.5. --lg 18px/1.36 · --xl 19px/1.52.
+ *   exact: TakeActionsMenu · settings/recover `.note` (17px/1.5)
+ *   + local margin: settings/ai (-8px 0 0) · settings/storage (8px 0 0)
+ *   --lg + local margin: recordings/[takeId] (0 0 22px) · ConflictCompare (12px 0 56px; ≤760 margin-block-end 28px)
+ *   --xl: ConflictCompare `.confirm .lede` (+ margin-block 22px 0) · TaskCard (+ margin 22px 0 0; ≤760 font-size 17px)
+ *   differ (local): RequestPanel 16px/1.5 (→ .ui-lede + font-size 16px) · scripts/[id]/record 18px/28px ·
+ *     reset-password 18px/29px · settings/recover `.list .lede` uses 1.36 · ConnectPanel 16px/1.6 · remote 16px/1.6 on
+ *     stage-secondary · FormatDrawer (is a .ui-note) · PhoneDialog (margin only)
+ *
+ * .ui-note — muted small print, 400 14px/1.6. --sm 13px · --lg 15px · --tight line-height 1.5.
+ *   exact: FormatDrawer `.note`/`.muted`/`.lede` · OwnKeyCard `.muted`
+ *   --sm: OwnKeyCard `.note` · --sm --tight: TranscribePanel `.note`, AudioImportDialog `.muted`
+ *   --lg: CaptionsDialog `.muted` · ConnectPanel `.hint`/`.meta` · --lg --tight: LinkHistory `.note`
+ *   --tight: settings/account `.note`
+ *   differ (local): VoiceFollowSetting 14px/22px (→ .ui-note + line-height 22px) · PlayerPicker (type-label + padding) ·
+ *     FormatDrawer `.note.strong` (ink, 500) · remote `.hint` 15px/1.6 on stage-secondary (→ --lg + color)
+ *   not this pattern: `.note` in MarkedPreview, EditorCanvas, MarksDialog, MarksToolbar, StudioRemote (the note mark / row)
+ *
+ * .ui-muted — colour only. exact: AdminBreakdown · pages/__mock.
+ *
+ * .ui-hint — field hint, muted caption. exact: UiChoiceGroup (kit).
+ *   differ (local): WritingTools 14px/1.45 (+ padding, .live) · reader SettingsPanel 15px/1.36 · ConnectPanel `.hint`
+ *     (→ .ui-note --lg) · remote · LibraryDialogs (font-size only)
+ *
+ * .ui-error-text — error caption. --meta = type-meta.
+ *   exact: UiCheckbox, UiChoiceGroup (kit) · --meta: signup + invite/[token] `.agree .err`
+ *   differ (local): ConnectPanel 500 15px/1.5 · MarksToolbar 13px/1.4 (+ flex-basis, padding) · MiniPlayer (meta on
+ *     stage-cue) · admin/ai/calls 12px · UiField `.msg.err` (colour only)
+ *   not this pattern: `.err` on UiBanner in scripts/index, scripts/[id], settings/plan (margin only)
+ *
+ * .ui-kicker — eyebrow line above a title, primary 500 16px/1.36. --stage = stage-secondary.
+ *   exact: RecoveryView · TaskCard · recordings/[takeId] · ConflictCompare
+ *   --stage + local: PlanCard (font-size 19px) · LastOpenedCard (inline flex + gap 8px, 15px/22px)
+ *
+ * .ui-label — inline control label, 500 15px/1.36.
+ *   + local: TakePlayer (white-space nowrap) · Viewfinder (inline-flex, center, gap 8px)
+ *   differ (local): UsageMeter 18px (≤760 16px) · FormatDrawer muted 14px/1.4 · AdminPersonField 13px/1.4 ·
+ *     CreditsCard muted 15px/1.5 · RequestPanel `.ref .lbl` muted 400 15px · AdminBreakdown (layout only)
+ *   not this pattern: admin layout rail `.lbl`, scripts/[id] `.back .lbl` (visibility toggles)
+ */
+.ui-lede {
+  @apply text-muted;
+  margin: 0;
+  font: 400 17px/1.5 var(--tilw-font-ar);
+
+  &.ui-lede--lg { font-size: 18px; line-height: 1.36; }
+  &.ui-lede--xl { font-size: 19px; line-height: 1.52; }
+}
+
+.ui-note {
+  @apply text-muted;
+  margin: 0;
+  font: 400 14px/1.6 var(--tilw-font-ar);
+
+  &.ui-note--sm { font-size: 13px; }
+  &.ui-note--lg { font-size: 15px; }
+  &.ui-note--tight { line-height: 1.5; }
+}
+
+.ui-muted {
+  @apply text-muted;
+}
+
+.ui-hint {
+  @apply text-muted type-caption;
+  margin: 0;
+}
+
+.ui-error-text {
+  @apply text-error type-caption;
+  margin: 0;
+
+  &.ui-error-text--meta { @apply type-meta; }
+}
+
+.ui-kicker {
+  @apply text-primary;
+  margin: 0;
+  font: 500 16px/1.36 var(--tilw-font-ar);
+
+  &.ui-kicker--stage { @apply text-stage-secondary; }
+}
+
+.ui-label {
+  font: 500 15px/1.36 var(--tilw-font-ar);
+}

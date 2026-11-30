@@ -8,7 +8,7 @@
  * Settings (read-only preferences) and Activity; each tab loads its own resource the first time it opens. Actions
  * the admin's permissions don't allow are hidden; the super admin's account is locked.
  */
-import { isPortError, type AdminLimitRow, type AdminSubscription, type AuditEntry } from '~/services/types'
+import type { AdminLimitRow, AdminSubscription, AuditEntry } from '~/services/types'
 import { actionAvailability, dateOnly, dateTime, money, num, utc, type ActionKey } from '~/utils/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -89,7 +89,7 @@ const override = (key: string) => d.value?.overrides.find(o => o.key === key)
 // ---------- dialogs ----------
 type Confirm = 'suspend' | 'unsuspend' | 'reset' | 'makeAdmin' | 'revokeAdmin' | 'scheduleDeletion' | 'cancelDeletion'
 const confirm = ref<Confirm | null>(null)
-const confirmOpen = computed({ get: () => !!confirm.value, set: v => !v && (confirm.value = null) })
+const confirmOpen = useDialogRef(confirm)
 const confirmError = ref('')
 const strong = computed(() => confirm.value === 'suspend' || confirm.value === 'scheduleDeletion')
 function ask(k: Confirm) {
@@ -119,13 +119,13 @@ async function run(reason: string) {
     }
     confirm.value = null
   } catch (e) {
-    confirmError.value = isPortError(e, 'conflict') ? t(`admin.detail.conflict.${k}`) : isPortError(e, 'super_admin_locked') ? t('admin.detail.why.super') : errorText(e)
+    confirmError.value = errorText(e, { conflict: t(`admin.detail.conflict.${k}`), super_admin_locked: t('admin.detail.why.super') })
   }
 }
 const planOpen = ref(false)
 const creditsOpen = ref(false)
 const overrideFor = ref<AdminLimitRow | null>(null)
-const overrideOpen = computed({ get: () => !!overrideFor.value, set: v => !v && (overrideFor.value = null) })
+const overrideOpen = useDialogRef(overrideFor)
 const firstLimit = computed(() => d.value?.limits[0] ?? null)
 </script>
 

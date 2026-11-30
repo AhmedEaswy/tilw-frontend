@@ -55,7 +55,7 @@ import UiSkeleton from '~/components/ui/UiSkeleton.vue'
   border-radius: 9px;
   background: var(--tilw-stage-surface);
 }
-.monitor :deep(.ui-skel.t-stage) {
+.monitor :deep(.ui-skel.ui-skel--stage) {
   --skel-base: color-mix(in srgb, var(--tilw-stage-background) 70%, var(--tilw-stage-surface));
 }
 .pos {

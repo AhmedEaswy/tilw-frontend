@@ -1,0 +1,32 @@
+/*
+ * .ui-glass — the dark "monitor glass" on the stage (reader, recorder, camera). Replaces the scoped `.glass` copies.
+ * Base = what all four share: the stage-panel → stage-raised gradient and the inset shadow.
+ * --framed = the 1px dark rim, 24px radius (20px at ≤760) of the reader/recorder monitors.
+ * --clip   = position relative + overflow hidden (content that slides or overflows inside the glass).
+ *
+ * Adoption (component → classes · remaining local overrides):
+ *   ReaderSurface   → --framed --clip · `.bare .glass` reset (border 0, radius 0, background none, shadow none)
+ *   ReaderSkeleton  → --framed --clip · display grid; align-items center; min-block-size 320px (≤760: 240px)
+ *   RecordingView   → --framed        · grid columns minmax(0,1fr) minmax(0,590px); gap 6px; block-size 100%;
+ *                                       padding-block 15px; padding-inline 0 16px; `.audio` + ≤760 grid/padding
+ *                                       (its ≤760 radius 20px now comes from --framed)
+ *   Viewfinder      → --clip          · display grid; place-items center; min-block-size 0; radius 12px (rounded-panel)
+ *   Not this pattern: layouts/auth.vue `img.glass` (the glass photo's object-position).
+ */
+.ui-glass {
+  background: linear-gradient(to bottom, var(--tilw-stage-panel), var(--tilw-stage-raised));
+  box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.3);
+
+  &.ui-glass--framed {
+    border: 1px solid rgba(0, 0, 0, 0.52);
+    border-radius: 24px;
+
+    @media (max-width: 760px) {
+      border-radius: 20px;
+    }
+  }
+  &.ui-glass--clip {
+    position: relative;
+    overflow: hidden;
+  }
+}

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 /** "Invite someone": an email address that is not necessarily on the waitlist. Sent by the API, never by this page. */
-import { isPortError } from '~/services/types'
 
 const open = defineModel<boolean>('open', { default: false })
 const { t } = useI18n()
@@ -32,9 +31,7 @@ async function submit() {
     show(t('admin.toastInvited', { email: e }))
     open.value = false
   } catch (err) {
-    error.value = isPortError(err, 'validation') ? t('admin.invalidEmail')
-      : isPortError(err, 'conflict') ? t('admin.alreadyMember')
-        : errorText(err)
+    error.value = errorText(err, { validation: t('admin.invalidEmail'), conflict: t('admin.alreadyMember') })
   } finally {
     busy.value = false
   }

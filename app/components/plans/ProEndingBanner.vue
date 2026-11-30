@@ -43,7 +43,7 @@ function dismiss() {
 </template>
 
 <style scoped>
-.ending :deep(.txt) {
+.ending :deep(.ui-banner__txt) {
   display: grid;
   gap: 2px;
 }

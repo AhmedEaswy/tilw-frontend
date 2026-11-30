@@ -1,0 +1,20 @@
+/* UiSearchField — block .ui-search on top of .ui-control (control.css): box with a leading icon, input, clear. */
+.ui-search {
+  & .ui-control__box {
+    @apply gap-8;
+    block-size: var(--ui-h);
+    padding-inline: var(--ui-pad) calc(var(--ui-pad) - 8px);
+    box-sizing: border-box;
+  }
+  & .ui-control__input {
+    flex: 1;
+    inline-size: 0;
+    min-inline-size: 0;
+    block-size: 100%;
+    appearance: none;
+  }
+  & .ui-control__input::-webkit-search-cancel-button,
+  & .ui-control__input::-webkit-search-decoration {
+    appearance: none;
+  }
+}

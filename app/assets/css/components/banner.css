@@ -1,0 +1,29 @@
+/* UiBanner — inline status message (6:118). Block .ui-banner; tones .ui-banner--{info|success|error|warning};
+   elements __txt, __action. */
+.ui-banner {
+  @apply flex items-start gap-12 py-12 px-16 rounded-control bg-white type-meta;
+  border: 1px solid var(--tilw-border-subtle);
+
+  & .ui-banner__txt {
+    flex: 1;
+    min-inline-size: 0;
+    padding-block: 1px;
+  }
+
+  &.ui-banner--success {
+    @apply text-success;
+    & .ui-banner__txt { @apply text-ink; }
+  }
+  &.ui-banner--error {
+    @apply text-error;
+    border-color: color-mix(in srgb, var(--tilw-status-error) 40%, transparent);
+    & .ui-banner__txt { @apply text-ink; }
+  }
+  &.ui-banner--warning {
+    @apply text-primary bg-selected border-transparent;
+    & .ui-banner__txt { @apply text-ink; }
+  }
+  &.ui-banner--info {
+    @apply text-muted;
+  }
+}

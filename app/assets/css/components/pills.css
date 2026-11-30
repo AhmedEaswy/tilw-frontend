@@ -1,0 +1,24 @@
+/* UiPills — filter pills (Figma 6:18 "Filter"). Block .ui-pills; pills .ui-pills__pill, selected via aria-selected. */
+.ui-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+
+  & .ui-pills__pill {
+    min-inline-size: 93px;
+    block-size: 34px;
+    @apply px-16;
+    border: 0;
+    border-radius: 17px;
+    background: transparent;
+    @apply text-muted;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+  }
+  & .ui-pills__pill:hover {
+    background: var(--tilw-surface-quiet);
+  }
+  & .ui-pills__pill[aria-selected='true'] {
+    background: var(--tilw-text-ink);
+    @apply text-white;
+  }
+}

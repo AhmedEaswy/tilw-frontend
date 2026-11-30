@@ -3,7 +3,7 @@
  * Admin · invitations (feature 006 US3, Figma D5 `310:1219`): the release-1 page inside the console. Pending rows can
  * be resent or withdrawn (withdrawing asks first, since it kills the link); expired and withdrawn ones invited again.
  */
-import { isPortError, type Invitation, type InvitationState } from '~/services/types'
+import type { Invitation, InvitationState } from '~/services/types'
 import { dateOnly, utc } from '~/utils/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -33,13 +33,13 @@ async function run(i: Invitation, fn: () => Promise<unknown>, done: string) {
     await fn()
     show(t(done, { email: i.email }), 'success')
   } catch (e) {
-    show(isPortError(e, 'conflict') ? t('admin.alreadyMember') : errorText(e), 'error')
+    show(errorText(e, { conflict: t('admin.alreadyMember') }), 'error')
   } finally {
     busy.value = ''
   }
 }
 const confirming = ref<Invitation | null>(null)
-const confirmOpen = computed({ get: () => !!confirming.value, set: v => !v && (confirming.value = null) })
+const confirmOpen = useDialogRef(confirming)
 async function withdraw() {
   const i = confirming.value
   if (!i) return

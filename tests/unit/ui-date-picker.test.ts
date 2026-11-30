@@ -91,23 +91,23 @@ describe('UiDatePicker', () => {
   it('range presets set the range, clamped to min', async () => {
     const m = make({ mode: 'range', min: '2026-11-01' })
     await openCal()
-    const presets = w!.findAll('.preset')
+    const presets = w!.findAll('.ui-date__preset')
     expect(presets.map(p => p.text())).toEqual(['Last 7 days', 'Last 30 days', 'Last 90 days', 'This month'])
     await presets[0]!.trigger('click')
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([{ from: '2026-11-19', to: '2026-11-25' }])
     await openCal()
-    await w!.findAll('.preset')[1]!.trigger('click')
+    await w!.findAll('.ui-date__preset')[1]!.trigger('click')
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([{ from: '2026-11-01', to: '2026-11-25' }])
   })
 
   it('presets outside min/max are disabled', () => {
     make({ mode: 'range', max: '2026-01-01' })
-    expect(w!.findAll('.preset').every(p => p.attributes('disabled') !== undefined)).toBe(true)
+    expect(w!.findAll('.ui-date__preset').every(p => p.attributes('disabled') !== undefined)).toBe(true)
   })
 
   it('clear emits null', async () => {
     const m = make({ modelValue: '2026-11-20' })
-    await w!.get('button.clear').trigger('click')
+    await w!.get('button.ui-control__clear').trigger('click')
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([null])
   })
 

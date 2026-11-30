@@ -1,0 +1,47 @@
+/*
+ * .ui-actions — a row (or stack) of buttons/links. Replaces the scoped `.acts` copies.
+ * Base = what the flex copies share: flex, wrap, 12px gap. Modifiers:
+ *   layout  --stack (grid column) · --inline (inline-flex) · --nowrap
+ *   align   --center (align-items) · --between · --end (justify-content)
+ *   gap     --gap-8 · --gap-10 · --gap-16 (base is 12)
+ * Margins, paddings, button min-widths and phone re-layouts stay local (every copy differs).
+ *
+ * Adoption (component → classes · remaining local overrides):
+ *   AiMessage            → --stack --gap-8                     · margin-block-start: 4px
+ *   OwnKeyCard           → --gap-8                             · none (exact)
+ *   TranscribePanel      → --stack --gap-10                    · none (exact)
+ *   ConflictCompare      → --center                            · gap 22px; margin-block-start 43px; :deep btn min-widths;
+ *                                                                .confirm: --between + mt 140px; ≤760: column + stretch, mt 48px
+ *   EditorSkeleton,
+ *   WritingTools         → --stack                             · padding: 17px 9px 0 (same in both)
+ *   ConnectPanel         → (base)                              · none; `.acts.end` → add --end
+ *   LinkRequest          → --nowrap --end --gap-10             · none (exact)
+ *   ProEndingBanner      → --inline --nowrap --center --gap-8  · none (exact)
+ *   RequestPanel         → --center --between                  · none (exact)
+ *   MiniPlayer           → --nowrap                            · gap: var(--tilw-space-2)
+ *   TakeStorageStatus    → --inline --center                   · gap: 4px 14px; margin-inline-start: 4px
+ *   LastOpenedCard,
+ *   LastOpenedSkeleton   → --stack                             · grid-template-columns: 1fr 1fr; gap 14px; padding 26px 14px 10px;
+ *                                                                ≤760: display none (same in both); card's dark-button override
+ *   TaskCard             → --between                           · margin-block-start 30px; :deep btn min-widths; ≤760: column, full-width btns
+ *   SkeletonCard         → --stack                             · margin-block-start: 8px
+ *   LinkCard             → --center --gap-16                   · none (exact)
+ *   RecordingView        → --nowrap --center --between --gap-16· ≤760: column-reverse, stretch, gap 10px
+ *   UiEmptyState (kit)   → (base)                              · justify-content center; margin-block-start 8px
+ *   pages/admin/settings → --inline --nowrap --gap-8           · none (exact)
+ */
+.ui-actions {
+  @apply flex flex-wrap gap-12;
+
+  &.ui-actions--stack { @apply grid; }
+  &.ui-actions--inline { @apply inline-flex; }
+  &.ui-actions--nowrap { @apply flex-nowrap; }
+
+  &.ui-actions--center { @apply items-center; }
+  &.ui-actions--between { @apply justify-between; }
+  &.ui-actions--end { @apply justify-end; }
+
+  &.ui-actions--gap-8 { @apply gap-8; }
+  &.ui-actions--gap-10 { @apply gap-10; }
+  &.ui-actions--gap-16 { @apply gap-16; }
+}

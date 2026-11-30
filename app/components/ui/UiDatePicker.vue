@@ -2,7 +2,7 @@
 /**
  * Date picker built on flatpickr (loaded lazily on first open, browser only). The trigger is a button with
  * role="combobox" and aria-haspopup="dialog"; the calendar is flatpickr's inline calendar inside a popup in the top
- * layer (works inside modal dialogs), themed by assets/css/flatpickr-tilw.css.
+ * layer (works inside modal dialogs), themed by assets/css/vendor/flatpickr.css.
  *
  * v-model: `YYYY-MM-DD` or null; with mode="range", `{ from, to }` (both `YYYY-MM-DD`) or null. Range mode shows
  * quick presets (last 7 / 30 / 90 days, this month), clamped to min / max.
@@ -16,9 +16,10 @@ import { useI18n } from 'vue-i18n'
 import type { Instance } from 'flatpickr/dist/types/instance'
 import type { CustomLocale } from 'flatpickr/dist/types/locale'
 import UiGlyph from './UiGlyph.vue'
-import { formatIsoDate, fromIsoDate, presetRange, toIsoDate, UI_DATE_PRESETS, type UiDatePreset, type UiDateRange } from '~/utils/uiControls'
+import { formatIsoDate } from '~/utils/format'
+import { fromIsoDate, presetRange, toIsoDate, UI_DATE_PRESETS, type UiDatePreset, type UiDateRange } from '~/utils/uiControls'
 import { useAnchoredPopover } from '~/composables/useAnchoredPopover'
-import '~/assets/css/flatpickr-tilw.css'
+import '~/assets/css/vendor/flatpickr.css'
 
 type Model = M extends 'range' ? UiDateRange | null : string | null
 
@@ -288,15 +289,15 @@ defineExpose({ focus: () => trigger.value?.focus(), open: () => openCal(), close
 </script>
 
 <template>
-  <div ref="root" class="ui-date" :class="[`size-${size}`, { invalid, disabled, 'is-open': open }]">
-    <div ref="box" class="box">
-      <UiGlyph name="calendar" :size="size === 'sm' ? 16 : 20" class="lead" />
+  <div ref="root" class="ui-control ui-date" :class="{ 'ui-control--sm': size === 'sm', 'is-invalid': invalid, 'is-disabled': disabled, 'is-open': open }">
+    <div ref="box" class="ui-control__box">
+      <UiGlyph name="calendar" :size="size === 'sm' ? 16 : 20" class="ui-control__lead" />
       <button
         :id="triggerId"
         ref="trigger"
         type="button"
         role="combobox"
-        class="trigger"
+        class="ui-control__trigger"
         :disabled="disabled"
         aria-haspopup="dialog"
         :aria-expanded="open ? 'true' : 'false'"
@@ -308,20 +309,20 @@ defineExpose({ focus: () => trigger.value?.focus(), open: () => openCal(), close
         @click="toggle"
         @keydown="onTriggerKey"
       >
-        <span v-if="display" class="value">{{ display }}</span>
-        <span v-else class="placeholder">{{ placeholderText }}</span>
+        <span v-if="display" class="ui-control__value">{{ display }}</span>
+        <span v-else class="ui-control__placeholder">{{ placeholderText }}</span>
       </button>
       <button
         v-if="clearable && hasValue && !disabled"
         type="button"
-        class="clear"
+        class="ui-control__clear"
         :aria-label="t('ui.date.clear')"
         @click="clear"
       >
         <UiGlyph name="close" :size="16" />
       </button>
     </div>
-    <p v-if="errorText" :id="errId" class="msg">{{ errorText }}</p>
+    <p v-if="errorText" :id="errId" class="ui-control__msg">{{ errorText }}</p>
 
     <div
       v-show="open"
@@ -330,17 +331,17 @@ defineExpose({ focus: () => trigger.value?.focus(), open: () => openCal(), close
       popover="manual"
       role="dialog"
       :aria-label="t(isRange ? 'ui.date.calendarRange' : 'ui.date.calendar')"
-      class="ui-date-pop"
+      class="ui-date__pop"
       @keydown="onPopKey"
       @focusout="onPopFocusOut"
     >
-      <div class="pop-body">
-      <div v-if="isRange && presets" class="presets" role="group" :aria-label="t('ui.date.presets.label')">
+      <div class="ui-date__body">
+      <div v-if="isRange && presets" class="ui-date__presets" role="group" :aria-label="t('ui.date.presets.label')">
         <button
           v-for="p in presetList"
           :key="p.id"
           type="button"
-          class="preset"
+          class="ui-date__preset"
           :disabled="!p.range"
           :aria-pressed="!!p.range && range?.from === p.range.from && range?.to === p.range.to ? 'true' : 'false'"
           @click="applyPreset(p.id)"
@@ -348,198 +349,11 @@ defineExpose({ focus: () => trigger.value?.focus(), open: () => openCal(), close
           {{ t(`ui.date.presets.${p.id}`) }}
         </button>
       </div>
-      <div class="cal">
-        <p v-if="!ready" class="loading">{{ t('ui.date.loading') }}</p>
-        <input ref="fpInput" class="fp-input" type="text" tabindex="-1" aria-hidden="true">
+      <div class="ui-date__cal">
+        <p v-if="!ready" class="ui-date__loading">{{ t('ui.date.loading') }}</p>
+        <input ref="fpInput" class="ui-date__fp-input" type="text" tabindex="-1" aria-hidden="true">
       </div>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.ui-date {
-  --ui-h: var(--tilw-field-h);
-  --ui-pad: var(--tilw-space-16);
-  --ui-font: 500 16px/1.34 var(--tilw-font-ar);
-  display: grid;
-  gap: var(--tilw-space-4);
-  min-inline-size: 0;
-}
-.size-sm {
-  --ui-h: 36px;
-  --ui-pad: var(--tilw-space-12);
-  --ui-font: 500 14px/1.3 var(--tilw-font-ar);
-}
-.box {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  block-size: var(--ui-h);
-  padding-inline: var(--ui-pad) calc(var(--ui-pad) - 8px);
-  box-sizing: border-box;
-  border: 1px solid var(--tilw-control-edge);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-control-fill);
-  color: var(--tilw-text-ink);
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.12s;
-}
-.box:hover {
-  border-color: var(--tilw-control-edge-hover);
-  background: var(--tilw-control-fill-hover);
-}
-.box:focus-within,
-.is-open .box {
-  border-color: var(--tilw-focus-ring);
-  box-shadow: 0 0 0 1px var(--tilw-focus-ring);
-}
-.invalid .box {
-  border-color: var(--tilw-status-error);
-}
-.invalid .box:focus-within {
-  box-shadow: 0 0 0 1px var(--tilw-status-error);
-}
-.disabled .box {
-  border-color: var(--tilw-control-edge-disabled);
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-muted);
-  cursor: not-allowed;
-}
-.lead {
-  color: var(--tilw-text-muted);
-}
-.trigger {
-  flex: 1;
-  min-inline-size: 0;
-  block-size: 100%;
-  padding-inline: 4px 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: var(--ui-font);
-  text-align: start;
-  cursor: pointer;
-  outline: none;
-}
-.trigger:disabled {
-  cursor: not-allowed;
-}
-.value,
-.placeholder {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.placeholder {
-  color: var(--tilw-text-muted);
-}
-.clear {
-  display: grid;
-  place-items: center;
-  inline-size: 28px;
-  block-size: 28px;
-  flex: 0 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--tilw-radius-pill);
-  background: none;
-  color: var(--tilw-text-muted);
-  cursor: pointer;
-}
-.clear:hover {
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.clear:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 1px;
-}
-.msg {
-  color: var(--tilw-status-error);
-  font: var(--tilw-type-caption);
-}
-
-.ui-date-pop {
-  box-sizing: border-box;
-  max-inline-size: calc(100vw - 16px);
-  overflow: auto;
-  padding: 8px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: var(--tilw-radius-card);
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  box-shadow: var(--tilw-shadow-pop);
-}
-.pop-body {
-  display: flex;
-  gap: 8px;
-}
-.presets {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-inline-size: 120px;
-  padding-inline-end: 8px;
-  border-inline-end: 1px solid var(--tilw-border-subtle);
-}
-.preset {
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tilw-text-ink);
-  font: 500 13px/1.3 var(--tilw-font-ar);
-  text-align: start;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.preset:hover:not(:disabled) {
-  background: var(--tilw-surface-quiet);
-}
-.preset[aria-pressed='true'] {
-  background: var(--tilw-surface-selected);
-  font-weight: 600;
-}
-.preset:disabled {
-  color: var(--tilw-text-muted);
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.preset:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: -2px;
-}
-.cal {
-  position: relative;
-  min-inline-size: 280px;
-}
-.loading {
-  padding: 24px;
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-meta);
-  text-align: center;
-}
-.fp-input {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-@media (max-width: 480px) {
-  .pop-body {
-    flex-direction: column;
-  }
-  .presets {
-    grid-auto-flow: column;
-    overflow-x: auto;
-    padding-inline-end: 0;
-    padding-block-end: 8px;
-    border-inline-end: 0;
-    border-block-end: 1px solid var(--tilw-border-subtle);
-  }
-}
-</style>

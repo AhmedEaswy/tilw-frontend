@@ -11,7 +11,7 @@ const { t, locale } = useI18n()
 const total = computed(() => Math.max(1, props.script.paragraphCount))
 const current = computed(() => Math.min(total.value, (props.script.lastPosition?.paragraph ?? 0) + 1))
 // Figma writes the position with Arabic-Indic digits ("الفقرة ١ من ٣").
-const fmt = (n: number) => new Intl.NumberFormat(locale.value === 'ar' ? 'ar-u-nu-arab' : 'en').format(n)
+const fmt = (n: number) => new Intl.NumberFormat(localeTag(locale.value, { digits: 'arab' })).format(n)
 </script>
 
 <template>

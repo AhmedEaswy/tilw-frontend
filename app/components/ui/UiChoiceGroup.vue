@@ -108,25 +108,25 @@ function toggleAll(on: boolean) {
   setModel(ordered(set))
 }
 
-defineExpose({ focus: () => root.value?.querySelector<HTMLInputElement>('input.native:checked:not(:disabled), input.native:not(:disabled)')?.focus() })
+defineExpose({ focus: () => root.value?.querySelector<HTMLInputElement>('input.ui-choice__native:checked:not(:disabled), input.ui-choice__native:not(:disabled)')?.focus() })
 </script>
 
 <template>
   <fieldset
     ref="root"
     class="ui-choice"
-    :class="[`v-${variant}`, `size-${size}`, `o-${orientation}`, { invalid, disabled, multi: isMulti }]"
+    :class="[`ui-choice--${variant}`, `ui-choice--${size}`, `ui-choice--${orientation}`, { 'is-invalid': invalid, 'is-disabled': disabled, 'is-multi': isMulti }]"
     :disabled="disabled"
     :aria-label="legend ? undefined : label"
     :aria-describedby="describedby"
     :aria-invalid="invalid ? 'true' : undefined"
     :aria-required="!isMulti && required ? 'true' : undefined"
   >
-    <legend v-if="legend" class="legend">{{ legend }}</legend>
-    <p v-if="hint" :id="hintId" class="hint">{{ hint }}</p>
+    <legend v-if="legend" class="ui-choice__legend">{{ legend }}</legend>
+    <p v-if="hint" :id="hintId" class="ui-choice__hint">{{ hint }}</p>
     <UiCheckbox
       v-if="isMulti && selectAll"
-      class="all"
+      class="ui-choice__all"
       :model-value="allChecked"
       :indeterminate="someChecked"
       :label="t('ui.choice.selectAll')"
@@ -134,15 +134,15 @@ defineExpose({ focus: () => root.value?.querySelector<HTMLInputElement>('input.n
       :disabled="disabled || !enabled.length"
       @update:model-value="toggleAll"
     />
-    <div class="items" :style="variant === 'cards' ? { '--ui-card-min': minCardWidth } : undefined">
+    <div class="ui-choice__items" :style="variant === 'cards' ? { '--ui-card-min': minCardWidth } : undefined">
       <label
         v-for="o in options"
         :key="String(o.value)"
-        class="item"
-        :class="{ checked: isChecked(o), 'is-disabled': o.disabled }"
+        class="ui-choice__item"
+        :class="{ 'is-checked': isChecked(o), 'is-disabled': o.disabled }"
       >
         <input
-          class="native"
+          class="ui-choice__native"
           :type="isMulti ? 'checkbox' : 'radio'"
           :name="groupName"
           :value="String(o.value)"
@@ -151,198 +151,18 @@ defineExpose({ focus: () => root.value?.querySelector<HTMLInputElement>('input.n
           :required="!isMulti && required"
           @change="onChange(o, $event)"
         >
-        <span class="mark" :class="isMulti ? 'box' : 'dot'" aria-hidden="true">
+        <span class="ui-choice__mark" :class="isMulti ? 'ui-choice__mark--box' : 'ui-choice__mark--dot'" aria-hidden="true">
           <UiGlyph v-if="isMulti && isChecked(o)" name="check" :size="size === 'sm' ? 12 : 14" />
         </span>
-        <UiGlyph v-if="o.icon" :name="o.icon" :size="variant === 'cards' ? 24 : 18" class="icon" />
-        <span class="body">
+        <UiGlyph v-if="o.icon" :name="o.icon" :size="variant === 'cards' ? 24 : 18" class="ui-choice__icon" />
+        <span class="ui-choice__body">
           <slot name="option" :option="o" :checked="isChecked(o)">
-            <span class="lbl">{{ o.label }}</span>
-            <span v-if="o.hint" class="opt-hint">{{ o.hint }}</span>
+            <span class="ui-choice__label">{{ o.label }}</span>
+            <span v-if="o.hint" class="ui-choice__option-hint">{{ o.hint }}</span>
           </slot>
         </span>
       </label>
     </div>
-    <p v-if="errorText" :id="errId" class="err">{{ errorText }}</p>
+    <p v-if="errorText" :id="errId" class="ui-choice__error">{{ errorText }}</p>
   </fieldset>
 </template>
-
-<style scoped>
-.ui-choice {
-  --ui-mark: 20px;
-  --ui-font: 500 15px/1.4 var(--tilw-font-ar);
-  display: grid;
-  gap: var(--tilw-space-8);
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  color: var(--tilw-text-ink);
-}
-.size-sm {
-  --ui-mark: 16px;
-  --ui-font: 500 13px/1.4 var(--tilw-font-ar);
-}
-.legend {
-  margin-block-end: 2px;
-  padding: 0;
-  font: 600 14px/1.4 var(--tilw-font-ar);
-}
-.hint {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-caption);
-}
-.err {
-  color: var(--tilw-status-error);
-  font: var(--tilw-type-caption);
-}
-.items {
-  display: grid;
-  gap: var(--tilw-space-8);
-}
-.v-list.o-horizontal .items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--tilw-space-8) var(--tilw-space-24);
-}
-.v-cards .items {
-  grid-template-columns: repeat(auto-fill, minmax(min(var(--ui-card-min), 100%), 1fr));
-  gap: var(--tilw-space-12);
-}
-
-.item {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-inline-size: 0;
-  font: var(--ui-font);
-  cursor: pointer;
-}
-.item.is-disabled,
-.disabled .item {
-  color: var(--tilw-text-muted);
-  cursor: not-allowed;
-}
-.native {
-  position: absolute;
-  inline-size: var(--ui-mark);
-  block-size: var(--ui-mark);
-  margin: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-.mark {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  inline-size: var(--ui-mark);
-  block-size: var(--ui-mark);
-  margin-block-start: calc((1.4em - var(--ui-mark)) / 2);
-  box-sizing: border-box;
-  border: 1.5px solid var(--tilw-border-strong);
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-on-solid);
-  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
-}
-.box {
-  border-radius: 5px;
-}
-.dot {
-  border-radius: 50%;
-}
-.item:hover:not(.is-disabled) .mark {
-  border-color: var(--tilw-text-muted);
-}
-.checked .box {
-  border-color: var(--tilw-action-solid);
-  background: var(--tilw-action-solid);
-}
-.checked .dot {
-  border-color: var(--tilw-action-solid);
-  background: radial-gradient(circle, var(--tilw-action-solid) 0 40%, var(--tilw-surface-white) 45%);
-}
-.item:has(.native:focus-visible) .mark {
-  box-shadow: 0 0 0 2px var(--tilw-surface-paper), 0 0 0 4px var(--tilw-focus-ring);
-}
-.invalid .mark {
-  border-color: var(--tilw-status-error);
-}
-.is-disabled .mark,
-.disabled .mark {
-  border-color: var(--tilw-border-subtle);
-  background: var(--tilw-surface-quiet);
-}
-.is-disabled.checked .box,
-.disabled .checked .box {
-  border-color: var(--tilw-border-strong);
-  background: var(--tilw-border-strong);
-}
-.icon {
-  margin-block-start: calc((1.4em - 18px) / 2);
-  color: var(--tilw-text-muted);
-}
-.body {
-  display: grid;
-  gap: 2px;
-  min-inline-size: 0;
-}
-.opt-hint {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-caption);
-}
-
-/* cards: the whole card is the target; the mark sits in the top inline-end corner */
-.v-cards .item {
-  flex-direction: column;
-  gap: var(--tilw-space-8);
-  padding: var(--tilw-space-16);
-  padding-inline-end: calc(var(--tilw-space-16) + var(--ui-mark) + 8px);
-  border: 1px solid var(--tilw-border-strong);
-  border-radius: var(--tilw-radius-control);
-  background: var(--tilw-surface-white);
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
-}
-.v-cards .item:hover:not(.is-disabled) {
-  border-color: var(--tilw-text-muted);
-}
-.v-cards .item.checked {
-  border-color: var(--tilw-action-solid);
-  background: var(--tilw-surface-selected);
-  box-shadow: 0 0 0 1px var(--tilw-action-solid);
-}
-.v-cards .item:has(.native:focus-visible) {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.v-cards .item:has(.native:focus-visible) .mark {
-  box-shadow: none;
-}
-.v-cards .mark,
-.v-cards .native {
-  position: absolute;
-  inset-block-start: var(--tilw-space-16);
-  inset-inline-end: var(--tilw-space-16);
-  margin: 0;
-}
-.v-cards .icon {
-  margin: 0;
-  color: var(--tilw-action-primary);
-}
-.v-cards .lbl {
-  font-weight: 600;
-}
-.v-cards .item.is-disabled,
-.disabled.v-cards .item {
-  border-color: var(--tilw-border-subtle);
-  background: var(--tilw-surface-quiet);
-  opacity: 0.7;
-}
-.invalid.v-cards .item:not(.checked) {
-  border-color: var(--tilw-status-error);
-}
-.all {
-  padding-block-end: var(--tilw-space-8);
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-</style>

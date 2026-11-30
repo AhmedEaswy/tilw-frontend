@@ -7,7 +7,7 @@ import { useI18n } from 'vue-i18n'
 import OwnKeyCard from '~/components/ai/OwnKeyCard.vue'
 import LinkHistory from '~/components/link/LinkHistory.vue'
 import { linkEndText } from '~/utils/link'
-import { relativeTime } from '~/utils/relative'
+import { relativeTime } from '~/utils/format'
 import { uiGlobal } from './ui-mount'
 
 const stubs = Object.fromEntries(

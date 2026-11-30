@@ -1,0 +1,38 @@
+/* Shared side drawer: a 428px panel at the inline end on desktop, a bottom sheet on phones (max 760px). Use it with
+   .ui-scrim. Block .ui-drawer; elements __head (title row, rule under it) and __foot (actions, rule above it).
+   Title font, header gap/wrap, footer layout and a different sheet height stay with each drawer.
+   To adopt (replacing `.drawer` / `.history` and their `header` / `footer`): components/ai/FormatDrawer.vue,
+   components/editor/HistoryDrawer.vue (keeps its sheet height min(700px, 88dvh), flex-wrap and 8px row gap). */
+.ui-drawer {
+  @apply z-drawer bg-paper text-ink;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inline-size: min(428px, 100vw);
+  box-shadow: var(--tilw-shadow-pop);
+  outline: none;
+
+  & .ui-drawer__head {
+    @apply flex items-center justify-between gap-12;
+    padding: 24px 24px 16px;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .ui-drawer__foot {
+    padding: 16px 24px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+}
+
+@media (max-width: 760px) {
+  .ui-drawer {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: min(720px, 88dvh);
+    border-start-start-radius: 19px;
+    border-start-end-radius: 19px;
+    overflow: hidden;
+  }
+}

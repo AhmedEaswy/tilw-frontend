@@ -52,14 +52,14 @@ describe('UiSearchField', () => {
 
   it('the clear button empties, refocuses and emits clear + search', async () => {
     const m = make({ modelValue: 'abc' })
-    const clear = w!.get('button.clear')
+    const clear = w!.get('button.ui-control__clear')
     expect(clear.attributes('aria-label')).toBe('Clear search')
     await clear.trigger('click')
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([''])
     expect(m.emitted('clear')).toHaveLength(1)
     expect(m.emitted('search')!.at(-1)).toEqual([''])
     expect(document.activeElement).toBe(input().element)
-    expect(w!.find('button.clear').exists()).toBe(false)
+    expect(w!.find('button.ui-control__clear').exists()).toBe(false)
   })
 
   it('Esc clears when there is text and keeps the event from a surrounding dialog', async () => {
@@ -87,7 +87,7 @@ describe('UiSearchField', () => {
     ['id', 'hash', 'ltr', 'search', 'Search by ID'],
   ])('kind %s swaps the icon and input behaviour', (kind, glyph, dir, inputmode, placeholder) => {
     make({ kind })
-    expect(w!.get('.lead').attributes('name')).toBe(glyph)
+    expect(w!.get('.ui-control__lead').attributes('name')).toBe(glyph)
     expect(input().attributes('dir')).toBe(dir)
     expect(input().attributes('inputmode')).toBe(inputmode)
     expect(input().attributes('placeholder')).toBe(placeholder)
@@ -100,7 +100,7 @@ describe('UiSearchField', () => {
     expect(input().attributes('disabled')).toBeDefined()
     expect(input().attributes('aria-invalid')).toBe('true')
     expect(document.getElementById(input().attributes('aria-describedby')!)!.textContent).toBe('Bad')
-    expect(w!.find('button.clear').exists()).toBe(false)
-    expect(w!.classes()).toContain('size-sm')
+    expect(w!.find('button.ui-control__clear').exists()).toBe(false)
+    expect(w!.classes()).toContain('ui-control--sm')
   })
 })

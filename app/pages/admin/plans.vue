@@ -4,7 +4,7 @@
  * flag (never for Free) and order; each plan's value for each limit kind (set, or the kind's default); new plans and
  * new limit kinds. Limits are data, not code (release-2 plan): changes apply from the next request.
  */
-import { isPortError, type AdminLimitValue, type AdminPlan, type AdminPlanLimit, type LimitDefinition } from '~/services/types'
+import type { AdminLimitValue, AdminPlan, AdminPlanLimit, LimitDefinition } from '~/services/types'
 import { money } from '~/utils/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -53,7 +53,7 @@ async function savePlan(p: AdminPlan) {
     resetDrafts()
     show(t('admin.plans.saved', { plan: locale.value === 'ar' ? dr.nameAr : dr.nameEn }), 'success')
   } catch (e) {
-    show(isPortError(e, 'validation') ? t('admin.plans.invalid') : errorText(e), 'error')
+    show(errorText(e, { validation: t('admin.plans.invalid') }), 'error')
   } finally {
     busy.value = ''
   }
@@ -63,7 +63,7 @@ async function savePlan(p: AdminPlan) {
 const label = (d: LimitDefinition) => (locale.value === 'ar' ? d.labelAr : d.labelEn)
 const cell = (p: AdminPlan, key: string): AdminPlanLimit | undefined => p.limits.find(l => l.key === key)
 const editing = ref<{ plan: AdminPlan; def: LimitDefinition } | null>(null)
-const editOpen = computed({ get: () => !!editing.value, set: v => !v && (editing.value = null) })
+const editOpen = useDialogRef(editing)
 const ev = reactive({ int: '', unlimited: false, bool: false, list: '' })
 function edit(plan: AdminPlan, def: LimitDefinition) {
   const v = cell(plan, def.key)?.value ?? null
@@ -126,7 +126,7 @@ async function createPlan() {
     newPlanOpen.value = false
     Object.assign(np, { key: '', nameAr: '', nameEn: '', monthly: '0', yearly: '0' })
   } catch (e) {
-    npError.value = isPortError(e, 'validation') ? t('admin.plans.newInvalid') : errorText(e)
+    npError.value = errorText(e, { validation: t('admin.plans.newInvalid') })
   }
 }
 const newLimitOpen = ref(false)
@@ -142,7 +142,7 @@ async function createLimit() {
     Object.assign(nl, { key: '', type: 'int', labelAr: '', labelEn: '', counted: false })
     await load()
   } catch (e) {
-    nlError.value = isPortError(e, 'validation') ? t('admin.plans.limitInvalid') : errorText(e)
+    nlError.value = errorText(e, { validation: t('admin.plans.limitInvalid') })
   }
 }
 </script>

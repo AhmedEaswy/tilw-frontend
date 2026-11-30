@@ -182,7 +182,7 @@ async function downloadScript() {
 </template>
 
 <style scoped>
-.form :deep(.box) {
+.form :deep(.ui-field__box) {
   block-size: 64px;
   border: 0;
   border-radius: 9px;

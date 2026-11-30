@@ -20,40 +20,8 @@ withDefaults(defineProps<{ h?: string; w?: string; r?: string; tone?: 'paper' | 
 <template>
   <span
     class="ui-skel"
-    :class="[`t-${tone}`, { inline }]"
+    :class="[`ui-skel--${tone}`, { 'ui-skel--inline': inline }]"
     :style="{ blockSize: h || undefined, inlineSize: w || undefined, borderRadius: r || undefined }"
     aria-hidden="true"
   />
 </template>
-
-<style scoped>
-.ui-skel {
-  --skel-base: var(--tilw-surface-quiet);
-  --skel-hi: color-mix(in srgb, var(--tilw-surface-quiet) 60%, var(--tilw-surface-white));
-  display: block;
-  flex: none;
-  max-inline-size: 100%;
-  background: linear-gradient(90deg, var(--skel-base) 25%, var(--skel-hi) 50%, var(--skel-base) 75%);
-  background-size: 200% 100%;
-  animation: skel 1.4s linear infinite;
-}
-.ui-skel.t-stage {
-  --skel-base: var(--tilw-stage-surface);
-  --skel-hi: color-mix(in srgb, var(--tilw-stage-surface) 90%, var(--tilw-stage-secondary));
-}
-.ui-skel.inline {
-  display: inline-block;
-  vertical-align: middle;
-}
-/* RTL: the shine runs with the reading direction. */
-:dir(rtl) .ui-skel {
-  animation-direction: reverse;
-}
-@keyframes skel { to { background-position: -200% 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .ui-skel {
-    animation: none;
-    background: var(--skel-base);
-  }
-}
-</style>

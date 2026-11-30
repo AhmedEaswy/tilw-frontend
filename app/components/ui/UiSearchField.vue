@@ -97,13 +97,13 @@ defineExpose({ focus: () => input.value?.focus(), flush })
 </script>
 
 <template>
-  <div class="ui-search" :class="[`size-${size}`, { invalid, disabled }]">
-    <div class="box">
-      <UiGlyph :name="icon" :size="size === 'sm' ? 16 : 20" class="lead" />
+  <div class="ui-control ui-search" :class="{ 'ui-control--sm': size === 'sm', 'is-invalid': invalid, 'is-disabled': disabled }">
+    <div class="ui-control__box">
+      <UiGlyph :name="icon" :size="size === 'sm' ? 16 : 20" class="ui-control__lead" />
       <input
         :id="inputId"
         ref="input"
-        class="input"
+        class="ui-control__input"
         type="search"
         :name="name"
         :value="text"
@@ -125,121 +125,13 @@ defineExpose({ focus: () => input.value?.focus(), flush })
       <button
         v-if="text && !disabled"
         type="button"
-        class="clear"
+        class="ui-control__clear"
         :aria-label="t('ui.search.clear')"
         @click="clear"
       >
         <UiGlyph name="close" :size="16" />
       </button>
     </div>
-    <p v-if="errorText" :id="errId" class="msg">{{ errorText }}</p>
+    <p v-if="errorText" :id="errId" class="ui-control__msg">{{ errorText }}</p>
   </div>
 </template>
-
-<style scoped>
-.ui-search {
-  --ui-h: var(--tilw-field-h);
-  --ui-pad: var(--tilw-space-16);
-  --ui-font: 500 16px/1.34 var(--tilw-font-ar);
-  display: grid;
-  gap: var(--tilw-space-4);
-  min-inline-size: 0;
-}
-.size-sm {
-  --ui-h: 36px;
-  --ui-pad: var(--tilw-space-12);
-  --ui-font: 500 14px/1.3 var(--tilw-font-ar);
-}
-.box {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  block-size: var(--ui-h);
-  padding-inline: var(--ui-pad) calc(var(--ui-pad) - 8px);
-  box-sizing: border-box;
-  border: 1px solid var(--tilw-control-edge);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-control-fill);
-  color: var(--tilw-text-ink);
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.12s;
-}
-.box:hover {
-  border-color: var(--tilw-control-edge-hover);
-  background: var(--tilw-control-fill-hover);
-}
-.box:focus-within {
-  border-color: var(--tilw-focus-ring);
-  box-shadow: 0 0 0 1px var(--tilw-focus-ring);
-}
-.invalid .box {
-  border-color: var(--tilw-status-error);
-}
-.invalid .box:focus-within {
-  box-shadow: 0 0 0 1px var(--tilw-status-error);
-}
-.disabled .box {
-  border-color: var(--tilw-control-edge-disabled);
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-muted);
-  cursor: not-allowed;
-}
-.lead {
-  color: var(--tilw-text-muted);
-}
-.input {
-  flex: 1;
-  inline-size: 0;
-  min-inline-size: 0;
-  block-size: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: var(--ui-font);
-  outline: none;
-  appearance: none;
-}
-.input[dir='ltr'] {
-  font-family: var(--tilw-font-lat);
-}
-/* An LTR field (email, id) still shows its Arabic placeholder from the reading side. */
-.input[dir='ltr']:placeholder-shown {
-  direction: inherit;
-  font-family: var(--tilw-font-ar);
-}
-.input::-webkit-search-cancel-button,
-.input::-webkit-search-decoration {
-  appearance: none;
-}
-.input::placeholder {
-  color: var(--tilw-text-muted);
-}
-.input:disabled {
-  cursor: not-allowed;
-}
-.clear {
-  display: grid;
-  place-items: center;
-  inline-size: 28px;
-  block-size: 28px;
-  flex: 0 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--tilw-radius-pill);
-  background: none;
-  color: var(--tilw-text-muted);
-  cursor: pointer;
-}
-.clear:hover {
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.clear:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 1px;
-}
-.msg {
-  color: var(--tilw-status-error);
-  font: var(--tilw-type-caption);
-}
-</style>

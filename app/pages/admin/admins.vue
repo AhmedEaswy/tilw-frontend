@@ -5,7 +5,7 @@
  * (edit), so without it the page explains that instead of the list. The super admin's row is locked, and an admin
  * can't change their own access.
  */
-import { ADMIN_SECTIONS, isPortError, type AdminLevel, type AdminList, type AdminRow } from '~/services/types'
+import { ADMIN_SECTIONS, type AdminLevel, type AdminList, type AdminRow } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -57,7 +57,7 @@ function saved(row: AdminRow) {
 }
 
 const removing = ref<AdminRow | null>(null)
-const removeOpen = computed({ get: () => !!removing.value, set: v => !v && (removing.value = null) })
+const removeOpen = useDialogRef(removing)
 const removeError = ref('')
 const removeBusy = ref(false)
 function askRemove(a: AdminRow) {
@@ -74,9 +74,7 @@ async function remove() {
     removing.value = null
     void load()
   } catch (e) {
-    removeError.value = isPortError(e, 'super_admin_locked') ? t('admin.admins.err.locked')
-      : isPortError(e, 'conflict') ? t('admin.admins.err.cannotRemove')
-        : errorText(e)
+    removeError.value = errorText(e, { super_admin_locked: t('admin.admins.err.locked'), conflict: t('admin.admins.err.cannotRemove') })
   } finally {
     removeBusy.value = false
   }

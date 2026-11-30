@@ -19,8 +19,9 @@ function onKey(e: KeyboardEvent) {
 
 <template>
   <div class="ui-step" dir="ltr">
-    <button type="button" :aria-label="t('common.decrease', { label })" :disabled="model <= min" @click="dec">−</button>
+    <button type="button" class="ui-step__btn" :aria-label="t('common.decrease', { label })" :disabled="model <= min" @click="dec">−</button>
     <output
+      class="ui-step__value"
       role="spinbutton"
       tabindex="0"
       :aria-label="label"
@@ -29,36 +30,6 @@ function onKey(e: KeyboardEvent) {
       :aria-valuemax="max"
       @keydown="onKey"
     >{{ format ? format(model) : model }}</output>
-    <button type="button" :aria-label="t('common.increase', { label })" :disabled="model >= max" @click="inc">+</button>
+    <button type="button" class="ui-step__btn" :aria-label="t('common.increase', { label })" :disabled="model >= max" @click="inc">+</button>
   </div>
 </template>
-
-<style scoped>
-.ui-step {
-  display: inline-grid;
-  grid-template-columns: var(--tilw-hit) minmax(56px, auto) var(--tilw-hit);
-  align-items: center;
-  block-size: var(--tilw-hit);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-surface-quiet);
-}
-button {
-  block-size: 100%;
-  border: 0;
-  background: none;
-  color: var(--tilw-text-muted);
-  font: 500 20px/1 var(--tilw-font-lat);
-  border-radius: var(--tilw-radius-field);
-}
-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-output {
-  text-align: center;
-  font: 500 18px/1.34 var(--tilw-font-lat);
-  font-variant-numeric: tabular-nums;
-  color: var(--tilw-text-ink);
-  border-radius: 6px;
-}
-</style>

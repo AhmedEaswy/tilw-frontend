@@ -62,7 +62,7 @@ async function submit() {
     open.value = false
   } catch (e) {
     if (isPortError(e, 'validation') && e.fields?.endsAt) fieldError.value = e.fields.endsAt === 'overlap' ? t('admin.plan.overlap') : t('admin.plan.endInvalid')
-    else error.value = isPortError(e, 'conflict') ? t('admin.plan.sameConflict') : errorText(e)
+    else error.value = errorText(e, { conflict: t('admin.plan.sameConflict') })
   }
 }
 </script>

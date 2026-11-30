@@ -1,0 +1,35 @@
+/*
+ * .ui-meter — a labelled usage row with a thin progress bar. Replaces UsageMeter `.meter-row` and SpaceMeters `.row`
+ * (+ their identical `.top`, `.bar`, `.fill`). The bar keeps role="meter" in the template.
+ * Block = white row (grid, 8px gap, 18px 22px padding, 8px radius). __head = label/value line (space-between, 12px gap).
+ * __bar = 6px quiet track; __fill = success fill, inline-size set inline. __fill--primary = primary fill.
+ *
+ * Adoption (component → classes · remaining local overrides):
+ *   UsageMeter   → .ui-meter, .top → __head, .bar → __bar, .fill → __fill (+ --primary when warn)
+ *                  · row gap 10px; ≤760 padding 14px 16px; __head align-items baseline; .lbl/.val type; .muted dimming
+ *   SpaceMeters  → .ui-meter, .top → __head, .bar → __bar, .fill → __fill
+ *                  · __head font 500 17px/1.36; `.fill.full` background error (single use)
+ *   __fill--primary also matches the fills of TakeStorageStatus `.bar i` and AdminBreakdown `.fill`, but their tracks
+ *   differ (4px primary tint / 10px band), so those keep their own bar.
+ */
+.ui-meter {
+  @apply grid gap-8 rounded-sm bg-white;
+  padding: 18px 22px;
+
+  & .ui-meter__head {
+    @apply flex justify-between gap-12;
+  }
+  & .ui-meter__bar {
+    @apply bg-quiet;
+    block-size: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  & .ui-meter__fill {
+    @apply block bg-success;
+    block-size: 100%;
+    border-radius: inherit;
+
+    &.ui-meter__fill--primary { @apply bg-primary; }
+  }
+}

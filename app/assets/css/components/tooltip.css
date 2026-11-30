@@ -1,0 +1,21 @@
+/* UiTooltip — hover/focus/tap explanation. Block .ui-tooltip; element __tip (state .is-open). */
+.ui-tooltip {
+  display: block;
+  position: relative;
+
+  & .ui-tooltip__tip {
+    @apply z-tooltip bg-ink text-white;
+    display: none;
+    max-inline-size: min(280px, calc(100vw - 16px));
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    font: 400 13.5px/1.6 var(--tilw-font-ar);
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+    pointer-events: none;
+
+    &.is-open {
+      display: block;
+    }
+  }
+}

@@ -1,0 +1,120 @@
+/* Shared control box for UiSearchField, UiSelect, UiAutocomplete and UiDatePicker: visible resting border + filled
+   background, hover, focus ring, error, disabled. Block .ui-control (next to the component's own block), size
+   .ui-control--sm, states .is-open / .is-invalid / .is-disabled. Each component sets its own box gap, height and
+   padding in its file. */
+.ui-control {
+  --ui-h: var(--tilw-field-h);
+  --ui-pad: var(--tilw-space-16);
+  --ui-font: 500 16px/1.34 var(--tilw-font-ar);
+  @apply grid gap-4;
+  min-inline-size: 0;
+
+  &.ui-control--sm {
+    --ui-h: 36px;
+    --ui-pad: var(--tilw-space-12);
+    --ui-font: 500 14px/1.3 var(--tilw-font-ar);
+  }
+
+  & .ui-control__box {
+    @apply flex items-center rounded-field text-ink;
+    border: 1px solid var(--tilw-control-edge);
+    background: var(--tilw-control-fill);
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.12s;
+  }
+  & .ui-control__box:hover {
+    border-color: var(--tilw-control-edge-hover);
+    background: var(--tilw-control-fill-hover);
+  }
+  & .ui-control__box:focus-within,
+  &.is-open .ui-control__box {
+    @apply border-focus;
+    box-shadow: 0 0 0 1px var(--tilw-focus-ring);
+  }
+  &.is-invalid .ui-control__box {
+    @apply border-error;
+  }
+  &.is-invalid .ui-control__box:focus-within {
+    box-shadow: 0 0 0 1px var(--tilw-status-error);
+  }
+  &.is-disabled .ui-control__box {
+    @apply bg-quiet text-muted;
+    border-color: var(--tilw-control-edge-disabled);
+    cursor: not-allowed;
+  }
+
+  & .ui-control__lead {
+    @apply text-muted;
+  }
+
+  /* button trigger (UiSelect, UiDatePicker) */
+  & .ui-control__trigger {
+    @apply flex-1;
+    min-inline-size: 0;
+    block-size: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: var(--ui-font);
+    text-align: start;
+    cursor: pointer;
+    outline: none;
+  }
+  & .ui-control__trigger:disabled {
+    cursor: not-allowed;
+  }
+  & .ui-control__value,
+  & .ui-control__placeholder {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .ui-control__placeholder {
+    @apply text-muted;
+  }
+
+  /* text input (UiSearchField, UiAutocomplete) */
+  & .ui-control__input {
+    @apply p-0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: var(--ui-font);
+    outline: none;
+  }
+  & .ui-control__input[dir='ltr'] {
+    @apply font-lat;
+  }
+  /* An LTR field (email, id) still shows its Arabic placeholder from the reading side. */
+  & .ui-control__input[dir='ltr']:placeholder-shown {
+    @apply font-ar;
+    direction: inherit;
+  }
+  & .ui-control__input::placeholder {
+    @apply text-muted;
+  }
+  & .ui-control__input:disabled {
+    cursor: not-allowed;
+  }
+
+  & .ui-control__clear {
+    @apply grid place-items-center p-0 rounded-pill text-muted;
+    inline-size: 28px;
+    block-size: 28px;
+    flex: 0 0 auto;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  & .ui-control__clear:hover {
+    @apply bg-quiet text-ink;
+  }
+  & .ui-control__clear:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 1px;
+  }
+
+  & .ui-control__msg {
+    @apply text-error type-caption;
+  }
+}

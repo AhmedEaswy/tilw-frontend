@@ -1,0 +1,76 @@
+/* UiMenu — menu button with an anchored dropdown. Block .ui-menu (state .is-open); elements __list (modifier
+   __list--up: opens upward), __item (modifier __item--danger). */
+.ui-menu {
+  position: relative;
+  display: inline-flex;
+
+  &.is-open {
+    @apply z-scrim;
+  }
+
+  & .ui-menu__list {
+    @apply z-scrim gap-2 p-6 rounded-panel bg-white;
+    position: absolute;
+    inset-block-start: calc(100% + 4px);
+    inset-inline-end: 0;
+    display: grid;
+    min-inline-size: 220px;
+    margin: 0;
+    list-style: none;
+    border: 1px solid var(--tilw-border-subtle);
+    box-shadow: var(--tilw-shadow-pop);
+
+    &.ui-menu__list--up {
+      inset-block-start: auto;
+      inset-block-end: calc(100% + 4px);
+    }
+  }
+
+  & .ui-menu__item {
+    @apply flex items-center gap-10 px-12 rounded-sm text-ink;
+    inline-size: 100%;
+    min-block-size: var(--tilw-hit);
+    border: 0;
+    background: none;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+
+    & .ui-glyph {
+      @apply text-muted;
+    }
+    &:hover,
+    &:focus-visible {
+      @apply bg-quiet;
+      outline: none;
+    }
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
+    }
+    &.ui-menu__item--danger,
+    &.ui-menu__item--danger .ui-glyph {
+      @apply text-error;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ui-menu .ui-menu__list {
+    animation: ui-menu-in 0.12s ease-out;
+
+    &.ui-menu__list--up {
+      animation-name: ui-menu-in-up;
+    }
+  }
+}
+@keyframes ui-menu-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes ui-menu-in-up {
+  from { opacity: 0; transform: translateY(4px); }
+}

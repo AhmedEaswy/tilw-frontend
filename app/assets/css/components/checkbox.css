@@ -1,0 +1,98 @@
+/* UiCheckbox — one checkbox with label. Block .ui-checkbox; size .ui-checkbox--{sm|md};
+   states .is-checked, .is-mixed, .is-invalid, .is-disabled. */
+.ui-checkbox {
+  --ui-box: 20px;
+  --ui-font: 500 15px/1.4 var(--tilw-font-ar);
+  display: inline-flex;
+  align-items: flex-start;
+  @apply gap-10;
+  min-inline-size: 0;
+  @apply text-ink;
+
+  &.ui-checkbox--sm {
+    --ui-box: 16px;
+    --ui-font: 500 13px/1.4 var(--tilw-font-ar);
+    @apply gap-8;
+  }
+  & .ui-checkbox__control {
+    position: relative;
+    display: inline-grid;
+    flex: 0 0 auto;
+    inline-size: var(--ui-box);
+    block-size: var(--ui-box);
+    /* line the box up with the first text line */
+    margin-block-start: calc((1.4em - var(--ui-box)) / 2);
+    font: var(--ui-font);
+  }
+  & .ui-checkbox__native {
+    position: absolute;
+    inset: -6px;
+    inline-size: calc(100% + 12px);
+    block-size: calc(100% + 12px);
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  & .ui-checkbox__box {
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--tilw-border-strong);
+    border-radius: 5px;
+    background: var(--tilw-surface-white);
+    @apply text-on-solid;
+    pointer-events: none;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  & .ui-checkbox__control:hover .ui-checkbox__box {
+    border-color: var(--tilw-text-muted);
+  }
+  & .ui-checkbox__native:focus-visible + .ui-checkbox__box {
+    box-shadow: 0 0 0 2px var(--tilw-surface-paper), 0 0 0 4px var(--tilw-focus-ring);
+  }
+  &.is-checked .ui-checkbox__box,
+  &.is-mixed .ui-checkbox__box {
+    border-color: var(--tilw-action-solid);
+    background: var(--tilw-action-solid);
+  }
+  & .ui-checkbox__dash {
+    inline-size: 55%;
+    block-size: 2px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+  &.is-invalid .ui-checkbox__box {
+    border-color: var(--tilw-status-error);
+  }
+  &.is-disabled .ui-checkbox__box {
+    border-color: var(--tilw-border-subtle);
+    background: var(--tilw-surface-quiet);
+    @apply text-muted;
+  }
+  &.is-disabled.is-checked .ui-checkbox__box,
+  &.is-disabled.is-mixed .ui-checkbox__box {
+    background: var(--tilw-border-strong);
+    border-color: var(--tilw-border-strong);
+    @apply text-white;
+  }
+  &.is-disabled .ui-checkbox__native {
+    cursor: not-allowed;
+  }
+  & .ui-checkbox__text {
+    @apply grid gap-2;
+    min-inline-size: 0;
+  }
+  & .ui-checkbox__label {
+    font: var(--ui-font);
+    cursor: pointer;
+  }
+  &.is-disabled .ui-checkbox__label {
+    @apply text-muted;
+    cursor: not-allowed;
+  }
+  & .ui-checkbox__desc {
+    @apply text-muted type-caption;
+  }
+  & .ui-checkbox__error {
+    @apply text-error type-caption;
+  }
+}

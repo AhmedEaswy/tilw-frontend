@@ -42,29 +42,6 @@ onBeforeUnmount(() => typeof document !== 'undefined' && document.removeEventLis
     @click="show"
   >
     <slot :describedby="id" />
-    <span :id="id" ref="pop" role="tooltip" popover="manual" class="tip" :class="{ on: open }" data-testid="tooltip">{{ text }}</span>
+    <span :id="id" ref="pop" role="tooltip" popover="manual" class="ui-tooltip__tip" :class="{ 'is-open': open }" data-testid="tooltip">{{ text }}</span>
   </span>
 </template>
-
-<style scoped>
-.ui-tooltip {
-  display: block;
-  position: relative;
-}
-.tip {
-  display: none;
-  max-inline-size: min(280px, calc(100vw - 16px));
-  padding: 8px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--tilw-text-ink);
-  color: var(--tilw-surface-white);
-  font: 400 13.5px/1.6 var(--tilw-font-ar);
-  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
-  pointer-events: none;
-  z-index: 50;
-}
-.tip.on {
-  display: block;
-}
-</style>

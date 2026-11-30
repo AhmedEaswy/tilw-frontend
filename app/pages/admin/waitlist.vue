@@ -3,7 +3,7 @@
  * Admin · waitlist (feature 006 US3, Figma D5 `310:974`): the release-1 page inside the console, with search, the
  * invited filter (in the address), a "has an account" mark, and Remove (with confirmation).
  */
-import { isPortError, type WaitlistEntry } from '~/services/types'
+import type { WaitlistEntry } from '~/services/types'
 import { dateOnly, utc } from '~/utils/admin'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -27,13 +27,13 @@ async function invite(w: WaitlistEntry) {
     await admin.invite(w.email)
     show(t('admin.toastInvited', { email: w.email }), 'success')
   } catch (e) {
-    show(isPortError(e, 'conflict') ? t('admin.alreadyMember') : errorText(e), 'error')
+    show(errorText(e, { conflict: t('admin.alreadyMember') }), 'error')
   } finally {
     busy.value = ''
   }
 }
 const removing = ref<WaitlistEntry | null>(null)
-const removeOpen = computed({ get: () => !!removing.value, set: v => !v && (removing.value = null) })
+const removeOpen = useDialogRef(removing)
 const removeError = ref('')
 async function remove() {
   const w = removing.value

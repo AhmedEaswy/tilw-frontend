@@ -3,7 +3,6 @@
  * Account export (US8, T091): confirm password (6:66) → download requested (6:67). The file is the
  * account and its scripts as JSON (`tilw-account-v1.json`); recordings are downloaded from the library.
  */
-import { isPortError } from '~/services/types'
 
 definePageMeta({ layout: 'app' })
 const { t } = useI18n()
@@ -41,7 +40,7 @@ async function submit() {
     password.value = ''
     step.value = 'sent'
   } catch (e) {
-    error.value = isPortError(e, 'invalid_credentials') ? t('settings.wrongPassword') : errorText(e)
+    error.value = errorText(e, { invalid_credentials: t('settings.wrongPassword') })
   } finally {
     busy.value = false
   }

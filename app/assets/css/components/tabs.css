@@ -1,0 +1,131 @@
+/* UiTabs — tablist + panels. Block .ui-tabs; variants .ui-tabs--{line|pills}, size .ui-tabs--{sm|md},
+   .ui-tabs--vertical, .ui-tabs--stretch. Selection / disabled come from aria-selected / aria-disabled. */
+.ui-tabs {
+  --ui-tab-h: 44px;
+  --ui-tab-font: 500 15px/1.3 var(--tilw-font-ar);
+  @apply grid gap-16;
+  min-inline-size: 0;
+
+  &.ui-tabs--sm {
+    --ui-tab-h: 34px;
+    --ui-tab-font: 500 13px/1.3 var(--tilw-font-ar);
+  }
+  &.ui-tabs--vertical {
+    grid-template-columns: auto 1fr;
+    align-items: start;
+  }
+  & .ui-tabs__list {
+    @apply flex gap-4;
+    min-inline-size: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  &.ui-tabs--vertical .ui-tabs__list {
+    flex-direction: column;
+    overflow: visible;
+  }
+  & .ui-tabs__tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    @apply gap-6;
+    flex: 0 0 auto;
+    min-block-size: var(--ui-tab-h);
+    @apply px-12;
+    border: 0;
+    background: none;
+    @apply text-muted;
+    font: var(--ui-tab-font);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.15s, background-color 0.15s, box-shadow 0.15s;
+  }
+  &.ui-tabs--stretch .ui-tabs__tab {
+    flex: 1 1 0;
+  }
+  &.ui-tabs--vertical .ui-tabs__tab {
+    justify-content: flex-start;
+  }
+  & .ui-tabs__tab:hover:not([aria-disabled='true']) {
+    @apply text-ink;
+  }
+  & .ui-tabs__tab:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: -2px;
+  }
+  & .ui-tabs__tab[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  & .ui-tabs__badge {
+    min-inline-size: 20px;
+    @apply py-2 px-6 rounded-pill;
+    background: var(--tilw-surface-quiet);
+    @apply text-muted;
+    font: 600 11px/1.3 var(--tilw-font-lat);
+    text-align: center;
+  }
+
+  /* line: underline on the selected tab, a rule under the row */
+  &.ui-tabs--line .ui-tabs__list {
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  &.ui-tabs--line .ui-tabs__tab {
+    border-radius: 8px 8px 0 0;
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+  &.ui-tabs--line .ui-tabs__tab[aria-selected='true'] {
+    @apply text-primary;
+    font-weight: 600;
+    box-shadow: inset 0 -2px 0 var(--tilw-action-primary);
+  }
+  &.ui-tabs--line.ui-tabs--vertical .ui-tabs__list {
+    border-block-end: 0;
+    border-inline-end: 1px solid var(--tilw-border-subtle);
+  }
+  &.ui-tabs--line.ui-tabs--vertical .ui-tabs__tab {
+    @apply rounded-sm;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+  }
+  &.ui-tabs--line.ui-tabs--vertical .ui-tabs__tab[aria-selected='true'] {
+    background: var(--tilw-surface-selected);
+    box-shadow: none;
+  }
+
+  /* pills: a quiet track, the selected tab lifts */
+  &.ui-tabs--pills .ui-tabs__list {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    padding: 3px;
+    @apply rounded-field;
+    background: var(--tilw-surface-quiet);
+  }
+  &.ui-tabs--pills.ui-tabs--stretch .ui-tabs__list {
+    inline-size: auto;
+  }
+  &.ui-tabs--pills .ui-tabs__tab {
+    min-block-size: calc(var(--ui-tab-h) - 6px);
+    @apply rounded-sm;
+  }
+  &.ui-tabs--pills .ui-tabs__tab[aria-selected='true'] {
+    background: var(--tilw-surface-white);
+    @apply text-ink;
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  & .ui-tabs__tab[aria-selected='true'] .ui-tabs__badge {
+    background: var(--tilw-surface-selected);
+    @apply text-primary;
+  }
+
+  & .ui-tabs__panel {
+    min-inline-size: 0;
+  }
+  & .ui-tabs__panel:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}

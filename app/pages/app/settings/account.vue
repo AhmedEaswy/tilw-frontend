@@ -95,7 +95,7 @@ async function cancelEmail() {
 const devices = ref<Device[] | null>(null)
 const devicesError = ref('')
 const revoking = ref<Device | null>(null)
-const revokeOpen = computed({ get: () => !!revoking.value, set: v => !v && (revoking.value = null) })
+const revokeOpen = useDialogRef(revoking)
 const revokeBusy = ref(false)
 async function loadDevices() {
   try {

@@ -1,0 +1,173 @@
+/* UiChoiceGroup — radios / checkboxes in a fieldset. Block .ui-choice; variants .ui-choice--{list|cards},
+   size .ui-choice--{sm|md}, orientation .ui-choice--{vertical|horizontal}; states .is-invalid, .is-disabled,
+   .is-multi (root) and .is-checked, .is-disabled (item). */
+.ui-choice {
+  --ui-mark: 20px;
+  --ui-font: 500 15px/1.4 var(--tilw-font-ar);
+  @apply grid gap-8 text-ink;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  &.ui-choice--sm {
+    --ui-mark: 16px;
+    --ui-font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  & .ui-choice__legend {
+    margin-block-end: var(--tilw-space-2);
+    padding: 0;
+    font: 600 14px/1.4 var(--tilw-font-ar);
+  }
+  & .ui-choice__hint {
+    @apply text-muted type-caption;
+  }
+  & .ui-choice__error {
+    @apply text-error type-caption;
+  }
+  & .ui-choice__items {
+    @apply grid gap-8;
+  }
+  &.ui-choice--list.ui-choice--horizontal .ui-choice__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tilw-space-8) var(--tilw-space-24);
+  }
+  &.ui-choice--cards .ui-choice__items {
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--ui-card-min), 100%), 1fr));
+    @apply gap-12;
+  }
+
+  & .ui-choice__item {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    @apply gap-10;
+    min-inline-size: 0;
+    font: var(--ui-font);
+    cursor: pointer;
+  }
+  & .ui-choice__item.is-disabled,
+  &.is-disabled .ui-choice__item {
+    @apply text-muted;
+    cursor: not-allowed;
+  }
+  & .ui-choice__native {
+    position: absolute;
+    inline-size: var(--ui-mark);
+    block-size: var(--ui-mark);
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  & .ui-choice__mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    inline-size: var(--ui-mark);
+    block-size: var(--ui-mark);
+    margin-block-start: calc((1.4em - var(--ui-mark)) / 2);
+    box-sizing: border-box;
+    border: 1.5px solid var(--tilw-border-strong);
+    background: var(--tilw-surface-white);
+    @apply text-on-solid;
+    transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
+  }
+  & .ui-choice__mark--box {
+    border-radius: 5px;
+  }
+  & .ui-choice__mark--dot {
+    border-radius: 50%;
+  }
+  & .ui-choice__item:hover:not(.is-disabled) .ui-choice__mark {
+    border-color: var(--tilw-text-muted);
+  }
+  & .is-checked .ui-choice__mark--box {
+    border-color: var(--tilw-action-solid);
+    background: var(--tilw-action-solid);
+  }
+  & .is-checked .ui-choice__mark--dot {
+    border-color: var(--tilw-action-solid);
+    background: radial-gradient(circle, var(--tilw-action-solid) 0 40%, var(--tilw-surface-white) 45%);
+  }
+  & .ui-choice__item:has(.ui-choice__native:focus-visible) .ui-choice__mark {
+    box-shadow: 0 0 0 2px var(--tilw-surface-paper), 0 0 0 4px var(--tilw-focus-ring);
+  }
+  &.is-invalid .ui-choice__mark {
+    border-color: var(--tilw-status-error);
+  }
+  & .is-disabled .ui-choice__mark,
+  &.is-disabled .ui-choice__mark {
+    border-color: var(--tilw-border-subtle);
+    background: var(--tilw-surface-quiet);
+  }
+  & .is-disabled.is-checked .ui-choice__mark--box,
+  &.is-disabled .is-checked .ui-choice__mark--box {
+    border-color: var(--tilw-border-strong);
+    background: var(--tilw-border-strong);
+  }
+  & .ui-choice__icon {
+    margin-block-start: calc((1.4em - 18px) / 2);
+    @apply text-muted;
+  }
+  & .ui-choice__body {
+    @apply grid gap-2;
+    min-inline-size: 0;
+  }
+  & .ui-choice__option-hint {
+    @apply text-muted type-caption;
+  }
+
+  /* cards: the whole card is the target; the mark sits in the top inline-end corner */
+  &.ui-choice--cards .ui-choice__item {
+    flex-direction: column;
+    @apply gap-8 p-16;
+    padding-inline-end: calc(var(--tilw-space-16) + var(--ui-mark) + 8px);
+    border: 1px solid var(--tilw-border-strong);
+    @apply rounded-control;
+    background: var(--tilw-surface-white);
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+  }
+  &.ui-choice--cards .ui-choice__item:hover:not(.is-disabled) {
+    border-color: var(--tilw-text-muted);
+  }
+  &.ui-choice--cards .ui-choice__item.is-checked {
+    border-color: var(--tilw-action-solid);
+    background: var(--tilw-surface-selected);
+    box-shadow: 0 0 0 1px var(--tilw-action-solid);
+  }
+  &.ui-choice--cards .ui-choice__item:has(.ui-choice__native:focus-visible) {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  &.ui-choice--cards .ui-choice__item:has(.ui-choice__native:focus-visible) .ui-choice__mark {
+    box-shadow: none;
+  }
+  &.ui-choice--cards .ui-choice__mark,
+  &.ui-choice--cards .ui-choice__native {
+    position: absolute;
+    inset-block-start: var(--tilw-space-16);
+    inset-inline-end: var(--tilw-space-16);
+    margin: 0;
+  }
+  &.ui-choice--cards .ui-choice__icon {
+    margin: 0;
+    @apply text-primary;
+  }
+  &.ui-choice--cards .ui-choice__label {
+    font-weight: 600;
+  }
+  &.ui-choice--cards .ui-choice__item.is-disabled,
+  &.is-disabled.ui-choice--cards .ui-choice__item {
+    border-color: var(--tilw-border-subtle);
+    background: var(--tilw-surface-quiet);
+    opacity: 0.7;
+  }
+  &.is-invalid.ui-choice--cards .ui-choice__item:not(.is-checked) {
+    border-color: var(--tilw-status-error);
+  }
+  & .ui-choice__all {
+    padding-block-end: var(--tilw-space-8);
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+}

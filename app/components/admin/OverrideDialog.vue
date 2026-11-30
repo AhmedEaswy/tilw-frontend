@@ -3,7 +3,7 @@
  * Feature 006 (D4): a personal limit value that wins over the plan until an optional end. Int limits can be
  * "unlimited" (null), bool limits on/off, list limits a comma-separated list. "Remove" goes back to the plan.
  */
-import { isPortError, type AdminLimitRow } from '~/services/types'
+import type { AdminLimitRow } from '~/services/types'
 import { dayToIso } from '~/utils/admin'
 
 const open = defineModel<boolean>('open', { default: false })
@@ -50,7 +50,7 @@ async function save() {
     show(t('admin.override.saved', { limit: label.value }), 'success')
     open.value = false
   } catch (e) {
-    error.value = isPortError(e, 'validation') ? t('admin.override.invalid') : errorText(e)
+    error.value = errorText(e, { validation: t('admin.override.invalid') })
   }
 }
 async function remove() {

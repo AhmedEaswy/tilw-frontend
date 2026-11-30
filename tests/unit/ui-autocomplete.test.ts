@@ -43,7 +43,7 @@ async function settle(ms = 250) {
   await vi.advanceTimersByTimeAsync(ms)
   await flushPromises()
 }
-const optionLabels = () => w!.findAll('[role="option"] .opt-label').map(o => o.text())
+const optionLabels = () => w!.findAll('[role="option"] .ui-listbox__label').map(o => o.text())
 
 describe('UiAutocomplete', () => {
   it('is an ARIA combobox with list autocomplete', () => {
@@ -100,7 +100,7 @@ describe('UiAutocomplete', () => {
     await type('sa')
     await settle()
     expect(source).not.toHaveBeenCalled()
-    expect(w!.get('.state').text()).toBe('Type at least 3 characters')
+    expect(w!.get('.ui-listbox__note').text()).toBe('Type at least 3 characters')
     await input().setValue('sam')
     await settle()
     expect(source).toHaveBeenCalledWith('sam', expect.any(AbortSignal))
@@ -112,13 +112,13 @@ describe('UiAutocomplete', () => {
     make({ source })
     await type('zz')
     await settle(250)
-    expect(w!.get('.state').text()).toBe('Searching…')
+    expect(w!.get('.ui-listbox__note').text()).toBe('Searching…')
     await settle(100)
-    expect(w!.get('.state').text()).toBe('No results')
+    expect(w!.get('.ui-listbox__note').text()).toBe('No results')
     fail = true
     await input().setValue('zzz')
     await settle(350)
-    expect(w!.get('.state').text()).toBe("Couldn't load results. Try again.")
+    expect(w!.get('.ui-listbox__note').text()).toBe("Couldn't load results. Try again.")
   })
 
   it('drops stale answers and aborts the previous request', async () => {
@@ -151,25 +151,25 @@ describe('UiAutocomplete', () => {
   it('multiple: chips, toggling, Backspace and aria-multiselectable', async () => {
     const { w: m } = make({ multiple: true, modelValue: [1], selectedOptions: [PEOPLE[0]] })
     expect(w!.get('[role="listbox"]').attributes('aria-multiselectable')).toBe('true')
-    expect(w!.findAll('.chip-label').map(c => c.text())).toEqual(['Ahmed Ali'])
+    expect(w!.findAll('.ui-autocomplete__chip-label').map(c => c.text())).toEqual(['Ahmed Ali'])
     await type('sa')
     await settle()
     await input().trigger('keydown', { key: 'Enter' })
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([[1, 2]])
     expect((input().element as HTMLInputElement).value).toBe('')
-    expect(w!.findAll('.chip-label').map(c => c.text())).toEqual(['Ahmed Ali', 'Sara Hassan'])
+    expect(w!.findAll('.ui-autocomplete__chip-label').map(c => c.text())).toEqual(['Ahmed Ali', 'Sara Hassan'])
     // the remove button is labelled
-    expect(w!.findAll('.chip-x')[1]!.attributes('aria-label')).toBe('Remove Sara Hassan')
+    expect(w!.findAll('.ui-autocomplete__chip-remove')[1]!.attributes('aria-label')).toBe('Remove Sara Hassan')
     await input().trigger('keydown', { key: 'Backspace' })
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([[1]])
     expect(m.emitted('remove')!.at(-1)![0]).toMatchObject({ value: 2 })
-    await w!.get('.chip-x').trigger('click')
+    await w!.get('.ui-autocomplete__chip-remove').trigger('click')
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([[]])
   })
 
   it('a bare `multiple` attribute turns on multiple mode', () => {
     make({ multiple: '', modelValue: [1], selectedOptions: [PEOPLE[0]] })
-    expect(w!.findAll('.chip-label').map(c => c.text())).toEqual(['Ahmed Ali'])
+    expect(w!.findAll('.ui-autocomplete__chip-label').map(c => c.text())).toEqual(['Ahmed Ali'])
   })
 
   it('disabled and error states', () => {

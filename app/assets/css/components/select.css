@@ -1,0 +1,42 @@
+/* UiSelect — block .ui-select on top of .ui-control (control.css); popup .ui-select__pop on top of .ui-listbox
+   (listbox.css). Elements __chevron, __pop; option state .is-active. */
+.ui-select {
+  & .ui-control__box {
+    @apply relative gap-4;
+    block-size: var(--ui-h);
+    padding-inline-end: calc(var(--ui-pad) - 4px);
+  }
+  & .ui-control__lead {
+    display: inline-flex;
+    flex: none;
+    margin-inline-start: var(--ui-pad);
+    margin-inline-end: calc(-1 * var(--ui-pad) + 8px);
+  }
+  & .ui-control__trigger {
+    padding-inline: var(--ui-pad) 0;
+  }
+  & .ui-select__chevron {
+    @apply text-muted;
+    flex: 0 0 auto;
+    pointer-events: none;
+    transition: transform 0.15s;
+  }
+  &.is-open .ui-select__chevron {
+    transform: rotate(180deg);
+  }
+
+  & .ui-select__pop {
+    max-inline-size: min(420px, calc(100vw - 16px));
+
+    & .ui-listbox__opt.is-active {
+      @apply bg-quiet;
+    }
+    & .ui-listbox__opt[aria-selected='true'] {
+      @apply bg-selected;
+      font-weight: 600;
+    }
+    & .ui-listbox__opt[aria-disabled='true'] {
+      @apply text-muted;
+    }
+  }
+}

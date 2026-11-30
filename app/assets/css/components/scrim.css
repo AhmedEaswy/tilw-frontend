@@ -1,0 +1,17 @@
+/* Shared overlay scrim behind drawers and side panels. Block .ui-scrim; modifier .ui-scrim--stage (the darker scrim
+   under the reading/recording stage panels, just below the header).
+   To adopt (replacing their local `.scrim`): components/ai/FormatDrawer.vue, components/editor/HistoryDrawer.vue,
+   pages/app/settings/index.vue, layouts/admin.vue (default); pages/app/scripts/[id]/record.vue,
+   pages/app/scripts/[id]/rehearse.vue (--stage). admin.vue and rehearse.vue show it only under their own breakpoint:
+   they keep `display: none` + that media query in their area CSS. */
+.ui-scrim {
+  @apply z-scrim;
+  position: fixed;
+  inset: 0;
+  background: var(--tilw-scrim);
+
+  &.ui-scrim--stage {
+    @apply z-header-under;
+    background: rgba(10, 18, 22, 0.45);
+  }
+}

@@ -21,6 +21,7 @@ function onKey(e: KeyboardEvent, options: { value: T }[]) {
       v-for="o in options"
       :key="String(o.value)"
       type="button"
+      class="ui-seg__option"
       role="radio"
       :aria-checked="o.value === model"
       :tabindex="o.value === model ? 0 : -1"
@@ -30,30 +31,3 @@ function onKey(e: KeyboardEvent, options: { value: T }[]) {
     </button>
   </div>
 </template>
-
-<style scoped>
-.ui-seg {
-  display: flex;
-  gap: 0;
-  padding: 3px;
-  min-block-size: var(--tilw-hit);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-surface-quiet);
-}
-button {
-  flex: 1;
-  min-inline-size: 0;
-  padding-inline: var(--tilw-space-12);
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--tilw-text-muted);
-  font: 500 16px/1.34 var(--tilw-font-ar);
-  transition: background-color 0.15s, color 0.15s;
-}
-button[aria-checked='true'] {
-  background: var(--tilw-surface-white);
-  color: var(--tilw-action-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-</style>

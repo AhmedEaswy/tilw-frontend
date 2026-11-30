@@ -439,7 +439,7 @@ const formatHint = computed(() => {
 .ro {
   margin-block-end: 18px;
 }
-.ro :deep(.txt) {
+.ro :deep(.ui-banner__txt) {
   display: grid;
   gap: 2px;
 }

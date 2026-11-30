@@ -300,17 +300,17 @@ defineExpose({ focus: () => input.value?.focus(), clear: clearAll })
 <template>
   <div
     ref="root"
-    class="ui-autocomplete"
-    :class="[`size-${size}`, { invalid, disabled, multi: isMulti, 'is-open': open }]"
+    class="ui-control ui-autocomplete"
+    :class="{ 'ui-control--sm': size === 'sm', 'ui-autocomplete--multi': isMulti, 'is-invalid': invalid, 'is-disabled': disabled, 'is-open': open }"
   >
-    <div ref="box" class="box" @click="input?.focus()">
-      <UiGlyph name="search" :size="size === 'sm' ? 16 : 20" class="lead" />
-      <ul v-if="chips.length" class="chips" role="list">
-        <li v-for="c in chips" :key="String(c.value)" class="chip">
-          <span class="chip-label">{{ c.label }}</span>
+    <div ref="box" class="ui-control__box" @click="input?.focus()">
+      <UiGlyph name="search" :size="size === 'sm' ? 16 : 20" class="ui-control__lead" />
+      <ul v-if="chips.length" class="ui-autocomplete__chips" role="list">
+        <li v-for="c in chips" :key="String(c.value)" class="ui-autocomplete__chip">
+          <span class="ui-autocomplete__chip-label">{{ c.label }}</span>
           <button
             type="button"
-            class="chip-x"
+            class="ui-autocomplete__chip-remove"
             :disabled="disabled"
             :aria-label="t('ui.autocomplete.remove', { label: c.label })"
             @click.stop="removeChip(c)"
@@ -322,7 +322,7 @@ defineExpose({ focus: () => input.value?.focus(), clear: clearAll })
       <input
         :id="inputId"
         ref="input"
-        class="input"
+        class="ui-control__input"
         type="text"
         role="combobox"
         autocomplete="off"
@@ -345,21 +345,21 @@ defineExpose({ focus: () => input.value?.focus(), clear: clearAll })
         @focus="onFocus"
         @blur="onBlur"
       >
-      <span v-if="status === 'loading'" class="spinner" aria-hidden="true" />
+      <span v-if="status === 'loading'" class="ui-autocomplete__spinner" aria-hidden="true" />
       <button
         v-if="!disabled && (q || values.length)"
         type="button"
-        class="clear"
+        class="ui-control__clear"
         :aria-label="t('ui.autocomplete.clear')"
         @click.stop="clearAll"
       >
         <UiGlyph name="close" :size="16" />
       </button>
     </div>
-    <p v-if="errorText" :id="errId" class="msg">{{ errorText }}</p>
+    <p v-if="errorText" :id="errId" class="ui-control__msg">{{ errorText }}</p>
     <span :id="statusId" class="sr-only" role="status" aria-live="polite">{{ announce }}</span>
 
-    <div v-show="open" ref="pop" popover="manual" class="ui-ac-pop" @mousedown.prevent>
+    <div v-show="open" ref="pop" popover="manual" class="ui-listbox ui-autocomplete__pop" @mousedown.prevent>
       <div
         :id="listId"
         role="listbox"
@@ -373,23 +373,23 @@ defineExpose({ focus: () => input.value?.focus(), clear: clearAll })
             :id="optId(i)"
             :key="String(o.value)"
             role="option"
-            class="opt"
-            :class="{ active: i === active }"
+            class="ui-listbox__opt"
+            :class="{ 'is-active': i === active }"
             :aria-selected="(isMulti ? isChosen(o) : i === active) ? 'true' : 'false'"
             :aria-disabled="o.disabled ? 'true' : undefined"
             @click="choose(i)"
             @mousemove="!o.disabled && (active = i)"
           >
             <slot name="option" :option="o" :selected="isChosen(o)" :active="i === active">
-              <UiGlyph v-if="o.icon" :name="o.icon" :size="18" class="opt-icon" />
-              <span class="opt-label">{{ o.label }}</span>
-              <span v-if="o.hint" class="opt-hint">{{ o.hint }}</span>
+              <UiGlyph v-if="o.icon" :name="o.icon" :size="18" class="ui-listbox__icon" />
+              <span class="ui-listbox__label">{{ o.label }}</span>
+              <span v-if="o.hint" class="ui-listbox__hint">{{ o.hint }}</span>
             </slot>
-            <UiGlyph v-if="isMulti && isChosen(o)" name="check" :size="16" class="opt-check" />
+            <UiGlyph v-if="isMulti && isChosen(o)" name="check" :size="16" class="ui-listbox__check" />
           </div>
         </template>
       </div>
-      <div v-if="panel && panel !== 'list'" class="state" :class="panel" aria-hidden="true">
+      <div v-if="panel && panel !== 'list'" class="ui-listbox__note" :class="{ 'is-error': panel === 'error' }" aria-hidden="true">
         <template v-if="panel === 'loading'">{{ t('ui.autocomplete.loading') }}</template>
         <template v-else-if="panel === 'empty'">{{ t('ui.autocomplete.empty') }}</template>
         <template v-else-if="panel === 'error'">{{ t('ui.autocomplete.error') }}</template>
@@ -398,225 +398,3 @@ defineExpose({ focus: () => input.value?.focus(), clear: clearAll })
     </div>
   </div>
 </template>
-
-<style scoped>
-.ui-autocomplete {
-  --ui-h: var(--tilw-field-h);
-  --ui-pad: var(--tilw-space-16);
-  --ui-font: 500 16px/1.34 var(--tilw-font-ar);
-  display: grid;
-  gap: var(--tilw-space-4);
-  min-inline-size: 0;
-}
-.size-sm {
-  --ui-h: 36px;
-  --ui-pad: var(--tilw-space-12);
-  --ui-font: 500 14px/1.3 var(--tilw-font-ar);
-}
-.box {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px;
-  min-block-size: var(--ui-h);
-  padding-block: 3px;
-  padding-inline: var(--ui-pad) calc(var(--ui-pad) - 6px);
-  box-sizing: border-box;
-  border: 1px solid var(--tilw-control-edge);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-control-fill);
-  color: var(--tilw-text-ink);
-  cursor: text;
-  transition: border-color 0.15s, box-shadow 0.15s, background-color 0.12s;
-}
-.box:hover {
-  border-color: var(--tilw-control-edge-hover);
-  background: var(--tilw-control-fill-hover);
-}
-.box:focus-within {
-  border-color: var(--tilw-focus-ring);
-  box-shadow: 0 0 0 1px var(--tilw-focus-ring);
-}
-.invalid .box {
-  border-color: var(--tilw-status-error);
-}
-.invalid .box:focus-within {
-  box-shadow: 0 0 0 1px var(--tilw-status-error);
-}
-.disabled .box {
-  border-color: var(--tilw-control-edge-disabled);
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-muted);
-  cursor: not-allowed;
-}
-.lead {
-  color: var(--tilw-text-muted);
-  margin-inline-end: 4px;
-}
-.chips {
-  display: contents;
-  list-style: none;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  max-inline-size: 100%;
-  block-size: calc(var(--ui-h) - 16px);
-  min-block-size: 24px;
-  padding-inline: 10px 4px;
-  border-radius: var(--tilw-radius-pill);
-  background: var(--tilw-surface-selected);
-  font: 500 13px/1 var(--tilw-font-ar);
-}
-.chip-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.chip-x {
-  display: grid;
-  place-items: center;
-  inline-size: 20px;
-  block-size: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--tilw-radius-pill);
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.chip-x:hover {
-  background: var(--tilw-surface-sand);
-}
-.chip-x:focus-visible,
-.clear:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 1px;
-}
-.input {
-  flex: 1 1 80px;
-  min-inline-size: 60px;
-  block-size: calc(var(--ui-h) - 8px);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: var(--ui-font);
-  outline: none;
-}
-.input[dir='ltr'] {
-  font-family: var(--tilw-font-lat);
-}
-/* An LTR field (email, id) still shows its Arabic placeholder from the reading side. */
-.input[dir='ltr']:placeholder-shown {
-  direction: inherit;
-  font-family: var(--tilw-font-ar);
-}
-.input::placeholder {
-  color: var(--tilw-text-muted);
-}
-.input:disabled {
-  cursor: not-allowed;
-}
-.spinner {
-  inline-size: 14px;
-  block-size: 14px;
-  flex: 0 0 auto;
-  border: 2px solid var(--tilw-border-subtle);
-  border-block-start-color: var(--tilw-action-primary);
-  border-radius: 50%;
-  animation: ui-ac-spin 0.8s linear infinite;
-}
-@keyframes ui-ac-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 2.4s;
-  }
-}
-.clear {
-  display: grid;
-  place-items: center;
-  inline-size: 28px;
-  block-size: 28px;
-  flex: 0 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: var(--tilw-radius-pill);
-  background: none;
-  color: var(--tilw-text-muted);
-  cursor: pointer;
-}
-.clear:hover {
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.msg {
-  color: var(--tilw-status-error);
-  font: var(--tilw-type-caption);
-}
-.sr-only {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.ui-ac-pop {
-  box-sizing: border-box;
-  max-inline-size: min(480px, calc(100vw - 16px));
-  overflow: auto;
-  padding: 6px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  box-shadow: var(--tilw-shadow-pop);
-}
-.opt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-block-size: 36px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font: 500 14px/1.4 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.opt.active {
-  background: var(--tilw-surface-selected);
-}
-.opt[aria-disabled='true'] {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.opt-icon {
-  color: var(--tilw-text-muted);
-}
-.opt-label {
-  flex: 1;
-  min-inline-size: 0;
-}
-.opt-hint {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-caption);
-  unicode-bidi: plaintext;
-}
-.opt-check {
-  color: var(--tilw-action-primary);
-}
-.state {
-  padding: 8px 10px;
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-meta);
-}
-.state.error {
-  color: var(--tilw-status-error);
-}
-</style>

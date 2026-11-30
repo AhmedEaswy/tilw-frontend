@@ -59,7 +59,7 @@ test('the provider list shows each mark, and the chosen one sits inside the fiel
   await page.goto('/app/settings/ai')
   const card = page.getByTestId('own-key')
   const select = card.getByRole('combobox')
-  await expect(card.locator('.lead [data-provider="anthropic"]')).toBeVisible()
+  await expect(card.locator('.ui-control__lead [data-provider="anthropic"]')).toBeVisible()
   await select.focus()
   await page.keyboard.press('ArrowDown')
   for (const name of ['Anthropic', 'OpenAI', 'MiniMax', 'DeepSeek']) {
@@ -70,7 +70,7 @@ test('the provider list shows each mark, and the chosen one sits inside the fiel
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
   await expect(select).toContainText('DeepSeek')
-  await expect(card.locator('.lead [data-provider="deepseek"]')).toBeVisible()
+  await expect(card.locator('.ui-control__lead [data-provider="deepseek"]')).toBeVisible()
 })
 
 test('a refused key asks before using credits, and a refused key is not saved', async ({ page }) => {

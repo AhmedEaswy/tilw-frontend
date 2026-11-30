@@ -146,7 +146,7 @@ const segments = computed<Seg[]>(() => {
   return out
 })
 
-const nf = computed(() => new Intl.NumberFormat(locale.value === 'ar' ? 'ar-u-nu-arab' : 'en'))
+const nf = computed(() => new Intl.NumberFormat(localeTag(locale.value, { digits: 'arab' })))
 
 /** Select a range in the body and scroll it into view (used by search and the marks list). */
 function select(start: number, end: number) {

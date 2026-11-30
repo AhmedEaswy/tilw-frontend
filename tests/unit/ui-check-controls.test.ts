@@ -77,7 +77,7 @@ describe('UiToggle', () => {
 
   it('hideLabel keeps the label for screen readers', () => {
     make(UiToggle, { modelValue: true, label: 'flag.x', hideLabel: true })
-    expect(w!.get('.text').classes()).toContain('sr-only')
+    expect(w!.get('.ui-toggle__text').classes()).toContain('sr-only')
     expect(w!.get('label').attributes('for')).toBe(w!.get('input').attributes('id'))
   })
 })
@@ -98,7 +98,7 @@ describe('UiChoiceGroup', () => {
     expect(new Set(radios.map(r => r.attributes('name'))).size).toBe(1)
     expect(radios.map(r => (r.element as HTMLInputElement).checked)).toEqual([true, false, false])
     expect(radios[2]!.attributes('disabled')).toBeDefined()
-    expect(w!.findAll('label.item')[1]!.text()).toContain('Save 20%')
+    expect(w!.findAll('label.ui-choice__item')[1]!.text()).toContain('Save 20%')
     await radios[1]!.setValue(true)
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual(['y'])
   })
@@ -115,21 +115,21 @@ describe('UiChoiceGroup', () => {
 
   it('select all is tri-state and leaves disabled options alone', async () => {
     const m = make(UiChoiceGroup, { options, modelValue: ['l'], multiple: '', selectAll: true, label: 'Plans' })
-    const all = () => w!.get('.all input').element as HTMLInputElement
+    const all = () => w!.get('.ui-choice__all input').element as HTMLInputElement
     expect(all().checked).toBe(false)
-    await w!.findAll('.items input')[0]!.setValue(true)
+    await w!.findAll('.ui-choice__items input')[0]!.setValue(true)
     expect(all().indeterminate).toBe(true)
-    await w!.get('.all input').setValue(true)
+    await w!.get('.ui-choice__all input').setValue(true)
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([['m', 'y', 'l']])
     expect(all().checked).toBe(true)
-    await w!.get('.all input').setValue(false)
+    await w!.get('.ui-choice__all input').setValue(false)
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([['l']])
   })
 
   it('cards variant marks the chosen card', async () => {
     make(UiChoiceGroup, { options, modelValue: 'y', variant: 'cards', legend: 'Plan' })
-    expect(w!.classes()).toContain('v-cards')
-    expect(w!.findAll('label.item').map(c => c.classes().includes('checked'))).toEqual([false, true, false])
+    expect(w!.classes()).toContain('ui-choice--cards')
+    expect(w!.findAll('label.ui-choice__item').map(c => c.classes().includes('is-checked'))).toEqual([false, true, false])
   })
 
   it('error and disabled states', () => {

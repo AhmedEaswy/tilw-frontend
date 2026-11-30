@@ -28,7 +28,7 @@ onMounted(load)
 
 // ---------- sign-up mode ----------
 const nextMode = ref<SignupMode | null>(null)
-const modeOpen = computed({ get: () => !!nextMode.value, set: v => !v && (nextMode.value = null) })
+const modeOpen = useDialogRef(nextMode)
 const modeBusy = ref(false)
 /** The switch shows the choice waiting for confirmation, then what the server has. */
 const openSignup = computed({
@@ -55,7 +55,7 @@ async function setMode() {
 
 // ---------- who formats on Tilw credits ----------
 const nextFormat = ref<FormatProvider | null>(null)
-const formatOpen = computed({ get: () => !!nextFormat.value, set: v => !v && (nextFormat.value = null) })
+const formatOpen = useDialogRef(nextFormat)
 const formatBusy = ref(false)
 const formatLabelId = useId()
 const FORMAT_PROVIDERS: FormatProvider[] = ['anthropic', 'minimax', 'deepseek']
@@ -80,7 +80,7 @@ async function setFormat() {
     show(t('admin.settings.format.done', formatName(p)), 'success')
     nextFormat.value = null
   } catch (e) {
-    show(isPortError(e, 'validation') ? t('admin.settings.format.needsKey') : errorText(e), 'error')
+    show(errorText(e, { validation: t('admin.settings.format.needsKey') }), 'error')
     nextFormat.value = null
   } finally {
     formatBusy.value = false
@@ -123,7 +123,7 @@ async function saveKey(p: AiKeyState['provider']) {
   }
 }
 const removing = ref<AiKeyState['provider'] | null>(null)
-const removeOpen = computed({ get: () => !!removing.value, set: v => !v && (removing.value = null) })
+const removeOpen = useDialogRef(removing)
 const removeBusy = ref(false)
 async function removeKey() {
   const p = removing.value
@@ -165,7 +165,7 @@ async function addFlag() {
     newOn.value = true
     await load()
   } catch (e) {
-    flagError.value = isPortError(e, 'validation') ? t('admin.settings.flags.keyRule') : errorText(e)
+    flagError.value = errorText(e, { validation: t('admin.settings.flags.keyRule') })
   } finally {
     addBusy.value = false
   }
@@ -191,7 +191,7 @@ async function toggleFlag(key: string, enabled: boolean) {
   }
 }
 const removingFlag = ref<string | null>(null)
-const removeFlagOpen = computed({ get: () => !!removingFlag.value, set: v => !v && (removingFlag.value = null) })
+const removeFlagOpen = useDialogRef(removingFlag)
 const removeFlagBusy = ref(false)
 async function removeFlag() {
   const key = removingFlag.value
@@ -388,10 +388,10 @@ async function removeFlag() {
   align-self: center;
   block-size: 36px;
 }
-.mode :deep(.label) {
+.mode :deep(.ui-toggle__label) {
   font: 600 14.5px/1.45 var(--tilw-font-ar);
 }
-.mode :deep(.desc) {
+.mode :deep(.ui-toggle__desc) {
   max-inline-size: 64ch;
   font: 500 13px/1.6 var(--tilw-font-ar);
 }

@@ -29,7 +29,7 @@ function make(props: Record<string, unknown> = {}) {
 }
 const trigger = () => w!.get('[role="combobox"]')
 const activeId = () => trigger().attributes('aria-activedescendant')
-const activeLabel = () => document.getElementById(activeId()!)!.querySelector('.opt-label')!.textContent
+const activeLabel = () => document.getElementById(activeId()!)!.querySelector('.ui-listbox__label')!.textContent
 
 describe('UiSelect', () => {
   it('is a select-only combobox with a placeholder', () => {
@@ -136,9 +136,9 @@ describe('UiSelect', () => {
 
   it('the clear button resets to null', async () => {
     const m = make({ modelValue: 'pro', clearable: true })
-    await w!.get('button.clear').trigger('click')
+    await w!.get('button.ui-control__clear').trigger('click')
     expect(m.emitted('update:modelValue')!.at(-1)).toEqual([null])
-    expect(w!.find('button.clear').exists()).toBe(false)
+    expect(w!.find('button.ui-control__clear').exists()).toBe(false)
   })
 
   it('disabled and error states', async () => {

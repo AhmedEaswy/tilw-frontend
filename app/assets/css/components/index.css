@@ -1,2 +1,43 @@
-/* The shared UI kit (components/ui/*). One file per pattern; add the import here. */
+/*
+ * The shared UI kit (components/ui/*) and the shared patterns. One file per block; order matters only where a later
+ * file restyles an earlier block (glyph first, shared control/listbox before the fields, btn before dialog).
+ */
+@import "./glyph.css";
 @import "./btn.css";
+@import "./skeleton.css";
+
+/* form controls */
+@import "./control.css";
+@import "./listbox.css";
+@import "./field.css";
+@import "./search-field.css";
+@import "./select.css";
+@import "./autocomplete.css";
+@import "./date-picker.css";
+@import "./choice-group.css";
+@import "./checkbox.css";
+@import "./toggle.css";
+@import "./switch.css";
+@import "./segmented.css";
+@import "./pills.css";
+@import "./stepper.css";
+@import "./tabs.css";
+
+/* feedback and overlays */
+@import "./banner.css";
+@import "./empty-state.css";
+@import "./tooltip.css";
+@import "./menu.css";
+@import "./toast.css";
+@import "./scrim.css";
+@import "./drawer.css";
+@import "./dialog.css";
+
+/* shared patterns (adopted by the area styles) */
+@import "./actions.css";
+@import "./card.css";
+@import "./chip.css";
+@import "./segbar.css";
+@import "./text.css";
+@import "./glass.css";
+@import "./meter.css";

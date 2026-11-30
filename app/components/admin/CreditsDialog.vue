@@ -3,7 +3,7 @@
  * Feature 006 (D4, D8 ledger): grant credits (positive, optional end) or correct the month (±). Each opening makes one
  * idempotency key, so a double-click or a retry of the same form grants once (backend 005 review fix).
  */
-import { isPortError, type CreditEntry } from '~/services/types'
+import type { CreditEntry } from '~/services/types'
 import { dayToIso, newIdempotencyKey } from '~/utils/admin'
 
 const open = defineModel<boolean>('open', { default: false })
@@ -47,7 +47,7 @@ async function submit() {
     emit('done', entry)
     open.value = false
   } catch (e) {
-    error.value = isPortError(e, 'validation') ? t('admin.credits.invalid') : isPortError(e, 'conflict') ? t('admin.credits.keyConflict') : errorText(e)
+    error.value = errorText(e, { validation: t('admin.credits.invalid'), conflict: t('admin.credits.keyConflict') })
   } finally {
     busy.value = false
   }

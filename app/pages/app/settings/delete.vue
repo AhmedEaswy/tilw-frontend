@@ -6,7 +6,6 @@
  * Release 2 (R2-12 `264:1106`): deletion happens 14 days later; the done card gives the date, says signing in before
  * then cancels it, and that files in the person's Drive stay.
  */
-import { isPortError } from '~/services/types'
 
 definePageMeta({ layout: 'app' })
 const { t, locale } = useI18n()
@@ -32,7 +31,7 @@ async function submit() {
     dueAt.value = res?.deletionDueAt ?? null
     step.value = 'done'
   } catch (e) {
-    error.value = isPortError(e, 'invalid_credentials') ? t('settings.wrongPassword') : errorText(e)
+    error.value = errorText(e, { invalid_credentials: t('settings.wrongPassword') })
   } finally {
     busy.value = false
   }

@@ -5,7 +5,7 @@
  * Requests: pending first, search by reference or email, open a WhatsApp chat with the number the person left,
  * Mark paid (start, end, note) or Reject.
  */
-import { isPortError, type AdminSubscriptionRow, type AdminUpgradeRequest, type SubscriptionState, type SubscriptionSource } from '~/services/types'
+import type { AdminSubscriptionRow, AdminUpgradeRequest, SubscriptionState, SubscriptionSource } from '~/services/types'
 import { dateOnly, dayToIso, money, utc } from '~/utils/admin'
 import { isolateLtr, whatsappChatUrl } from '~/utils/phone'
 
@@ -47,7 +47,7 @@ const subs = usePagedList(cursor => useServices().admin.subscriptions({
 const tone = (s: string) => (s === 'active' ? 'success' : s === 'scheduled' ? 'info' : '')
 
 const editing = ref<{ row: AdminSubscriptionRow; mode: 'end' | 'move' } | null>(null)
-const editOpen = computed({ get: () => !!editing.value, set: v => !v && (editing.value = null) })
+const editOpen = useDialogRef(editing)
 const form = reactive({ endsAt: '', reason: 'refund' as 'refund' | 'cancelled' | 'other', note: '' })
 const formEnds = computed<string | null>({ get: () => form.endsAt || null, set: v => (form.endsAt = v ?? '') })
 const REASONS = ['refund', 'cancelled', 'other'] as const
@@ -74,7 +74,7 @@ async function saveEdit() {
     show(t(e.mode === 'end' ? 'admin.subs.ended' : 'admin.subs.moved'), 'success')
     editing.value = null
   } catch (err) {
-    formError.value = isPortError(err, 'validation') ? t('admin.subs.invalid') : errorText(err)
+    formError.value = errorText(err, { validation: t('admin.subs.invalid') })
   } finally {
     editBusy.value = false
   }
@@ -96,7 +96,7 @@ async function loadRequests() {
   }
 }
 const paying = ref<AdminUpgradeRequest | null>(null)
-const payOpen = computed({ get: () => !!paying.value, set: v => !v && (paying.value = null) })
+const payOpen = useDialogRef(paying)
 const pay = reactive({ startsAt: '', endsAt: '', note: '' })
 const payStarts = computed<string | null>({ get: () => pay.startsAt || null, set: v => (pay.startsAt = v ?? '') })
 const payEnds = computed<string | null>({ get: () => pay.endsAt || null, set: v => (pay.endsAt = v ?? '') })
@@ -117,13 +117,13 @@ async function fulfil() {
     paying.value = null
     await loadRequests()
   } catch (e) {
-    payError.value = isPortError(e, 'conflict') ? t('admin.reqs.notPending') : errorText(e)
+    payError.value = errorText(e, { conflict: t('admin.reqs.notPending') })
   } finally {
     payBusy.value = false
   }
 }
 const rejecting = ref<AdminUpgradeRequest | null>(null)
-const rejectOpen = computed({ get: () => !!rejecting.value, set: v => !v && (rejecting.value = null) })
+const rejectOpen = useDialogRef(rejecting)
 const rejectError = ref('')
 const rejectBusy = ref(false)
 async function reject(note: string) {
@@ -136,7 +136,7 @@ async function reject(note: string) {
     rejecting.value = null
     await loadRequests()
   } catch (e) {
-    rejectError.value = isPortError(e, 'conflict') ? t('admin.reqs.notPending') : errorText(e)
+    rejectError.value = errorText(e, { conflict: t('admin.reqs.notPending') })
   } finally {
     rejectBusy.value = false
   }

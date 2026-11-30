@@ -1,0 +1,26 @@
+/* UiSegmented — Figma "Reading mode" (5:119). Block .ui-seg; options .ui-seg__option, selected via aria-checked. */
+.ui-seg {
+  display: flex;
+  @apply gap-0;
+  padding: 3px;
+  min-block-size: var(--tilw-hit);
+  @apply rounded-field;
+  background: var(--tilw-surface-quiet);
+
+  & .ui-seg__option {
+    flex: 1;
+    min-inline-size: 0;
+    @apply px-12;
+    border: 0;
+    @apply rounded-sm;
+    background: transparent;
+    @apply text-muted;
+    font: 500 16px/1.34 var(--tilw-font-ar);
+    transition: background-color 0.15s, color 0.15s;
+  }
+  & .ui-seg__option[aria-checked='true'] {
+    background: var(--tilw-surface-white);
+    @apply text-primary;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  }
+}

@@ -104,7 +104,7 @@ async function unsync() {
   display: inline-flex;
 }
 /* The open list sits above the neighbouring cards. */
-.take-actions:has(.ui-menu.open) {
+.take-actions:has(.ui-menu.is-open) {
   z-index: 30;
 }
 .take-menu :deep(.more) {

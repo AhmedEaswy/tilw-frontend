@@ -1,0 +1,76 @@
+/*
+ * .ui-segbar — segmented links/buttons on a quiet track. Replaces ScriptTabs `.seg`, the ProfileMenu/AdminAccountMenu
+ * `.seg` radio rows and admin's `.adm-seg`. Items are the direct <button>/<a> children (or .ui-segbar__item).
+ * Named .ui-segbar, not .ui-seg: `.ui-seg` is the kit's UiSegmented block (segmented.css). The --fill row is close to
+ * UiSegmented but not equal (32px vs 44px track, 14px vs 16px text, 7px radius, 0.08 shadow), so it stays separate.
+ * Active item: [aria-current=page] / [aria-pressed=true] / [aria-checked=true] / .is-active.
+ * Base = ScriptTabs = .adm-seg: inline-flex, 2px gap, 3px padding, 10px radius; items 5px 12px, 8px radius,
+ *   500 13px/1.4, muted → ink on hover, active = white fill + ink + 600.
+ * --fill = the account-menu radio row: full width, equal items (min 32px tall), 500 14px/1.2, active = white + primary
+ *   + soft shadow (weight stays 500), with a colour transition. __item--lat = Latin label font (the `.lat` buttons).
+ *
+ * Adoption (component → classes · remaining local overrides):
+ *   ScriptTabs          → .ui-segbar           · items white-space: nowrap
+ *   admin .adm-seg      → .ui-segbar           · none, except the base adds hover ink + focus ring that .adm-seg lacks
+ *                                             (hover/focus only; reset `color` on :hover locally if strict parity is wanted)
+ *   ProfileMenu,
+ *   AdminAccountMenu    → .ui-segbar --fill    · none (exact); `button.lat` → .ui-segbar__item--lat
+ *   Not this pattern: reader SettingsPanel `.seg` is a size override on the kit UiSegmented (min-block-size 44px,
+ *     .tall 50px, button 15px) — keep it with the reader styles.
+ */
+.ui-segbar {
+  @apply inline-flex gap-2 rounded-field bg-quiet;
+  padding: 3px;
+
+  & > :is(button, a, .ui-segbar__item) {
+    @apply rounded-sm bg-transparent text-muted;
+    padding: 5px 12px;
+    border: 0;
+    font: 500 13px/1.4 var(--tilw-font-ar);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover { @apply text-ink; }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 1px;
+    }
+    &:is([aria-current='page'], [aria-pressed='true'], [aria-checked='true'], .is-active) {
+      @apply bg-white text-ink;
+      font-weight: 600;
+    }
+  }
+  & .ui-segbar__item--lat {
+    font-family: var(--tilw-font-lat);
+  }
+
+  &.ui-segbar--fill {
+    @apply flex gap-0;
+
+    & > :is(button, a, .ui-segbar__item) {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 32px;
+      padding: 0 6px;
+      border-radius: 7px;
+      font: 500 14px/1.2 var(--tilw-font-ar);
+      white-space: nowrap;
+      transition: background-color 0.15s, color 0.15s;
+
+      &:is([aria-current='page'], [aria-pressed='true'], [aria-checked='true'], .is-active) {
+        @apply text-primary;
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      }
+      &.ui-segbar__item--lat {
+        font-family: var(--tilw-font-lat);
+      }
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-segbar.ui-segbar--fill > :is(button, a, .ui-segbar__item) {
+    transition: none;
+  }
+}

@@ -44,12 +44,12 @@ defineExpose({ focus: () => input.value?.focus() })
 </script>
 
 <template>
-  <div class="ui-checkbox" :class="[`size-${size}`, { invalid, disabled, checked: model, mixed: indeterminate }]">
-    <span class="control">
+  <div class="ui-checkbox" :class="[`ui-checkbox--${size}`, { 'is-invalid': invalid, 'is-disabled': disabled, 'is-checked': model, 'is-mixed': indeterminate }]">
+    <span class="ui-checkbox__control">
       <input
         :id="inputId"
         ref="input"
-        class="native"
+        class="ui-checkbox__native"
         type="checkbox"
         :checked="model"
         :indeterminate="indeterminate"
@@ -61,116 +61,15 @@ defineExpose({ focus: () => input.value?.focus() })
         :aria-describedby="describedby"
         @change="onChange"
       >
-      <span class="box" aria-hidden="true">
-        <span v-if="indeterminate" class="dash" />
+      <span class="ui-checkbox__box" aria-hidden="true">
+        <span v-if="indeterminate" class="ui-checkbox__dash" />
         <UiGlyph v-else-if="model" name="check" :size="size === 'sm' ? 14 : 16" />
       </span>
     </span>
-    <span v-if="label || $slots.default || description" class="text">
-      <label :for="inputId" class="label"><slot>{{ label }}</slot></label>
-      <span v-if="description" :id="descId" class="desc">{{ description }}</span>
-      <span v-if="errorText" :id="errId" class="err">{{ errorText }}</span>
+    <span v-if="label || $slots.default || description" class="ui-checkbox__text">
+      <label :for="inputId" class="ui-checkbox__label"><slot>{{ label }}</slot></label>
+      <span v-if="description" :id="descId" class="ui-checkbox__desc">{{ description }}</span>
+      <span v-if="errorText" :id="errId" class="ui-checkbox__error">{{ errorText }}</span>
     </span>
   </div>
 </template>
-
-<style scoped>
-.ui-checkbox {
-  --ui-box: 20px;
-  --ui-font: 500 15px/1.4 var(--tilw-font-ar);
-  display: inline-flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-inline-size: 0;
-  color: var(--tilw-text-ink);
-}
-.size-sm {
-  --ui-box: 16px;
-  --ui-font: 500 13px/1.4 var(--tilw-font-ar);
-  gap: 8px;
-}
-.control {
-  position: relative;
-  display: inline-grid;
-  flex: 0 0 auto;
-  inline-size: var(--ui-box);
-  block-size: var(--ui-box);
-  /* line the box up with the first text line */
-  margin-block-start: calc((1.4em - var(--ui-box)) / 2);
-  font: var(--ui-font);
-}
-.native {
-  position: absolute;
-  inset: -6px;
-  inline-size: calc(100% + 12px);
-  block-size: calc(100% + 12px);
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.box {
-  display: grid;
-  place-items: center;
-  border: 1.5px solid var(--tilw-border-strong);
-  border-radius: 5px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-on-solid);
-  pointer-events: none;
-  transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s;
-}
-.control:hover .box {
-  border-color: var(--tilw-text-muted);
-}
-.native:focus-visible + .box {
-  box-shadow: 0 0 0 2px var(--tilw-surface-paper), 0 0 0 4px var(--tilw-focus-ring);
-}
-.checked .box,
-.mixed .box {
-  border-color: var(--tilw-action-solid);
-  background: var(--tilw-action-solid);
-}
-.dash {
-  inline-size: 55%;
-  block-size: 2px;
-  border-radius: 1px;
-  background: currentColor;
-}
-.invalid .box {
-  border-color: var(--tilw-status-error);
-}
-.disabled .box {
-  border-color: var(--tilw-border-subtle);
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-muted);
-}
-.disabled.checked .box,
-.disabled.mixed .box {
-  background: var(--tilw-border-strong);
-  border-color: var(--tilw-border-strong);
-  color: var(--tilw-surface-white);
-}
-.disabled .native {
-  cursor: not-allowed;
-}
-.text {
-  display: grid;
-  gap: 2px;
-  min-inline-size: 0;
-}
-.label {
-  font: var(--ui-font);
-  cursor: pointer;
-}
-.disabled .label {
-  color: var(--tilw-text-muted);
-  cursor: not-allowed;
-}
-.desc {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-caption);
-}
-.err {
-  color: var(--tilw-status-error);
-  font: var(--tilw-type-caption);
-}
-</style>

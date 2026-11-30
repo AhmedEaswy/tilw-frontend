@@ -96,7 +96,7 @@ const PARAS = [['96%', '91%', '58%'], ['94%', '88%', '93%', '41%'], ['90%', '67%
   border-radius: 12px;
   background: var(--tilw-surface-quiet);
 }
-.tools :deep(.ui-skel.t-paper) {
+.tools :deep(.ui-skel.ui-skel--paper) {
   --skel-base: var(--tilw-surface-white);
   --skel-hi: color-mix(in srgb, var(--tilw-surface-white) 70%, var(--tilw-surface-quiet));
 }
@@ -115,7 +115,7 @@ const PARAS = [['96%', '91%', '58%'], ['94%', '88%', '93%', '41%'], ['90%', '67%
   border-radius: 5px;
   background: var(--tilw-surface-white);
 }
-.tools .dur :deep(.ui-skel.t-paper) {
+.tools .dur :deep(.ui-skel.ui-skel--paper) {
   --skel-base: var(--tilw-surface-quiet);
 }
 .acts {

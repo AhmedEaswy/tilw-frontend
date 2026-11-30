@@ -1,0 +1,51 @@
+/*
+ * .ui-card — flat surface-white panel. Replaces the scoped `.card` copies and mirrors admin's `.adm-card*`.
+ * Base = what the copies share: grid, surface-white fill, 12px panel radius (no border, no shadow).
+ * Elements (from .adm-card-head / -pad / -title): __head (flex row, last item pushed to the end), __body (18px 20px
+ * padding, 12px gap), __title (700 16px/1.4, ink). Modifiers: --clip (overflow hidden) · --stage (dark stage card).
+ * Gap, padding and radius are not shared (6/8/20px gaps; 10/12/13/16px radii) and stay local.
+ *
+ * Adoption (component → classes · remaining local overrides):
+ *   pages/app/settings/account → .ui-card              · gap 20px; padding 26px 28px 30px (≤760: 20px 18px);
+ *                                h2 → __title + font 500 21px/1.36; :deep(.ui-btn) justify-self/min-width
+ *   FormatDrawer               → .ui-card              · gap 8px; padding 18px; radius 10px (@apply rounded-field); hr rule
+ *   ConnectPanel               → .ui-card              · gap 6px; padding 16px 18px; border 1px subtle; .sand variant
+ *   RecoveryView               → .ui-card              · display: block (keeps sibling-margin behaviour); inline-size min(628px,100%);
+ *                                                        padding 32px 40px 48px 42px; radius 16px (rounded-lg); h2 + ≤760 sizes
+ *   RecordingsView             → .ui-card --clip       · radius 13px; color ink; text-decoration none (it is a link)
+ *   LastOpenedCard,
+ *   LastOpenedSkeleton         → .ui-card --stage      · ≤760: grid-template-columns 1fr 93px; gap 12px; padding 12px (same in both)
+ *   admin .adm-card            → .ui-card --clip       · keeps its --tilw-control-fill hooks in admin.css
+ *     .adm-card-pad            → __body                · none (exact)
+ *     .adm-card-head           → __head                · none (exact)
+ *     h2 / .adm-card-title     → __title               · none (exact)
+ */
+.ui-card {
+  @apply grid rounded-panel bg-white;
+
+  &.ui-card--clip {
+    overflow: hidden;
+  }
+  &.ui-card--stage {
+    @apply rounded-card bg-stage text-stage-text;
+    padding: 13px;
+    border: 1px solid var(--tilw-border-strong);
+  }
+
+  & .ui-card__head {
+    @apply flex items-center gap-8;
+
+    & > :last-child:not(:first-child) {
+      margin-inline-start: auto;
+    }
+  }
+  & .ui-card__body {
+    @apply grid gap-12;
+    padding: 18px 20px;
+  }
+  & .ui-card__title {
+    @apply text-ink;
+    margin: 0;
+    font: 700 16px/1.4 var(--tilw-font-ar);
+  }
+}

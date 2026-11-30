@@ -54,7 +54,7 @@ watch(() => upgrade.available.value, (v) => { if (!v) upgrade.close() }, { immed
 .upgrade {
   inline-size: 1000px;
 }
-.upgrade :deep(.body) {
+.upgrade :deep(.ui-dialog__body) {
   padding-block: 24px 28px;
 }
 </style>
