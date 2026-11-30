@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { isPortError, type User } from '~/services/types'
+import { clearQueryCache } from '~/services/query/registry'
 
 /** Session state. `status` is 'unknown' until the first `init()` resolves on the client. */
 export const useAuthStore = defineStore('auth', () => {
@@ -14,6 +15,7 @@ export const useAuthStore = defineStore('auth', () => {
   function setUser(u: User | null) {
     // Another account (or none): drop the previous account's cached scripts.
     if (u?.id !== user.value?.id) {
+      clearQueryCache()
       useScriptsStore().reset()
       usePlanStore().reset()
       useStorageStore().reset()

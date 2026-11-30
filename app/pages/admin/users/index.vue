@@ -5,6 +5,7 @@
  */
 import type { AdminStatus } from '~/services/types'
 import { dateOnly, dateTime, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
@@ -12,17 +13,21 @@ useHead({ title: () => `${t('admin.nav.users')} · ${t('admin.title')}` })
 const admin = useAdminStore()
 const STATUSES = ['active', 'suspended', 'deletion_scheduled', 'admin'] as const
 
-const list = usePagedList(cursor => useServices().admin.users({ q: filters.q, plan: filters.plan, status: filters.status as (typeof STATUSES)[number] | undefined }, cursor))
-const filters = useQueryFilters(['q', 'plan', 'status'] as const, { allowed: { status: STATUSES }, onChange: () => void list.reload() })
+const services = useServices()
+const { filters, applied } = useListQuery(['q', 'plan', 'status'] as const, { allowed: { status: STATUSES } })
+const list = usePagedQuery({
+  key: () => qk.admin.users(applied.value),
+  fetch: cursor => {
+    const { q, plan, status } = applied.value
+    return services.admin.users({ q, plan, status: status as (typeof STATUSES)[number] | undefined }, cursor)
+  },
+})
 const q = textModel(filters, 'q')
 const plan = computed<string | null>({ get: () => filters.plan ?? null, set: v => (filters.plan = v || undefined) })
 const status = filterModel(filters, 'status')
 const statusOptions = computed(() => withAll(t('admin.list.all'), STATUSES.map(s => ({ value: s, label: t(`admin.status.${s}`) }))))
 
-onMounted(() => {
-  void list.reload()
-  void admin.loadPlans().catch(() => {})
-})
+onMounted(() => void admin.loadPlans().catch(() => {}))
 const tone = (s: AdminStatus) => (s === 'active' ? 'success' : s === 'suspended' ? 'error' : 'warning')
 const planName = (key: string | null) => {
   const p = admin.plans?.find(x => x.key === key)
@@ -77,11 +82,7 @@ const planName = (key: string | null) => {
           </tbody>
         </table>
       </div>
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" :empty-text="t('admin.users.none')"
-        @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" :empty-text="t('admin.users.none')" @retry="list.reload" @more="list.more" />
     </section>
   </div>
 </template>
