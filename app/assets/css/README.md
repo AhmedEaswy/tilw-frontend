@@ -64,6 +64,37 @@ Native CSS nesting — it does **not** concatenate like Sass, so `&--sm` / `&__p
   entry starts with `@reference "~/assets/css/tailwind.css";`.
 - Logical properties only (`margin-inline-start`, `inset-inline-end`, `inline-size`): the app is RTL first.
 
+## Where a component's CSS goes
+
+| Component lives in | CSS file | Index it's imported from | Layer |
+|---|---|---|---|
+| `components/ui/*` | `components/<name>.css` | `components/index.css` | components |
+| studio components (`components/<area>/*`) | `features/app/<area>/<name>.css` | `features/app/<area>/index.css` | features |
+| studio pages (`pages/app/**`) | `features/app/pages/<name>.css` | `features/app/pages/index.css` | pages |
+| public pages, `error.vue` | `features/app/public/<name>.css` | `features/app/public/index.css` | pages |
+| studio layouts | `features/app/layouts/<name>.css` | `features/app/layouts/index.css` | features |
+| mounted by `app.vue` on every page | `features/global/<name>.css` | `features/global/index.css` | features |
+| admin (`layouts/admin.vue`, `pages/admin/**`, `components/admin/**`) | `features/admin/<name>.css` | `features/admin/index.css` | features / pages |
+| landing | `pages/landing/<section>.css` | `pages/landing/index.css` | pages |
+
+## Converting a scoped component (checklist)
+
+1. Move the `<style scoped>` block into the file from the table above; delete the block; add the import line.
+2. BEM-prefix every class and update the template (`class`, `:class`, script `querySelector`/`classList`, tests'
+   `locator('.x')`). Element selectors (`p`, `svg`, `footer`) become classes or stay nested under the block.
+3. `:deep(.x)` becomes a plain descendant selector in the parent's file.
+4. Precedence changes when scoping goes away; check each of these:
+   - A rule of the same component: keep the original rule order; a scoped selector was one attribute heavier, so
+     compare specificities after renaming and reorder or nest when a different rule would win.
+   - A parent restyling a child component (`.parent :deep(.child__x)`): the parent's selector must still win.
+     Pages are in a higher layer than components and features, so their overrides always win. For a parent in the
+     same layer as the child, make the selector strictly heavier (`.parent .child.child--x`).
+   - Unlayered global CSS (`assets/css/admin.css` until it is split) beats every layer. If it styles generic
+     elements or names (`input`, `.chip`, `:not(.native)`), check that it still targets what it used to.
+5. Use the shared kit patterns where a copy is identical (`.ui-actions`, `.ui-card`, `.ui-chip`, `.ui-segbar`,
+   `.ui-glass`, `.ui-meter`, `.ui-scrim`, `.ui-drawer`, text helpers). Each pattern file starts with an adoption table.
+6. Tokens only for identical values; keyframes prefixed with the block; logical properties.
+
 ## Checking a change
 
 `npm run test:visual` compares every screen (light/dark, ar/en, desktop/phone) with the committed snapshots.
