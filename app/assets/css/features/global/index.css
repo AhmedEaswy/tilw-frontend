@@ -1,0 +1,4 @@
+/*
+ * Components mounted on every page by app.vue (OfflineBanner, MiniPlayer and what it renders), so they load with
+ * main.css. Keep this small: anything else belongs to an area entry.
+ */

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * Confirm an email change from the link sent to the new address (R2-10 `264:1125` success, `264:1144` expired), in
  * the task-card layout (6:66). Public: the link may be opened in a browser where nobody is signed in. When someone is

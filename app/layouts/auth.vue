@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * Auth frame from "Sign in · existing member" (6:62, phone 6:100): studio photograph on one side,
  * signature + form column on the other, legal links at the bottom. Also hosts waitlist (6:63/6:64),

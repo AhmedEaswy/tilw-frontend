@@ -1,0 +1,3 @@
+/* Admin console styles. Imported by layouts/admin.vue only. */
+@reference "../../tailwind.css";
+@layer tokens, base, components, features, pages, utilities;

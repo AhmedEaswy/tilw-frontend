@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * 404 and unexpected errors (US9, T104 — G10, no frame: built from the paper surface, signature and the
  * task-card type scale). Offers the way home, and the scripts library when the user is signed in.

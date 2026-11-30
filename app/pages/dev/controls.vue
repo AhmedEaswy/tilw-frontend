@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * Dev-only showcase of the form controls (UiSelect, UiAutocomplete, UiDatePicker, UiSearchField, UiTabs, UiToggle,
  * UiCheckbox, UiChoiceGroup) in every state.

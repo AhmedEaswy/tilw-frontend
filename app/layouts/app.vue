@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * Studio shell (Figma 6:18 desktop, 6:20 phone): 76px header with signature, section nav
  * (نصوصي · تسجيلاتي · الإعدادات) with a copper underline on the current section, and the profile

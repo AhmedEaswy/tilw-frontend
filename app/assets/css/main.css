@@ -14,3 +14,4 @@
 @import "./base/typography.css" layer(base);
 @import "./base/a11y.css" layer(base);
 @import "./components/index.css" layer(components);
+@import "./features/global/index.css" layer(features);

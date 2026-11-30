@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * Mock backend panel (T017). Phase 1 has no email delivery, so reset and invite links appear in the
  * outbox here. Also toggles latency, failures, conflicts and expired tokens to exercise error states.

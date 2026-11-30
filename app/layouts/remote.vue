@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /**
  * Feature 004 (Figma L4 `278:164`, L5 `278:273`): the phone remote's frame — brand and language only, no studio
  * chrome, on the dark stage. The phone has no account here.

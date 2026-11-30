@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import '~/assets/css/features/app/index.css'
 /** Full-bleed dark stage for rehearsal and recording (Figma 6:26, 6:38–6:56). No app nav. */
 </script>
 

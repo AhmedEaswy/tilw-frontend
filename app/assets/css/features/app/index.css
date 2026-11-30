@@ -1,0 +1,28 @@
+/*
+ * Studio and public-page styles (everything that isn't the landing or the admin console). Imported by the studio
+ * layouts (app, reader, auth, remote) and by the pages without one (error, privacy/terms, confirm-email, dev, mock),
+ * so the landing never downloads it. Each area folder owns its index.css.
+ */
+@reference "../../tailwind.css";
+@layer tokens, base, components, features, pages, utilities;
+
+@import "./shell/index.css" layer(features);
+@import "./brand/index.css" layer(features);
+@import "./skeleton/index.css" layer(features);
+@import "./auth/index.css" layer(features);
+@import "./legal/index.css" layer(features);
+@import "./editor/index.css" layer(features);
+@import "./reader/index.css" layer(features);
+@import "./studio/index.css" layer(features);
+@import "./recordings/index.css" layer(features);
+@import "./scripts/index.css" layer(features);
+@import "./link/index.css" layer(features);
+@import "./ai/index.css" layer(features);
+@import "./plans/index.css" layer(features);
+@import "./storage/index.css" layer(features);
+@import "./settings/index.css" layer(features);
+@import "./layouts/index.css" layer(features);
+
+/* page-level styles win over the components they arrange */
+@import "./pages/index.css" layer(pages);
+@import "./public/index.css" layer(pages);
