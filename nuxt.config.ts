@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import tailwindcss from '@tailwindcss/vite'
+
 // Phase 1 ships as a static site (`npm run generate`): no server runtime, data via the in-browser mock.
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -10,12 +12,15 @@ export default defineNuxtConfig({
   // Folders organise files; they don't prefix names.
   components: [{ path: '~/components', pathPrefix: false }],
 
-  // Landing styles are imported by pages/index.vue only, so they never leak into the app.
-  css: ['~/assets/css/tokens.css', '~/assets/css/base.css'],
+  // Global: tokens, reset and the shared UI kit (assets/css/main.css). Area styles load with their layout and the
+  // landing styles with pages/index.vue, so they never leak into each other.
+  css: ['~/assets/css/main.css'],
 
   // These are imported lazily (date picker, Drive queue, realtime), so Vite would only discover them mid-session and
   // re-optimise deps, reloading the page against stale chunks (seen as "x is not defined" errors). Pre-bundle them.
   vite: {
+    // Tailwind v4: token-only theme (assets/css/theme.css), used through @apply in the CSS files.
+    plugins: [tailwindcss()],
     optimizeDeps: {
       include: ['flatpickr', 'flatpickr/dist/l10n/ar.js', 'idb-keyval', 'pusher-js'],
     },

@@ -3,39 +3,59 @@
  * Names mirror the Figma variables (--tilw-*). Light values are the source of truth; the dark theme is
  * derived from the landing page's dark palette because Figma has no dark app frames yet.
  * Stage tokens (reader / recording surfaces) are the same in both themes.
+ *
+ * Themed colours are written once as light-dark(<light>, <dark>). The theme is picked by `color-scheme` on :root:
+ * the saved choice (data-theme, see the head script in nuxt.config.ts) or else the system setting.
+ * Every other file reads these through var(--tilw-*) or the Tailwind theme (theme.css); never hard-code a value.
  */
 :root {
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+:root {
   /* surfaces */
-  --tilw-surface-paper: #f2eee7;
-  --tilw-surface-quiet: #e9e4db;
-  --tilw-surface-white: #f7f2e9;
-  --tilw-surface-selected: #f0decf;
-  --tilw-surface-sage: #c8c3b6;
-  --tilw-surface-sand: #e1cfb9;
-  --tilw-surface-forest: #293d49;
+  --tilw-surface-paper: light-dark(#f2eee7, #122329);
+  --tilw-surface-quiet: light-dark(#e9e4db, #182e36);
+  --tilw-surface-white: light-dark(#f7f2e9, #1c3640);
+  --tilw-surface-selected: light-dark(#f0decf, #3a2d27);
+  --tilw-surface-sage: light-dark(#c8c3b6, #3a4a50);
+  --tilw-surface-sand: light-dark(#e1cfb9, #4a3d30);
+  --tilw-surface-forest: light-dark(#293d49, #0e1c21);
 
   /* text */
-  --tilw-text-ink: #243943;
-  --tilw-text-muted: #53636b;
+  --tilw-text-ink: light-dark(#243943, #f3eee9);
+  --tilw-text-muted: light-dark(#53636b, #a9bbc0);
   --tilw-text-on-solid: #f7f2e9;
   --tilw-text-on-stage: #f7f2e9;
 
   /* borders & focus */
-  --tilw-border-subtle: #ccc7bf;
-  --tilw-border-strong: #77858a;
-  --tilw-focus-ring: #955239;
+  --tilw-border-subtle: light-dark(#ccc7bf, #24383f);
+  --tilw-border-strong: light-dark(#77858a, #5f7379);
+  --tilw-focus-ring: light-dark(#955239, #f2b28b);
 
   /* actions & status */
-  --tilw-action-primary: #955239;
-  --tilw-action-solid: #955239;
-  --tilw-status-error: #9d3339;
-  --tilw-status-success: #3d6b55;
+  --tilw-action-primary: light-dark(#955239, #f2b28b);
+  --tilw-action-solid: light-dark(#955239, #9a4f31); /* dark: ivory text on it passes 4.5:1 (axe, T103) */
+  --tilw-status-error: light-dark(#9d3339, #f08a80);
+  --tilw-status-success: light-dark(#3d6b55, #7fd3a6);
   --tilw-brand-mark: #955239;
-  --tilw-brand-wordmark: #243943;
+  --tilw-brand-wordmark: light-dark(#243943, #f7f2e9);
 
   /* stage (reader, recording) — theme-independent */
   --tilw-stage-background: #293d49;
   --tilw-stage-surface: #1c2c35;
+  --tilw-stage-panel: #202f38;
+  --tilw-stage-well: #21333d;
+  --tilw-stage-raised: #273945;
+  --tilw-stage-dim: #626b6f;
   --tilw-stage-secondary: #cad4d5;
   --tilw-stage-cue: #f2b28b;
   --tilw-stage-text: #f7f2e9;
@@ -56,19 +76,27 @@
   --tilw-type-caption: 500 12px/1.4 var(--tilw-font-ar);
   --tilw-type-cue: 400 48px/1.4 var(--tilw-font-ar);
 
-  /* spacing (layout rhythm 4–48) */
+  /* spacing (layout rhythm 4–48, plus the in-between steps the components use) */
+  --tilw-space-2: 2px;
   --tilw-space-4: 4px;
+  --tilw-space-6: 6px;
   --tilw-space-8: 8px;
+  --tilw-space-10: 10px;
   --tilw-space-12: 12px;
+  --tilw-space-14: 14px;
   --tilw-space-16: 16px;
+  --tilw-space-20: 20px;
   --tilw-space-24: 24px;
   --tilw-space-32: 32px;
   --tilw-space-48: 48px;
 
   /* radius */
+  --tilw-radius-sm: 8px;
+  --tilw-radius-row: 9px;
   --tilw-radius-field: 10px;
   --tilw-radius-control: 12px;
-  --tilw-radius-row: 9px;
+  --tilw-radius-panel: 12px;
+  --tilw-radius-lg: 16px;
   --tilw-radius-card: 18px;
   --tilw-radius-pill: 999px;
 
@@ -79,26 +107,68 @@
   --tilw-header-h: 76px;
   --tilw-content-max: 1164px;
 
-  --tilw-shadow-pop: 0 20px 50px rgba(20, 32, 38, 0.18);
-  --tilw-scrim: rgba(20, 32, 38, 0.45);
+  /* stacking: one scale, low to high (values kept from the components that used them) */
+  --tilw-z-raised: 1;
+  --tilw-z-lift: 2;
+  --tilw-z-inline: 5; /* toolbars floating over a canvas */
+  --tilw-z-local: 10;
+  --tilw-z-local-2: 15;
+  --tilw-z-header-under: 19;
+  --tilw-z-header: 20;
+  --tilw-z-scrim: 30;
+  --tilw-z-drawer: 31;
+  --tilw-z-player: 35;
+  --tilw-z-menu: 40;
+  --tilw-z-tooltip: 50;
+  --tilw-z-banner: 60;
+  --tilw-z-top: 100;
+
+  /* motion */
+  --tilw-duration-fast: 120ms;
+  --tilw-duration: 180ms;
+  --tilw-duration-slow: 280ms;
+  --tilw-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* elevation */
+  --tilw-shadow-pop: 0 20px 50px light-dark(rgba(20, 32, 38, 0.18), rgba(0, 0, 0, 0.45));
+  --tilw-scrim: light-dark(rgba(20, 32, 38, 0.45), rgba(0, 0, 0, 0.55));
 
   /* Flat panels (admin direction D, 2026-11): derived fills. Panels are flat surface-white on the paper page with
      inset hairlines; fields are filled wells one tint deeper; tables get a header band. */
-  --tilw-radius-panel: 12px;
-  --tilw-hairline: color-mix(in srgb, var(--tilw-border-subtle) 50%, var(--tilw-surface-white));
-  --tilw-band: color-mix(in srgb, var(--tilw-surface-quiet) 55%, var(--tilw-surface-white));
-  --tilw-row-hover: color-mix(in srgb, var(--tilw-surface-selected) 45%, var(--tilw-surface-white));
-  --tilw-field-fill: color-mix(in srgb, var(--tilw-surface-quiet) 78%, var(--tilw-surface-sage));
-  --tilw-field-fill-hover: color-mix(in srgb, var(--tilw-surface-quiet) 55%, var(--tilw-surface-sage));
-  --tilw-field-fill-page: var(--tilw-field-fill); /* a field sitting on the bare page (or the dialog paper) */
-  --tilw-field-fill-page-hover: var(--tilw-field-fill-hover);
-  --tilw-button-fill: var(--tilw-surface-quiet);
-  --tilw-button-fill-hover: color-mix(in srgb, var(--tilw-surface-quiet) 70%, var(--tilw-surface-sage));
-  --tilw-stat-selected: color-mix(in srgb, var(--tilw-surface-selected) 75%, var(--tilw-surface-white));
-  --tilw-switch-off: color-mix(in srgb, var(--tilw-surface-sage) 80%, var(--tilw-surface-quiet));
-  --tilw-switch-knob-off: var(--tilw-surface-white);
-  --tilw-warning-ink: #73531b;
-  --tilw-warning-bg: color-mix(in srgb, #e9cc82 45%, var(--tilw-surface-white));
+  --tilw-hairline: light-dark(
+    color-mix(in srgb, var(--tilw-border-subtle) 50%, var(--tilw-surface-white)),
+    color-mix(in srgb, var(--tilw-surface-paper) 55%, var(--tilw-surface-white))
+  );
+  --tilw-band: light-dark(
+    color-mix(in srgb, var(--tilw-surface-quiet) 55%, var(--tilw-surface-white)),
+    color-mix(in srgb, var(--tilw-surface-quiet) 60%, var(--tilw-surface-white))
+  );
+  --tilw-row-hover: light-dark(
+    color-mix(in srgb, var(--tilw-surface-selected) 45%, var(--tilw-surface-white)),
+    color-mix(in srgb, var(--tilw-surface-white) 82%, var(--tilw-surface-sage))
+  );
+  /* a well, darker than the panel in dark */
+  --tilw-field-fill: light-dark(color-mix(in srgb, var(--tilw-surface-quiet) 78%, var(--tilw-surface-sage)), var(--tilw-surface-paper));
+  --tilw-field-fill-hover: light-dark(
+    color-mix(in srgb, var(--tilw-surface-quiet) 55%, var(--tilw-surface-sage)),
+    color-mix(in srgb, var(--tilw-surface-paper) 72%, var(--tilw-surface-forest))
+  );
+  /* a field sitting on the bare page (or the dialog paper); in dark a step lighter */
+  --tilw-field-fill-page: light-dark(var(--tilw-field-fill), var(--tilw-surface-white));
+  --tilw-field-fill-page-hover: light-dark(
+    var(--tilw-field-fill-hover),
+    color-mix(in srgb, var(--tilw-surface-white) 80%, var(--tilw-surface-sage))
+  );
+  --tilw-button-fill: light-dark(var(--tilw-surface-quiet), color-mix(in srgb, var(--tilw-surface-sage) 65%, var(--tilw-surface-white)));
+  --tilw-button-fill-hover: light-dark(color-mix(in srgb, var(--tilw-surface-quiet) 70%, var(--tilw-surface-sage)), var(--tilw-surface-sage));
+  --tilw-stat-selected: light-dark(color-mix(in srgb, var(--tilw-surface-selected) 75%, var(--tilw-surface-white)), var(--tilw-surface-selected));
+  --tilw-switch-off: light-dark(color-mix(in srgb, var(--tilw-surface-sage) 80%, var(--tilw-surface-quiet)), var(--tilw-surface-sage));
+  --tilw-switch-knob-off: light-dark(var(--tilw-surface-white), var(--tilw-text-muted));
+  --tilw-warning-ink: light-dark(#73531b, #e9cc82);
+  --tilw-warning-bg: light-dark(
+    color-mix(in srgb, #e9cc82 45%, var(--tilw-surface-white)),
+    color-mix(in srgb, #73531b 40%, var(--tilw-surface-white))
+  );
 
   /* Control hooks read by the UI kit (UiSelect, UiAutocomplete, UiSearchField, UiDatePicker, UiToggle, UiDialog).
      The defaults keep the studio's outlined look; the admin console points them at the flat fills above. */
@@ -112,81 +182,4 @@
   --tilw-toggle-knob-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
   --tilw-dialog-shadow: var(--tilw-shadow-pop);
   --tilw-dialog-rule: var(--tilw-border-subtle);
-
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --tilw-surface-paper: #122329;
-    --tilw-surface-quiet: #182e36;
-    --tilw-surface-white: #1c3640;
-    --tilw-surface-selected: #3a2d27;
-    --tilw-surface-sage: #3a4a50;
-    --tilw-surface-sand: #4a3d30;
-    --tilw-surface-forest: #0e1c21;
-    --tilw-text-ink: #f3eee9;
-    --tilw-text-muted: #a9bbc0;
-    --tilw-border-subtle: #24383f;
-    --tilw-border-strong: #5f7379;
-    --tilw-focus-ring: #f2b28b;
-    --tilw-action-primary: #f2b28b;
-    --tilw-action-solid: #9a4f31; /* ivory text on it passes 4.5:1 (axe, T103) */
-    --tilw-status-error: #f08a80;
-    --tilw-status-success: #7fd3a6;
-    --tilw-brand-wordmark: #f7f2e9;
-    --tilw-shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.45);
-    --tilw-scrim: rgba(0, 0, 0, 0.55);
-    --tilw-hairline: color-mix(in srgb, var(--tilw-surface-paper) 55%, var(--tilw-surface-white));
-    --tilw-band: color-mix(in srgb, var(--tilw-surface-quiet) 60%, var(--tilw-surface-white));
-    --tilw-row-hover: color-mix(in srgb, var(--tilw-surface-white) 82%, var(--tilw-surface-sage));
-    --tilw-field-fill: var(--tilw-surface-paper); /* a well, darker than the panel */
-    --tilw-field-fill-hover: color-mix(in srgb, var(--tilw-surface-paper) 72%, var(--tilw-surface-forest));
-    --tilw-field-fill-page: var(--tilw-surface-white); /* on the bare page a field is a step lighter */
-    --tilw-field-fill-page-hover: color-mix(in srgb, var(--tilw-surface-white) 80%, var(--tilw-surface-sage));
-    --tilw-button-fill: color-mix(in srgb, var(--tilw-surface-sage) 65%, var(--tilw-surface-white));
-    --tilw-button-fill-hover: var(--tilw-surface-sage);
-    --tilw-stat-selected: var(--tilw-surface-selected);
-    --tilw-switch-off: var(--tilw-surface-sage);
-    --tilw-switch-knob-off: var(--tilw-text-muted);
-    --tilw-warning-ink: #e9cc82;
-    --tilw-warning-bg: color-mix(in srgb, #73531b 40%, var(--tilw-surface-white));
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --tilw-surface-paper: #122329;
-  --tilw-surface-quiet: #182e36;
-  --tilw-surface-white: #1c3640;
-  --tilw-surface-selected: #3a2d27;
-  --tilw-surface-sage: #3a4a50;
-  --tilw-surface-sand: #4a3d30;
-  --tilw-surface-forest: #0e1c21;
-  --tilw-text-ink: #f3eee9;
-  --tilw-text-muted: #a9bbc0;
-  --tilw-border-subtle: #24383f;
-  --tilw-border-strong: #5f7379;
-  --tilw-focus-ring: #f2b28b;
-  --tilw-action-primary: #f2b28b;
-  --tilw-action-solid: #9a4f31; /* ivory text on it passes 4.5:1 (axe, T103) */
-  --tilw-status-error: #f08a80;
-  --tilw-status-success: #7fd3a6;
-  --tilw-brand-wordmark: #f7f2e9;
-  --tilw-shadow-pop: 0 20px 50px rgba(0, 0, 0, 0.45);
-  --tilw-scrim: rgba(0, 0, 0, 0.55);
-  --tilw-hairline: color-mix(in srgb, var(--tilw-surface-paper) 55%, var(--tilw-surface-white));
-  --tilw-band: color-mix(in srgb, var(--tilw-surface-quiet) 60%, var(--tilw-surface-white));
-  --tilw-row-hover: color-mix(in srgb, var(--tilw-surface-white) 82%, var(--tilw-surface-sage));
-  --tilw-field-fill: var(--tilw-surface-paper); /* a well, darker than the panel */
-  --tilw-field-fill-hover: color-mix(in srgb, var(--tilw-surface-paper) 72%, var(--tilw-surface-forest));
-  --tilw-field-fill-page: var(--tilw-surface-white); /* on the bare page a field is a step lighter */
-  --tilw-field-fill-page-hover: color-mix(in srgb, var(--tilw-surface-white) 80%, var(--tilw-surface-sage));
-  --tilw-button-fill: color-mix(in srgb, var(--tilw-surface-sage) 65%, var(--tilw-surface-white));
-  --tilw-button-fill-hover: var(--tilw-surface-sage);
-  --tilw-stat-selected: var(--tilw-surface-selected);
-  --tilw-switch-off: var(--tilw-surface-sage);
-  --tilw-switch-knob-off: var(--tilw-text-muted);
-  --tilw-warning-ink: #e9cc82;
-  --tilw-warning-bg: color-mix(in srgb, #73531b 40%, var(--tilw-surface-white));
-  color-scheme: dark;
 }

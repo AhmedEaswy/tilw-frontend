@@ -1,0 +1,135 @@
+/*
+ * Tailwind v4 theme: ONLY the design tokens. The default palette, spacing and sizes are switched off, so `@apply`
+ * can use nothing but `--tilw-*` values (bg-paper, text-muted, p-16, gap-8, rounded-card, shadow-pop, z-menu…).
+ * `inline` makes every utility read the token directly: `bg-paper` → `background-color: var(--tilw-surface-paper)`.
+ */
+@theme {
+  --*: initial;
+}
+
+@theme inline {
+  /* colours */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-paper: var(--tilw-surface-paper);
+  --color-quiet: var(--tilw-surface-quiet);
+  --color-white: var(--tilw-surface-white);
+  --color-selected: var(--tilw-surface-selected);
+  --color-sage: var(--tilw-surface-sage);
+  --color-sand: var(--tilw-surface-sand);
+  --color-forest: var(--tilw-surface-forest);
+  --color-ink: var(--tilw-text-ink);
+  --color-muted: var(--tilw-text-muted);
+  --color-on-solid: var(--tilw-text-on-solid);
+  --color-on-stage: var(--tilw-text-on-stage);
+  --color-subtle: var(--tilw-border-subtle);
+  --color-strong: var(--tilw-border-strong);
+  --color-focus: var(--tilw-focus-ring);
+  --color-primary: var(--tilw-action-primary);
+  --color-solid: var(--tilw-action-solid);
+  --color-error: var(--tilw-status-error);
+  --color-success: var(--tilw-status-success);
+  --color-warning: var(--tilw-warning-ink);
+  --color-warning-bg: var(--tilw-warning-bg);
+  --color-brand: var(--tilw-brand-mark);
+  --color-hairline: var(--tilw-hairline);
+  --color-band: var(--tilw-band);
+  --color-row-hover: var(--tilw-row-hover);
+  --color-field: var(--tilw-field-fill);
+  --color-field-hover: var(--tilw-field-fill-hover);
+  --color-button: var(--tilw-button-fill);
+  --color-button-hover: var(--tilw-button-fill-hover);
+  --color-stage: var(--tilw-stage-background);
+  --color-stage-surface: var(--tilw-stage-surface);
+  --color-stage-panel: var(--tilw-stage-panel);
+  --color-stage-well: var(--tilw-stage-well);
+  --color-stage-raised: var(--tilw-stage-raised);
+  --color-stage-dim: var(--tilw-stage-dim);
+  --color-stage-secondary: var(--tilw-stage-secondary);
+  --color-stage-cue: var(--tilw-stage-cue);
+  --color-stage-text: var(--tilw-stage-text);
+  --color-stage-rec: var(--tilw-stage-rec);
+
+  /* spacing: p-16, gap-8, mt-24… (only these steps exist) */
+  --spacing-0: 0px;
+  --spacing-2: var(--tilw-space-2);
+  --spacing-4: var(--tilw-space-4);
+  --spacing-6: var(--tilw-space-6);
+  --spacing-8: var(--tilw-space-8);
+  --spacing-10: var(--tilw-space-10);
+  --spacing-12: var(--tilw-space-12);
+  --spacing-14: var(--tilw-space-14);
+  --spacing-16: var(--tilw-space-16);
+  --spacing-20: var(--tilw-space-20);
+  --spacing-24: var(--tilw-space-24);
+  --spacing-32: var(--tilw-space-32);
+  --spacing-48: var(--tilw-space-48);
+  --spacing-hit: var(--tilw-hit);
+  --spacing-control: var(--tilw-control-h);
+  --spacing-field: var(--tilw-field-h);
+  --spacing-header: var(--tilw-header-h);
+  --spacing-content: var(--tilw-content-max);
+
+  /* radius: rounded-card, rounded-pill… */
+  --radius-none: 0;
+  --radius-sm: var(--tilw-radius-sm);
+  --radius-row: var(--tilw-radius-row);
+  --radius-field: var(--tilw-radius-field);
+  --radius-control: var(--tilw-radius-control);
+  --radius-panel: var(--tilw-radius-panel);
+  --radius-lg: var(--tilw-radius-lg);
+  --radius-card: var(--tilw-radius-card);
+  --radius-pill: var(--tilw-radius-pill);
+
+  /* fonts: font-ar, font-lat, font-mono */
+  --font-ar: var(--tilw-font-ar);
+  --font-lat: var(--tilw-font-lat);
+  --font-mono: var(--tilw-font-mono);
+
+  /* elevation */
+  --shadow-pop: var(--tilw-shadow-pop);
+  --shadow-dialog: var(--tilw-dialog-shadow);
+
+  /* motion */
+  --ease-standard: var(--tilw-ease);
+  --default-transition-duration: var(--tilw-duration);
+  --default-transition-timing-function: var(--tilw-ease);
+
+  /* stacking (read by the z-* utility below) */
+  --z-raised: var(--tilw-z-raised);
+  --z-lift: var(--tilw-z-lift);
+  --z-inline: var(--tilw-z-inline);
+  --z-local: var(--tilw-z-local);
+  --z-local-2: var(--tilw-z-local-2);
+  --z-header-under: var(--tilw-z-header-under);
+  --z-header: var(--tilw-z-header);
+  --z-scrim: var(--tilw-z-scrim);
+  --z-drawer: var(--tilw-z-drawer);
+  --z-player: var(--tilw-z-player);
+  --z-menu: var(--tilw-z-menu);
+  --z-tooltip: var(--tilw-z-tooltip);
+  --z-banner: var(--tilw-z-banner);
+  --z-top: var(--tilw-z-top);
+
+  /* breakpoints used by the layouts (max-width queries stay plain @media in the CSS files) */
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1200px;
+}
+
+/* Type scale: `@apply type-label` sets the whole font shorthand from the token. */
+@utility type-display { font: var(--tilw-type-display); }
+@utility type-page { font: var(--tilw-type-page); }
+@utility type-title { font: var(--tilw-type-title); }
+@utility type-heading { font: var(--tilw-type-heading); }
+@utility type-body { font: var(--tilw-type-body); }
+@utility type-control { font: var(--tilw-type-control); }
+@utility type-label { font: var(--tilw-type-label); }
+@utility type-meta { font: var(--tilw-type-meta); }
+@utility type-caption { font: var(--tilw-type-caption); }
+@utility type-cue { font: var(--tilw-type-cue); }
+
+/* Stacking: z-menu, z-dialog… (only the named layers above). */
+@utility z-* {
+  z-index: --value(--z-*);
+}

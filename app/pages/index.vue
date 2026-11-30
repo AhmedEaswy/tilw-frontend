@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import "~/assets/css/pages/landing/index.css";
 import initHero from "~/landing/hero";
 import initTheme from "~/landing/theme";
 import initRemote from "~/landing/remote";
@@ -26,10 +27,7 @@ async function switchLocale() {
   window.location.reload();
 }
 
-useHead({
-  title: "tilwprompter",
-  link: [{ rel: "stylesheet", href: "/landing/landing.css", key: "landing-css" }],
-});
+useHead({ title: "tilwprompter" });
 
 // The landing page is driven by imperative scripts ported from the v4 artifact;
 // they query the DOM by id, so they run once after mount.

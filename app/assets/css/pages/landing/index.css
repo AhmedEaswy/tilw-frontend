@@ -1,0 +1,7 @@
+/*
+ * Landing page styles (imported by pages/index.vue only). Same layer order as main.css.
+ * legacy.css is the former public/landing/landing.css, to be split per section.
+ */
+@layer tokens, base, components, features, pages, utilities;
+
+@import "./legacy.css" layer(pages);

@@ -1,0 +1,10 @@
+/*
+ * Tailwind entry: utilities + the token theme only. Preflight and the default theme are NOT loaded; base/ owns the
+ * reset and theme.css maps the --tilw-* tokens.
+ * @apply needs the theme in scope:
+ *   - files @import-ed by an entry (main.css, features/app.css, features/admin/index.css, pages/landing/index.css)
+ *     get it from that entry: no @reference in them (it can't sit inside the entry's @layer).
+ *   - a new entry (a stylesheet imported from a .vue/.ts file) starts with: @reference "~/assets/css/tailwind.css";
+ */
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "./theme.css";

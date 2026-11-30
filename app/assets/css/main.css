@@ -1,0 +1,16 @@
+/*
+ * Global stylesheet (nuxt.config.ts `css`). Loaded on every page, so it holds only what every page needs:
+ * tokens, the reset, and the shared UI kit. Area styles load with their layout (features/app.css, features/admin/),
+ * the landing with its page (pages/landing/).
+ *
+ * Cascade layers, lowest first. Area and page styles go in `features` / `pages`, so they win over the kit without
+ * specificity tricks; Tailwind utilities (rarely used in templates) win over everything.
+ */
+@layer tokens, base, components, features, pages, utilities;
+
+@import "./tailwind.css";
+@import "./tokens.css" layer(tokens);
+@import "./base/reset.css" layer(base);
+@import "./base/typography.css" layer(base);
+@import "./base/a11y.css" layer(base);
+@import "./components/index.css" layer(components);

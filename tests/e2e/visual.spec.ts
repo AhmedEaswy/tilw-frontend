@@ -48,7 +48,7 @@ async function shoot(page: Page, path: string, name: string) {
   await page.evaluate(() => document.fonts.ready)
   // Skeleton delays and toasts settle.
   await page.waitForTimeout(400)
-  await expect(page).toHaveScreenshot(`${name}.png`, {
+  await expect.soft(page).toHaveScreenshot(`${name}.png`, {
     fullPage: true,
     animations: 'disabled',
     caret: 'hide',

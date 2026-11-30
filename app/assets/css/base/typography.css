@@ -1,0 +1,24 @@
+body {
+  @apply bg-paper text-ink type-label;
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(en) body,
+body:lang(en) {
+  @apply font-lat;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+
+/* Keep emails, timecodes and numbers left-to-right inside Arabic text. */
+.ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.num {
+  @apply font-lat;
+  font-variant-numeric: tabular-nums;
+}
