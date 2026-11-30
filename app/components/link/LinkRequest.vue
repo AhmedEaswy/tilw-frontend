@@ -31,43 +31,12 @@ const titleId = useId()
 </script>
 
 <template>
-  <div class="pop" role="alertdialog" :aria-labelledby="titleId" data-link-request>
-    <p :id="titleId" class="title" dir="auto">{{ text }}</p>
-    <p v-if="left" class="meta">{{ t('link.answerWithin', { time: left }) }}</p>
-    <div class="acts">
+  <div class="link-request" role="alertdialog" :aria-labelledby="titleId" data-link-request>
+    <p :id="titleId" class="link-request__title" dir="auto">{{ text }}</p>
+    <p v-if="left" class="link-request__meta">{{ t('link.answerWithin', { time: left }) }}</p>
+    <div class="ui-actions ui-actions--nowrap ui-actions--end ui-actions--gap-10">
       <UiButton tone="secondary" size="sm" @click="emit('decline')">{{ t('link.decline') }}</UiButton>
       <UiButton tone="cue" size="sm" @click="emit('accept')">{{ kind === 'roles' ? t('link.swapAccept') : t('link.accept') }}</UiButton>
     </div>
   </div>
 </template>
-
-<style scoped>
-.pop {
-  position: absolute;
-  inset-block-start: calc(100% + 10px);
-  inset-inline-end: 0;
-  z-index: 30;
-  display: grid;
-  gap: 12px;
-  inline-size: min(340px, calc(100vw - 32px));
-  padding: 18px 20px;
-  border-radius: 16px;
-  background: var(--tilw-surface-white);
-  box-shadow: var(--tilw-shadow-pop);
-  color: var(--tilw-text-ink);
-}
-.title {
-  margin: 0;
-  font: 700 16px/1.5 var(--tilw-font-ar);
-}
-.meta {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.5 var(--tilw-font-ar);
-}
-.acts {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-}
-</style>

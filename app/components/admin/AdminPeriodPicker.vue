@@ -28,7 +28,7 @@ const min = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10)
 </script>
 
 <template>
-  <div class="period">
+  <div class="adm-period">
     <div class="adm-seg" role="group" :aria-label="t('admin.dash.period')">
       <button v-for="p in ADMIN_PERIODS" :key="p" type="button" :aria-pressed="!custom && days === p" @click="pick(p)">{{ t('admin.dash.days', { n: p }) }}</button>
       <button type="button" :aria-pressed="custom" data-testid="period-custom" @click="customOpen = true">{{ t('admin.customPeriod.tab') }}</button>
@@ -43,21 +43,8 @@ const min = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10)
       :clearable="false"
       :label="t('admin.customPeriod.label')"
       :placeholder="t('admin.customPeriod.placeholder')"
-      class="range"
+      class="adm-period__range"
       data-testid="period-range"
     />
   </div>
 </template>
-
-<style scoped>
-.period {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-.range {
-  min-inline-size: 240px;
-}
-</style>

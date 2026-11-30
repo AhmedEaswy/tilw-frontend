@@ -58,7 +58,7 @@ async function add() {
 <template>
   <!-- 6:68 -->
   <TaskCard v-if="step === 'consent'" :kicker="t('settings.legacyKicker')" :title="t('settings.legacyTitle')" :lede="t('settings.legacyConsent')">
-    <p class="note">{{ t('settings.legacyNext') }}</p>
+    <p class="ui-lede">{{ t('settings.legacyNext') }}</p>
     <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
     <template #actions>
       <UiButton :loading="busy" @click="scan">{{ t('settings.legacyShow') }}</UiButton>
@@ -67,25 +67,25 @@ async function add() {
   </TaskCard>
 
   <!-- 6:69 -->
-  <section v-else-if="step === 'choose'" class="list">
-    <h1>{{ t('settings.legacyListTitle') }}</h1>
-    <p class="lede">{{ found.length ? t('settings.legacyListLede') : t('settings.legacyNone') }}</p>
-    <ul>
-      <li v-for="s in found" :key="s.key">
-        <UiGlyph class="ic" :name="s.kind === 'draft' ? 'file' : 'video'" :size="22" />
-        <span class="txt"><b dir="auto">{{ s.title }}</b><small>{{ s.kind === 'draft' ? t('settings.legacyDraft') : t('settings.legacySaved') }}</small></span>
-        <span v-if="added.has(s.key)" class="done">{{ t('settings.legacyDone') }}</span>
-        <button v-else type="button" class="pick" @click="choose(s)">{{ t('settings.legacyPick') }}</button>
+  <section v-else-if="step === 'choose'" class="recover-page">
+    <h1 class="recover-page__title">{{ t('settings.legacyListTitle') }}</h1>
+    <p class="recover-page__lede">{{ found.length ? t('settings.legacyListLede') : t('settings.legacyNone') }}</p>
+    <ul class="recover-page__list">
+      <li v-for="s in found" :key="s.key" class="recover-page__item">
+        <UiGlyph class="recover-page__icon" :name="s.kind === 'draft' ? 'file' : 'video'" :size="22" />
+        <span class="recover-page__text"><b class="recover-page__name" dir="auto">{{ s.title }}</b><small class="recover-page__kind">{{ s.kind === 'draft' ? t('settings.legacyDraft') : t('settings.legacySaved') }}</small></span>
+        <span v-if="added.has(s.key)" class="recover-page__done">{{ t('settings.legacyDone') }}</span>
+        <button v-else type="button" class="recover-page__pick" @click="choose(s)">{{ t('settings.legacyPick') }}</button>
       </li>
     </ul>
-    <UiButton tone="secondary" to="/app/settings" class="back">{{ t('settings.backToSettings') }}</UiButton>
+    <UiButton tone="secondary" to="/app/settings" class="recover-page__back">{{ t('settings.backToSettings') }}</UiButton>
   </section>
 
   <!-- 6:70 / 6:71 -->
   <TaskCard v-else :kicker="t('settings.legacyKicker')" :title="t('settings.legacyConfirmTitle')" :lede="t('settings.legacyConfirmLede')">
-    <div class="pick-card">
-      <b dir="auto">{{ chosen?.title }}</b>
-      <small dir="ltr">{{ auth.user?.email }}</small>
+    <div class="recover-page__chosen">
+      <b class="recover-page__chosen-title" dir="auto">{{ chosen?.title }}</b>
+      <small class="recover-page__chosen-email" dir="ltr">{{ auth.user?.email }}</small>
     </div>
     <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
     <template #actions>
@@ -94,106 +94,3 @@ async function add() {
     </template>
   </TaskCard>
 </template>
-
-<style scoped>
-.note {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 17px/1.5 var(--tilw-font-ar);
-}
-.list {
-  padding-block: 37px 48px;
-}
-.list h1 {
-  margin: 0;
-  font: 700 41px/1.36 var(--tilw-font-ar);
-}
-.list .lede {
-  margin: 10px 0 0;
-  color: var(--tilw-text-muted);
-  font: 400 17px/1.36 var(--tilw-font-ar);
-}
-ul {
-  display: grid;
-  gap: 18px;
-  margin: 46px 0 0;
-  padding: 0;
-  list-style: none;
-}
-li {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-block-size: 80px;
-  padding-inline: 18px 20px;
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-}
-.ic {
-  color: var(--tilw-action-primary);
-}
-.txt {
-  display: grid;
-  flex: 1;
-  gap: 4px;
-}
-.txt b {
-  font: 500 19px/1.36 var(--tilw-font-ar);
-}
-.txt small {
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.36 var(--tilw-font-ar);
-}
-.pick {
-  padding: 6px 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.pick:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.done {
-  color: var(--tilw-status-success);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-}
-.back {
-  margin-block-start: 58px;
-  min-inline-size: 232px;
-}
-.pick-card {
-  display: grid;
-  gap: 6px;
-  padding: 14px 18px 18px;
-  border-radius: 9px;
-  background: var(--tilw-surface-paper);
-}
-.pick-card b {
-  font: 500 18px/1.36 var(--tilw-font-ar);
-}
-.pick-card small {
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.36 var(--tilw-font-lat);
-  text-align: end;
-}
-:dir(rtl) .pick-card small {
-  text-align: start;
-}
-@media (max-width: 760px) {
-  .list {
-    padding-block: 24px;
-  }
-  .list h1 {
-    font-size: 32px;
-  }
-  ul {
-    margin-block-start: 24px;
-  }
-  .back {
-    inline-size: 100%;
-  }
-}
-</style>

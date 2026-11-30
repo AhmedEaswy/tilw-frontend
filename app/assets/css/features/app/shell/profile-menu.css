@@ -1,0 +1,145 @@
+/* ProfileMenu — the header's account menu (layouts/app.vue). Block .profile-menu; the theme/language radio rows are
+   .ui-segbar --fill (exact), the English button .ui-segbar__item--lat. */
+.profile-menu {
+  position: relative;
+  margin-inline-start: auto;
+
+  & .profile-menu__avatar {
+    display: grid;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tilw-surface-quiet);
+    color: var(--tilw-text-ink);
+    font: 500 20px/1 var(--tilw-font-ar);
+    cursor: pointer;
+    transition: box-shadow 0.15s;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      box-shadow: 0 0 0 2px var(--tilw-border-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  & .profile-menu__menu {
+    @apply z-menu;
+    position: absolute;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-end: 0;
+    display: grid;
+    gap: 2px;
+    inline-size: 272px;
+    max-inline-size: calc(100vw - 32px);
+    padding: 8px;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: var(--tilw-radius-control);
+    background: var(--tilw-surface-white);
+    box-shadow: var(--tilw-shadow-pop);
+  }
+  & .profile-menu__who {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 10px;
+  }
+  & .profile-menu__badge {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: 50%;
+    background: var(--tilw-surface-selected);
+    color: var(--tilw-action-primary);
+    font: 500 20px/1 var(--tilw-font-ar);
+  }
+  & .profile-menu__id {
+    display: grid;
+    min-inline-size: 0;
+  }
+  & .profile-menu__name {
+    overflow: hidden;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .profile-menu__email {
+    overflow: hidden;
+    color: var(--tilw-text-muted);
+    font: 400 13px/1.4 var(--tilw-font-lat);
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  &:dir(ltr) .profile-menu__email {
+    text-align: start;
+  }
+  & .profile-menu__rule {
+    margin: 4px 6px;
+    border: 0;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  & .profile-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    inline-size: 100%;
+    min-block-size: var(--tilw-hit);
+    padding-inline: 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--tilw-text-ink);
+    font: var(--tilw-type-label);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--tilw-surface-quiet);
+      outline: none;
+    }
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
+    }
+    & .ui-glyph {
+      color: var(--tilw-text-muted);
+    }
+    &.profile-menu__item--out {
+      color: var(--tilw-status-error);
+    }
+    &.profile-menu__item--out .ui-glyph {
+      color: currentColor;
+    }
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+  & .profile-menu__choice {
+    display: grid;
+    gap: 6px;
+    padding: 6px 10px 8px;
+  }
+  & .profile-menu__choice-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tilw-text-muted);
+    font: var(--tilw-type-label);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-menu .profile-menu__avatar {
+    transition: none;
+  }
+}

@@ -21,30 +21,8 @@ const name = computed(() => props.label ?? (props.named ? props.providers.map(p 
     :aria-hidden="name ? undefined : 'true'"
     :style="{ '--tile': `${size}px` }"
   >
-    <span v-for="p in providers" :key="p" class="tile">
+    <span v-for="p in providers" :key="p" class="provider-stack__tile">
       <ProviderMark :provider="p" :size="Math.round(size * 0.58)" />
     </span>
   </span>
 </template>
-
-<style scoped>
-.provider-stack {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-}
-.tile {
-  display: grid;
-  place-items: center;
-  inline-size: var(--tile);
-  block-size: var(--tile);
-  border-radius: 50%;
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-  box-shadow: 0 0 0 2px var(--provider-ring, var(--tilw-surface-white));
-  position: relative;
-}
-.tile + .tile {
-  margin-inline-start: calc(var(--tile) / -2);
-}
-</style>

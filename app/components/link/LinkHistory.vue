@@ -52,83 +52,23 @@ function detail(l: PhoneLink) {
 </script>
 
 <template>
-  <section class="hist" aria-labelledby="links-h" data-link-history>
-    <h2 id="links-h">{{ links && !links.length ? t('link.history.emptyTitle') : t('link.history.title') }}</h2>
-    <p class="note">{{ links && !links.length ? t('link.history.emptyHint') : t('link.history.lede') }}</p>
+  <section class="link-history" aria-labelledby="links-h" data-link-history>
+    <h2 id="links-h" class="link-history__title">{{ links && !links.length ? t('link.history.emptyTitle') : t('link.history.title') }}</h2>
+    <p class="ui-note ui-note--lg ui-note--tight">{{ links && !links.length ? t('link.history.emptyHint') : t('link.history.lede') }}</p>
     <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
     <SkeletonRegion v-if="!links && !error" data-testid="links-skeleton">
       <SkeletonRows :count="3" height="72px" title-h="17px" meta-h="14px" trail="text" />
     </SkeletonRegion>
-    <ul v-else-if="links?.length" class="list">
-      <li v-for="l in links" :key="l.id" class="row" :class="{ ended: l.state === 'ended' }">
-        <span class="txt">
-          <b dir="auto">{{ phone(l) }}</b>
-          <small dir="auto">{{ detail(l) }}</small>
+    <ul v-else-if="links?.length" class="link-history__list">
+      <li v-for="l in links" :key="l.id" class="link-history__row" :class="{ 'link-history__row--ended': l.state === 'ended' }">
+        <span class="link-history__txt">
+          <b class="link-history__name" dir="auto">{{ phone(l) }}</b>
+          <small class="link-history__detail" dir="auto">{{ detail(l) }}</small>
         </span>
-        <button v-if="l.state !== 'ended'" type="button" class="link danger" :disabled="ending === l.id" @click="end(l)">
+        <button v-if="l.state !== 'ended'" type="button" class="link-history__link link-history__link--danger" :disabled="ending === l.id" @click="end(l)">
           {{ t('link.history.end') }}
         </button>
       </li>
     </ul>
   </section>
 </template>
-
-<style scoped>
-.hist {
-  display: grid;
-  gap: 12px;
-}
-h2 {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.note {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.5 var(--tilw-font-ar);
-}
-.list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-block-size: 72px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-}
-.txt {
-  display: grid;
-  flex: 1;
-  gap: 2px;
-  min-inline-size: 0;
-}
-.txt b {
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.txt small {
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.4 var(--tilw-font-ar);
-}
-.link {
-  min-block-size: 44px;
-  padding: 0 8px;
-  border: 0;
-  background: none;
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.link.danger {
-  color: var(--tilw-status-error);
-}
-.link:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring, var(--tilw-action-primary));
-  outline-offset: 2px;
-}
-</style>

@@ -81,35 +81,35 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
 </script>
 
 <template>
-  <div class="scrim" aria-hidden="true" @click="emit('close')" />
-  <section ref="panel" class="history" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1">
-    <header>
-      <button v-if="preview" type="button" class="back" @click="preview = null"><UiGlyph name="back" :size="20" />{{ t('history.list') }}</button>
-      <h2 :id="titleId">{{ preview ? t('history.previewTitle') : t('history.title') }}</h2>
-      <UiButton size="sm" tone="secondary" class="done" @click="emit('close')">{{ t('common.close') }}</UiButton>
+  <div class="ui-scrim" aria-hidden="true" @click="emit('close')" />
+  <section ref="panel" class="ui-drawer history-drawer" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1">
+    <header class="ui-drawer__head history-drawer__head">
+      <button v-if="preview" type="button" class="history-drawer__back" @click="preview = null"><UiGlyph name="back" :size="20" />{{ t('history.list') }}</button>
+      <h2 :id="titleId" class="history-drawer__title">{{ preview ? t('history.previewTitle') : t('history.title') }}</h2>
+      <UiButton size="sm" tone="secondary" class="history-drawer__done" @click="emit('close')">{{ t('common.close') }}</UiButton>
     </header>
 
-    <div class="scroll">
+    <div class="history-drawer__scroll">
       <!-- preview -->
       <template v-if="preview">
-        <span class="chip">{{ t('history.previewChip') }}</span>
-        <p class="when">{{ relativeTime(preview.createdAt, locale) }} · {{ t(`history.reason.${preview.reason}`) }} · {{ preview.wordCount }} {{ unitFor(preview.wordCount, 'word', locale) }}</p>
-        <article class="text" :dir="preview.direction === 'auto' ? 'auto' : preview.direction">
+        <span class="ui-chip history-drawer__chip">{{ t('history.previewChip') }}</span>
+        <p class="history-drawer__when">{{ relativeTime(preview.createdAt, locale) }} · {{ t(`history.reason.${preview.reason}`) }} · {{ preview.wordCount }} {{ unitFor(preview.wordCount, 'word', locale) }}</p>
+        <article class="history-drawer__text" :dir="preview.direction === 'auto' ? 'auto' : preview.direction">
           <h3 dir="auto">{{ preview.title }}</h3>
           <p v-for="(para, i) in paragraphs" :key="i" dir="auto">{{ para }}</p>
         </article>
-        <p v-if="editor.readOnly" class="ro">{{ t('history.readOnly') }}</p>
+        <p v-if="editor.readOnly" class="history-drawer__ro">{{ t('history.readOnly') }}</p>
       </template>
 
       <!-- list -->
       <template v-else>
         <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
-        <div v-else-if="!versions" class="skel" aria-busy="true"><UiSkeleton v-for="i in 3" :key="i" h="62px" r="8px" /></div>
-        <p v-else-if="!versions.length" class="none">{{ t('history.none') }}</p>
-        <ul v-else class="list">
+        <div v-else-if="!versions" class="history-drawer__skel" aria-busy="true"><UiSkeleton v-for="i in 3" :key="i" h="62px" r="8px" /></div>
+        <p v-else-if="!versions.length" class="history-drawer__none">{{ t('history.none') }}</p>
+        <ul v-else class="history-drawer__list">
           <li v-for="v in versions" :key="v.id">
             <button type="button" :aria-busy="previewing === v.id || undefined" @click="open(v)">
-              <span class="v-main">
+              <span class="history-drawer__main">
                 <b>{{ relativeTime(v.createdAt, locale) }}</b>
                 <small>{{ t(`history.reason.${v.reason}`) }} · {{ v.wordCount }} {{ unitFor(v.wordCount, 'word', locale) }}</small>
               </span>
@@ -117,11 +117,11 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
             </button>
           </li>
         </ul>
-        <p class="keep">{{ keepLine }}<template v-if="!plan.isPro && plan.my && upgrade.available.value"> <button type="button" class="link" @click="upgrade.open()">{{ t('history.morePro') }}</button></template></p>
+        <p class="history-drawer__keep">{{ keepLine }}<template v-if="!plan.isPro && plan.my && upgrade.available.value"> <button type="button" class="history-drawer__link" @click="upgrade.open()">{{ t('history.morePro') }}</button></template></p>
       </template>
     </div>
 
-    <footer v-if="preview">
+    <footer v-if="preview" class="ui-drawer__foot">
       <UiButton block :disabled="editor.readOnly" @click="confirming = true">{{ t('history.restore') }}</UiButton>
     </footer>
 
@@ -134,161 +134,3 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
     </UiDialog>
   </section>
 </template>
-
-<style scoped>
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: var(--tilw-scrim);
-}
-.history {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 31;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  inline-size: min(428px, 100vw);
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-  box-shadow: var(--tilw-shadow-pop);
-  outline: none;
-}
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding: 24px 24px 16px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-h2 {
-  margin: 0;
-  font: 700 26px/1.36 var(--tilw-font-ar);
-}
-.back {
-  display: inline-flex;
-  flex-basis: 100%;
-  align-items: center;
-  gap: 6px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.scroll {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 18px 24px 24px;
-  overflow-y: auto;
-}
-.list {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.list button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  inline-size: 100%;
-  min-block-size: 62px;
-  padding: 10px 16px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  text-align: start;
-  cursor: pointer;
-}
-.list button:hover {
-  background: var(--tilw-surface-selected);
-}
-.list button:focus-visible,
-.back:focus-visible,
-.link:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.v-main {
-  display: grid;
-  gap: 2px;
-}
-.v-main b {
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.v-main small,
-.when,
-.keep,
-.none,
-.ro {
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.5 var(--tilw-font-ar);
-}
-.when,
-.keep,
-.none,
-.ro {
-  margin: 0;
-}
-.link {
-  margin-inline-start: 4px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: inherit;
-  font-weight: 500;
-  cursor: pointer;
-}
-.chip {
-  justify-self: start;
-  padding: 3px 12px;
-  border-radius: 12px;
-  background: var(--tilw-surface-selected);
-  color: var(--tilw-action-primary);
-  font: 500 13px/1.36 var(--tilw-font-ar);
-}
-.text {
-  display: grid;
-  gap: 12px;
-  padding: 18px;
-  border-radius: 10px;
-  background: var(--tilw-surface-white);
-}
-.text h3 {
-  margin: 0;
-  font: 700 22px/1.4 var(--tilw-font-ar);
-}
-.text p {
-  margin: 0;
-  font: 400 17px/1.8 var(--tilw-font-ar);
-  white-space: pre-wrap;
-}
-.skel {
-  display: grid;
-  gap: 8px;
-}
-footer {
-  padding: 16px 24px calc(20px + env(safe-area-inset-bottom, 0px));
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-@media (max-width: 760px) {
-  .history {
-    inset-block: auto 0;
-    inset-inline: 0;
-    inline-size: 100%;
-    block-size: min(700px, 88dvh);
-    border-start-start-radius: 19px;
-    border-start-end-radius: 19px;
-    overflow: hidden;
-  }
-}
-</style>

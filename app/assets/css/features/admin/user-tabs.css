@@ -1,0 +1,32 @@
+/*
+ * The user page tabs: AdminUserConnections (.adm-conn), AdminUserPreferences (.adm-prefs), AdminUserScripts
+ * (.adm-user-scripts) and AdminUserTakes (.adm-user-takes). Their columns are .adm-cols (card.css).
+ */
+.adm-conn {
+  @apply grid;
+  gap: 28px;
+
+  & .adm-conn__prov {
+    @apply inline-flex items-center gap-8;
+    white-space: nowrap;
+  }
+  & dd {
+    @apply inline-flex flex-wrap items-center justify-end gap-6;
+  }
+  & td .adm-person + .adm-person {
+    margin-block-start: 6px;
+  }
+}
+
+.adm-prefs .adm-prefs__note {
+  margin-block-start: 10px;
+  font-size: 12.5px;
+}
+
+.adm-user-scripts__title {
+  @apply inline-flex flex-wrap items-center gap-6;
+}
+
+.adm-user-takes__star {
+  @apply text-primary;
+}

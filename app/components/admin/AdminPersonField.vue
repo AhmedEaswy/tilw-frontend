@@ -26,8 +26,8 @@ function pick(o: UiOption<string>) {
 </script>
 
 <template>
-  <div class="apf" :class="{ inline: props.inline }">
-    <label :for="id" class="lbl">{{ label }}</label>
+  <div class="adm-person-field" :class="{ 'adm-person-field--inline': props.inline }">
+    <label :for="id" class="adm-person-field__label">{{ label }}</label>
     <UiAutocomplete
       :id="id"
       v-model="value"
@@ -39,22 +39,3 @@ function pick(o: UiOption<string>) {
     />
   </div>
 </template>
-
-<style scoped>
-.apf {
-  display: grid;
-  gap: 6px;
-}
-.lbl {
-  font: 500 13px/1.4 var(--tilw-font-ar);
-}
-.apf.inline {
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-}
-.apf.inline .lbl {
-  color: var(--tilw-text-muted);
-  font-weight: 500;
-}
-</style>

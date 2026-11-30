@@ -1,0 +1,110 @@
+/* HistoryDrawer — script history (R2-9 262:954) in the reading-settings drawer style (6:28). Block .history-drawer on
+   a .ui-drawer (+ .ui-scrim behind it, __head = .ui-drawer__head, footer = .ui-drawer__foot); the preview chip is a
+   .ui-chip. Local: header wrap + 8px row gap, the phone sheet height. */
+.history-drawer {
+  & .history-drawer__head {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  & .history-drawer__title {
+    margin: 0;
+    font: 700 26px/1.36 var(--tilw-font-ar);
+  }
+  & .history-drawer__back {
+    @apply inline-flex items-center gap-6 text-primary;
+    flex-basis: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .history-drawer__scroll {
+    @apply grid gap-14;
+    align-content: start;
+    padding: 18px 24px 24px;
+    overflow-y: auto;
+  }
+  & .history-drawer__list {
+    @apply grid gap-8;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .history-drawer__list button {
+    @apply flex items-center justify-between bg-white text-ink;
+    inline-size: 100%;
+    min-block-size: 62px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    text-align: start;
+    cursor: pointer;
+  }
+  & .history-drawer__list button:hover {
+    @apply bg-selected;
+  }
+  & .history-drawer__list button:focus-visible,
+  & .history-drawer__back:focus-visible,
+  & .history-drawer__link:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  & .history-drawer__main {
+    @apply grid gap-2;
+  }
+  & .history-drawer__main b {
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .history-drawer__main small,
+  & .history-drawer__when,
+  & .history-drawer__keep,
+  & .history-drawer__none,
+  & .history-drawer__ro {
+    @apply text-muted;
+    font: 400 14px/1.5 var(--tilw-font-ar);
+  }
+  & .history-drawer__when,
+  & .history-drawer__keep,
+  & .history-drawer__none,
+  & .history-drawer__ro {
+    margin: 0;
+  }
+  & .history-drawer__link {
+    @apply text-primary;
+    margin-inline-start: 4px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  /* .ui-chip */
+  & .history-drawer__chip {
+    justify-self: start;
+  }
+  & .history-drawer__text {
+    @apply grid gap-12 bg-white;
+    padding: 18px;
+    border-radius: 10px;
+  }
+  & .history-drawer__text h3 {
+    margin: 0;
+    font: 700 22px/1.4 var(--tilw-font-ar);
+  }
+  & .history-drawer__text p {
+    margin: 0;
+    font: 400 17px/1.8 var(--tilw-font-ar);
+    white-space: pre-wrap;
+  }
+  & .history-drawer__skel {
+    @apply grid gap-8;
+  }
+}
+
+@media (max-width: 760px) {
+  .history-drawer {
+    block-size: min(700px, 88dvh);
+  }
+}

@@ -1,0 +1,46 @@
+/*
+ * The user header (pages/admin/users/[id]): avatar initial, name with chips and the contact line, actions at the end
+ * (.adm-uhead), and the band of secondary actions under it (.adm-uhead-more). Loaded after panel.css: the band is
+ * also an .adm-foot and its gap/padding here must win.
+ */
+.adm-uhead {
+  @apply grid items-center gap-16;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding: 18px 20px;
+}
+.adm-av {
+  @apply grid text-stage-cue;
+  place-items: center;
+  inline-size: 52px;
+  block-size: 52px;
+  border-radius: 50%;
+  background: var(--tilw-stage-background);
+  font: 500 22px/1 var(--tilw-font-ar);
+}
+.adm-ident {
+  @apply grid gap-4;
+  min-inline-size: 0;
+
+  & h1 {
+    @apply flex flex-wrap items-center;
+    gap: 6px 10px;
+    font: 700 22px/1.35 var(--tilw-font-ar);
+  }
+  & .adm-sub {
+    @apply text-muted;
+    font: 500 13px/1.6 var(--tilw-font-ar);
+  }
+}
+.adm-uhead-more {
+  @apply flex flex-wrap items-center gap-8;
+  padding: 10px 20px;
+}
+
+@media (max-width: 720px) {
+  .adm-uhead {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .adm-uhead > :last-child {
+    grid-column: 1 / -1;
+  }
+}

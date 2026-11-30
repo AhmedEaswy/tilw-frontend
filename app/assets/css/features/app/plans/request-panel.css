@@ -1,0 +1,72 @@
+/* RequestPanel — the pending upgrade request. Block .request-panel; elements __title, __lede (+ .ui-lede), __ref,
+   __ref-label, __code, __copy, __cancel, __facts (dl), __term (dt), __value (dd). Actions: .ui-actions --center --between. */
+.request-panel {
+  @apply grid gap-14 rounded-panel bg-white;
+  align-content: start;
+  padding: 24px 27px;
+
+  & .request-panel__title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .request-panel__lede {
+    font-size: 16px;
+  }
+  & .request-panel__ref {
+    @apply flex flex-wrap items-center gap-12 rounded-sm bg-selected;
+    padding: 12px 14px;
+  }
+  & .request-panel__ref-label {
+    @apply text-muted;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+  }
+  & .request-panel__code {
+    font: 600 20px/1.2 var(--tilw-font-mono);
+    letter-spacing: 0.04em;
+  }
+  & .request-panel__copy,
+  & .request-panel__cancel {
+    @apply inline-flex items-center gap-6 p-4 text-primary;
+    border: 0;
+    background: none;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .request-panel__copy {
+    margin-inline-start: auto;
+  }
+  & .request-panel__cancel {
+    @apply text-error;
+  }
+  & .request-panel__facts {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    justify-content: start;
+    gap: 8px 32px;
+    margin: 0;
+  }
+  & .request-panel__term {
+    @apply text-muted;
+    font: 400 14px/1.36 var(--tilw-font-ar);
+  }
+  & .request-panel__value {
+    margin: 2px 0 0;
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .request-panel__copy:focus-visible,
+  & .request-panel__cancel:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .request-panel {
+    padding: 18px;
+
+    & .request-panel__facts {
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+  }
+}

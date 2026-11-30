@@ -71,7 +71,7 @@ const chart = computed(() => (data.value?.signups.byDay ?? []).map(d => ({ label
     <UiSkeleton v-else-if="!data" h="320px" />
 
     <template v-if="data">
-      <section v-if="data.attention.pendingRequests || data.attention.waitlistNotInvited" class="att" :aria-label="t('admin.dash.attention')">
+      <section v-if="data.attention.pendingRequests || data.attention.waitlistNotInvited" class="adm-dash__attention" :aria-label="t('admin.dash.attention')">
         <b>{{ t('admin.dash.attention') }}</b>
         <NuxtLink v-if="data.attention.pendingRequests" class="adm-link" to="/admin/subscriptions?tab=requests&state=pending">{{ t('admin.dash.pendingRequests', { n: data.attention.pendingRequests }) }}</NuxtLink>
         <NuxtLink v-if="data.attention.waitlistNotInvited" class="adm-link" to="/admin/waitlist?invited=false">{{ t('admin.dash.waitlistNotInvited', { n: data.attention.waitlistNotInvited }) }}</NuxtLink>
@@ -91,7 +91,7 @@ const chart = computed(() => (data.value?.signups.byDay ?? []).map(d => ({ label
             <div class="adm-charthead"><h3>{{ t('admin.dash.signupsByDay') }}</h3><span class="adm-muted">{{ t('admin.dash.utcDays') }}</span></div>
             <AdminBarChart :data="chart" :caption="t('admin.dash.signupsByDay')" />
           </div>
-          <p class="adm-foot tot">
+          <p class="adm-foot adm-dash__totals">
             <span>{{ t('admin.dash.total', { n: num(data.users.total) }) }}</span>
             <span>{{ t('admin.dash.admins', { n: data.users.admins }) }}</span>
             <NuxtLink class="adm-link" to="/admin/users?status=suspended">{{ t('admin.dash.suspended', { n: data.users.suspended }) }}</NuxtLink>
@@ -115,7 +115,7 @@ const chart = computed(() => (data.value?.signups.byDay ?? []).map(d => ({ label
         </div>
       </section>
 
-      <div class="two">
+      <div class="adm-dash__two">
         <section class="adm-group">
           <div class="adm-ghead"><h2>{{ t('admin.dash.revenue') }}</h2></div>
           <div class="adm-panel">
@@ -150,32 +150,3 @@ const chart = computed(() => (data.value?.signups.byDay ?? []).map(d => ({ label
     </template>
   </div>
 </template>
-
-<style scoped>
-.att {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  align-items: center;
-  padding: 14px 20px;
-  border: 0;
-  border-radius: var(--tilw-radius-panel);
-  background: var(--tilw-warning-bg);
-  color: var(--tilw-warning-ink);
-  font: 500 14px/1.4 var(--tilw-font-ar);
-}
-.att .adm-link {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.tot {
-  gap: 8px 24px;
-}
-.two {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-</style>

@@ -1,0 +1,5 @@
+/* AdminConfirmDialog — the question under the dialog title. */
+.adm-confirm__text {
+  @apply text-muted;
+  font: 500 14px/1.6 var(--tilw-font-ar);
+}

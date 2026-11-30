@@ -1,0 +1,61 @@
+/* SyncModeControl — Off / Manual / Auto radio cards. Block .sync-mode; elements __title, __opts, __opt, __radio,
+   __txt, __name, __hint, __pro. Checked option: [aria-checked='true']. */
+.sync-mode {
+  @apply grid gap-14;
+
+  & .sync-mode__title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .sync-mode__opts {
+    @apply grid gap-10;
+  }
+  & .sync-mode__opt {
+    @apply flex items-center gap-14 rounded-sm bg-white text-ink;
+    min-block-size: 72px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    text-align: start;
+    cursor: pointer;
+
+    &[aria-checked='true'] {
+      @apply border-primary bg-selected;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .sync-mode__radio {
+    flex: 0 0 auto;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 2px solid var(--tilw-border-strong);
+    border-radius: 50%;
+  }
+  & .sync-mode__opt[aria-checked='true'] .sync-mode__radio {
+    @apply border-primary;
+    box-shadow: inset 0 0 0 4px var(--tilw-surface-selected), inset 0 0 0 10px var(--tilw-action-primary);
+  }
+  & .sync-mode__txt {
+    @apply grid gap-2;
+  }
+  & .sync-mode__name {
+    @apply inline-flex items-center gap-8;
+    font: 500 18px/1.36 var(--tilw-font-ar);
+  }
+  & .sync-mode__hint {
+    @apply text-muted;
+    font: 400 14px/1.4 var(--tilw-font-ar);
+  }
+  & .sync-mode__pro {
+    @apply inline-flex items-center rounded-pill bg-stage text-stage-cue;
+    gap: 3px;
+    padding: 1px 8px;
+    font: 600 12px/1.6 var(--tilw-font-lat);
+  }
+}

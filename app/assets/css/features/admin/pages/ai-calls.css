@@ -1,0 +1,5 @@
+/* pages/admin/ai/calls — the failure reason in the table (an .adm-mono code). */
+.adm-calls__error {
+  @apply text-error;
+  font-size: 12px;
+}

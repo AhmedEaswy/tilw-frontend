@@ -46,131 +46,24 @@ const cover = computed(() => {
 </script>
 
 <template>
-  <li class="row" :class="{ current }">
-    <NuxtLink :to="`/app/scripts/${script.id}`" class="row-link">
-      <span class="cover" :style="{ background: cover.bg }" aria-hidden="true"><UiGlyph :name="cover.icon" :size="24" /></span>
-      <span class="txt">
-        <span class="title" dir="auto">{{ script.title }}</span>
-        <span class="meta">
+  <li class="script-row" :class="{ 'is-current': current }">
+    <NuxtLink :to="`/app/scripts/${script.id}`" class="script-row__link">
+      <span class="script-row__cover" :style="{ background: cover.bg }" aria-hidden="true"><UiGlyph :name="cover.icon" :size="24" /></span>
+      <span class="script-row__txt">
+        <span class="script-row__title" dir="auto">{{ script.title }}</span>
+        <span class="script-row__meta">
           <UiGlyph v-if="script.pinned" name="pin" :size="14" :label="t('library.pinned')" />
           {{ label(script) }}
-          <span v-if="takesLabel" class="takes" data-testid="script-takes"><UiGlyph name="video" :size="14" />{{ takesLabel }}</span>
+          <span v-if="takesLabel" class="script-row__takes" data-testid="script-takes"><UiGlyph name="video" :size="14" />{{ takesLabel }}</span>
         </span>
       </span>
     </NuxtLink>
     <UiMenu
-      class="menu"
-      trigger-class="more"
+      class="script-row__menu"
+      trigger-class="script-row__more"
       :items="items"
       :label="t('library.actionsFor', { title: script.title })"
       @select="k => emit('action', k as ScriptAction)"
     />
   </li>
 </template>
-
-<style scoped>
-.row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-block-size: 76px;
-  border-radius: var(--tilw-radius-row);
-}
-.row:not(.current)::after {
-  content: '';
-  position: absolute;
-  inset-inline: 14px;
-  inset-block-end: -2px;
-  block-size: 1px;
-  background: var(--tilw-border-subtle);
-}
-.row.current {
-  border: 1px solid var(--tilw-border-subtle);
-  background: var(--tilw-surface-white);
-}
-.row-link {
-  flex: 1;
-  min-inline-size: 0;
-  display: flex;
-  align-items: center;
-  gap: 17px;
-  padding-block: 15px;
-  padding-inline: 19px 8px;
-  color: inherit;
-  text-decoration: none;
-  border-radius: inherit;
-}
-/* Only this row's own link: a bare `.main` here also matched the layout's <main> (all titles lit). */
-.row-link:hover .title,
-.row-link:focus-visible .title {
-  color: var(--tilw-action-primary);
-}
-.cover {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  inline-size: 43px;
-  block-size: 43px;
-  border-radius: 6px;
-  color: var(--tilw-text-ink);
-}
-.txt {
-  min-inline-size: 0;
-  display: grid;
-  gap: 3px;
-}
-.title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 500 21px/31px var(--tilw-font-ar);
-}
-.meta {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  white-space: pre;
-  font: 400 14px/20px var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-.takes {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-inline-start: 4px;
-}
-.takes::before {
-  content: '·';
-  margin-inline-end: 4px;
-  color: var(--tilw-text-muted);
-}
-.meta :deep(.ui-glyph) {
-  color: var(--tilw-action-primary);
-}
-.menu {
-  flex: 0 0 auto;
-}
-.menu :deep(.more) {
-  flex: 0 0 auto;
-  display: grid;
-  place-items: center;
-  inline-size: var(--tilw-hit);
-  block-size: var(--tilw-hit);
-  margin-inline-end: 8px;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--tilw-text-ink);
-}
-.menu :deep(.more:hover),
-.menu :deep(.more[aria-expanded='true']) {
-  background: var(--tilw-surface-quiet);
-}
-.menu :deep(.more:focus-visible) {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-@media (max-width: 760px) {
-  .title { font-size: 19px; line-height: 28px; }
-}
-</style>

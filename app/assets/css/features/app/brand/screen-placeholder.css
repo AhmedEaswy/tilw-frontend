@@ -1,0 +1,15 @@
+/* ScreenPlaceholder — stand-in for routes not built yet. Block .screen-placeholder; element __title. */
+.screen-placeholder {
+  @apply grid gap-24;
+  padding-block: 40px;
+
+  & .screen-placeholder__title {
+    @apply type-page;
+  }
+}
+
+@media (max-width: 760px) {
+  .screen-placeholder .screen-placeholder__title {
+    font: 700 36px/1.36 var(--tilw-font-ar);
+  }
+}

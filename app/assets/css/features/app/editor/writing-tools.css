@@ -1,0 +1,143 @@
+/* WritingTools — "Writing tools" side panel (6:19). Block .writing-tools; __session (+ __dur), __acts
+   (.ui-actions --stack), __rule, __h3, __list of items (`li > button`), __hint (+ .is-live), __sep, __find (search:
+   __n, __mini), __pair (undo · redo, + .is-dim; __inline buttons). The phone editor hides __session, __acts and
+   __rule from the editor page. */
+.writing-tools {
+  @apply grid gap-0 rounded-panel bg-quiet;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  min-inline-size: 0;
+  padding: 9px 9px 24px;
+  border: 1px solid var(--tilw-border-subtle);
+
+  & .writing-tools__pair.is-dim {
+    opacity: 0.5;
+  }
+  & li > button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  & .writing-tools__session {
+    @apply grid gap-16 bg-stage text-stage-text;
+    padding: 15px 9px 17px;
+    border-radius: 9px;
+  }
+  & .writing-tools__session h2 {
+    font: 700 25px/36px var(--tilw-font-ar);
+  }
+  & .writing-tools__dur {
+    @apply flex items-center gap-8 px-10 bg-white text-ink;
+    min-block-size: 43px;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: 5px;
+    font: 400 16px/26px var(--tilw-font-ar);
+  }
+  /* .ui-actions --stack */
+  & .writing-tools__acts {
+    padding: 17px 9px 0;
+  }
+  & .writing-tools__rule {
+    margin: 34px 10px 24px;
+    border: 0;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  & .writing-tools__h3 {
+    padding-inline: 10px;
+    margin-block-end: 18px;
+    font: 500 20px/1.36 var(--tilw-font-ar);
+  }
+  & .writing-tools__list {
+    @apply grid gap-6;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0 10px;
+    list-style: none;
+  }
+  & li > button,
+  & .writing-tools__pair {
+    @apply flex items-center gap-8 text-muted;
+    min-block-size: 43px;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 400 17px/1.36 var(--tilw-font-ar);
+    text-align: start;
+  }
+  & li > button:hover,
+  & .writing-tools__inline:not(:disabled):hover {
+    @apply text-primary;
+  }
+  & li > button .ui-glyph,
+  & .writing-tools__pair > .ui-glyph {
+    @apply text-ink;
+  }
+  & .writing-tools__hint.is-live {
+    @apply text-primary;
+    font-weight: 500;
+  }
+  & .writing-tools__sep {
+    @apply bg-subtle;
+    block-size: 1px;
+    margin-block: 6px;
+  }
+  & .writing-tools__hint {
+    @apply text-muted;
+    margin: -4px 0 6px;
+    padding-inline-start: 26px;
+    font: 400 14px/1.45 var(--tilw-font-ar);
+  }
+  & .writing-tools__inline {
+    padding: 4px 2px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  & .writing-tools__inline:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  & .writing-tools__find {
+    @apply flex items-center gap-4 rounded-sm bg-white;
+    min-inline-size: 0;
+    margin-block: 2px 8px;
+    padding-block: 4px;
+    padding-inline: 10px 4px;
+    border: 1px solid var(--tilw-border-strong);
+
+    &:focus-within {
+      border-color: var(--tilw-focus-ring);
+    }
+  }
+  & .writing-tools__find input {
+    flex: 1 1 0;
+    inline-size: 0;
+    min-inline-size: 0;
+    block-size: 32px;
+    border: 0;
+    background: none;
+    outline: none;
+    font: 400 15px/1.3 var(--tilw-font-ar);
+  }
+  & .writing-tools__n {
+    @apply text-muted;
+    font: 500 12px/1 var(--tilw-font-lat);
+    white-space: nowrap;
+  }
+  & .writing-tools__mini {
+    @apply grid text-ink;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+  }
+  & .writing-tools__mini:disabled {
+    opacity: 0.35;
+  }
+  & .writing-tools__mini:not(:disabled):hover {
+    @apply bg-quiet;
+  }
+}

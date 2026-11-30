@@ -1,0 +1,27 @@
+/* SpaceMeters — Drive space and Tilw's share, two .ui-meter rows (__head, __bar, __fill).
+   Block .space-meters; elements __title, __head (font), __value (--full), __fill--full, __note. */
+.space-meters {
+  @apply grid gap-12;
+
+  & .space-meters__title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .space-meters__head {
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .space-meters__value {
+    @apply text-muted;
+    font-weight: 400;
+  }
+  & .space-meters__value--full {
+    @apply text-error;
+  }
+  & .space-meters__note {
+    @apply text-muted;
+    font: 400 14px/1.4 var(--tilw-font-ar);
+  }
+  & .space-meters__fill--full {
+    @apply bg-error;
+  }
+}

@@ -165,5 +165,5 @@ test('lists devices and signs a phone out (release 2)', async ({ page }) => {
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click()
   await page.getByRole('dialog', { name: 'تسجيل الخروج من iPhone 15؟' }).getByRole('button', { name: 'تسجيل الخروج' }).click()
   await expect(page.getByText('سُجّل الخروج من iPhone 15.')).toBeVisible()
-  await expect(page.locator('.dev')).toHaveCount(1)
+  await expect(page.locator('.account__device')).toHaveCount(1)
 })

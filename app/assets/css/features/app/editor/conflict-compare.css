@@ -1,0 +1,106 @@
+/* ConflictCompare — "Script conflict · compare" (6:72) and "confirm replacement" (6:73). Block .conflict-compare,
+   modifier --confirm (the confirm view). Uses .ui-lede (--lg / --xl), .ui-kicker and .ui-actions (--center, --between). */
+.conflict-compare {
+  @apply grid gap-0;
+  padding-block: 37px 40px;
+
+  & .conflict-compare__title {
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  /* .ui-lede --lg */
+  & .conflict-compare__lede {
+    margin-block: 12px 56px;
+  }
+  & .conflict-compare__copies {
+    @apply grid gap-4;
+    grid-template-columns: 1fr 1fr;
+  }
+  & .conflict-compare__copy {
+    @apply grid rounded-panel bg-white;
+    align-content: start;
+    min-block-size: 244px;
+    padding: 24px 23px;
+  }
+  & .conflict-compare__copy.conflict-compare__copy--mine {
+    @apply bg-selected;
+  }
+  & .conflict-compare__copy-title {
+    font: 500 23px/1.36 var(--tilw-font-ar);
+  }
+  & .conflict-compare__where {
+    @apply text-muted;
+    margin-block: 16px 0;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+  }
+  & .conflict-compare__copy .conflict-compare__where {
+    padding-block-end: 22px;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .conflict-compare__name {
+    margin-block-start: 18px;
+    font: 700 19px/1.4 var(--tilw-font-ar);
+  }
+  & .conflict-compare__txt {
+    margin-block-start: 22px;
+    font: 400 21px/1.48 var(--tilw-font-ar);
+    white-space: pre-wrap;
+  }
+  /* .ui-actions --center */
+  & .conflict-compare__acts {
+    gap: 22px;
+    margin-block-start: 43px;
+  }
+  & .conflict-compare__acts .ui-btn--primary {
+    min-inline-size: 280px;
+  }
+  & .conflict-compare__acts .ui-btn--secondary {
+    min-inline-size: 236px;
+  }
+  & .conflict-compare__back {
+    @apply text-primary;
+    margin-inline-start: auto;
+    border: 0;
+    background: none;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &.conflict-compare--confirm {
+    @apply grid rounded-lg bg-white;
+    max-inline-size: 628px;
+    margin: 70px auto 0;
+    padding: 32px 40px 70px;
+
+    & .conflict-compare__title {
+      margin-block-start: 32px;
+      font-size: 34px;
+    }
+    /* .ui-lede --xl */
+    & .conflict-compare__lede {
+      margin-block: 22px 0;
+    }
+    /* .ui-actions --between */
+    & .conflict-compare__acts {
+      margin-block-start: 140px;
+    }
+    & .conflict-compare__acts .ui-btn--secondary {
+      min-inline-size: 175px;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .conflict-compare {
+    & .conflict-compare__title { font-size: 30px; }
+    & .conflict-compare__lede { margin-block-end: 28px; }
+    & .conflict-compare__copies { grid-template-columns: 1fr; gap: 10px; }
+    & .conflict-compare__acts { flex-direction: column; align-items: stretch; }
+    & .conflict-compare__acts .ui-btn { min-inline-size: 0; }
+    & .conflict-compare__back { margin-inline-start: 0; padding: 10px; }
+    &.conflict-compare--confirm { margin-block-start: 24px; padding: 24px 20px; }
+    &.conflict-compare--confirm .conflict-compare__acts { margin-block-start: 48px; }
+  }
+}

@@ -1,0 +1,16 @@
+/* pages/app/settings/phone-links.vue — same frame as the other settings pages (storage, plan). */
+.phone-links {
+  @apply grid;
+  gap: 20px;
+  padding-block: 30px 48px;
+
+  & .phone-links__back {
+    @apply text-primary;
+    justify-self: start;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .phone-links__title {
+    margin: 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+}

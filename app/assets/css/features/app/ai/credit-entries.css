@@ -1,0 +1,42 @@
+/* CreditEntries — this month's credit ledger. Block .credit-entries; elements __item (--none), __txt, __title, __meta,
+   __amt (--plus / --zero). */
+.credit-entries {
+  @apply rounded-panel bg-white;
+  margin: 0;
+  padding: 8px 28px;
+  list-style: none;
+
+  & .credit-entries__item {
+    @apply flex items-center justify-between gap-16;
+    padding-block: 12px;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+
+    &:last-child {
+      border-block-end: 0;
+    }
+  }
+  & .credit-entries__txt {
+    @apply grid gap-2;
+  }
+  & .credit-entries__title {
+    font: 500 17px/1.4 var(--tilw-font-ar);
+  }
+  & .credit-entries__meta,
+  & .credit-entries__item--none {
+    @apply text-muted;
+    font: 400 13px/1.5 var(--tilw-font-ar);
+  }
+  & .credit-entries__amt {
+    font: 700 18px/1.4 var(--tilw-font-ar);
+    white-space: nowrap;
+
+    &.credit-entries__amt--plus {
+      @apply text-success;
+    }
+    &.credit-entries__amt--zero {
+      @apply text-muted;
+      font-weight: 500;
+      font-size: 14px;
+    }
+  }
+}

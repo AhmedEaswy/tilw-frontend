@@ -1,0 +1,11 @@
+/* DriveMark (components/storage/DriveMark.vue) — the Google Drive mark. Lives with the kit because ProviderMark
+   renders it in the admin console too (the studio entry isn't loaded there). Block .drive-mark; .drive-mark--mono
+   draws it in currentColor. */
+.drive-mark {
+  display: block;
+  flex: none;
+
+  &.drive-mark--mono path {
+    fill: currentColor;
+  }
+}

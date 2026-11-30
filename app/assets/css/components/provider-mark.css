@@ -1,0 +1,21 @@
+/* ProviderMark (components/brand/ProviderMark.vue) — a provider's mark drawn as a CSS mask. Lives with the kit
+   because the admin console renders it too. Block .provider-mark (also put on DriveMark's <svg> for Google Drive). */
+.provider-mark {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+/* On Drive's <svg> the provider-mark display wins over .drive-mark's (it did with the scoped styles, whose order
+   followed the import graph); the doubled class keeps that whatever the file order. */
+.drive-mark.provider-mark {
+  display: inline-block;
+}
+span.provider-mark {
+  background: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  -webkit-mask-size: contain;
+}

@@ -1,0 +1,11 @@
+/* VoiceFollowSetting — voice follow switch and language (specs/007-voice-follow), in the recording setup and the
+   reading settings. Block .voice-follow-setting; the speed note is a .ui-note with a 22px line. */
+.voice-follow-setting {
+  @apply grid;
+  gap: 10px;
+
+  /* .ui-note */
+  & .voice-follow-setting__note {
+    line-height: 22px;
+  }
+}

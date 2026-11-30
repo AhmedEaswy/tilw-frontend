@@ -244,7 +244,7 @@ async function endOpenLink() {
 </script>
 
 <template>
-  <main class="mock">
+  <main class="mock-page">
     <header>
       <h1>Mock backend</h1>
       <p>Phase 1 runs without a server. Data lives in this browser's localStorage. No email is sent: links appear in the outbox below.</p>
@@ -254,7 +254,7 @@ async function endOpenLink() {
     <section>
       <h2>Session</h2>
       <p>Signed in as <b>{{ sessionEmail }}</b>. Seed account: <code>layan@example.com</code> / <code>{{ SEED_PASSWORD }}</code></p>
-      <div class="row">
+      <div class="mock-page__row">
         <UiButton size="sm" @click="signInSeed">Sign in as Layan</UiButton>
         <UiButton size="sm" tone="secondary" @click="signInAdmin">Sign in as admin</UiButton>
         <UiButton size="sm" tone="secondary" @click="signOut">Sign out</UiButton>
@@ -264,23 +264,23 @@ async function endOpenLink() {
 
     <section>
       <h2>Behaviour</h2>
-      <div class="knobs">
+      <div class="mock-page__knobs">
         <label>Latency (ms) <input v-model.number="knobs.latencyMs" type="number" min="0" step="100"></label>
         <label>Failure rate (0–1) <input v-model.number="knobs.failRate" type="number" min="0" max="1" step="0.1"></label>
-        <label class="ck"><input v-model="knobs.offline" type="checkbox"> Offline</label>
-        <label class="ck"><input v-model="knobs.forceConflictOnNextSave" type="checkbox"> Conflict on next script save</label>
-        <label class="ck"><input v-model="knobs.expireTokens" type="checkbox"> Treat reset/invite links as expired</label>
-        <label class="ck"><input v-model="knobs.failPositionSave" type="checkbox"> Reading position saves fail</label>
+        <label><input v-model="knobs.offline" type="checkbox"> Offline</label>
+        <label><input v-model="knobs.forceConflictOnNextSave" type="checkbox"> Conflict on next script save</label>
+        <label><input v-model="knobs.expireTokens" type="checkbox"> Treat reset/invite links as expired</label>
+        <label><input v-model="knobs.failPositionSave" type="checkbox"> Reading position saves fail</label>
       </div>
     </section>
 
     <section>
       <h2>Phone link (feature 004)</h2>
       <p>Open the studio in one tab and <NuxtLink to="/remote">/remote</NuxtLink> in another: they share one link through this browser.</p>
-      <div class="row">
-        <label class="ck"><input v-model="linkOffline" type="checkbox"> This tab is offline for phone link (kept on reload)</label>
+      <div class="mock-page__row">
+        <label><input v-model="linkOffline" type="checkbox"> This tab is offline for phone link (kept on reload)</label>
       </div>
-      <div class="row">
+      <div class="mock-page__row">
         <label>End reason
           <select v-model="endReason" aria-label="End reason">
             <option v-for="r in END_REASONS" :key="r" :value="r">{{ r }}</option>
@@ -289,7 +289,7 @@ async function endOpenLink() {
         <UiButton size="sm" @click="endOpenLink">End the open link</UiButton>
       </div>
       <h3>Tilw app (mock)</h3>
-      <div class="row">
+      <div class="mock-page__row">
         <label>Studio code <input v-model="appCode" inputmode="numeric" aria-label="Studio code for the mock app"></label>
         <UiButton size="sm" @click="pairApp">Pair the mock Tilw app</UiButton>
         <UiButton size="sm" tone="secondary" :disabled="!appState?.paired" @click="appAsksToRead">The app asks to read</UiButton>
@@ -304,11 +304,11 @@ async function endOpenLink() {
       <h2>Admin console (feature 006)</h2>
       <p>Admin: <code>admin@example.com</code> / <code>{{ SEED_PASSWORD }}</code> · <NuxtLink to="/admin">Open the console</NuxtLink></p>
       <p data-testid="mock-admin-summary">Seed: {{ adminSummary.people }} people · {{ adminSummary.admins }} admins · {{ adminSummary.waitlist }} on the waitlist · {{ adminSummary.invitations }} invitations · {{ adminSummary.requests }} pending requests · {{ adminSummary.calls }} AI calls · {{ adminSummary.audit }} audit entries</p>
-      <div class="knobs">
-        <label class="ck"><input v-model="adminKnobs.listsFail" type="checkbox"> Admin lists fail</label>
-        <label class="ck"><input v-model="adminKnobs.emptyDashboard" type="checkbox"> Empty dashboard</label>
+      <div class="mock-page__knobs">
+        <label><input v-model="adminKnobs.listsFail" type="checkbox"> Admin lists fail</label>
+        <label><input v-model="adminKnobs.emptyDashboard" type="checkbox"> Empty dashboard</label>
       </div>
-      <div class="row">
+      <div class="mock-page__row">
         <UiButton size="sm" tone="secondary" @click="setSignupMode('open')">Sign-up: open</UiButton>
         <UiButton size="sm" tone="secondary" @click="setSignupMode('invite_only')">Sign-up: invite only</UiButton>
         <UiButton size="sm" tone="secondary" @click="suspendCurrent">Suspend current person</UiButton>
@@ -318,8 +318,8 @@ async function endOpenLink() {
 
     <section>
       <h2>AI writing tools (feature 005)</h2>
-      <p>Balance: <b data-testid="mock-ai-balance">{{ aiBalance ?? '—' }}</b> <button type="button" class="link" @click="readBalance">refresh</button></p>
-      <div class="knobs">
+      <p>Balance: <b data-testid="mock-ai-balance">{{ aiBalance ?? '—' }}</b> <button type="button" class="mock-page__link" @click="readBalance">refresh</button></p>
+      <div class="mock-page__knobs">
         <label>Formatting
           <select v-model="aiKnobs.format" aria-label="AI formatting">
             <option value="ok">ok</option>
@@ -344,16 +344,16 @@ async function endOpenLink() {
             <option value="network">fails at once (Brave, Opera)</option>
           </select>
         </label>
-        <label class="ck"><input v-model="aiKnobs.keyRefused" type="checkbox"> Own key refused</label>
-        <label class="ck"><input v-model="aiKnobs.cloudSpeech" type="checkbox"> Speech to text (Deepgram key + plans)</label>
+        <label><input v-model="aiKnobs.keyRefused" type="checkbox"> Own key refused</label>
+        <label><input v-model="aiKnobs.cloudSpeech" type="checkbox"> Speech to text (Deepgram key + plans)</label>
       </div>
-      <div class="row">
+      <div class="mock-page__row">
         <UiButton size="sm" tone="secondary" @click="aiGrant">Grant 50 credits</UiButton>
         <label>Set balance <input v-model="balanceEdit" type="number" aria-label="Set balance"></label>
         <UiButton size="sm" tone="secondary" @click="aiSetBalance">Set</UiButton>
         <UiButton size="sm" tone="ghost" @click="aiSettle">Settle expired permissions</UiButton>
       </div>
-      <div class="row">
+      <div class="mock-page__row">
         <label>Script id <input v-model="aiScriptId" aria-label="AI script id"></label>
         <UiButton size="sm" tone="secondary" @click="aiBump">Edit from another device</UiButton>
         <UiButton size="sm" tone="ghost" @click="aiExpire">Expire suggestion</UiButton>
@@ -363,35 +363,35 @@ async function endOpenLink() {
     <section>
       <h2>Plan &amp; limits (release 2)</h2>
       <p>Plan in force: <b>{{ planNow }}</b> · mock clock {{ fmt(mock.knobs.now()) }}</p>
-      <div class="row">
+      <div class="mock-page__row">
         <UiButton size="sm" tone="secondary" @click="setPlan('free')">Free</UiButton>
         <UiButton size="sm" tone="secondary" @click="setPlan('pro')">Pro (1 year)</UiButton>
       </div>
-      <form class="row" @submit.prevent="saveLimit">
+      <form class="mock-page__row" @submit.prevent="saveLimit">
         <select v-model="limitEdit.plan" aria-label="Plan"><option value="free">free</option><option value="pro">pro</option></select>
         <select v-model="limitEdit.key" aria-label="Limit key"><option v-for="k in limitKeys" :key="k">{{ k }}</option></select>
         <input v-model="limitEdit.value" aria-label="Limit value" placeholder="20 · null · true · google_drive">
         <UiButton size="sm" type="submit">Set plan limit</UiButton>
       </form>
-      <form class="row" @submit.prevent="saveOverride()">
+      <form class="mock-page__row" @submit.prevent="saveOverride()">
         <select v-model="overrideEdit.key" aria-label="Override key"><option v-for="k in limitKeys" :key="k">{{ k }}</option></select>
         <input v-model="overrideEdit.value" aria-label="Override value">
         <UiButton size="sm" type="submit">Set my override</UiButton>
         <UiButton size="sm" tone="ghost" @click="saveOverride(true)">Remove</UiButton>
       </form>
-      <form class="row" @submit.prevent="savePrice">
+      <form class="mock-page__row" @submit.prevent="savePrice">
         Pro cents: <input v-model.number="proPrice.monthly" type="number" aria-label="Pro monthly cents"> / month
         <input v-model.number="proPrice.yearly" type="number" aria-label="Pro yearly cents"> / year
         <UiButton size="sm" type="submit">Save price</UiButton>
       </form>
-      <label class="ck"><input v-model="knobs.plansDown" type="checkbox"> Plan catalogue unreachable (landing fallback)</label>
+      <label><input v-model="knobs.plansDown" type="checkbox"> Plan catalogue unreachable (landing fallback)</label>
     </section>
 
     <section>
       <h2>Upgrade request</h2>
       <p v-if="pending">Pending <code>{{ pending.reference }}</code> · {{ pending.period }} · ${{ pending.priceCents / 100 }} · {{ pending.phone }}</p>
-      <p v-else class="muted">No pending request.</p>
-      <div class="row">
+      <p v-else class="ui-muted">No pending request.</p>
+      <div class="mock-page__row">
         <UiButton size="sm" @click="settle('fulfil')">Fulfil (Pro starts now)</UiButton>
         <UiButton size="sm" tone="secondary" @click="settle('rejected')">Reject</UiButton>
         <UiButton size="sm" tone="ghost" @click="settle('expired')">Expire</UiButton>
@@ -400,7 +400,7 @@ async function endOpenLink() {
 
     <section>
       <h2>Clock</h2>
-      <div class="row">
+      <div class="mock-page__row">
         <label>Days <input v-model.number="clock.days" type="number" step="1"></label>
         <label>Minutes <input v-model.number="clock.minutes" type="number" step="1"></label>
         <UiButton size="sm" tone="ghost" @click="clock.days = 0; clock.minutes = 0">Real time</UiButton>
@@ -409,16 +409,16 @@ async function endOpenLink() {
 
     <section>
       <h2>Google Drive (fake)</h2>
-      <div class="knobs">
+      <div class="mock-page__knobs">
         <label>Mode
           <select v-model="knobs.driveMode" aria-label="Drive mode">
             <option value="ok">ok</option><option value="full">full</option><option value="revoked">revoked</option><option value="slow">slow</option>
           </select>
         </label>
-        <label class="ck"><input v-model="knobs.denyDriveConsent" type="checkbox"> Google consent declined</label>
+        <label><input v-model="knobs.denyDriveConsent" type="checkbox"> Google consent declined</label>
       </div>
       <p>Files in the fake Drive: {{ Object.keys(state.drive.files).length }}</p>
-      <div class="row">
+      <div class="mock-page__row">
         <UiButton size="sm" tone="secondary" @click="addRemoteTake">Add a take from another device</UiButton>
         <UiButton size="sm" tone="secondary" @click="addPhone">Add a phone device</UiButton>
       </div>
@@ -426,16 +426,16 @@ async function endOpenLink() {
 
     <section>
       <h2>Invite someone</h2>
-      <form class="row" @submit.prevent="invite">
+      <form class="mock-page__row" @submit.prevent="invite">
         <input v-model="inviteEmail" type="email" placeholder="name@example.com" aria-label="Invite email">
         <UiButton size="sm" type="submit">Create invite link</UiButton>
       </form>
-      <p class="muted">Seeded invite: <code>/invite/demo-invite</code> for invited@example.com</p>
+      <p class="ui-muted">Seeded invite: <code>/invite/demo-invite</code> for invited@example.com</p>
     </section>
 
     <section>
-      <h2>Outbox <button type="button" class="link" @click="refresh">refresh</button></h2>
-      <p v-if="!state.outbox.length" class="muted">Nothing sent yet. Request a password reset or create an invite.</p>
+      <h2>Outbox <button type="button" class="mock-page__link" @click="refresh">refresh</button></h2>
+      <p v-if="!state.outbox.length" class="ui-muted">Nothing sent yet. Request a password reset or create an invite.</p>
       <table v-else>
         <thead><tr><th>When</th><th>To</th><th>Kind</th><th>Link</th></tr></thead>
         <tbody>
@@ -451,38 +451,8 @@ async function endOpenLink() {
 
     <section>
       <h2>Waitlist</h2>
-      <p v-if="!state.waitlist.length" class="muted">Empty.</p>
+      <p v-if="!state.waitlist.length" class="ui-muted">Empty.</p>
       <ul v-else><li v-for="w in state.waitlist" :key="w.email">{{ w.email }} · {{ fmt(w.createdAt) }}</li></ul>
     </section>
   </main>
 </template>
-
-<style scoped>
-.mock {
-  max-inline-size: 880px;
-  margin-inline: auto;
-  padding: 40px max(16px, env(safe-area-inset-left, 0px)) 80px max(16px, env(safe-area-inset-right, 0px));
-  display: grid;
-  gap: 28px;
-  font: 400 15px/1.6 var(--tilw-font-lat);
-}
-h1 { font: 700 32px/1.2 var(--tilw-font-lat); }
-h2 { font: 600 19px/1.3 var(--tilw-font-lat); margin-block-end: 10px; }
-header { display: grid; gap: 8px; }
-section { padding-block-start: 20px; border-block-start: 1px solid var(--tilw-border-subtle); }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.knobs { display: grid; gap: 10px; }
-.knobs label { display: flex; gap: 10px; align-items: center; }
-input[type='number'], input[type='email'], input:not([type]), select {
-  block-size: 40px; padding-inline: 10px; border: 1px solid var(--tilw-border-strong);
-  border-radius: 8px; background: var(--tilw-surface-white); min-inline-size: 0;
-}
-input[type='number'] { inline-size: 100px; }
-input[type='email'] { inline-size: min(320px, 100%); }
-code { font-family: var(--tilw-font-mono); font-size: 13px; background: var(--tilw-surface-quiet); padding: 1px 6px; border-radius: 4px; }
-.muted { color: var(--tilw-text-muted); }
-.link { border: 0; background: none; color: var(--tilw-action-primary); font: inherit; font-size: 13px; }
-table { inline-size: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
-th, td { text-align: start; padding: 8px 10px; border-block-end: 1px solid var(--tilw-border-subtle); white-space: nowrap; }
-a { color: var(--tilw-action-primary); }
-</style>

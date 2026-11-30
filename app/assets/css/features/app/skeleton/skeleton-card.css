@@ -1,0 +1,46 @@
+/* SkeletonCard — a placeholder card built from the parts the app's cards share. Block .skeleton-card, tone
+   --paper / --stage / --none, --flush (edge-to-edge media); __media, __body (__head + __head-text, __pair, the slot),
+   __acts (.ui-actions --stack; --row lays the buttons side by side). Padding, radius and gaps come inline.
+   Rules stay one or two classes heavy so the cards that restyle it (plan overview, recordings) win. */
+.skeleton-card {
+  @apply grid;
+  align-content: start;
+  overflow: hidden;
+
+  /* Not the kit's tone names: the shapes inside are UiSkeleton roots with their own .ui-skel--* tone. */
+  &.skeleton-card--paper {
+    @apply bg-white;
+  }
+  &.skeleton-card--stage {
+    @apply bg-stage;
+  }
+  & .skeleton-card__body {
+    @apply grid;
+    align-content: start;
+  }
+  & .skeleton-card__media {
+    inline-size: 100%;
+  }
+  &:not(.skeleton-card--flush) .skeleton-card__media {
+    margin-block-end: 4px;
+  }
+  & .skeleton-card__head {
+    @apply flex items-center gap-14;
+  }
+  & .skeleton-card__head-text {
+    @apply grid gap-8;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  & .skeleton-card__pair {
+    @apply flex items-center justify-between gap-12;
+  }
+  /* .ui-actions --stack */
+  & .skeleton-card__acts {
+    margin-block-start: 8px;
+  }
+  & .skeleton-card__acts--row {
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 14px;
+  }
+}

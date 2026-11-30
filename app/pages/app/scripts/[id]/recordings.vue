@@ -27,56 +27,14 @@ useHead({ title: () => `${title.value ?? t('nav.recordings')} · ${t('scriptTabs
 </script>
 
 <template>
-  <div class="script-recs">
-    <div class="bar">
-      <NuxtLink to="/app/scripts" class="back">
-        <UiGlyph class="back-ic" name="back" :size="22" />
-        <span class="lbl">{{ t('library.backToScripts') }}</span>
+  <div class="script-takes">
+    <div class="script-takes__bar">
+      <NuxtLink to="/app/scripts" class="script-takes__back">
+        <UiGlyph class="script-takes__back-icon" name="back" :size="22" />
+        <span class="script-takes__back-label">{{ t('library.backToScripts') }}</span>
       </NuxtLink>
       <ScriptTabs :script-id="id" current="recordings" />
     </div>
     <RecordingsView :script-id="id" :title="title" :title-pending="titlePending" />
   </div>
 </template>
-
-<style scoped>
-/* The same row as the editor's (scripts/[id]/index.vue). */
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block-start: 37px;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-decoration: none;
-}
-.back:hover .lbl {
-  text-decoration: underline;
-}
-.back-ic {
-  display: none;
-}
-.script-recs :deep(.rec-list) {
-  padding-block-start: 20px;
-}
-@media (max-width: 760px) {
-  .back .lbl {
-    display: none;
-  }
-  .back-ic {
-    display: inline-block;
-    color: var(--tilw-text-ink);
-  }
-  .back {
-    inline-size: var(--tilw-hit);
-    block-size: var(--tilw-hit);
-    justify-content: center;
-  }
-}
-</style>

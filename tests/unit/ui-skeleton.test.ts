@@ -52,34 +52,34 @@ describe('SkeletonRows', () => {
     const rows = w.findAll('[data-skeleton-row]')
     expect(rows).toHaveLength(4)
     expect((rows[0]!.element as HTMLElement).style.minBlockSize).toBe('76px')
-    expect(rows[0]!.find('.lead').exists()).toBe(true)
-    expect(rows[0]!.find('.trail.menu').exists()).toBe(true)
-    expect(w.classes()).toContain('v-plain')
+    expect(rows[0]!.find('.skeleton-rows__lead').exists()).toBe(true)
+    expect(rows[0]!.find('.skeleton-rows__trail.skeleton-rows__trail--menu').exists()).toBe(true)
+    expect(w.classes()).toContain('skeleton-rows--plain')
     expect(w.attributes('aria-hidden')).toBe('true')
   })
 
   it('varies title widths between rows and can drop the meta line', () => {
     w = mount(SkeletonRows, { props: { count: 2, meta: false } })
-    const widths = w.findAll('.txt').map(t => (t.find('.ui-skel').element as HTMLElement).style.inlineSize)
+    const widths = w.findAll('.skeleton-rows__text').map(t => (t.find('.ui-skel').element as HTMLElement).style.inlineSize)
     expect(widths[0]).not.toBe(widths[1])
-    expect(w.findAll('.txt')[0]!.findAll('.ui-skel')).toHaveLength(1)
+    expect(w.findAll('.skeleton-rows__text')[0]!.findAll('.ui-skel')).toHaveLength(1)
   })
 })
 
 describe('SkeletonCard', () => {
   it('composes media, title, lines, pairs and actions from props', () => {
     w = mount(SkeletonCard, { props: { media: '212px', kicker: true, lines: 3, pairs: 2, actions: 2, actionsLayout: 'stack', tone: 'stage' } })
-    expect(w.find('.media').exists()).toBe(true)
-    expect(w.findAll('.pair')).toHaveLength(2)
-    expect(w.findAll('.acts .ui-skel')).toHaveLength(2)
+    expect(w.find('.skeleton-card__media').exists()).toBe(true)
+    expect(w.findAll('.skeleton-card__pair')).toHaveLength(2)
+    expect(w.findAll('.skeleton-card__acts .ui-skel')).toHaveLength(2)
     // every shape on a stage card uses the stage tone
     expect(w.findAll('.ui-skel').every(s => s.classes().includes('ui-skel--stage'))).toBe(true)
   })
 
   it('renders slot content between the text and the actions', () => {
     w = mount(SkeletonCard, { props: { lines: 0, actions: 1 }, slots: { default: () => h('i', { class: 'extra' }) } })
-    const body = w.find('.body').element
+    const body = w.find('.skeleton-card__body').element
     const kids = Array.from(body.children)
-    expect(kids.findIndex(k => k.classList.contains('extra'))).toBeLessThan(kids.findIndex(k => k.classList.contains('acts')))
+    expect(kids.findIndex(k => k.classList.contains('extra'))).toBeLessThan(kids.findIndex(k => k.classList.contains('skeleton-card__acts')))
   })
 })

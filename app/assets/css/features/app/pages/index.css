@@ -1,1 +1,16 @@
-/* pages: one file per component, imported here. */
+/* pages: one file per studio page (pages/app/**), imported here (pages layer: page overrides of child components win). */
+@import "./scripts-list.css";
+@import "./script-editor.css";
+@import "./script-takes.css";
+@import "./record.css";
+@import "./rehearse.css";
+@import "./take.css";
+@import "./settings-index.css";
+@import "./settings-account.css";
+@import "./settings-ai.css";
+@import "./settings-storage.css";
+@import "./settings-plan.css";
+@import "./settings-recover.css";
+@import "./settings-export.css";
+@import "./settings-delete.css";
+@import "./settings-phone-links.css";

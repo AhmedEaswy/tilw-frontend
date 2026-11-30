@@ -1,0 +1,16 @@
+/* LocaleSwitch — العربية / English toggle (auth pages, legal pages). Block .locale-switch. */
+.locale-switch {
+  @apply inline-flex items-center gap-6 rounded-sm text-muted;
+  min-block-size: 36px;
+  padding-inline: 10px;
+  border: 0;
+  background: none;
+  font: 500 13px/1 var(--tilw-font-ar);
+
+  &:lang(en) {
+    @apply font-lat;
+  }
+  &:hover {
+    @apply bg-quiet text-ink;
+  }
+}

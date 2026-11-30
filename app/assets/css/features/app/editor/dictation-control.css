@@ -1,0 +1,46 @@
+/* DictationControl — the editor footer's microphone (feature 005, G-A7). Block .dictation-control; square buttons
+   __sq (--mic the toggle, --off when dictation can't run here), the soundbar __bar, __lang, __status. */
+.dictation-control {
+  @apply flex flex-wrap items-center gap-8;
+  min-inline-size: 0;
+
+  & .dictation-control__sq {
+    @apply bg-white text-primary;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 28px;
+    padding: 0;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  & .dictation-control__sq:hover:not(:disabled) {
+    @apply bg-selected;
+  }
+  & .dictation-control__sq:disabled,
+  & .dictation-control__sq.dictation-control__sq--off {
+    @apply text-muted;
+    cursor: default;
+  }
+  & .dictation-control__sq--mic[aria-pressed='true'],
+  & .dictation-control__sq--mic[aria-pressed='true']:hover:not(:disabled) {
+    @apply bg-primary;
+    border-color: var(--tilw-action-primary);
+    color: var(--tilw-surface-white);
+  }
+  /* The meter's unlit segments are drawn for a dark strip, as on the Record page. */
+  & .dictation-control__bar {
+    @apply inline-flex items-center px-8 bg-stage-surface;
+    block-size: 28px;
+    border-radius: 6px;
+  }
+  & .dictation-control__lang {
+    inline-size: auto;
+  }
+  & .dictation-control__status {
+    @apply text-muted;
+    margin: 0;
+    font: 400 13px/1.5 var(--tilw-font-ar);
+  }
+}

@@ -7,41 +7,10 @@ withDefaults(defineProps<{ title: string; text?: string; tone?: 'warning' | 'err
 </script>
 
 <template>
-  <div class="ai-msg" :class="`t-${tone}`" :role="tone === 'error' ? 'alert' : 'status'">
-    <b>{{ title }}</b>
-    <p v-if="text">{{ text }}</p>
+  <div class="ai-msg" :class="`ai-msg--${tone}`" :role="tone === 'error' ? 'alert' : 'status'">
+    <b class="ai-msg__title">{{ title }}</b>
+    <p v-if="text" class="ai-msg__text">{{ text }}</p>
     <slot />
-    <div v-if="$slots.actions" class="acts"><slot name="actions" /></div>
+    <div v-if="$slots.actions" class="ai-msg__actions ui-actions ui-actions--stack ui-actions--gap-8"><slot name="actions" /></div>
   </div>
 </template>
-
-<style scoped>
-.ai-msg {
-  display: grid;
-  gap: 8px;
-  padding: 16px 18px;
-  border-radius: 10px;
-  border-inline-start: 4px solid var(--tilw-stage-cue, var(--tilw-action-primary));
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-}
-.t-error {
-  border-inline-start-color: var(--tilw-status-error);
-}
-.t-info {
-  border-inline-start-color: var(--tilw-action-primary);
-}
-b {
-  font: 700 17px/1.45 var(--tilw-font-ar);
-}
-p {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.6 var(--tilw-font-ar);
-}
-.acts {
-  display: grid;
-  gap: 8px;
-  margin-block-start: 4px;
-}
-</style>

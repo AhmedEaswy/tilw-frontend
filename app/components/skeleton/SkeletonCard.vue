@@ -59,17 +59,17 @@ const PAIR_W = ['38%', '30%', '34%', '27%']
 
 <template>
   <div
-    class="sk-card"
-    :class="[`card-${tone}`, { flush: media && !mediaInset }]"
+    class="skeleton-card"
+    :class="[`skeleton-card--${tone}`, { 'skeleton-card--flush': media && !mediaInset }]"
     :style="{ padding: media && !mediaInset ? '0' : padding, borderRadius: radius, minBlockSize: minH || undefined }"
     aria-hidden="true"
     data-skeleton-card
   >
-    <UiSkeleton v-if="media" class="media" :tone="shade" :h="media" :r="mediaInset ? '9px' : '0'" />
-    <div class="body" :style="{ padding: media && !mediaInset ? padding : '0', gap }">
-      <div v-if="icon" class="head">
+    <UiSkeleton v-if="media" class="skeleton-card__media" :tone="shade" :h="media" :r="mediaInset ? '9px' : '0'" />
+    <div class="skeleton-card__body" :style="{ padding: media && !mediaInset ? padding : '0', gap }">
+      <div v-if="icon" class="skeleton-card__head">
         <UiSkeleton :tone="shade" :h="icon" :w="icon" r="14px" />
-        <span class="head-txt">
+        <span class="skeleton-card__head-text">
           <UiSkeleton :tone="shade" :h="title || '22px'" :w="titleW" />
           <UiSkeleton :tone="shade" h="14px" w="70%" r="4px" />
         </span>
@@ -79,65 +79,14 @@ const PAIR_W = ['38%', '30%', '34%', '27%']
         <UiSkeleton v-if="title" :tone="shade" :h="title" :w="titleW" />
       </template>
       <UiSkeleton v-for="i in lines" :key="`l${i}`" :tone="shade" :h="lineH" :w="lineW(i - 1)" r="4px" />
-      <div v-for="i in pairs" :key="`p${i}`" class="pair">
+      <div v-for="i in pairs" :key="`p${i}`" class="skeleton-card__pair">
         <UiSkeleton :tone="shade" h="14px" :w="PAIR_W[(i - 1) % PAIR_W.length]" r="4px" />
         <UiSkeleton :tone="shade" h="16px" w="22%" r="4px" />
       </div>
       <slot :tone="shade" />
-      <div v-if="actions" class="acts" :class="`a-${actionsLayout}`">
+      <div v-if="actions" class="ui-actions ui-actions--stack skeleton-card__acts" :class="`skeleton-card__acts--${actionsLayout}`">
         <UiSkeleton v-for="i in actions" :key="`a${i}`" :tone="shade" h="48px" :w="actionsLayout === 'start' ? '168px' : '100%'" r="12px" />
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.sk-card {
-  display: grid;
-  align-content: start;
-  overflow: hidden;
-}
-/* Not `.t-*`: the shapes inside are UiSkeleton roots, which carry this component's scope and their own `.t-*` tone. */
-.card-paper {
-  background: var(--tilw-surface-white);
-}
-.card-stage {
-  background: var(--tilw-stage-background);
-}
-.body {
-  display: grid;
-  align-content: start;
-}
-.media {
-  inline-size: 100%;
-}
-.sk-card:not(.flush) .media {
-  margin-block-end: 4px;
-}
-.head {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.head-txt {
-  display: grid;
-  flex: 1;
-  gap: 8px;
-  min-inline-size: 0;
-}
-.pair {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.acts {
-  display: grid;
-  gap: 12px;
-  margin-block-start: 8px;
-}
-.a-row {
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 14px;
-}
-</style>

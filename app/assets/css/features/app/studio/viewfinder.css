@@ -1,0 +1,132 @@
+/* Viewfinder — the record page's camera / microphone preview (6:38, 6:39) with the level strip. Block .rec-viewfinder;
+   kind --video/--audio, --compact, .is-live. The glass is .ui-glass --clip; the strip label is .ui-label. */
+.rec-viewfinder {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 57px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid rgba(247, 242, 233, 0.15);
+  border-radius: 22px;
+  background: var(--tilw-stage-background);
+  box-shadow: 0 9px 28px rgba(0, 0, 0, 0.19);
+  color: var(--tilw-stage-text);
+
+  & .rec-viewfinder__glass {
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    border-radius: 12px;
+  }
+  & .rec-viewfinder__cam {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+  }
+  & .rec-viewfinder__cam-off {
+    display: flex;
+    direction: ltr; /* the lens is on the right in both languages (6:38) */
+    align-items: center;
+    gap: 1px;
+  }
+  & .rec-viewfinder__cam-body {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 54px;
+    block-size: 41px;
+    border-radius: 8px;
+    background: var(--tilw-stage-secondary);
+  }
+  & .rec-viewfinder__cam-hole {
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 50%;
+    background: var(--tilw-stage-background);
+  }
+  & .rec-viewfinder__cam-lens {
+    inline-size: 11px;
+    block-size: 20px;
+    border-radius: 2px;
+    background: var(--tilw-stage-secondary);
+  }
+  & .rec-viewfinder__off-label {
+    position: absolute;
+    inset-block-start: calc(50% + 34px);
+    font: 500 15px/1.36 var(--tilw-font-ar);
+  }
+  & .rec-viewfinder__badge {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 13px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 31px;
+    padding-inline: 12px;
+    border-radius: 14px;
+    background: var(--tilw-stage-background);
+    font: 500 14px/20px var(--tilw-font-ar);
+  }
+  & .rec-viewfinder__dot {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 4px;
+    background: var(--tilw-stage-cue);
+  }
+  & .rec-viewfinder__audio {
+    display: grid;
+    justify-items: center;
+    gap: 22px;
+  }
+  & .rec-viewfinder__mic {
+    display: grid;
+    place-items: center;
+    inline-size: 50px;
+    block-size: 50px;
+    border: 1px solid var(--tilw-stage-cue);
+    border-radius: 50%;
+    color: var(--tilw-stage-cue);
+  }
+  & .rec-viewfinder__wave {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    block-size: 36px;
+    direction: ltr;
+  }
+  & .rec-viewfinder__wave-bar {
+    inline-size: 3px;
+    min-block-size: 3px;
+    border-radius: 2px;
+    background: var(--tilw-stage-cue);
+    transition: block-size 0.08s linear;
+  }
+  & .rec-viewfinder__cap {
+    font: 500 14px/1.36 var(--tilw-font-ar);
+  }
+  & .rec-viewfinder__audio:not(:has(.rec-viewfinder__wave)) .rec-viewfinder__cap {
+    font-size: 16px;
+  }
+  & .rec-viewfinder__strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-inline: 28px 23px;
+    background: var(--tilw-stage-surface);
+  }
+  & .rec-viewfinder__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rec-viewfinder .rec-viewfinder__wave-bar {
+    transition: none;
+  }
+}

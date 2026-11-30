@@ -1,0 +1,31 @@
+/* pages/admin/analytics — the column grids, the sub-headings over charts and breakdowns, the AI totals row. */
+.adm-analytics__two {
+  @apply grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.adm-analytics__three {
+  @apply grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.adm-analytics__block {
+  @apply grid gap-10;
+  align-content: start;
+}
+.adm-analytics__h3 {
+  @apply text-muted;
+  margin: 0;
+  font: 600 13px/1.4 var(--tilw-font-ar);
+}
+.adm-analytics__prov {
+  @apply inline-flex items-center gap-8;
+  font-weight: 600;
+}
+.adm-analytics__total td {
+  @apply bg-band;
+  border-block-start: 1px solid var(--tilw-hairline);
+  font-weight: 700;
+}

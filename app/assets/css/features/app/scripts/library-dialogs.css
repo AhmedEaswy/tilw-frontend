@@ -1,0 +1,36 @@
+/* LibraryDialogs — new / import / rename / download dialogs of the library. Block .lib-dialog: __form (the title
+   field), __hint (import note), __file (download file chip: __file-text, __file-name, __file-type). */
+.lib-dialog__form {
+  & .ui-field__box {
+    block-size: 64px;
+    border: 0;
+    border-radius: 9px;
+  }
+  & input {
+    font: 400 20px/1.36 var(--tilw-font-ar);
+  }
+  & label {
+    @apply text-muted;
+    font: 400 22px/1.36 var(--tilw-font-ar);
+  }
+}
+.lib-dialog__hint {
+  font-size: 15px;
+}
+.lib-dialog__file {
+  @apply flex items-center gap-12 bg-white text-ink;
+  padding: 14px 16px;
+  border-radius: 9px;
+
+  & .lib-dialog__file-text {
+    display: grid;
+  }
+  & .lib-dialog__file-name {
+    font: 500 17px/1.4 var(--tilw-font-ar);
+  }
+  & .lib-dialog__file-type {
+    @apply text-muted;
+    font: 400 13px/1.4 var(--tilw-font-lat);
+    text-align: start;
+  }
+}

@@ -1,0 +1,21 @@
+/* StudioRemote — the remote controls on the studio page while the Tilw app reads (Figma L7 288:762).
+   Block .studio-remote; __note (text + button row), __offline; __controls is the RemoteControls root. */
+.studio-remote {
+  @apply grid content-start justify-items-stretch gap-16 bg-stage-surface text-stage-text p-24;
+  inline-size: min(440px, 100%);
+  margin-inline: auto;
+  border-radius: 20px;
+
+  & .studio-remote__note {
+    @apply flex items-center justify-between gap-12;
+    font: 500 15px/1.5 var(--tilw-font-ar);
+  }
+  & .studio-remote__text,
+  & .studio-remote__offline {
+    margin: 0;
+  }
+  & .studio-remote__offline {
+    @apply text-stage-cue;
+    font: 500 14px/1.5 var(--tilw-font-ar);
+  }
+}

@@ -350,13 +350,12 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
 
 <template>
   <!-- Countdown (6:42 / 6:54) -->
-  <div v-if="phase === 'countdown'" class="dark">
-    <header class="mast stage">
-      <span class="brand"><BrandSignature surface="stage" :width="143" /></span>
-      <p class="mast-title" dir="auto">{{ reader.script?.title }}</p>
+  <div v-if="phase === 'countdown'" class="rec-page rec-page--countdown">
+    <header class="rec-page__mast rec-page__mast--stage">
+      <span class="rec-page__brand"><BrandSignature surface="stage" :width="143" /></span>
+      <p class="rec-page__mast-title" dir="auto">{{ reader.script?.title }}</p>
     </header>
     <CountdownView
-      class="cd"
       :seconds="countdown"
       :total="settings.countdownSec"
       :label="t('studio.startsIn')"
@@ -390,12 +389,12 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
   />
 
   <!-- Setup (6:38 / 6:39 / 6:50 / 6:51, phone 6:40 / 6:41, denied 6:78) -->
-  <div v-else class="studio">
-    <header class="mast">
-      <NuxtLink to="/app/scripts" class="brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
-      <p class="mast-title">{{ t('studio.title') }}</p>
-      <h1 class="phone-title">{{ t('studio.setup') }}</h1>
-      <div class="link-ind">
+  <div v-else class="rec-page rec-page--setup">
+    <header class="rec-page__mast">
+      <NuxtLink to="/app/scripts" class="rec-page__brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
+      <p class="rec-page__mast-title">{{ t('studio.title') }}</p>
+      <h1 class="rec-page__phone-title">{{ t('studio.setup') }}</h1>
+      <div class="rec-page__link-ind">
         <LinkIndicator
           ref="linkBtn"
           :status="link.status"
@@ -413,34 +412,35 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
           @decline="declineRequest"
         />
       </div>
-      <NuxtLink :to="editorPath" class="round" :aria-label="t('studio.backToScript')"><UiGlyph name="back" :size="20" /></NuxtLink>
+      <NuxtLink :to="editorPath" class="rec-page__round" :aria-label="t('studio.backToScript')"><UiGlyph name="back" :size="20" /></NuxtLink>
     </header>
-    <div v-if="linkOpen" class="scrim" aria-hidden="true" @click="closeLink" />
-    <ConnectPanel v-if="linkOpen" ref="linkPanel" class="link-side" :script-id="id" :busy="phase !== 'setup' || saving" @close="closeLink" />
+    <div v-if="linkOpen" class="ui-scrim ui-scrim--stage" aria-hidden="true" @click="closeLink" />
+    <ConnectPanel v-if="linkOpen" ref="linkPanel" class="rec-page__link-side" :script-id="id" :busy="phase !== 'setup' || saving" @close="closeLink" />
 
-    <main v-if="link.studioIsRemote" class="wrap">
+    <main v-if="link.studioIsRemote" class="rec-page__wrap">
       <StudioRemote />
     </main>
-    <main v-else class="wrap">
-      <div class="head">
-        <h1>{{ t('studio.setup') }}</h1>
-        <NuxtLink :to="editorPath" class="link">{{ t('studio.backToScript') }}</NuxtLink>
+    <main v-else class="rec-page__wrap">
+      <div class="rec-page__head">
+        <h1 class="rec-page__title">{{ t('studio.setup') }}</h1>
+        <NuxtLink :to="editorPath" class="rec-page__link">{{ t('studio.backToScript') }}</NuxtLink>
       </div>
 
-      <UiBanner v-if="takes.lowStorage" tone="info" class="low">{{ lowStorageText }}</UiBanner>
-      <UiBanner v-if="reader.status === 'error' || reader.status === 'missing'" tone="error" class="low">
+      <UiBanner v-if="takes.lowStorage" tone="info" class="rec-page__low">{{ lowStorageText }}</UiBanner>
+      <UiBanner v-if="reader.status === 'error' || reader.status === 'missing'" tone="error" class="rec-page__low">
         {{ reader.status === 'missing' ? t('editor.missingTitle') : errorText(reader.loadError) }}
       </UiBanner>
 
-      <div class="grid">
-        <section class="side" :aria-label="t('studio.setup')">
-          <div class="type">
-            <p class="label">{{ t('studio.type') }}</p>
-            <div class="modes" role="radiogroup" :aria-label="t('studio.type')">
+      <div class="rec-page__grid">
+        <section class="rec-page__side" :aria-label="t('studio.setup')">
+          <div class="rec-page__type">
+            <p class="rec-page__label">{{ t('studio.type') }}</p>
+            <div class="rec-page__modes" role="radiogroup" :aria-label="t('studio.type')">
               <button
                 v-for="o in modeOptions"
                 :key="o.value"
                 type="button"
+                class="rec-page__mode"
                 role="radio"
                 :aria-checked="kind === o.value"
                 :disabled="media.state.value === 'requesting'"
@@ -451,8 +451,8 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
             </div>
           </div>
 
-          <div v-if="live" class="devices">
-            <p class="label">{{ t('studio.devices') }}</p>
+          <div v-if="live" class="rec-page__devices">
+            <p class="rec-page__label">{{ t('studio.devices') }}</p>
             <DeviceSelect
               :model-value="media.micId.value"
               :label="t('studio.mic')"
@@ -472,46 +472,46 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
             />
           </div>
 
-          <VoiceFollowSetting v-if="settings.mode === 'constant'" class="voice" :direction="reader.direction" />
+          <VoiceFollowSetting v-if="settings.mode === 'constant'" class="rec-page__voice" :direction="reader.direction" />
 
-          <div class="ask">
-            <h2 v-if="!live" :class="{ problem }">{{ heading }}</h2>
-            <p class="lede">{{ lede }}</p>
+          <div class="rec-page__ask">
+            <h2 v-if="!live" class="rec-page__ask-title">{{ heading }}</h2>
+            <p class="rec-page__lede">{{ lede }}</p>
             <template v-if="live">
               <UiButton block :loading="!plan.settled" :disabled="reader.status !== 'ready' || !reader.paragraphs.length || !plan.settled" @click="startCountdown">{{ t('studio.start') }}</UiButton>
-              <button type="button" class="link" @click="closePreview">{{ t('studio.closePreview') }}</button>
+              <button type="button" class="rec-page__link" @click="closePreview">{{ t('studio.closePreview') }}</button>
             </template>
             <template v-else-if="problem === 'denied'">
               <UiButton block @click="enable">{{ t('studio.retry') }}</UiButton>
               <UiButton block tone="secondary" :to="rehearsePath">{{ t('studio.continueRehearsal') }}</UiButton>
-              <button type="button" class="link" @click="helpOpen = true">{{ t('studio.permissionHelp') }}</button>
+              <button type="button" class="rec-page__link" @click="helpOpen = true">{{ t('studio.permissionHelp') }}</button>
             </template>
             <template v-else>
               <UiButton block :loading="media.state.value === 'requesting'" :disabled="problem === 'unavailable' && !media.supported.value" @click="enable">
                 {{ problem ? t('studio.retry') : kind === 'video' ? t('studio.enableVideo') : t('studio.enableAudio') }}
               </UiButton>
-              <button type="button" class="link" @click="helpOpen = true">{{ t('studio.permissionHelp') }}</button>
+              <button type="button" class="rec-page__link" @click="helpOpen = true">{{ t('studio.permissionHelp') }}</button>
             </template>
           </div>
         </section>
 
-        <div class="preview">
-          <Viewfinder class="vf" :kind="kind" :stream="media.stream.value" :level="level" :history="history" />
-          <div class="script">
-            <span class="sname"><UiGlyph name="file" :size="20" /><UiSkeleton v-if="!reader.script && (reader.status === 'idle' || reader.status === 'loading')" h="18px" w="180px" r="4px" inline /><span v-else dir="auto">{{ reader.script?.title }}</span></span>
-            <NuxtLink to="/app/scripts" class="link sm">{{ t('studio.changeScript') }}</NuxtLink>
+        <div class="rec-page__preview">
+          <Viewfinder class="rec-page__vf" :kind="kind" :stream="media.stream.value" :level="level" :history="history" />
+          <div class="rec-page__script">
+            <span class="rec-page__script-name"><UiGlyph name="file" :size="20" /><UiSkeleton v-if="!reader.script && (reader.status === 'idle' || reader.status === 'loading')" h="18px" w="180px" r="4px" inline /><span v-else dir="auto">{{ reader.script?.title }}</span></span>
+            <NuxtLink to="/app/scripts" class="rec-page__link rec-page__link--sm">{{ t('studio.changeScript') }}</NuxtLink>
           </div>
         </div>
       </div>
 
-      <footer class="foot">
-        <NuxtLink :to="rehearsePath" class="link">{{ t('studio.practise') }}</NuxtLink>
-        <p>{{ takeLimitText }}<template v-if="autoSync"><br><span class="auto">{{ t('studio.autoSyncHint') }}</span></template></p>
+      <footer class="rec-page__foot">
+        <NuxtLink :to="rehearsePath" class="rec-page__link">{{ t('studio.practise') }}</NuxtLink>
+        <p class="rec-page__foot-text">{{ takeLimitText }}<template v-if="autoSync"><br><span>{{ t('studio.autoSyncHint') }}</span></template></p>
       </footer>
     </main>
 
     <UiDialog v-model:open="helpOpen" :title="t('studio.helpTitle')">
-      <ol class="steps">
+      <ol class="rec-page__steps">
         <li>{{ t('studio.helpStep1') }}</li>
         <li>{{ t('studio.helpStep2') }}</li>
         <li>{{ t('studio.helpStep3') }}</li>
@@ -531,304 +531,3 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
     </UiDialog>
   </div>
 </template>
-
-<style scoped>
-/* ---------- setup (paper) ---------- */
-.studio {
-  min-block-size: 100dvh;
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-}
-.mast {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  block-size: 80px;
-  padding-inline: max(46px, env(safe-area-inset-left, 0px)) max(45px, env(safe-area-inset-right, 0px));
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-.mast.stage {
-  border-color: var(--tilw-stage-surface);
-  color: var(--tilw-stage-text);
-}
-.brand {
-  display: flex;
-}
-/* Feature 004: Connect phone in the setup masthead; the panel opens over the page as on rehearsal (Figma L1, L2). */
-.link-ind {
-  position: relative;
-  margin-inline-start: auto;
-}
-.link-ind + .round {
-  margin-inline-start: 0;
-}
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 19;
-  background: rgba(10, 18, 22, 0.45);
-}
-.link-side {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-start: 0;
-  z-index: 20;
-  inline-size: min(428px, 100vw);
-  box-shadow: var(--tilw-shadow-pop);
-}
-.mast-title {
-  margin: 0;
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.phone-title {
-  display: none;
-}
-.round {
-  display: grid;
-  place-items: center;
-  inline-size: 46px;
-  block-size: 46px;
-  margin-inline-start: auto;
-  border-radius: 23px;
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.round:focus-visible,
-.link:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.wrap {
-  inline-size: min(1172px, calc(100% - 64px));
-  margin-inline: auto;
-  padding-block: 29px 40px;
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block-end: 20px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-.head h1 {
-  margin: 0;
-  font: 700 37px/1.36 var(--tilw-font-ar);
-}
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.link:hover {
-  text-decoration: underline;
-}
-.link.sm {
-  font-size: 14px;
-}
-.low {
-  margin-block-start: 20px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 451px) minmax(0, 690px);
-  justify-content: space-between;
-  gap: 31px;
-  padding-block: 30px;
-}
-.side {
-  display: grid;
-  align-content: start;
-  gap: 22px;
-}
-.label {
-  margin: 0 0 12px;
-  color: var(--tilw-text-muted);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-}
-.modes {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-.modes button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-block-size: 51px;
-  border: 0;
-  border-radius: 15px;
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-muted);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.modes button[aria-checked='true'] {
-  background: var(--tilw-stage-surface);
-  color: var(--tilw-stage-text);
-}
-.modes button[aria-checked='true'] :deep(.ui-glyph) {
-  color: var(--tilw-stage-cue);
-}
-.modes button:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.devices {
-  display: grid;
-  gap: 6px;
-}
-.devices .label {
-  margin-block-end: 6px;
-}
-.ask {
-  display: grid;
-  gap: 16px;
-  margin-block-start: 18px;
-}
-.ask h2 {
-  margin: 0;
-  font: 700 27px/1.36 var(--tilw-font-ar);
-}
-.lede {
-  margin: 0 0 8px;
-  color: var(--tilw-text-muted);
-  font: 400 18px/28px var(--tilw-font-ar);
-}
-.preview {
-  display: grid;
-  gap: 19px;
-  align-content: start;
-}
-.vf {
-  block-size: 391px;
-}
-.script {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-block-size: 60px;
-  padding-inline: 15px 12px;
-  border-radius: 14px;
-  background: var(--tilw-surface-quiet);
-}
-.sname {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-inline-size: 0;
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.sname > span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.sname :deep(.ui-glyph) {
-  color: var(--tilw-text-muted);
-}
-.foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block-start: 28px;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-.foot p {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-.steps {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-inline-start: 22px;
-  color: var(--tilw-text-ink);
-}
-
-/* ---------- countdown (stage) ---------- */
-.dark {
-  display: grid;
-  grid-template-rows: 80px minmax(0, 1fr);
-  block-size: 100dvh;
-  background: var(--tilw-stage-background);
-}
-
-/* Tablet: viewfinder above the controls. */
-@media (max-width: 1000px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .preview {
-    order: -1;
-  }
-}
-
-/* Phone (6:41 / 6:40 / 6:78): title in the masthead, script first, then type, viewfinder, devices, actions. */
-@media (max-width: 760px) {
-  .mast {
-    gap: 12px;
-    block-size: 64px;
-    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
-  }
-  .studio .brand,
-  .studio .mast-title,
-  .head {
-    display: none;
-  }
-  .phone-title {
-    display: block;
-    margin: 0;
-    font: 700 22px/1.36 var(--tilw-font-ar);
-  }
-  .dark {
-    grid-template-rows: 64px minmax(0, 1fr);
-  }
-  .wrap {
-    inline-size: calc(100% - 32px);
-    padding-block: 14px 32px;
-  }
-  .grid {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding-block: 0 20px;
-  }
-  .side,
-  .preview {
-    display: contents;
-  }
-  .script { order: 1; }
-  .type { order: 2; }
-  .vf { order: 3; block-size: 230px; }
-  .devices { order: 4; }
-  .voice { order: 5; }
-  .ask { order: 6; margin: 0; }
-  .type .label,
-  .devices .label {
-    display: none;
-  }
-  .ask h2 {
-    font-size: 24px;
-  }
-  .lede {
-    font-size: 16px;
-    line-height: 26px;
-  }
-  .foot {
-    flex-direction: column;
-    align-items: stretch;
-    text-align: center;
-    padding-block-start: 20px;
-  }
-}
-</style>

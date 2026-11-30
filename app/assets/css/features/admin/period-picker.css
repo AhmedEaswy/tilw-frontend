@@ -1,0 +1,8 @@
+/* AdminPeriodPicker — the period segments and, for a custom period, the range picker beside them. */
+.adm-period {
+  @apply flex flex-wrap items-center justify-end gap-8;
+
+  & .adm-period__range {
+    min-inline-size: 240px;
+  }
+}

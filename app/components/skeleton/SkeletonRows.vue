@@ -49,79 +49,22 @@ const gapPx = computed(() => props.gap || (props.variant === 'plain' ? '4px' : p
 </script>
 
 <template>
-  <div class="sk-rows" :class="`v-${variant}`" :style="{ gap: gapPx }" aria-hidden="true">
-    <div v-for="(r, i) in rows" :key="i" class="sk-row" :style="{ minBlockSize: height }" data-skeleton-row>
+  <div class="skeleton-rows" :class="`skeleton-rows--${variant}`" :style="{ gap: gapPx }" aria-hidden="true">
+    <div v-for="(r, i) in rows" :key="i" class="skeleton-rows__row" :style="{ minBlockSize: height }" data-skeleton-row>
       <UiSkeleton
         v-if="lead !== 'none'"
-        class="lead"
+        class="skeleton-rows__lead"
         :h="leadPx"
         :w="leadPx"
         :r="lead === 'circle' ? '50%' : lead === 'icon' ? '5px' : '6px'"
       />
-      <span class="txt">
+      <span class="skeleton-rows__text">
         <UiSkeleton :h="titleH" :w="r.title" />
         <UiSkeleton v-if="meta" :h="metaH" :w="r.meta" r="4px" />
       </span>
-      <UiSkeleton v-if="trail === 'menu'" class="trail menu" h="6px" w="22px" r="3px" />
-      <UiSkeleton v-else-if="trail === 'text'" class="trail" h="15px" w="52px" r="4px" />
-      <UiSkeleton v-else-if="trail === 'amount'" class="trail" h="18px" w="44px" r="4px" />
+      <UiSkeleton v-if="trail === 'menu'" class="skeleton-rows__trail skeleton-rows__trail--menu" h="6px" w="22px" r="3px" />
+      <UiSkeleton v-else-if="trail === 'text'" class="skeleton-rows__trail" h="15px" w="52px" r="4px" />
+      <UiSkeleton v-else-if="trail === 'amount'" class="skeleton-rows__trail" h="18px" w="44px" r="4px" />
     </div>
   </div>
 </template>
-
-<style scoped>
-.sk-rows {
-  display: grid;
-}
-.sk-row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 20px;
-}
-.txt {
-  display: grid;
-  flex: 1;
-  gap: 8px;
-  min-inline-size: 0;
-}
-.trail.menu {
-  margin-inline: 11px 19px;
-}
-/* plain: the library's rows (ScriptRow: 76px, 43px cover, 17px gap, hairline under each). */
-.v-plain .sk-row {
-  gap: 17px;
-  padding-block: 15px;
-  padding-inline: 19px 8px;
-}
-.v-plain .sk-row::after {
-  content: '';
-  position: absolute;
-  inset-inline: 14px;
-  inset-block-end: -2px;
-  block-size: 1px;
-  background: var(--tilw-border-subtle);
-}
-.v-card .sk-row {
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-}
-.v-divided {
-  padding: 8px 28px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-}
-.v-divided .sk-row {
-  padding-inline: 0;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-.v-divided .sk-row:last-child {
-  border-block-end: 0;
-}
-@media (max-width: 760px) {
-  .v-card .sk-row {
-    padding-inline: 14px;
-  }
-}
-</style>

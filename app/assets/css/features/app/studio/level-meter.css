@@ -1,0 +1,30 @@
+/* LevelMeter — segmented input level (6:39, 6:44): sage when lit, cue for the top two. Block .level-meter;
+   size --sm/--md; segments __seg--lo/--hi/--off. */
+.level-meter {
+  display: inline-flex;
+  gap: 3px;
+  direction: ltr;
+
+  & .level-meter__seg {
+    inline-size: 6.8px;
+    block-size: 8px;
+    border-radius: 2px;
+    background: var(--tilw-stage-surface);
+  }
+  &.level-meter--md {
+    gap: 3px;
+  }
+  &.level-meter--md .level-meter__seg {
+    inline-size: 10px;
+  }
+  & .level-meter__seg.level-meter__seg--lo {
+    background: var(--tilw-surface-sage);
+  }
+  & .level-meter__seg.level-meter__seg--hi {
+    background: var(--tilw-stage-cue);
+  }
+  /* Off segments read on the darker monitor strip. */
+  & .level-meter__seg.level-meter__seg--off {
+    background: #2c3f4a;
+  }
+}

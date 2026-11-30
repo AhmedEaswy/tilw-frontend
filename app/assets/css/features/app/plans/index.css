@@ -1,1 +1,10 @@
 /* plans: one file per component, imported here. */
+@import "./limit-dialog.css";
+@import "./phone-dialog.css";
+@import "./plan-card.css";
+@import "./plan-overview.css";
+@import "./plan-overview-skeleton.css";
+@import "./pro-ending-banner.css";
+@import "./request-panel.css";
+@import "./upgrade-dialog.css";
+@import "./usage-meter.css";

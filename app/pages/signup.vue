@@ -53,8 +53,8 @@ async function submit() {
 </script>
 
 <template>
-  <div>
-    <p v-if="!settings && !closed" class="checking" role="status">{{ t('common.loading') }}</p>
+  <div class="signup">
+    <p v-if="!settings && !closed" class="signup__checking" role="status">{{ t('common.loading') }}</p>
 
     <template v-else-if="open">
       <AuthHeading :title="t('signup.title')" :lede="t('signup.lede')" />
@@ -71,7 +71,7 @@ async function submit() {
           :hint="t('auth.passwordMin', { min: PASSWORD_MIN })"
           :error="errors.password"
         />
-        <div class="agree" :class="{ invalid: errors.agree }">
+        <div class="signup__agree" :class="{ 'is-invalid': errors.agree }">
           <label>
             <input v-model="agreed" type="checkbox" :aria-invalid="errors.agree ? 'true' : undefined" aria-describedby="agree-err">
             <i18n-t keypath="auth.invite.agree" tag="span" scope="global">
@@ -79,7 +79,7 @@ async function submit() {
               <template #privacy><NuxtLink to="/privacy" target="_blank">{{ t('legal.privacy') }}</NuxtLink></template>
             </i18n-t>
           </label>
-          <p v-if="errors.agree" id="agree-err" class="err" role="alert">{{ errors.agree }}</p>
+          <p v-if="errors.agree" id="agree-err" class="ui-error-text ui-error-text--meta" role="alert">{{ errors.agree }}</p>
         </div>
         <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('signup.submit') }}</UiButton>
         <template #footer>
@@ -89,57 +89,10 @@ async function submit() {
       </AuthForm>
     </template>
 
-    <div v-else class="closed" data-testid="signup-closed">
+    <div v-else class="signup__closed" data-testid="signup-closed">
       <AuthHeading icon="mail" :title="t('signup.closedTitle')" :lede="t('signup.closedLede')" />
       <UiButton to="/waitlist" block icon-end="arrow-action">{{ t('auth.joinWaitlist') }}</UiButton>
-      <NuxtLink to="/signin" class="alt">{{ t('auth.invite.haveAccount') }}</NuxtLink>
+      <NuxtLink to="/signin" class="signup__alt">{{ t('auth.invite.haveAccount') }}</NuxtLink>
     </div>
   </div>
 </template>
-
-<style scoped>
-.checking {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-body);
-}
-.agree {
-  display: grid;
-  gap: 6px;
-}
-.agree label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font: 400 15px/24px var(--tilw-font-ar);
-  color: var(--tilw-text-ink);
-  cursor: pointer;
-}
-.agree input {
-  flex: 0 0 auto;
-  inline-size: 20px;
-  block-size: 20px;
-  margin-block-start: 2px;
-  accent-color: var(--tilw-action-solid);
-}
-.agree a {
-  color: var(--tilw-action-solid);
-}
-.agree .err {
-  font: var(--tilw-type-meta);
-  color: var(--tilw-status-error);
-}
-.closed {
-  display: grid;
-  gap: 22px;
-}
-.closed :deep(.ui-btn) {
-  min-block-size: 52px;
-  border-radius: 10px;
-}
-.alt {
-  justify-self: start;
-  color: var(--tilw-action-solid);
-  font: 500 16px/24px var(--tilw-font-ar);
-  text-decoration: none;
-}
-</style>

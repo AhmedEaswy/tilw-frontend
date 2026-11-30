@@ -1,0 +1,83 @@
+/*
+ * Stat tiles (AdminStat, stat.css) laid out as .adm-stats, the KPI strip (.adm-strip) and the chart box under it
+ * (.adm-chartbox + .adm-charthead).
+ */
+.adm-stats {
+  @apply grid gap-12;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+/* stat tiles straight on the bare page are flat cards; inside a card they keep their band fill (AdminStat) */
+.adm-page > .adm-stats > .adm-stat {
+  @apply rounded-panel;
+  background: var(--tilw-surface-white);
+}
+
+/* KPI strip: stats side by side in one panel with hairlines between them; the selected one (what the chart below
+   shows) gets the selected fill and a 2px accent bar. It wraps on narrow widths; the panel clips the outer edges. */
+.adm-strip {
+  @apply grid gap-0;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-block-start: -1px;
+  margin-inline-start: -1px;
+
+  & > a {
+    @apply grid;
+    color: inherit;
+    text-decoration: none;
+  }
+  & > a:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: -2px;
+  }
+}
+.adm-page .adm-strip {
+  & .adm-stat {
+    @apply relative gap-4;
+    block-size: 100%;
+    padding: 18px 18px;
+    border: 0;
+    border-block-start: 1px solid var(--tilw-hairline);
+    border-inline-start: 1px solid var(--tilw-hairline);
+    border-radius: 0;
+    background: transparent;
+  }
+  & > a:hover .adm-stat {
+    @apply bg-row-hover;
+  }
+  & .adm-stat.is-sel {
+    background: var(--tilw-stat-selected);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-end: 0;
+      inset-inline: 20px;
+      block-size: 2px;
+      border-radius: 2px 2px 0 0;
+      background: var(--tilw-action-primary);
+    }
+    & .adm-stat__label {
+      @apply text-ink;
+      font-weight: 600;
+    }
+  }
+}
+
+.adm-chartbox {
+  @apply grid gap-10;
+  padding: 16px 20px 18px;
+}
+.adm-charthead {
+  @apply flex flex-wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+
+  & h3 {
+    @apply text-ink;
+    margin: 0;
+    font: 600 14px/1.4 var(--tilw-font-ar);
+  }
+  & > :last-child:not(:first-child) {
+    margin-inline-start: auto;
+  }
+}

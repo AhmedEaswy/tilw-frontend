@@ -40,23 +40,23 @@ async function cancel() {
 </script>
 
 <template>
-  <section class="req" aria-labelledby="req-h">
-    <h2 id="req-h">{{ t('upgrade.pendingTitle') }}</h2>
-    <p class="lede">{{ request.phone ? t('upgrade.pendingLede') : t('upgrade.pendingNoPhone') }}</p>
-    <div class="ref">
-      <span class="lbl">{{ t('upgrade.reference') }}</span>
-      <code dir="ltr">{{ request.reference }}</code>
-      <button type="button" class="copy" @click="copy"><UiGlyph name="copy" :size="18" />{{ t('upgrade.copy') }}</button>
+  <section class="request-panel" aria-labelledby="req-h">
+    <h2 id="req-h" class="request-panel__title">{{ t('upgrade.pendingTitle') }}</h2>
+    <p class="ui-lede request-panel__lede">{{ request.phone ? t('upgrade.pendingLede') : t('upgrade.pendingNoPhone') }}</p>
+    <div class="request-panel__ref">
+      <span class="request-panel__ref-label">{{ t('upgrade.reference') }}</span>
+      <code class="request-panel__code" dir="ltr">{{ request.reference }}</code>
+      <button type="button" class="request-panel__copy" @click="copy"><UiGlyph name="copy" :size="18" />{{ t('upgrade.copy') }}</button>
     </div>
-    <dl>
-      <div><dt>{{ t('upgrade.periodLabel') }}</dt><dd>{{ t(`plan.period.${request.period}`) }}</dd></div>
-      <div><dt>{{ t('upgrade.price') }}</dt><dd dir="ltr">{{ formatPrice(request.priceCents) }}</dd></div>
-      <div><dt>{{ t('upgrade.sentOn') }}</dt><dd>{{ formatDay(request.createdAt, locale) }}</dd></div>
-      <div v-if="request.phone"><dt>{{ t('upgrade.phoneLabel') }}</dt><dd><bdi dir="ltr">{{ request.phone }}</bdi></dd></div>
+    <dl class="request-panel__facts">
+      <div><dt class="request-panel__term">{{ t('upgrade.periodLabel') }}</dt><dd class="request-panel__value">{{ t(`plan.period.${request.period}`) }}</dd></div>
+      <div><dt class="request-panel__term">{{ t('upgrade.price') }}</dt><dd class="request-panel__value" dir="ltr">{{ formatPrice(request.priceCents) }}</dd></div>
+      <div><dt class="request-panel__term">{{ t('upgrade.sentOn') }}</dt><dd class="request-panel__value">{{ formatDay(request.createdAt, locale) }}</dd></div>
+      <div v-if="request.phone"><dt class="request-panel__term">{{ t('upgrade.phoneLabel') }}</dt><dd class="request-panel__value"><bdi dir="ltr">{{ request.phone }}</bdi></dd></div>
     </dl>
-    <div class="acts">
+    <div class="ui-actions ui-actions--center ui-actions--between">
       <UiButton :tone="request.phone ? 'secondary' : 'primary'" @click="upgrade.askPhone(request.period)">{{ request.phone ? t('upgrade.changePhone') : t('upgrade.addPhone') }}</UiButton>
-      <button type="button" class="cancel" @click="confirming = true">{{ t('upgrade.cancel') }}</button>
+      <button type="button" class="request-panel__cancel" @click="confirming = true">{{ t('upgrade.cancel') }}</button>
     </div>
 
     <UiDialog v-model:open="confirming" :title="t('upgrade.cancelTitle')">
@@ -68,94 +68,3 @@ async function cancel() {
     </UiDialog>
   </section>
 </template>
-
-<style scoped>
-.req {
-  display: grid;
-  align-content: start;
-  gap: 14px;
-  padding: 24px 27px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-}
-h2 {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.lede {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 16px/1.5 var(--tilw-font-ar);
-}
-.ref {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--tilw-surface-selected);
-}
-.ref .lbl {
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.36 var(--tilw-font-ar);
-}
-code {
-  font: 600 20px/1.2 var(--tilw-font-mono);
-  letter-spacing: 0.04em;
-}
-.copy,
-.cancel {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.copy {
-  margin-inline-start: auto;
-}
-.cancel {
-  color: var(--tilw-status-error);
-}
-dl {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
-  justify-content: start;
-  gap: 8px 32px;
-  margin: 0;
-}
-dt {
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.36 var(--tilw-font-ar);
-}
-dd {
-  margin: 2px 0 0;
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.copy:focus-visible,
-.cancel:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-@media (max-width: 760px) {
-  .req {
-    padding: 18px;
-  }
-  dl {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 16px;
-  }
-}
-</style>

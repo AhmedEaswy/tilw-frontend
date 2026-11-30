@@ -37,11 +37,11 @@ test('rehearsal follows the voice, marks the word and waits', async ({ page }) =
   await page.goto('/app/scripts/s_opening/rehearse')
   await expect(page.getByText('الفقرة 1 من 3')).toBeVisible()
   await page.keyboard.press('Space')
-  await expect(page.locator('.column .said')).toHaveText('الكاميرا', { timeout: 10_000 })
+  await expect(page.locator('.reader-surface__column .reader-surface__said')).toHaveText('الكاميرا', { timeout: 10_000 })
   // Silence: the text stays where the speaker is, longer than the set speed would need to move on.
   await page.waitForTimeout(10_000)
   await expect(page.getByText('الفقرة 2 من 3')).toBeVisible()
-  await expect(page.locator('.column .said')).toHaveText('الكاميرا')
+  await expect(page.locator('.reader-surface__column .reader-surface__said')).toHaveText('الكاميرا')
 })
 
 test('records with voice follow on by default', async ({ page }) => {
@@ -49,7 +49,7 @@ test('records with voice follow on by default', async ({ page }) => {
   await page.goto('/app/scripts/s_opening/record')
   await expect(page.getByRole('switch', { name: 'تتبّع صوتي' })).toBeChecked()
   await record(page)
-  await expect(page.locator('.column .said')).toHaveText('الكاميرا', { timeout: 10_000 })
+  await expect(page.locator('.reader-surface__column .reader-surface__said')).toHaveText('الكاميرا', { timeout: 10_000 })
   await page.getByRole('button', { name: 'إيقاف وحفظ' }).click()
   await expect(page).toHaveURL(/\/app\/recordings$/)
 })
@@ -62,7 +62,7 @@ test('can be turned off in the recording setup, and stays off', async ({ page })
   await expect(page.getByRole('switch', { name: 'تتبّع صوتي' })).not.toBeChecked()
   await record(page)
   await expect(page.getByText('الفقرة 2 من 3')).toBeVisible({ timeout: 8000 })
-  await expect(page.locator('.column .said')).toHaveCount(0)
+  await expect(page.locator('.reader-surface__column .reader-surface__said')).toHaveCount(0)
 })
 
 test('a take carries on at the set speed when recognition fails', async ({ page }) => {

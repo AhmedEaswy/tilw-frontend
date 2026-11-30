@@ -1,0 +1,149 @@
+/* RemoteControls — the phone's controls (Figma L5 278:273, offline 278:331, recording 286:424), on /remote and in
+   StudioRemote. Block .remote-controls (--off when disabled). __recline--{countdown|recording|saving|saved|failed}
+   follows the take; __result--{sending|applied|refused|notDelivered} the last command; __pill--rec .is-on while
+   recording. */
+.remote-controls {
+  @apply flex flex-col gap-20;
+  min-block-size: 100%;
+
+  & .remote-controls__recline {
+    @apply flex items-center gap-8;
+    margin: 4px 0 0;
+    font: 700 15px/1.5 var(--tilw-font-ar);
+  }
+  & .remote-controls__recline .remote-controls__recdot {
+    @apply bg-error;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+  }
+  & .remote-controls__recline--saved .remote-controls__recdot {
+    @apply bg-success;
+  }
+  & .remote-controls__recline--saving .remote-controls__recdot,
+  & .remote-controls__recline--failed .remote-controls__recdot {
+    @apply bg-muted;
+  }
+  & .remote-controls__head {
+    @apply grid gap-4;
+  }
+  & .remote-controls__title {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font: 700 24px/1.36 var(--tilw-font-ar);
+  }
+  & .remote-controls__meta {
+    @apply text-stage-secondary;
+    margin: 0;
+    font: 400 15px/1.5 var(--tilw-font-ar);
+  }
+  & .remote-controls__preview {
+    @apply grid gap-8 p-10 rounded-card bg-stage-surface;
+  }
+  & .remote-controls__preview p {
+    margin: 0;
+    padding: 12px 16px;
+    font: 400 19px/1.55 var(--tilw-font-ar);
+  }
+  & .remote-controls__cur {
+    @apply text-stage-text;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--tilw-stage-text) 8%, transparent);
+  }
+  & .remote-controls__nxt {
+    @apply text-stage-secondary;
+    font-size: 17px !important;
+  }
+  & .remote-controls__nopreview {
+    @apply text-stage-secondary;
+    margin: 0;
+    font: 400 15px/1.5 var(--tilw-font-ar);
+  }
+  & .remote-controls__result {
+    @apply flex items-center gap-8 text-stage-secondary;
+    min-block-size: 24px;
+    margin: 0;
+    font: 500 15px/1.5 var(--tilw-font-ar);
+  }
+  & .remote-controls__result--refused,
+  & .remote-controls__result--notDelivered {
+    @apply text-stage-cue;
+  }
+  & .remote-controls__spacer {
+    flex: 1;
+  }
+  & .remote-controls__controls {
+    @apply grid;
+    gap: 18px;
+  }
+  &.remote-controls--off .remote-controls__controls {
+    opacity: 0.4;
+  }
+  & .remote-controls__transport {
+    @apply flex items-center justify-center;
+    gap: 28px;
+  }
+  & .remote-controls__round {
+    @apply bg-stage-surface text-stage-text;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 64px;
+    block-size: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+  }
+  & .remote-controls__round.remote-controls__round--play {
+    @apply bg-stage-cue text-stage-surface;
+    inline-size: 96px;
+    block-size: 96px;
+  }
+  & .remote-controls__steps,
+  & .remote-controls__extra {
+    @apply grid gap-12;
+    grid-template-columns: 1fr 1fr;
+  }
+  & .remote-controls__step {
+    @apply grid items-center rounded-control bg-paper text-ink;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    min-block-size: 48px;
+    text-align: center;
+    font: 500 15px/1.2 var(--tilw-font-ar);
+  }
+  & .remote-controls__step button {
+    block-size: 48px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 22px/1 var(--tilw-font-latin, sans-serif);
+  }
+  & .remote-controls__pill {
+    @apply inline-flex items-center justify-center gap-8 rounded-control bg-stage-surface text-stage-text;
+    min-block-size: 48px;
+    padding: 0 12px;
+    border: 0;
+    font: 500 16px/1.2 var(--tilw-font-ar);
+  }
+  & .remote-controls__recdot {
+    @apply bg-stage-rec;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+  }
+  & .remote-controls__pill--rec.is-on {
+    @apply bg-stage-rec;
+  }
+  & .remote-controls__pill--rec.is-on .remote-controls__recdot {
+    @apply bg-stage-text;
+  }
+  & .remote-controls__time {
+    font-variant-numeric: tabular-nums;
+  }
+  & button:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+  & button:disabled {
+    cursor: not-allowed;
+  }
+}

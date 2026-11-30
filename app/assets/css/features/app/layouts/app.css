@@ -1,0 +1,116 @@
+/* layouts/app.vue — the studio shell: sticky header (signature, section nav, player picker, profile) and, on
+   phones, the bottom tab bar. Modifier .app-shell--phone-minimal hides both on phones (route meta phoneMinimal). */
+.app-shell {
+  @apply bg-paper text-ink;
+  min-block-size: 100dvh;
+
+  & .app-shell__header {
+    @apply z-header bg-paper;
+    position: sticky;
+    inset-block-start: 0;
+    block-size: var(--tilw-header-h);
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .app-shell__inner {
+    @apply flex items-center gap-32;
+    block-size: 100%;
+    inline-size: 100%;
+    max-inline-size: calc(var(--tilw-content-max) + 116px);
+    margin-inline: auto;
+    padding-inline: max(58px, env(safe-area-inset-left, 0px)) max(58px, env(safe-area-inset-right, 0px));
+  }
+  & .app-shell__brand {
+    display: flex;
+  }
+  /* The recordings menu takes the auto margin; the profile button sits right after it. Heavier than the
+     components' own `margin-inline-start: auto` (same layer). */
+  & .app-shell__inner > .app-shell__player + .app-shell__profile {
+    margin-inline-start: -16px;
+  }
+  & .app-shell__nav {
+    @apply flex gap-6;
+    margin-inline-start: 120px;
+  }
+  & .app-shell__nav-link {
+    @apply relative grid place-items-center text-ink type-label;
+    min-inline-size: 100px;
+    block-size: var(--tilw-header-h);
+    text-decoration: none;
+
+    &:hover {
+      @apply text-primary;
+    }
+    &[aria-current='page'] {
+      @apply text-primary;
+    }
+    &[aria-current='page']::after {
+      @apply absolute bg-primary;
+      content: '';
+      inset-block-end: 14px;
+      inline-size: 28px;
+      block-size: 3px;
+      border-radius: 2px;
+    }
+  }
+  & .app-shell__main {
+    inline-size: 100%;
+    max-inline-size: calc(var(--tilw-content-max) + 116px);
+    margin-inline: auto;
+    padding: 0 max(58px, env(safe-area-inset-left, 0px)) 72px max(58px, env(safe-area-inset-right, 0px));
+  }
+  & .app-shell__tabs {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    & .app-shell__header {
+      block-size: 64px;
+    }
+    & .app-shell__inner {
+      max-inline-size: none;
+      padding-inline: max(20px, env(safe-area-inset-left, 0px)) max(20px, env(safe-area-inset-right, 0px));
+    }
+    & .app-shell__nav {
+      display: none;
+    }
+    /* Phone header (6:20): profile at the end, signature centered. */
+    & .app-shell__brand {
+      position: absolute;
+      inset-inline-start: 50%;
+      translate: 50% 0;
+    }
+    [dir='ltr'] & .app-shell__brand {
+      translate: -50% 0;
+    }
+    & .app-shell__main {
+      padding: 0 max(20px, env(safe-area-inset-left, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-right, 0px));
+    }
+    & .app-shell__tabs {
+      @apply z-header bg-paper;
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-block-end: env(safe-area-inset-bottom, 0px);
+      border-block-start: 1px solid var(--tilw-border-subtle);
+    }
+    & .app-shell__tab {
+      @apply grid justify-items-center gap-4 text-ink;
+      padding-block: 14px 12px;
+      font: 500 14px/1.3 var(--tilw-font-ar);
+      text-decoration: none;
+
+      &[aria-current='page'] {
+        @apply text-primary;
+      }
+    }
+    &.app-shell--phone-minimal .app-shell__header,
+    &.app-shell--phone-minimal .app-shell__tabs {
+      display: none;
+    }
+    &.app-shell--phone-minimal .app-shell__main {
+      padding-block-end: 0;
+    }
+  }
+}

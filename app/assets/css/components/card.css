@@ -15,7 +15,7 @@
  *   RecordingsView             → .ui-card --clip       · radius 13px; color ink; text-decoration none (it is a link)
  *   LastOpenedCard,
  *   LastOpenedSkeleton         → .ui-card --stage      · ≤760: grid-template-columns 1fr 93px; gap 12px; padding 12px (same in both)
- *   admin .adm-card            → .ui-card --clip       · keeps its --tilw-control-fill hooks in admin.css
+ *   admin .adm-card            → .ui-card --clip       · keeps its --tilw-control-fill hooks in features/admin/hooks.css
  *     .adm-card-pad            → __body                · none (exact)
  *     .adm-card-head           → __head                · none (exact)
  *     h2 / .adm-card-title     → __title               · none (exact)

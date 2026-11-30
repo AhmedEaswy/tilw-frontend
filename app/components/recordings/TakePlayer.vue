@@ -87,11 +87,12 @@ defineExpose({
 </script>
 
 <template>
-  <figure class="player" :class="take.kind">
-    <div class="pic" @click="toggle">
+  <figure class="take-player" :class="`take-player--${take.kind}`">
+    <div class="take-player__pic" @click="toggle">
       <video
         v-if="take.kind === 'video'"
         ref="el"
+        class="take-player__video"
         :src="src ?? undefined"
         playsinline
         preload="metadata"
@@ -112,20 +113,20 @@ defineExpose({
           @ended="playing = false"
           @timeupdate="current = ($event.target as HTMLMediaElement).currentTime"
         />
-        <span class="mic" aria-hidden="true"><UiGlyph name="mic" :size="30" /></span>
-        <span class="wave" aria-hidden="true">
-          <i v-for="(h, i) in wave" :key="i" :class="{ done: i / wave.length < pct }" :style="{ blockSize: `${Math.round(h * 40)}px` }" />
+        <span class="take-player__mic" aria-hidden="true"><UiGlyph name="mic" :size="30" /></span>
+        <span class="take-player__wave" aria-hidden="true">
+          <i v-for="(h, i) in wave" :key="i" class="take-player__wave-bar" :class="{ 'take-player__wave-bar--done': i / wave.length < pct }" :style="{ blockSize: `${Math.round(h * 40)}px` }" />
         </span>
       </template>
     </div>
-    <figcaption class="bar">
-      <button type="button" class="play" :aria-label="playing ? t('recordings.pause') : t('recordings.play')" :disabled="!src" @click="toggle">
+    <figcaption class="take-player__bar">
+      <button type="button" class="take-player__play" :aria-label="playing ? t('recordings.pause') : t('recordings.play')" :disabled="!src" @click="toggle">
         <UiGlyph :name="playing ? 'pause' : 'play'" :size="19" />
       </button>
       <template v-if="take.kind === 'video'">
-        <span class="lbl">{{ t('recordings.playPause') }}</span>
+        <span class="take-player__label ui-label">{{ t('recordings.playPause') }}</span>
         <input
-          class="seek"
+          class="take-player__seek"
           type="range"
           min="0"
           :max="duration"
@@ -135,12 +136,12 @@ defineExpose({
           :aria-label="t('recordings.position')"
           @input="seek"
         >
-        <span class="len" dir="ltr">{{ fmt(duration) }}</span>
+        <span class="take-player__len" dir="ltr">{{ fmt(duration) }}</span>
       </template>
       <template v-else>
-        <span class="time" dir="ltr">{{ fmt(current) }} / {{ fmt(duration) }}</span>
+        <span class="take-player__time" dir="ltr">{{ fmt(current) }} / {{ fmt(duration) }}</span>
         <input
-          class="seek"
+          class="take-player__seek"
           type="range"
           min="0"
           :max="duration"
@@ -151,7 +152,7 @@ defineExpose({
           @input="seek"
         >
       </template>
-      <button type="button" class="mini" :aria-label="t('player.mini')" :title="t('player.mini')" :disabled="!src" data-testid="take-mini" @click="emit('mini')">
+      <button type="button" class="take-player__mini" :aria-label="t('player.mini')" :title="t('player.mini')" :disabled="!src" data-testid="take-mini" @click="emit('mini')">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 11V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h5" />
           <rect x="13" y="14" width="9" height="6" rx="1.5" fill="currentColor" stroke="none" />
@@ -160,126 +161,3 @@ defineExpose({
     </figcaption>
   </figure>
 </template>
-
-<style scoped>
-.player {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) 68px;
-  margin: 0;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--tilw-stage-background);
-  color: var(--tilw-stage-text);
-}
-.pic {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-block-size: 0;
-  overflow: hidden;
-  border-radius: 12px;
-  cursor: pointer;
-}
-video {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-  background: #0f1a20;
-}
-.audio .pic {
-  align-content: center;
-  gap: 30px;
-}
-.mic {
-  color: var(--tilw-stage-cue);
-}
-.wave {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  direction: ltr;
-}
-.wave i {
-  inline-size: 2.6px;
-  border-radius: 1px;
-  background: var(--tilw-stage-secondary);
-}
-.wave i.done {
-  background: var(--tilw-stage-cue);
-}
-.bar {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding-inline: 13px 14px;
-  direction: ltr; /* playback controls read left to right in both languages, as drawn */
-}
-.play {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  inline-size: 42px;
-  block-size: 42px;
-  padding: 0;
-  border: 0;
-  border-radius: 21px;
-  background: var(--tilw-stage-cue);
-  color: var(--tilw-stage-background);
-  cursor: pointer;
-}
-.play:disabled {
-  opacity: 0.5;
-}
-.mini {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  inline-size: 38px;
-  block-size: 38px;
-  padding: 0;
-  border: 0;
-  border-radius: 19px;
-  background: none;
-  color: var(--tilw-stage-secondary);
-  cursor: pointer;
-}
-.mini:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tilw-stage-text) 12%, transparent);
-  color: var(--tilw-stage-text);
-}
-.mini:disabled {
-  opacity: 0.4;
-}
-.mini:focus-visible {
-  outline: 2px solid var(--tilw-stage-cue);
-  outline-offset: 2px;
-}
-.play:focus-visible,
-.seek:focus-visible {
-  outline: 2px solid var(--tilw-stage-cue);
-  outline-offset: 2px;
-}
-.lbl {
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  white-space: nowrap;
-}
-.time,
-.len {
-  flex: 0 0 auto;
-  font: 500 14px/26px var(--tilw-font-lat);
-  font-variant-numeric: tabular-nums;
-}
-.len {
-  padding-inline: 8px;
-  border-radius: 5px;
-  background: var(--tilw-stage-background);
-}
-.seek {
-  flex: 1;
-  min-inline-size: 40px;
-  accent-color: var(--tilw-stage-cue);
-}
-.seek:disabled {
-  opacity: 0.4;
-}
-</style>

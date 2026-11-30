@@ -1,0 +1,8 @@
+/* UpgradeDialog — the plans poster in a dialog. Block .upgrade-dialog (on the UiDialog root). */
+.upgrade-dialog {
+  inline-size: 1000px;
+
+  & .ui-dialog__body {
+    padding-block: 24px 28px;
+  }
+}

@@ -1,3 +1,56 @@
-/* Admin console styles. Imported by layouts/admin.vue only. */
+/*
+ * Admin console styles (feature 006, research R8, Figma page 10). Imported by layouts/admin.vue only. Every class
+ * starts with `adm-` so nothing leaks into the studio.
+ *
+ * Direction D (2026-11): flat studio cards, rows for data. Cards are a flat surface-white fill on the paper page
+ * (12px, no shadow, no outer border) with inset hairlines; headings and the page header sit on the bare page;
+ * fields are filled wells (no border, hover deepens, focus = 2px ring); tables get a header band and faint rows.
+ *
+ * Order matters only where two files style the same element at the same specificity: panel.css before user-head.css
+ * (.adm-uhead-more is also an .adm-foot), the shared patterns before the component files (a component wins a tie,
+ * as its scoped style did). Pages are in the `pages` layer, so they win over all of this.
+ */
 @reference "../../tailwind.css";
 @layer tokens, base, components, features, pages, utilities;
+
+/* shared admin patterns */
+@import "./hooks.css" layer(features);
+@import "./page.css" layer(features);
+@import "./card.css" layer(features);
+@import "./panel.css" layer(features);
+@import "./toolbar.css" layer(features);
+@import "./forms.css" layer(features);
+@import "./table.css" layer(features);
+@import "./text.css" layer(features);
+@import "./buttons.css" layer(features);
+@import "./chip.css" layer(features);
+@import "./segmented.css" layer(features);
+@import "./stats.css" layer(features);
+@import "./user-head.css" layer(features);
+@import "./switch.css" layer(features);
+
+/* layout and components (layouts/admin.vue, components/admin/*) */
+@import "./shell.css" layer(features);
+@import "./account-menu.css" layer(features);
+@import "./stat.css" layer(features);
+@import "./bar-chart.css" layer(features);
+@import "./breakdown.css" layer(features);
+@import "./split-bar.css" layer(features);
+@import "./confirm-dialog.css" layer(features);
+@import "./period-picker.css" layer(features);
+@import "./permission-matrix.css" layer(features);
+@import "./person-field.css" layer(features);
+@import "./user-tabs.css" layer(features);
+@import "./audit-table.css" layer(features);
+@import "./override-dialog.css" layer(features);
+
+/* pages (pages/admin/**): they arrange the patterns above, so they win over them */
+@import "./pages/dashboard.css" layer(pages);
+@import "./pages/analytics.css" layer(pages);
+@import "./pages/admins.css" layer(pages);
+@import "./pages/audit.css" layer(pages);
+@import "./pages/ai-calls.css" layer(pages);
+@import "./pages/ai-ledger.css" layer(pages);
+@import "./pages/plans.css" layer(pages);
+@import "./pages/settings.css" layer(pages);
+@import "./pages/user.css" layer(pages);

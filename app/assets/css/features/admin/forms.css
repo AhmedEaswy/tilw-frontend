@@ -1,0 +1,139 @@
+/*
+ * Fields and forms. Fields are filled wells, no border; hover deepens; focus is a 2px ring. The fill comes from the
+ * kit hooks (hooks.css / .adm-panel), so a field reads right on the page, in a card and in a dialog.
+ */
+.adm-input,
+.adm-select {
+  @apply rounded-field text-ink px-12;
+  block-size: 36px;
+  border: 0;
+  background-color: var(--tilw-control-fill);
+  font: 500 14px/1 var(--tilw-font-ar);
+  min-inline-size: 0;
+  box-shadow: none;
+  transition: background-color 0.12s;
+
+  &:hover:not(:disabled) {
+    background-color: var(--tilw-control-fill-hover);
+  }
+  &:focus,
+  &:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 0;
+  }
+}
+.adm-input::placeholder {
+  @apply text-muted;
+  opacity: 1;
+}
+.adm-input[aria-invalid='true'] {
+  outline: 2px solid var(--tilw-status-error);
+  outline-offset: 0;
+}
+.adm-input:disabled,
+.adm-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.adm-input[type='number'] {
+  font-variant-numeric: tabular-nums;
+}
+/* native select: custom chevron so the well reads the same as the inputs */
+.adm-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2377858a' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-size: 14px;
+  background-position: right 12px center;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:dir(rtl) {
+    background-position: left 12px center;
+  }
+}
+.adm-input[type='search'] {
+  inline-size: min(320px, 100%);
+}
+textarea.adm-input {
+  block-size: auto;
+  min-block-size: 72px;
+  padding-block: 8px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.adm-label {
+  @apply grid gap-6;
+  font: 600 13px/1.4 var(--tilw-font-ar);
+
+  & > .adm-input,
+  & > .adm-select {
+    inline-size: 100%;
+  }
+}
+.adm-hint {
+  @apply text-muted type-caption;
+}
+/* after .adm-hint: settings puts both on the flag-key hint when it shows an error */
+.adm-err {
+  @apply text-error type-caption;
+}
+/* a checkbox with its label on one line (plans' new-limit dialog, OverrideDialog) */
+.adm-check {
+  @apply flex items-center gap-8;
+  font: 500 14px/1.4 var(--tilw-font-ar);
+}
+
+.adm-form {
+  @apply grid gap-12;
+}
+.adm-row {
+  @apply flex flex-wrap items-end gap-12;
+
+  & > .adm-label {
+    flex: 1 1 160px;
+  }
+}
+.adm-dialog-actions {
+  @apply flex flex-wrap justify-end gap-8;
+}
+
+/* a field stacked under its label, for forms inside a row or band; --grow takes the free space */
+.adm-fcol {
+  @apply grid gap-6;
+  min-inline-size: 0;
+}
+.adm-flab {
+  @apply text-muted;
+  font: 600 12.5px/1.4 var(--tilw-font-ar);
+  white-space: nowrap;
+}
+.adm-w-name {
+  inline-size: 170px;
+}
+.adm-w-num {
+  inline-size: 120px;
+}
+.adm-w-sort {
+  inline-size: 80px;
+}
+/* a form opened inside a row (e.g. replace a key): a band, fields are wells on it */
+.adm-subform {
+  @apply flex flex-wrap items-end gap-12 rounded-field bg-band;
+  grid-column: 1 / -1;
+  padding: 14px 16px;
+}
+.adm-subform > .adm-fcol--grow,
+.adm-addrow > .adm-fcol--grow {
+  flex: 1 1 220px;
+}
+.adm-subform > .adm-fcol--grow .adm-input,
+.adm-addrow > .adm-fcol--grow .adm-input {
+  inline-size: 100%;
+}
+.adm-addrow {
+  @apply flex flex-wrap items-end gap-12;
+}

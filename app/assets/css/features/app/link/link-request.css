@@ -1,0 +1,19 @@
+/* LinkRequest — popover under the link indicator (Figma L3 288:604, 288:683). Block .link-request; buttons in
+   .ui-actions --nowrap --end --gap-10. */
+.link-request {
+  @apply absolute grid gap-12 rounded-lg bg-white shadow-pop text-ink z-scrim;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  inline-size: min(340px, calc(100vw - 32px));
+  padding: 18px 20px;
+
+  & .link-request__title {
+    margin: 0;
+    font: 700 16px/1.5 var(--tilw-font-ar);
+  }
+  & .link-request__meta {
+    @apply text-muted;
+    margin: 0;
+    font: 400 14px/1.5 var(--tilw-font-ar);
+  }
+}

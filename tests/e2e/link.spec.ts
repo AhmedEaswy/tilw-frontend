@@ -21,7 +21,7 @@ test('pair by code, then Play, Next and Faster from the phone drive the studio',
   const panel = await openPanel(page)
   await expect(panel.getByText(/يعمل الرمز \d:\d\d دقيقة/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'بانتظار الهاتف' })).toBeVisible()
-  const code = (await panel.locator('.code').textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').textContent())!.replace(/\D/g, '')
   expect(code).toMatch(/^\d{6}$/)
 
   const phone = await context.newPage()
@@ -91,7 +91,7 @@ const setStudioOffline = async (page: Page, off: boolean) => {
 test('the phone rides out a dropped studio, a reload of its own, and ends after 10 idle minutes', async ({ page, context }) => {
   await signIn(page)
   const panel = await openPanel(page)
-  const code = (await panel.locator('.code').textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').textContent())!.replace(/\D/g, '')
   let phone = await context.newPage()
   await phone.goto('/remote')
   await phone.getByLabel('رمز من 6 أرقام').fill(code)
@@ -131,7 +131,7 @@ test('the phone rides out a dropped studio, a reload of its own, and ends after 
 
 // US4 (T041): manage the link from the studio (quickstart scenarios 7, 8 and 11).
 async function pairNewPhone(page: Page, context: BrowserContext, panel: ReturnType<Page['getByRole']>) {
-  const code = (await panel.locator('.code').first().textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').first().textContent())!.replace(/\D/g, '')
   const phone = await freshPhone(context)
   await phone.getByLabel('رمز من 6 أرقام').fill(code)
   await phone.getByRole('button', { name: 'اتصال' }).click()
@@ -159,7 +159,7 @@ test('a typed code waits for Accept: from the open panel, then from the studio w
   const first = await pairNewPhone(page, context, panel)
   await expect(first.getByRole('heading', { name: 'بانتظار موافقة الاستوديو' })).toBeVisible()
   await expect(panel.getByText('يريد التحكم في هذا الاستوديو.')).toBeVisible()
-  await expect(panel.locator('.code')).toHaveCount(0)
+  await expect(panel.locator('.connect-panel__code')).toHaveCount(0)
   expect((await new AxeBuilder({ page }).include('[data-link-panel]').analyze()).violations).toEqual([])
   await panel.getByRole('button', { name: 'رفض' }).click()
   await expect(first.getByText('لم يقبل الاستوديو هذا الهاتف.')).toBeVisible()
@@ -167,7 +167,7 @@ test('a typed code waits for Accept: from the open panel, then from the studio w
   // After a decline a new code is offered.
   await expect(panel.getByText('أنشئ رمزًا جديدًا لتوصيل هاتف.')).toBeVisible()
   await panel.getByRole('button', { name: 'رمز جديد' }).click()
-  const code = (await panel.locator('.code').textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').textContent())!.replace(/\D/g, '')
   await panel.getByRole('button', { name: 'تم' }).click()
   const second = await freshPhone(context)
   await second.getByLabel('رمز من 6 أرقام').fill(code)
@@ -203,7 +203,7 @@ test('the request popover answers a second phone while the panel is closed', asy
   const first = await pairAccepted(page, context, panel)
   await expect(first.getByText('متصل بالاستوديو')).toBeVisible()
   await panel.getByRole('button', { name: 'رمز جديد' }).click()
-  const code = (await panel.locator('.code').first().textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').first().textContent())!.replace(/\D/g, '')
   await panel.getByRole('button', { name: 'تم' }).click()
   const second = await freshPhone(context)
   await second.getByLabel('رمز من 6 أرقام').fill(code)
@@ -228,7 +228,7 @@ test('previews off: the phone shows only the title and position', async ({ page,
 test('with the Tilw app paired, swapping roles makes the studio the remote', async ({ page, context }) => {
   await signIn(page)
   const panel = await openPanel(page)
-  const code = (await panel.locator('.code').first().textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').first().textContent())!.replace(/\D/g, '')
   const app = await context.newPage()
   await app.goto('/__mock')
   await app.getByLabel('Studio code for the mock app').fill(code)
@@ -307,7 +307,7 @@ for (const lang of ['ar', 'en'] as const) {
     test(`/remote passes axe at 320×568 (${lang}, ${scheme}), before and after pairing`, async ({ page, context }) => {
       await signIn(page)
       const panel = await openPanel(page)
-      const code = (await panel.locator('.code').first().textContent())!.replace(/\D/g, '')
+      const code = (await panel.locator('.connect-panel__code').first().textContent())!.replace(/\D/g, '')
       const phone = await context.newPage()
       await phone.setViewportSize({ width: 320, height: 568 })
       await phone.emulateMedia({ colorScheme: scheme })
@@ -324,7 +324,7 @@ for (const lang of ['ar', 'en'] as const) {
       await phone.keyboard.type(code)
       await phone.keyboard.press('Enter')
       await panel.getByRole('button', { name: 'قبول' }).click()
-      await expect(phone.locator('.status')).toBeVisible()
+      await expect(phone.locator('.remote-page__status')).toBeVisible()
       expect((await new AxeBuilder({ page: phone }).analyze()).violations).toEqual([])
     })
   }

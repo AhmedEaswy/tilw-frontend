@@ -82,15 +82,15 @@ async function unsync() {
 <template>
   <span class="take-actions">
   <UiMenu
-    class="take-menu"
-    trigger-class="more"
+    class="take-actions__menu"
+    trigger-class="take-actions__more"
     :items="items"
     :label="t('library.actionsFor', { title: name })"
     data-testid="take-more"
     @select="onSelect"
   />
   <UiDialog v-if="confirming" v-model:open="confirming" :title="t('takeActions.unsyncTitle')">
-    <p class="lede">{{ t('takeActions.unsyncLede') }}</p>
+    <p class="ui-lede">{{ t('takeActions.unsyncLede') }}</p>
     <template #actions>
       <UiButton tone="danger" :loading="busy" data-testid="take-unsync-confirm" @click="unsync">{{ t('takeActions.unsync') }}</UiButton>
       <UiButton tone="secondary" :disabled="busy" @click="confirming = false">{{ t('library.back') }}</UiButton>
@@ -98,38 +98,3 @@ async function unsync() {
   </UiDialog>
   </span>
 </template>
-
-<style scoped>
-.take-actions {
-  display: inline-flex;
-}
-/* The open list sits above the neighbouring cards. */
-.take-actions:has(.ui-menu.is-open) {
-  z-index: 30;
-}
-.take-menu :deep(.more) {
-  display: grid;
-  place-items: center;
-  inline-size: var(--tilw-hit);
-  block-size: var(--tilw-hit);
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-.take-menu :deep(.more:hover),
-.take-menu :deep(.more[aria-expanded='true']) {
-  background: color-mix(in srgb, currentColor 12%, transparent);
-}
-.take-menu :deep(.more:focus-visible) {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.lede {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 17px/1.5 var(--tilw-font-ar);
-}
-</style>

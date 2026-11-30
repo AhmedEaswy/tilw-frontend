@@ -1,0 +1,59 @@
+/* TranscribePanel — the shared speech-flow panel. Block .transcribe-panel; elements __rows, __row, __term, __value,
+   __steps, __step (--done / --now / --todo), __dot. Notes are .ui-note --sm --tight; buttons .ui-actions --stack --gap-10. */
+.transcribe-panel {
+  @apply grid;
+  gap: 14px;
+
+  & .transcribe-panel__rows {
+    @apply grid gap-8 rounded-field bg-white p-16;
+    margin: 0;
+  }
+  & .transcribe-panel__row {
+    @apply flex justify-between gap-12;
+  }
+  & .transcribe-panel__term {
+    @apply text-muted;
+    font: 400 15px/1.5 var(--tilw-font-ar);
+  }
+  & .transcribe-panel__value {
+    margin: 0;
+    font: 500 16px/1.5 var(--tilw-font-ar);
+    text-align: end;
+  }
+  & .transcribe-panel__steps {
+    @apply grid gap-10;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .transcribe-panel__step {
+    @apply flex items-center gap-10 text-ink;
+    font: 400 16px/1.5 var(--tilw-font-ar);
+
+    &.transcribe-panel__step--todo {
+      @apply text-muted;
+    }
+    &.transcribe-panel__step--now {
+      font-weight: 500;
+    }
+  }
+  & .transcribe-panel__dot {
+    inline-size: 12px;
+    block-size: 12px;
+    margin-inline: 3px;
+    border-radius: 50%;
+    background: var(--tilw-border-strong);
+  }
+  & .transcribe-panel__step--now .transcribe-panel__dot {
+    @apply bg-primary;
+    animation: transcribe-panel-pulse 1.2s ease-in-out infinite;
+  }
+}
+
+@keyframes transcribe-panel-pulse {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transcribe-panel .transcribe-panel__step--now .transcribe-panel__dot { animation: none; }
+}

@@ -1,0 +1,30 @@
+/* AuthHeading — tile, title and lede at the top of the auth frames. Block .auth-heading; elements __tile, __title,
+   __lede. */
+.auth-heading {
+  @apply grid gap-12;
+  margin-block-end: 28px;
+
+  & .auth-heading__tile {
+    @apply grid place-items-center rounded-lg bg-selected text-primary;
+    position: relative;
+    inline-size: 56px;
+    block-size: 56px;
+    margin-block-end: 18px;
+  }
+  & .auth-heading__title {
+    @apply text-ink;
+    font: 700 44px/60px var(--tilw-font-ar);
+  }
+  & .auth-heading__lede {
+    @apply text-muted;
+    font: 400 18px/29px var(--tilw-font-ar);
+  }
+  & :is(.auth-heading__title, .auth-heading__lede):lang(en) {
+    @apply font-lat;
+  }
+}
+
+@media (max-width: 860px) {
+  .auth-heading .auth-heading__title { font-size: 31px; line-height: 45px; }
+  .auth-heading .auth-heading__lede { font-size: 17px; line-height: 26px; }
+}

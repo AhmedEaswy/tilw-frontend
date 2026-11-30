@@ -161,7 +161,7 @@ async function createLimit() {
     </div>
     <AdminListState :loading="!loaded" :loaded="loaded" :error="error" :empty="false" @retry="load" />
 
-    <div v-if="loaded" class="cards">
+    <div v-if="loaded" class="adm-plans__cards">
       <section v-for="p in plans" :key="p.id" class="adm-group" :aria-label="p.key">
         <div class="adm-ghead">
           <h2 class="adm-ltr">{{ p.key }}</h2>
@@ -198,9 +198,9 @@ async function createLimit() {
             <thead><tr><th scope="col">{{ t('admin.limits.limit') }}</th><th v-for="p in plans" :key="p.id" scope="col" class="adm-ltr">{{ p.key }}</th></tr></thead>
             <tbody>
               <tr v-for="d in defs" :key="d.key">
-                <th scope="row" class="rowh"><span class="adm-person"><b>{{ label(d) }}</b><small class="adm-ltr">{{ d.key }}</small></span></th>
+                <th scope="row" class="adm-plans__rowh"><span class="adm-person"><b>{{ label(d) }}</b><small class="adm-ltr">{{ d.key }}</small></span></th>
                 <td v-for="p in plans" :key="p.id">
-                  <button type="button" class="val" :aria-label="`${label(d)} · ${p.key}: ${show_(cell(p, d.key), d.type)}`" @click="edit(p, d)">
+                  <button type="button" class="adm-plans__value" :aria-label="`${label(d)} · ${p.key}: ${show_(cell(p, d.key), d.type)}`" @click="edit(p, d)">
                     {{ show_(cell(p, d.key), d.type) }}
                   </button>
                   <span v-if="!cell(p, d.key)?.set" class="adm-muted"> · {{ t('admin.plans.default') }}</span>
@@ -212,10 +212,10 @@ async function createLimit() {
       </div>
     </section>
     <UiDialog v-model:open="editOpen" :title="editing ? `${label(editing.def)} · ${editing.plan.key}` : ''">
-      <form v-if="editing" class="adm-form dlgform" @submit.prevent="saveCell">
-        <div class="adm-panel dlgpanel">
+      <form v-if="editing" class="adm-form adm-plans__dialog-form" @submit.prevent="saveCell">
+        <div class="adm-panel adm-plans__dialog-panel">
           <template v-if="editing.def.type === 'int'">
-            <label class="adm-line"><span class="adm-lab"><b>{{ t('admin.limits.value') }}</b></span><input v-model="ev.int" class="adm-input adm-ltr adm-w-num big" type="number" min="0" step="1" :disabled="ev.unlimited"></label>
+            <label class="adm-line"><span class="adm-lab"><b>{{ t('admin.limits.value') }}</b></span><input v-model="ev.int" class="adm-input adm-ltr adm-w-num adm-plans__big" type="number" min="0" step="1" :disabled="ev.unlimited"></label>
             <div class="adm-line">
               <span class="adm-lab"><label for="lim-unl"><b>{{ t('admin.limits.unlimited') }}</b></label></span>
               <input id="lim-unl" v-model="ev.unlimited" type="checkbox" role="switch">
@@ -225,10 +225,10 @@ async function createLimit() {
             <span class="adm-lab"><label for="lim-on"><b>{{ t('admin.limits.on') }}</b></label></span>
             <input id="lim-on" v-model="ev.bool" type="checkbox" role="switch">
           </div>
-          <label v-else class="adm-line"><span class="adm-lab"><b>{{ t('admin.override.list') }}</b></span><input v-model="ev.list" class="adm-input adm-ltr big"></label>
+          <label v-else class="adm-line"><span class="adm-lab"><b>{{ t('admin.override.list') }}</b></span><input v-model="ev.list" class="adm-input adm-ltr adm-plans__big"></label>
         </div>
         <div class="adm-dialog-actions">
-          <button v-if="cell(editing.plan, editing.def.key)?.set" type="button" class="adm-link rm" @click="unsetCell">{{ t('admin.plans.useDefault') }}</button>
+          <button v-if="cell(editing.plan, editing.def.key)?.set" type="button" class="adm-link adm-plans__unset" @click="unsetCell">{{ t('admin.plans.useDefault') }}</button>
           <button type="button" class="adm-btn" @click="editing = null">{{ t('common.cancel') }}</button>
           <button type="submit" class="adm-btn primary" :disabled="editValue === undefined">{{ t('common.save') }}</button>
         </div>
@@ -260,102 +260,10 @@ async function createLimit() {
           <label class="adm-label">{{ t('admin.plans.labelAr') }}<input v-model="nl.labelAr" class="adm-input" dir="rtl" required></label>
           <label class="adm-label">{{ t('admin.plans.labelEn') }}<input v-model="nl.labelEn" class="adm-input" dir="ltr" required></label>
         </div>
-        <label class="chk"><input v-model="nl.counted" type="checkbox"> {{ t('admin.plans.counted') }}</label>
+        <label class="adm-check"><input v-model="nl.counted" type="checkbox"> {{ t('admin.plans.counted') }}</label>
         <p v-if="nlError" class="adm-note error" role="alert">{{ nlError }}</p>
         <div class="adm-dialog-actions"><button type="button" class="adm-btn" @click="newLimitOpen = false">{{ t('common.cancel') }}</button><button type="submit" class="adm-btn primary">{{ t('admin.plans.create') }}</button></div>
       </form>
     </UiDialog>
   </div>
 </template>
-
-<style scoped>
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-.cards .adm-line {
-  gap: 8px 14px;
-  padding: 12px 18px;
-}
-.cards .adm-panel > * + *::before {
-  inset-inline: 18px;
-}
-.cards .adm-foot {
-  padding: 10px 18px;
-}
-.chk {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font: 500 14px/1.4 var(--tilw-font-ar);
-}
-.rowh {
-  position: static;
-  background: none;
-  color: var(--tilw-text-ink);
-  font-weight: 500;
-  padding-block: 12px;
-  border-block-end: 1px solid var(--tilw-hairline);
-}
-/* editable cell: the same filled well as the fields, a pencil on hover/focus */
-.val {
-  position: relative;
-  min-inline-size: 116px;
-  padding-block: 7px;
-  padding-inline: 12px 32px;
-  border: 0;
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-field-fill);
-  color: var(--tilw-text-ink);
-  font: 600 13.5px/1.3 var(--tilw-font-ar);
-  text-align: start;
-  cursor: pointer;
-  transition: background-color 0.12s;
-}
-.val::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline-end: 10px;
-  inline-size: 13px;
-  block-size: 13px;
-  margin-block-start: -6.5px;
-  background: var(--tilw-action-primary);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.7l2.5 2.5L6 12.5l-3.3.8.8-3.3z'/%3E%3Cpath d='M9.3 4.2l2.5 2.5'/%3E%3C/svg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.7l2.5 2.5L6 12.5l-3.3.8.8-3.3z'/%3E%3Cpath d='M9.3 4.2l2.5 2.5'/%3E%3C/svg%3E") center / contain no-repeat;
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-.val:hover {
-  background: var(--tilw-field-fill-hover);
-}
-.val:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 0;
-}
-.val:hover::after,
-.val:focus-visible::after {
-  opacity: 1;
-}
-/* the limit dialog: the value as a row card on the dialog paper, a larger field */
-.dlgform {
-  gap: var(--tilw-space-24);
-}
-.dlgpanel .adm-line {
-  padding: 16px 22px;
-}
-.dlgpanel .adm-lab b,
-.dlgpanel .adm-lab label {
-  font-size: 16px;
-}
-.dlgpanel .big {
-  inline-size: 160px;
-  block-size: 44px;
-  font-size: 15px;
-}
-.rm {
-  margin-inline-end: auto;
-}
-</style>

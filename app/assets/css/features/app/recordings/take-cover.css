@@ -1,0 +1,30 @@
+/* TakeCover — a take's picture: the poster frame (video) or the stage waveform (audio). Block .take-cover;
+   kind --video/--audio. Parents size it (RecordingsView). */
+.take-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--tilw-stage-background);
+  color: var(--tilw-stage-secondary);
+
+  & .take-cover__img {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  & .take-cover__wave {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    direction: ltr;
+  }
+  & .take-cover__bar {
+    inline-size: 6.9px;
+    border-radius: 1px;
+    background: var(--tilw-stage-cue);
+  }
+}

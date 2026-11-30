@@ -1,0 +1,279 @@
+/* pages/app/scripts/[id]/rehearse.vue — the rehearsal stage: header, reading monitor, transport, side panels.
+   Rules keep the original order; every element selector is `.rehearse .rehearse__x` and the docked ones
+   `.rehearse.is-docked .rehearse__x`, so their relative weights are the scoped ones.
+   Scrims are .ui-scrim --stage, shown only at ≤1100px (the panel floats there). */
+
+/* Feature 004 US4: the request popover hangs under the indicator. */
+.rehearse .rehearse__link-ind {
+  @apply relative;
+}
+.rehearse .rehearse__studio-remote {
+  align-self: start;
+  margin-block-start: 24px;
+}
+.rehearse {
+  @apply grid;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100dvh;
+  overflow: hidden;
+
+  &.is-docked {
+    grid-template-columns: 428px minmax(0, 1fr);
+  }
+}
+.rehearse.is-docked .rehearse__side {
+  grid-column: 1;
+  grid-row: 1;
+  border-inline-end: 1px solid var(--tilw-border-subtle);
+}
+.rehearse.is-docked .rehearse__main {
+  grid-column: 2;
+  grid-row: 1;
+}
+.rehearse .rehearse__main {
+  @apply relative grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-inline-size: 0;
+  padding-block-end: 52px;
+}
+
+/* header (94 px with a divider) */
+.rehearse .rehearse__top {
+  @apply grid items-center gap-20;
+  grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto 44px;
+  block-size: 94px;
+  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(34px, env(safe-area-inset-right, 0px));
+  border-block-end: 1px solid var(--tilw-stage-surface);
+}
+.rehearse .rehearse__round {
+  @apply inline-grid place-items-center bg-stage-surface text-stage-text;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+
+  &:hover {
+    background: #15222a;
+  }
+}
+.rehearse .rehearse__round--settings {
+  @apply text-stage-cue;
+}
+.rehearse .rehearse__round:focus-visible,
+.rehearse .rehearse__rec:focus-visible {
+  outline: 2px solid var(--tilw-stage-cue);
+  outline-offset: 2px;
+}
+.rehearse .rehearse__name {
+  margin: 0;
+  overflow: hidden;
+  font: 700 24px/1.36 var(--tilw-font-ar);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rehearse .rehearse__mode {
+  @apply text-stage-secondary;
+  margin: 0;
+  font: 400 16px/1.36 var(--tilw-font-ar);
+  text-align: center;
+}
+.rehearse .rehearse__rec {
+  @apply text-stage-text;
+  font: 500 16px/1.36 var(--tilw-font-ar);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.rehearse .rehearse__stage-body {
+  @apply grid;
+  min-block-size: 0;
+  padding: 31px 64px 62px;
+}
+/* ReaderSurface / StudioRemote / the skeleton region */
+.rehearse .rehearse__surface {
+  inline-size: min(1152px, 100%);
+  justify-self: center;
+}
+/* Loading: the monitor's shape fills the stage like the real one; the transport bar's shape sits below. */
+.rehearse .rehearse__wait {
+  @apply grid;
+  min-block-size: 0;
+}
+.rehearse .rehearse__transport-skel {
+  @apply flex items-center justify-between gap-24 bg-stage-surface;
+  min-block-size: 86px;
+  padding-inline: 18px 40px;
+  border: 1px solid rgba(247, 242, 233, 0.16);
+  border-radius: 25px;
+}
+.rehearse .rehearse__transport-skel .ui-skel.ui-skel--stage {
+  --skel-base: color-mix(in srgb, var(--tilw-stage-background) 75%, var(--tilw-stage-surface));
+}
+.rehearse .rehearse__t-main,
+.rehearse .rehearse__t-extra {
+  @apply flex items-center;
+  gap: 17px;
+}
+@media (max-width: 760px) {
+  .rehearse .rehearse__t-extra {
+    display: none;
+  }
+  .rehearse .rehearse__transport-skel {
+    @apply justify-center;
+    padding-inline: 18px;
+  }
+}
+.rehearse .rehearse__state {
+  @apply grid place-content-center justify-items-center text-stage-secondary;
+  gap: 20px;
+  font: 400 18px/1.5 var(--tilw-font-ar);
+  text-align: center;
+}
+.rehearse .rehearse__state-text {
+  margin: 0;
+}
+/* ReaderControls / the transport skeleton */
+.rehearse .rehearse__controls {
+  inline-size: min(1036px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.rehearse .rehearse__overlay {
+  @apply z-lift grid place-content-center justify-items-center gap-16 p-24 text-stage-text;
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--tilw-stage-panel) 95%, transparent);
+  text-align: center;
+}
+.rehearse .rehearse__overlay-text {
+  @apply text-stage-secondary;
+  max-inline-size: 520px;
+  margin: 0;
+  font: 400 18px/1.5 var(--tilw-font-ar);
+}
+.rehearse .rehearse__end-title {
+  margin: 0;
+  font: 700 40px/1.36 var(--tilw-font-ar);
+}
+.rehearse .rehearse__end-acts {
+  @apply flex flex-wrap justify-center gap-14;
+  margin-block-start: 12px;
+}
+
+/* CountdownView */
+.rehearse .rehearse__countdown {
+  @apply z-inline bg-stage;
+  position: absolute;
+  inset: 94px 0 0;
+}
+
+.rehearse .rehearse__scrim {
+  display: none;
+}
+
+/* Docked panel narrows the stage (6:28: 852 px stage + 428 px inspector). */
+.rehearse.is-docked .rehearse__top {
+  grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto 44px;
+  padding-inline: 32px 34px;
+}
+.rehearse.is-docked .rehearse__stage-body {
+  padding: 57px 22px 65px;
+}
+.rehearse.is-docked .rehearse__controls {
+  inline-size: min(777px, calc(100% - 48px));
+  border-radius: 18px;
+}
+
+/* Tablet and narrow desktop: the panel floats over the stage instead of docking. */
+@media (max-width: 1100px) {
+  .rehearse.is-docked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rehearse.is-docked .rehearse__main {
+    grid-column: 1;
+  }
+  .rehearse.is-docked .rehearse__side {
+    @apply z-header;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: min(428px, 100vw);
+    box-shadow: var(--tilw-shadow-pop);
+  }
+  .rehearse .rehearse__scrim {
+    display: block;
+  }
+  .rehearse .rehearse__stage-body {
+    padding-inline: 24px;
+  }
+}
+
+/* Phone (6:31 / 6:33): compact header, no mode label or recording link, panel as a bottom sheet. */
+@media (max-width: 760px) {
+  .rehearse .rehearse__main {
+    padding-block-end: calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  .rehearse .rehearse__top {
+    @apply gap-16;
+    grid-template-columns: 44px minmax(0, 1fr) auto 44px;
+    block-size: 73px;
+    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+  .rehearse .rehearse__mode,
+  .rehearse .rehearse__rec {
+    display: none;
+  }
+  .rehearse .rehearse__countdown {
+    inset-block-start: 73px;
+  }
+  .rehearse .rehearse__name {
+    font: 500 20px/1.36 var(--tilw-font-ar);
+  }
+  .rehearse .rehearse__stage-body,
+  .rehearse.is-docked .rehearse__stage-body {
+    padding: 27px 9px 40px;
+  }
+  .rehearse .rehearse__controls,
+  .rehearse.is-docked .rehearse__controls {
+    inline-size: calc(100% - 32px);
+  }
+  .rehearse.is-docked .rehearse__side {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: 100%;
+    block-size: min(700px, 88dvh);
+    border-start-start-radius: 19px;
+    border-start-end-radius: 19px;
+    overflow: hidden;
+  }
+  .rehearse .rehearse__overlay-text {
+    font-size: 16px;
+  }
+  .rehearse .rehearse__end-title {
+    font-size: 28px;
+  }
+}
+
+/* Landscape phones (6:36): give the glass the height. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .rehearse .rehearse__top {
+    block-size: 60px;
+  }
+  .rehearse .rehearse__countdown {
+    inset-block-start: 60px;
+  }
+  .rehearse .rehearse__stage-body {
+    padding-block: 8px 12px;
+  }
+  .rehearse .rehearse__main {
+    padding-block-end: 12px;
+  }
+  /* ReaderSurface's position row */
+  .rehearse .rehearse__surface .reader-surface__row {
+    display: none;
+  }
+}

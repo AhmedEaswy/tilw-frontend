@@ -1,0 +1,277 @@
+/* MiniPlayer (recordings, mounted by app.vue) — the floating stage card. Block .mini-player; kind --video/--audio,
+   state .is-dragging. The top-end icon row is .ui-actions --nowrap (gap 2px local). */
+.mini-player {
+  @apply z-player;
+  position: fixed;
+  inset-block-start: 0;
+  left: 0;
+  display: grid;
+  inline-size: min(400px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 45%, transparent);
+  border-radius: var(--tilw-radius-card);
+  background: var(--tilw-stage-background);
+  color: var(--tilw-stage-text);
+  box-shadow: 0 20px 50px rgba(10, 18, 22, 0.35);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  transition: box-shadow 0.15s, scale 0.15s;
+
+  &.mini-player--video {
+    inline-size: min(420px, calc(100vw - 24px));
+  }
+  &.is-dragging {
+    cursor: grabbing;
+    scale: 1.02;
+    box-shadow: 0 28px 60px rgba(10, 18, 22, 0.45);
+  }
+
+  & .mini-player__screen {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    background: #0f1a20;
+    cursor: pointer;
+  }
+  &.is-dragging .mini-player__screen {
+    cursor: grabbing;
+  }
+  & .mini-player__video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    pointer-events: none;
+  }
+  & .mini-player__big-play {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--tilw-stage-background) 75%, transparent);
+    color: var(--tilw-stage-cue);
+  }
+
+  & .mini-player__body {
+    display: grid;
+    gap: 6px;
+    padding: 8px 14px 12px 18px;
+  }
+  & .mini-player__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-block-size: 30px;
+  }
+  & .mini-player__meta {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--tilw-stage-secondary);
+    font: var(--tilw-type-meta);
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+  & .mini-player__grip {
+    position: absolute;
+    inset-block-start: -4px;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tilw-radius-pill);
+    background: none;
+    cursor: grab;
+  }
+  &:dir(rtl) .mini-player__grip {
+    translate: 50% 0;
+  }
+  & .mini-player__grip-bar {
+    inline-size: 36px;
+    block-size: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--tilw-stage-secondary) 55%, transparent);
+  }
+  & .mini-player__actions {
+    gap: var(--tilw-space-2);
+  }
+  & .mini-player__icon-btn {
+    display: grid;
+    place-items: center;
+    inline-size: 30px;
+    block-size: 30px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--tilw-stage-secondary);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tilw-stage-text) 12%, transparent);
+      color: var(--tilw-stage-text);
+    }
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+
+  & .mini-player__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  & .mini-player__title {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-align: left;
+    unicode-bidi: plaintext;
+    font: 500 22px/1.4 var(--tilw-font-ar);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .mini-player__controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 4px;
+  }
+  & .mini-player__skip.mini-player__skip--fwd .ui-glyph {
+    transform: scaleX(-1);
+  }
+  & .mini-player__play {
+    display: grid;
+    place-items: center;
+    inline-size: 52px;
+    block-size: 52px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    cursor: pointer;
+    transition: transform 0.12s;
+
+    &:hover:not(:disabled) {
+      transform: scale(1.05);
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+  }
+  & .mini-player__spin {
+    inline-size: 20px;
+    block-size: 20px;
+    border: 2.5px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: mini-player-spin 0.8s linear infinite;
+  }
+
+  & .mini-player__progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  & .mini-player__time {
+    flex: 0 0 auto;
+    min-inline-size: 36px;
+    color: var(--tilw-stage-secondary);
+    font: 500 12px/1 var(--tilw-font-lat);
+    font-variant-numeric: tabular-nums;
+
+    &:last-child {
+      text-align: end;
+    }
+  }
+  & .mini-player__seek {
+    flex: 1;
+    min-inline-size: 40px;
+    block-size: 18px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+
+    &::-webkit-slider-runnable-track {
+      block-size: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--tilw-stage-cue) var(--p, 0%), color-mix(in srgb, var(--tilw-stage-secondary) 30%, transparent) var(--p, 0%));
+    }
+    &::-moz-range-track {
+      block-size: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--tilw-stage-cue) var(--p, 0%), color-mix(in srgb, var(--tilw-stage-secondary) 30%, transparent) var(--p, 0%));
+    }
+    &::-webkit-slider-thumb {
+      inline-size: 14px;
+      block-size: 14px;
+      margin-block-start: -5px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--tilw-stage-cue);
+      appearance: none;
+    }
+    &::-moz-range-thumb {
+      inline-size: 14px;
+      block-size: 14px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--tilw-stage-cue);
+    }
+    &:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+  & .mini-player__error {
+    margin: 0;
+    color: var(--tilw-stage-cue);
+    font: var(--tilw-type-meta);
+  }
+  & :is(.mini-player__icon-btn, .mini-player__play, .mini-player__grip, .mini-player__seek):focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+  &:dir(rtl) .mini-player__title {
+    text-align: right;
+  }
+}
+
+@keyframes mini-player-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (max-width: 760px) {
+  .mini-player {
+    & .mini-player__body {
+      padding: 6px 10px 10px 14px;
+    }
+    & .mini-player__title {
+      font-size: 18px;
+    }
+    & .mini-player__play {
+      inline-size: 46px;
+      block-size: 46px;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-player,
+  .mini-player .mini-player__play {
+    transition: none;
+  }
+}

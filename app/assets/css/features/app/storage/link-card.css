@@ -1,0 +1,85 @@
+/* LinkCard — Google Drive link. Block .link-card; elements __head, __logo (--none|--linked|--revoked|--pending),
+   __dot (--ok|--bad), __title, __who (--warn), __email, __facts, __unlink. Actions: .ui-actions --center --gap-16. */
+.link-card {
+  @apply grid rounded-panel bg-white;
+  align-content: start;
+  gap: 18px;
+  padding: 24px 27px;
+
+  & .link-card__head {
+    @apply flex items-center gap-14;
+  }
+  & .link-card__logo {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 56px;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--tilw-text-ink) 14%, transparent), inset 0 0 0 1px color-mix(in srgb, var(--tilw-text-ink) 8%, transparent);
+  }
+  & .link-card__logo--none {
+    filter: saturate(0.85);
+  }
+  & .link-card__dot {
+    @apply text-on-solid;
+    position: absolute;
+    inset-block-end: -5px;
+    inset-inline-end: -5px;
+    display: grid;
+    place-items: center;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 2px solid var(--tilw-surface-white);
+    border-radius: 50%;
+    font: 700 12px/1 var(--tilw-font-lat);
+  }
+  & .link-card__dot--ok {
+    @apply bg-success;
+  }
+  & .link-card__dot--bad {
+    @apply bg-error;
+  }
+  & .link-card__title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .link-card__who {
+    @apply text-muted;
+    margin: 2px 0 0;
+    font: 400 16px/1.36 var(--tilw-font-ar);
+  }
+  & .link-card__email {
+    @apply text-ink font-lat;
+    font-weight: 500;
+  }
+  & .link-card__who--warn {
+    @apply text-error;
+  }
+  & .link-card__facts {
+    @apply grid gap-8 text-muted;
+    margin: 0;
+    padding-inline-start: 20px;
+    font: 400 15px/1.5 var(--tilw-font-ar);
+  }
+  & .link-card__unlink {
+    @apply p-4 text-error;
+    border: 0;
+    background: none;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .link-card {
+    padding: 18px;
+  }
+}

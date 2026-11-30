@@ -1,0 +1,41 @@
+/* LinkIndicator — link status in the reading masthead (Figma L2 277:511). Block .link-indicator; tone
+   .link-indicator--{ok|wait|off}; __dot, __label, __badge (a waiting request). */
+.link-indicator {
+  @apply relative inline-flex items-center gap-8 bg-stage-surface text-stage-text;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 22px;
+  font: 500 15px/1.36 var(--tilw-font-ar);
+  white-space: nowrap;
+
+  &:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+  &.link-indicator--wait {
+    border-color: var(--tilw-stage-cue);
+  }
+  & .link-indicator__dot {
+    @apply bg-stage-secondary;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+  }
+  &.link-indicator--ok .link-indicator__dot {
+    @apply bg-success;
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--tilw-status-success) 35%, transparent);
+  }
+  &.link-indicator--wait .link-indicator__dot {
+    @apply bg-stage-cue;
+  }
+  & .link-indicator__badge {
+    @apply bg-stage-rec;
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 6px;
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+  }
+}

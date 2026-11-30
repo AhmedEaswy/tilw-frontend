@@ -1,0 +1,11 @@
+/* pages/app/settings/export.vue — the file name shown in the done card (dir="ltr" itself, so the rtl check is on an
+   ancestor). */
+.export-page__file {
+  @apply rounded-row bg-paper;
+  margin: 0;
+  padding: 16px 18px;
+  font: 500 17px/1.36 var(--tilw-font-lat);
+}
+:dir(rtl) .export-page__file {
+  text-align: end;
+}

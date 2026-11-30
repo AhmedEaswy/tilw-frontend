@@ -19,7 +19,7 @@ test('lists earlier versions, previews one, and restores it', async ({ page }) =
   await page.getByRole('button', { name: 'السجل' }).click()
   const drawer = page.getByRole('dialog', { name: 'السجل' })
   await expect(drawer.getByText('تحفظ خطتك آخر 5 نسخ من كل نص.')).toBeVisible()
-  const { violations } = await new AxeBuilder({ page }).include('.history').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
+  const { violations } = await new AxeBuilder({ page }).include('.history-drawer').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(violations.map(v => v.id)).toEqual([])
 
   await drawer.getByRole('button', { name: /تعديل/ }).first().click()

@@ -1,1 +1,8 @@
 /* link: one file per component, imported here. */
+@import "./connect-panel.css";
+@import "./link-history.css";
+@import "./link-indicator.css";
+@import "./link-request.css";
+@import "./qr-code.css";
+@import "./remote-controls.css";
+@import "./studio-remote.css";

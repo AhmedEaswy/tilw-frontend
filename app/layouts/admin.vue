@@ -6,7 +6,7 @@
  * button beside the logo (remembered in this browser); with no choice made it is full from 1280px and icons below.
  * Under 1024px it is a drawer.
  */
-import '~/assets/css/admin.css'
+import '~/assets/css/features/admin/index.css'
 import type { GlyphName } from '~/components/ui/UiGlyph.vue'
 import type { AdminSection } from '~/services/types'
 
@@ -77,14 +77,14 @@ useHead({ htmlAttrs: { class: 'adm-html' } })
 </script>
 
 <template>
-  <div class="adm-shell" :class="{ open: drawer, 'rail-mini': railPref === 'mini', 'rail-full': railPref === 'full' }">
-    <a href="#adm-main" class="skip">{{ t('admin.skip') }}</a>
-    <aside class="rail" :aria-label="t('admin.title')">
-      <div class="brand">
-        <NuxtLink to="/admin" class="logo" :aria-label="t('admin.title')"><BrandSignature :width="138" /></NuxtLink>
+  <div class="adm-shell" :class="{ 'is-open': drawer, 'adm-shell--rail-mini': railPref === 'mini', 'adm-shell--rail-full': railPref === 'full' }">
+    <a href="#adm-main" class="adm-shell__skip">{{ t('admin.skip') }}</a>
+    <aside class="adm-shell__rail" :aria-label="t('admin.title')">
+      <div class="adm-shell__brand">
+        <NuxtLink to="/admin" class="adm-shell__logo" :aria-label="t('admin.title')"><BrandSignature :width="138" /></NuxtLink>
         <button
           type="button"
-          class="fold"
+          class="adm-shell__fold"
           :aria-label="railMini ? t('admin.rail.expand') : t('admin.rail.collapse')"
           :title="railMini ? t('admin.rail.expand') : t('admin.rail.collapse')"
           :aria-expanded="!railMini"
@@ -93,306 +93,42 @@ useHead({ htmlAttrs: { class: 'adm-html' } })
         >
           <UiGlyph :name="railMini ? 'expand' : 'menu'" :size="18" />
         </button>
-        <span class="tag">{{ t('admin.title') }}</span>
-        <button type="button" class="close" :aria-label="t('common.close')" @click="drawer = false"><UiGlyph name="close" :size="20" /></button>
+        <span class="adm-shell__tag">{{ t('admin.title') }}</span>
+        <button type="button" class="adm-shell__close" :aria-label="t('common.close')" @click="drawer = false"><UiGlyph name="close" :size="20" /></button>
       </div>
       <nav :aria-label="t('admin.title')">
-        <div v-for="g in groups" :key="g.key" class="grp">
-          <p class="gl">{{ t(`admin.nav.${g.key}`) }}</p>
+        <div v-for="g in groups" :key="g.key" class="adm-shell__group">
+          <p class="adm-shell__group-label">{{ t(`admin.nav.${g.key}`) }}</p>
           <NuxtLink
             v-for="i in g.items"
             :key="i.to"
             :to="i.to"
-            class="item"
+            class="adm-shell__item"
             :aria-current="isCurrent(i.to) ? 'page' : undefined"
             :title="t(`admin.nav.${i.key}`)"
           >
             <UiGlyph :name="i.icon" :size="18" />
-            <span class="lbl">{{ t(`admin.nav.${i.key}`) }}</span>
+            <span class="adm-shell__label">{{ t(`admin.nav.${i.key}`) }}</span>
           </NuxtLink>
         </div>
       </nav>
     </aside>
-    <div v-if="drawer" class="scrim" aria-hidden="true" @click="drawer = false" />
+    <div v-if="drawer" class="ui-scrim adm-shell__scrim" aria-hidden="true" @click="drawer = false" />
 
-    <div class="main">
-      <header class="top">
-        <button type="button" class="burger" :aria-label="t('admin.menu')" :aria-expanded="drawer" @click="drawer = !drawer"><UiGlyph name="menu" :size="22" /></button>
-        <form role="search" class="find" @submit.prevent="find">
+    <div class="adm-shell__body">
+      <header class="adm-shell__top">
+        <button type="button" class="adm-shell__burger" :aria-label="t('admin.menu')" :aria-expanded="drawer" @click="drawer = !drawer"><UiGlyph name="menu" :size="22" /></button>
+        <form role="search" class="adm-shell__find" @submit.prevent="find">
           <UiGlyph name="search" :size="16" />
           <input v-model="search" type="search" :dir="search ? 'auto' : undefined" :placeholder="t('admin.topSearch')" :aria-label="t('admin.topSearch')">
         </form>
-        <span class="adm-chip env" :class="env.tone" data-testid="env-badge">{{ env.label }}</span>
+        <span class="adm-chip" :class="env.tone" data-testid="env-badge">{{ env.label }}</span>
         <NuxtLink to="/app/scripts" class="adm-btn ghost">{{ t('admin.backToStudio') }}</NuxtLink>
         <AdminAccountMenu />
       </header>
-      <main id="adm-main" tabindex="-1">
+      <main id="adm-main" class="adm-shell__main" tabindex="-1">
         <slot />
       </main>
     </div>
   </div>
 </template>
-
-<style scoped>
-.adm-shell {
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-block-size: 100dvh;
-  background: var(--tilw-surface-paper);
-  transition: grid-template-columns 0.2s;
-}
-.skip {
-  position: absolute;
-  inset-inline-start: -9999px;
-}
-.skip:focus {
-  inset-inline-start: 8px;
-  inset-block-start: 8px;
-  z-index: 50;
-  padding: 8px 12px;
-  background: var(--tilw-surface-white);
-}
-.rail {
-  position: sticky;
-  inset-block-start: 0;
-  block-size: 100dvh;
-  overflow-y: auto;
-  padding: 20px 16px;
-  border-inline-end: 1px solid var(--tilw-border-subtle);
-  background: var(--tilw-surface-white);
-}
-.brand {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 4px 8px;
-  padding: 4px 8px 16px;
-}
-.brand .tag {
-  grid-column: 1 / -1;
-}
-.fold {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 32px;
-  block-size: 32px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tilw-text-muted);
-  cursor: pointer;
-}
-.fold:hover {
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.fold:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.brand .tag {
-  color: var(--tilw-action-primary);
-  font: 600 12px/1.4 var(--tilw-font-ar);
-}
-.brand .close {
-  display: none;
-}
-.grp {
-  display: grid;
-  gap: 2px;
-  padding-block-start: 12px;
-}
-.gl {
-  padding-inline: 12px;
-  color: var(--tilw-text-muted);
-  font: 600 11px/1.6 var(--tilw-font-ar);
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-block-size: 40px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  color: var(--tilw-text-ink);
-  font: 500 14px/1.3 var(--tilw-font-ar);
-  text-decoration: none;
-}
-.item :deep(svg),
-.item :deep(.glyph) {
-  color: var(--tilw-text-muted);
-}
-.item:hover {
-  background: var(--tilw-surface-quiet);
-}
-.item[aria-current='page'] {
-  background: var(--tilw-surface-selected);
-  color: var(--tilw-action-primary);
-  font-weight: 600;
-}
-.item[aria-current='page'] :deep(svg),
-.item[aria-current='page'] :deep(.glyph) {
-  color: var(--tilw-action-primary);
-}
-.main {
-  min-inline-size: 0;
-}
-.top {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  block-size: 60px;
-  padding-inline: 32px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-  background: var(--tilw-surface-white);
-}
-.burger {
-  display: none;
-  border: 0;
-  background: none;
-  color: var(--tilw-text-ink);
-  cursor: pointer;
-}
-.find {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  inline-size: min(380px, 100%);
-  block-size: 36px;
-  padding-inline: 12px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 10px;
-  margin-inline-end: auto;
-  color: var(--tilw-text-muted);
-}
-.find input {
-  flex: 1;
-  min-inline-size: 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-text-ink);
-  font: 500 14px/1 var(--tilw-font-ar);
-  outline: none;
-}
-.find:focus-within {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-main:focus {
-  outline: none;
-}
-.scrim {
-  display: none;
-}
-
-/* Icon rail (labels as tooltips and accessible names): chosen from 1024px, or the default at 1024–1279px. */
-@media (min-width: 1024px) {
-  .adm-shell.rail-mini {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  .rail-mini .rail {
-    padding: 20px 12px;
-  }
-  .rail-mini .brand {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding-inline: 0;
-  }
-  .rail-mini .logo,
-  .rail-mini .tag,
-  .rail-mini .gl,
-  .rail-mini .lbl {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .rail-mini .item {
-    justify-content: center;
-    padding: 8px;
-  }
-}
-@media (max-width: 1279px) and (min-width: 1024px) {
-  .adm-shell:not(.rail-full) {
-    grid-template-columns: 64px minmax(0, 1fr);
-  }
-  .adm-shell:not(.rail-full) .rail {
-    padding: 20px 12px;
-  }
-  .adm-shell:not(.rail-full) .brand {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    padding-inline: 0;
-  }
-  .adm-shell:not(.rail-full) :is(.logo, .tag, .gl, .lbl) {
-    position: absolute;
-    inline-size: 1px;
-    block-size: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .adm-shell:not(.rail-full) .item {
-    justify-content: center;
-    padding: 8px;
-  }
-}
-
-/* Under 1024px: the rail becomes a drawer opened from the top bar. */
-@media (max-width: 1023px) {
-  .adm-shell {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rail {
-    position: fixed;
-    inset-block: 0;
-    inset-inline-start: 0;
-    z-index: 40;
-    inline-size: 260px;
-    transform: translateX(-110%);
-    transition: transform 0.2s;
-  }
-  :dir(rtl) .rail {
-    transform: translateX(110%);
-  }
-  .open .rail {
-    transform: none;
-  }
-  .fold {
-    display: none;
-  }
-  .brand .close {
-    display: inline-flex;
-    grid-row: 1;
-    grid-column: 2;
-    border: 0;
-    background: none;
-    cursor: pointer;
-  }
-  .scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    background: var(--tilw-scrim);
-  }
-  .burger {
-    display: inline-flex;
-  }
-  .top {
-    padding-inline: 16px;
-  }
-  .top .adm-btn.ghost {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .adm-shell,
-  .rail {
-    transition: none;
-  }
-}
-</style>

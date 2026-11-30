@@ -17,17 +17,17 @@ const bars = computed(() => props.data.map((d, i) => {
 </script>
 
 <template>
-  <figure class="chart">
-    <svg :viewBox="`0 0 ${w} ${h}`" preserveAspectRatio="none" :height="h" role="img" :aria-label="caption">
-      <rect v-for="b in bars" :key="b.label" :x="b.x" :y="b.y" width="8" :height="b.bh" rx="1.5" :class="{ zero: !b.value }">
+  <figure class="adm-barchart">
+    <svg class="adm-barchart__svg" :viewBox="`0 0 ${w} ${h}`" preserveAspectRatio="none" :height="h" role="img" :aria-label="caption">
+      <rect v-for="b in bars" :key="b.label" :x="b.x" :y="b.y" width="8" :height="b.bh" rx="1.5" class="adm-barchart__bar" :class="{ 'is-zero': !b.value }">
         <title>{{ b.label }}: {{ b.value }}</title>
       </rect>
     </svg>
-    <div class="axis" aria-hidden="true">
+    <div class="adm-barchart__axis" aria-hidden="true">
       <span>{{ data[0]?.label }}</span>
       <span>{{ data.at(-1)?.label }}</span>
     </div>
-    <div class="sr"><table>
+    <div class="sr-only"><table>
       <caption>{{ caption }}</caption>
       <tbody>
         <tr v-for="d in data" :key="d.label"><th scope="row">{{ d.label }}</th><td>{{ d.value }}</td></tr>
@@ -35,33 +35,3 @@ const bars = computed(() => props.data.map((d, i) => {
     </table></div>
   </figure>
 </template>
-
-<style scoped>
-.chart {
-  display: grid;
-  gap: 6px;
-}
-svg {
-  inline-size: 100%;
-  display: block;
-}
-rect {
-  fill: var(--tilw-action-primary);
-}
-rect.zero {
-  fill: var(--tilw-hairline);
-}
-.axis {
-  display: flex;
-  justify-content: space-between;
-  color: var(--tilw-text-muted);
-  font: 500 11px/1.4 var(--tilw-font-ar);
-}
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-</style>

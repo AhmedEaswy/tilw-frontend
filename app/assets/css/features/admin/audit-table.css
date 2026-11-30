@@ -1,0 +1,16 @@
+/* AuditTable — the audit log rows; an open row shows the before/after JSON side by side (.adm-audit__diff). */
+.adm-audit__diff {
+  @apply grid gap-12;
+  grid-template-columns: 1fr 1fr;
+
+  & > div {
+    @apply rounded-field bg-white;
+    padding: 10px 12px;
+  }
+}
+.adm-audit__json {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  font-size: 12px;
+  line-height: 1.6;
+}

@@ -1,0 +1,158 @@
+/* EditorCanvas — script page of "Script editor" (6:19, phone 6:21). Block .editor-canvas.
+   __area (the textarea) is laid over __backdrop, which draws the same text invisibly with the highlights:
+   __para (paragraph being edited), __hit (+ .is-active, search), __emph / __note / __pz (delivery marks) and
+   __pending (dictated words waiting, while __sheet.is-dictating). Script queries __hit.is-active and __pending. */
+.editor-canvas {
+  @apply grid rounded-panel bg-white;
+  padding: 34px 44px 14px;
+  border: 1px solid var(--tilw-border-subtle);
+  min-block-size: 635px;
+  grid-template-rows: auto 1fr auto;
+
+  & .editor-canvas__title {
+    @apply text-ink;
+    inline-size: 100%;
+    padding: 0 0 18px;
+    border: 0;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+    background: none;
+    font: 700 44px/65px var(--tilw-font-ar);
+    outline: none;
+
+    &:focus-visible {
+      border-block-end-color: var(--tilw-focus-ring);
+    }
+  }
+  & .editor-canvas__sheet {
+    position: relative;
+    margin-block: 34px 24px;
+  }
+  /* Shared text metrics: both layers must wrap identically. */
+  & .editor-canvas__backdrop,
+  & .editor-canvas__area {
+    margin: 0;
+    padding: 2px 10px;
+    border: 0;
+    font: 400 25px/42px var(--tilw-font-ar);
+    letter-spacing: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+    tab-size: 4;
+  }
+  & .editor-canvas__backdrop {
+    color: transparent;
+    min-block-size: 280px;
+  }
+  & .editor-canvas__area {
+    @apply bg-transparent text-ink;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    resize: none;
+    overflow: hidden;
+    caret-color: var(--tilw-action-primary);
+    outline: none;
+
+    &::placeholder {
+      @apply text-muted;
+    }
+  }
+  & .editor-canvas__para {
+    @apply bg-selected;
+    border-radius: 5px;
+    box-shadow: 0 0 0 6px var(--tilw-surface-selected);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  & .editor-canvas__emph {
+    @apply bg-stage-cue;
+    border-radius: 4px;
+  }
+  & .editor-canvas__note {
+    text-decoration: underline dotted var(--tilw-action-primary) 2px;
+    text-decoration-color: var(--tilw-action-primary);
+    text-underline-offset: 8px;
+    /* the backdrop text is transparent; make the underline itself visible */
+    -webkit-text-decoration-color: var(--tilw-action-primary);
+  }
+  & .editor-canvas__hit {
+    outline: 2px solid color-mix(in srgb, var(--tilw-action-primary) 45%, transparent);
+    border-radius: 3px;
+  }
+  & .editor-canvas__hit.is-active {
+    background: color-mix(in srgb, var(--tilw-stage-cue) 70%, transparent);
+    outline-color: var(--tilw-action-primary);
+  }
+  /* A pause is a zero-width point: its chip floats above the line without moving the text. */
+  & .editor-canvas__pz {
+    position: relative;
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1em;
+    vertical-align: text-top;
+  }
+  & .editor-canvas__pz::after {
+    @apply bg-white text-primary;
+    content: attr(data-label);
+    position: absolute;
+    inset-block-start: -17px;
+    inset-inline-start: -2px;
+    padding: 0 5px;
+    border: 1px dashed var(--tilw-action-primary);
+    border-radius: 4px;
+    font: 500 11px/16px var(--tilw-font-lat);
+    white-space: nowrap;
+    translate: 50% 0;
+  }
+  /* Waiting dictation: the backdrop draws the text so part of it can be gray. */
+  & .is-dictating .editor-canvas__backdrop {
+    @apply text-ink;
+  }
+  & .is-dictating .editor-canvas__area {
+    color: transparent;
+  }
+  & .editor-canvas__pending {
+    @apply text-muted;
+    scroll-margin-block: 90px;
+  }
+  /* The microphone stays in reach on a long script. */
+  & .editor-canvas__count {
+    @apply z-inline flex flex-wrap items-center justify-between bg-white p-8 text-muted;
+    position: sticky;
+    inset-block-end: 0;
+    gap: 8px 16px;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+    font: 500 13px/21px var(--tilw-font-ar);
+  }
+}
+/* Any ltr ancestor (the canvas itself, or the page), as the scoped rule matched. */
+[dir='ltr'] .editor-canvas__pz::after {
+  translate: -50% 0;
+}
+
+@media (max-width: 760px) {
+  .editor-canvas {
+    padding: 22px 12px 12px;
+    min-block-size: 0;
+
+    & .editor-canvas__title {
+      font-size: 31px;
+      line-height: 46px;
+    }
+    & .editor-canvas__backdrop,
+    & .editor-canvas__area {
+      font-size: 19px;
+      line-height: 33px;
+      padding-inline: 6px;
+    }
+    & .editor-canvas__backdrop {
+      min-block-size: 200px;
+    }
+    /* Above the phone's fixed action bar. */
+    & .editor-canvas__count {
+      inset-block-end: calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+}

@@ -1,0 +1,32 @@
+/* TakeActionsMenu — a take's "…" menu (UiMenu) on the recordings list. Block .take-actions; the UiMenu trigger gets
+   .take-actions__more (trigger-class). The confirm dialog's text is .ui-lede. */
+.take-actions {
+  display: inline-flex;
+
+  /* The open list sits above the neighbouring cards. */
+  &:has(.ui-menu.is-open) {
+    @apply z-scrim;
+  }
+
+  & .take-actions__menu .take-actions__more {
+    display: grid;
+    place-items: center;
+    inline-size: var(--tilw-hit);
+    block-size: var(--tilw-hit);
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}

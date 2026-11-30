@@ -15,14 +15,14 @@ function send(type: CommandType, extra?: { paragraph?: number; wpm?: number }) {
 </script>
 
 <template>
-  <section class="sr-wrap" data-studio-remote>
-    <div class="note">
-      <p>{{ t('link.appReads') }}</p>
+  <section class="studio-remote" data-studio-remote>
+    <div class="studio-remote__note">
+      <p class="studio-remote__text">{{ t('link.appReads') }}</p>
       <UiButton tone="dark" size="sm" @click="link.requestRoles('host')">{{ t('link.readHere') }}</UiButton>
     </div>
-    <p v-if="!live" class="offline" role="status">{{ t('link.appOffline') }}</p>
+    <p v-if="!live" class="studio-remote__offline" role="status">{{ t('link.appOffline') }}</p>
     <RemoteControls
-      class="rc"
+      class="studio-remote__controls"
       :state="s?.appState ?? null"
       :last-result="s?.lastResult ?? null"
       :disabled="!live"
@@ -31,33 +31,3 @@ function send(type: CommandType, extra?: { paragraph?: number; wpm?: number }) {
     />
   </section>
 </template>
-
-<style scoped>
-.sr-wrap {
-  display: grid;
-  align-content: start;
-  justify-items: stretch;
-  gap: 16px;
-  inline-size: min(440px, 100%);
-  margin-inline: auto;
-  padding: 24px;
-  border-radius: 20px;
-  background: var(--tilw-stage-surface);
-  color: var(--tilw-stage-text);
-}
-.note {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font: 500 15px/1.5 var(--tilw-font-ar);
-}
-.note p,
-.offline {
-  margin: 0;
-}
-.offline {
-  color: var(--tilw-stage-cue);
-  font: 500 14px/1.5 var(--tilw-font-ar);
-}
-</style>

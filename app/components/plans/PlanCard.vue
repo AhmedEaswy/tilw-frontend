@@ -24,48 +24,9 @@ const periodText = computed(() => {
 
 <template>
   <section class="plan-card" :aria-label="t('plan.yourPlan')">
-    <p class="kicker">{{ t('plan.yourPlan') }}</p>
-    <p class="name">{{ pro ? t('plan.proName') : t('plan.freeName') }}</p>
-    <p class="period">{{ periodText }}</p>
-    <UiButton v-if="upgrade.available.value" tone="cue" class="go" @click="emit('upgrade')">{{ pro ? t('upgrade.renew') : t('upgrade.cta') }}</UiButton>
+    <p class="ui-kicker ui-kicker--stage plan-card__kicker">{{ t('plan.yourPlan') }}</p>
+    <p class="plan-card__name">{{ pro ? t('plan.proName') : t('plan.freeName') }}</p>
+    <p class="plan-card__period">{{ periodText }}</p>
+    <UiButton v-if="upgrade.available.value" tone="cue" class="plan-card__go" @click="emit('upgrade')">{{ pro ? t('upgrade.renew') : t('upgrade.cta') }}</UiButton>
   </section>
 </template>
-
-<style scoped>
-.plan-card {
-  display: grid;
-  align-content: start;
-  gap: 0;
-  padding: 27px 30px;
-  border-radius: 12px;
-  background: var(--tilw-stage-background);
-  color: var(--tilw-stage-text);
-}
-.kicker {
-  margin: 0;
-  color: var(--tilw-stage-secondary);
-  font: 500 19px/1.36 var(--tilw-font-ar);
-}
-.name {
-  margin: 18px 0 0;
-  font: 700 34px/1.36 var(--tilw-font-ar);
-}
-.period {
-  margin: 10px 0 0;
-  color: var(--tilw-stage-secondary);
-  font: 400 17px/1.5 var(--tilw-font-ar);
-}
-.go {
-  justify-self: start;
-  margin-block-start: 22px;
-}
-@media (max-width: 760px) {
-  .plan-card {
-    padding: 20px 18px;
-  }
-  .name {
-    font-size: 26px;
-    margin-block-start: 10px;
-  }
-}
-</style>

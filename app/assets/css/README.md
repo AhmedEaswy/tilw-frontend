@@ -6,6 +6,7 @@ from its area's `index.css`.
 ## Layout
 
 ```
+fonts.css             self-hosted IBM Plex @font-face + metric fallbacks (nuxt.config.ts `css`, before main.css)
 main.css              global entry (nuxt.config.ts `css`): tailwind, tokens, base/*, components/*
 tailwind.css          Tailwind v4 utilities + theme.css (no Preflight)
 theme.css             Tailwind theme = the --tilw-* tokens only (default palette/spacing are switched off)
@@ -13,7 +14,7 @@ tokens.css            design tokens (--tilw-*), light + dark via light-dark()
 base/                 reset, typography, a11y (.sr-only, focus, reduced motion)
 components/           the shared UI kit (components/ui/*): btn.css, field.css, dialog.css…  → components/index.css
 features/<area>/      studio areas (editor, reader, studio, recordings, scripts, settings, link, ai, shell…) and admin
-pages/landing/        the landing page (imported by pages/index.vue)
+pages/landing/        the landing page (imported by pages/index.vue): tokens.css (--lp-*) + one file per section
 vendor/               third-party skins (flatpickr)
 ```
 
@@ -89,8 +90,11 @@ Native CSS nesting — it does **not** concatenate like Sass, so `&--sm` / `&__p
    - A parent restyling a child component (`.parent :deep(.child__x)`): the parent's selector must still win.
      Pages are in a higher layer than components and features, so their overrides always win. For a parent in the
      same layer as the child, make the selector strictly heavier (`.parent .child.child--x`).
-   - Unlayered global CSS (`assets/css/admin.css` until it is split) beats every layer. If it styles generic
-     elements or names (`input`, `.chip`, `:not(.native)`), check that it still targets what it used to.
+   - CSS outside any layer beats every layer. The one exception is `components/plans-poster.css`
+     (imported by `PlansPoster.vue`, shared by the landing and the upgrade sheet), which must win over the landing's
+     section styles. Keep everything else layered (import
+     every file with `layer(...)`), and never use a class name that is also a Tailwind utility (`grow`, `grid`,
+     `inline`, `flex`…): the utilities layer is the highest.
 5. Use the shared kit patterns where a copy is identical (`.ui-actions`, `.ui-card`, `.ui-chip`, `.ui-segbar`,
    `.ui-glass`, `.ui-meter`, `.ui-scrim`, `.ui-drawer`, text helpers). Each pattern file starts with an adoption table.
 6. Tokens only for identical values; keyframes prefixed with the block; logical properties.

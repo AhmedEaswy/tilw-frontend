@@ -1,0 +1,21 @@
+/* PlanOverviewSkeleton — PlanOverview's grid. Block .plan-overview-skeleton; elements __plan, __why (SkeletonCards).
+   The phone paddings need !important: SkeletonCard sets its padding inline. */
+.plan-overview-skeleton {
+  @apply grid items-stretch;
+  grid-template-columns: minmax(0, 376fr) minmax(0, 558fr);
+  gap: 22px;
+}
+
+@media (max-width: 760px) {
+  .plan-overview-skeleton {
+    @apply gap-14;
+    grid-template-columns: 1fr;
+
+    & .plan-overview-skeleton__plan {
+      padding: 20px 18px !important;
+    }
+    & .plan-overview-skeleton__why {
+      padding: 18px !important;
+    }
+  }
+}

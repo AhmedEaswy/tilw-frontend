@@ -1,0 +1,56 @@
+/* error.vue — 404 and unexpected errors (G10): paper surface, signature, task-card type scale. */
+.error-page {
+  @apply bg-paper text-ink;
+  min-block-size: 100dvh;
+
+  & .error-page__top {
+    @apply flex items-center;
+    block-size: 76px;
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .error-page__brand {
+    display: flex;
+  }
+  & .error-page__body {
+    display: grid;
+    justify-items: start;
+    inline-size: min(628px, calc(100% - 48px));
+    margin: 90px auto 48px;
+  }
+  & .error-page__code {
+    @apply text-primary;
+    margin: 0;
+    font: 500 16px/1.36 var(--tilw-font-lat);
+  }
+  & .error-page__title {
+    margin: 20px 0 0;
+    font: 700 34px/1.36 var(--tilw-font-ar);
+  }
+  /* .ui-lede --xl + margin */
+  & .error-page__lede {
+    margin: 18px 0 0;
+  }
+  /* .ui-actions + margin */
+  & .error-page__actions {
+    margin-block-start: 34px;
+  }
+  & .error-page__brand:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 760px) {
+    & .error-page__body {
+      margin-block-start: 48px;
+    }
+    & .error-page__title {
+      font-size: 28px;
+    }
+    & .error-page__actions {
+      flex-direction: column;
+      align-self: stretch;
+      inline-size: 100%;
+    }
+  }
+}

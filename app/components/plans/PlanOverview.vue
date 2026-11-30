@@ -16,46 +16,11 @@ const upgrade = useUpgrade()
   <div class="plan-overview">
     <PlanCard :my="my" @upgrade="emit('upgrade')" />
     <RequestPanel v-if="my.pendingRequest" :request="my.pendingRequest" />
-    <section v-else-if="pro || upgrade.available.value" class="why">
-      <h2>{{ pro ? t('plan.proIncludes') : t('plan.whyPro') }}</h2>
-      <ul>
+    <section v-else-if="pro || upgrade.available.value" class="plan-overview__why">
+      <h2 class="plan-overview__why-title">{{ pro ? t('plan.proIncludes') : t('plan.whyPro') }}</h2>
+      <ul class="plan-overview__why-list">
         <li v-for="k in (['minutes', 'scripts', 'sync', 'history'] as const)" :key="k">{{ t(`plan.proLines.${k}`) }}</li>
       </ul>
     </section>
   </div>
 </template>
-
-<style scoped>
-.plan-overview {
-  display: grid;
-  grid-template-columns: minmax(0, 376fr) minmax(0, 558fr);
-  gap: 22px;
-  align-items: stretch;
-}
-.why {
-  padding: 24px 27px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-}
-.why h2 {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.why ul {
-  display: grid;
-  gap: 10px;
-  margin: 14px 0 0;
-  padding-inline-start: 20px;
-  color: var(--tilw-text-muted);
-  font: 400 16px/1.5 var(--tilw-font-ar);
-}
-@media (max-width: 760px) {
-  .plan-overview {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .why {
-    padding: 18px;
-  }
-}
-</style>

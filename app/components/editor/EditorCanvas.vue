@@ -118,11 +118,11 @@ const shown = computed(() => {
 const segments = computed<Seg[]>(() => {
   const text = props.body
   const layers: { start: number; end: number; cls: string }[] = []
-  if (current.value) layers.push({ ...current.value, cls: 'para' })
-  props.matches.forEach((m, i) => layers.push({ ...m, cls: i === props.activeMatch ? 'hit on' : 'hit' }))
+  if (current.value) layers.push({ ...current.value, cls: 'editor-canvas__para' })
+  props.matches.forEach((m, i) => layers.push({ ...m, cls: i === props.activeMatch ? 'editor-canvas__hit is-active' : 'editor-canvas__hit' }))
   for (const m of props.marks) {
-    if (m.type === 'emphasis') layers.push({ start: m.start, end: m.end, cls: 'emph' })
-    if (m.type === 'note') layers.push({ start: m.start, end: m.end, cls: 'note' })
+    if (m.type === 'emphasis') layers.push({ start: m.start, end: m.end, cls: 'editor-canvas__emph' })
+    if (m.type === 'note') layers.push({ start: m.start, end: m.end, cls: 'editor-canvas__note' })
   }
   const pauses = props.marks.filter(m => m.type === 'pause')
   const cuts = new Set<number>([0, text.length])
@@ -135,8 +135,8 @@ const segments = computed<Seg[]>(() => {
   const out: Seg[] = []
   for (let i = 0; i < points.length; i++) {
     const a = points[i]!
-    for (const p of pauses) if (p.start === a) out.push({ text: '', cls: ['pz'], pause: t('editor.marks.pauseChip', { s: p.pauseSec ?? 1 }) })
-    if (wait && a === wait.start && wait.text) out.push({ text: wait.text, cls: ['pending'] })
+    for (const p of pauses) if (p.start === a) out.push({ text: '', cls: ['editor-canvas__pz'], pause: t('editor.marks.pauseChip', { s: p.pauseSec ?? 1 }) })
+    if (wait && a === wait.start && wait.text) out.push({ text: wait.text, cls: ['editor-canvas__pending'] })
     const b = points[i + 1]
     if (b === undefined || b === a || (wait && a >= wait.start && b <= wait.end)) continue
     const cls = layers.filter(l => l.start <= a && l.end >= b).map(l => l.cls)
@@ -156,7 +156,7 @@ function select(start: number, end: number) {
   el.setSelectionRange(start, end)
   track()
   nextTick(() => {
-    document.querySelector('.editor-canvas .hit.on, .editor-canvas .sel-target')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    document.querySelector('.editor-canvas .editor-canvas__hit.is-active, .editor-canvas .sel-target')?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   })
 }
 function onAreaKey(e: KeyboardEvent) {
@@ -167,14 +167,14 @@ function onAreaKey(e: KeyboardEvent) {
   emit('keys', e)
 }
 // Keep the newest waiting words in view while talking.
-watch(() => props.pending?.text, v => v && nextTick(() => backdrop.value?.querySelector('.pending')?.scrollIntoView({ block: 'nearest' })))
+watch(() => props.pending?.text, v => v && nextTick(() => backdrop.value?.querySelector('.editor-canvas__pending')?.scrollIntoView({ block: 'nearest' })))
 defineExpose({ select, focus: () => area.value?.focus({ preventScroll: true }) })
 </script>
 
 <template>
   <article class="editor-canvas" :dir="direction">
     <input
-      class="title"
+      class="editor-canvas__title"
       :value="title"
       :aria-label="t('library.titleLabel')"
       :maxlength="120"
@@ -182,7 +182,7 @@ defineExpose({ select, focus: () => area.value?.focus({ preventScroll: true }) }
       dir="auto"
       @input="emit('update:title', ($event.target as HTMLInputElement).value)"
     >
-    <div ref="sheet" class="sheet" :class="{ dictating: pending }">
+    <div ref="sheet" class="editor-canvas__sheet" :class="{ 'is-dictating': pending }">
       <MarksToolbar
         v-if="barShown && barAt && !readOnly && !pending"
         ref="bar"
@@ -195,9 +195,10 @@ defineExpose({ select, focus: () => area.value?.focus({ preventScroll: true }) }
         @remove="id => (emit('remove-mark', id), area?.focus())"
         @close="dismissed = true; area?.focus()"
       />
-      <div ref="backdrop" class="backdrop" aria-hidden="true"><template v-for="(s, i) in segments" :key="i"><span v-if="s.pause" class="pz" :data-label="s.pause" /><span v-else :class="s.cls" :title="s.note">{{ s.text }}</span></template>{{ '\n ' }}</div>
+      <div ref="backdrop" class="editor-canvas__backdrop" aria-hidden="true"><template v-for="(s, i) in segments" :key="i"><span v-if="s.pause" class="editor-canvas__pz" :data-label="s.pause" /><span v-else :class="s.cls" :title="s.note">{{ s.text }}</span></template>{{ '\n ' }}</div>
       <textarea
         ref="area"
+        class="editor-canvas__area"
         :value="shown"
         data-dictation-enter
         :aria-label="t('editor.bodyLabel')"
@@ -214,172 +215,9 @@ defineExpose({ select, focus: () => area.value?.focus({ preventScroll: true }) }
         @keydown="onAreaKey"
       />
     </div>
-    <footer class="count">
+    <footer class="editor-canvas__count">
       <span>{{ nf.format(words) }} {{ unitFor(words, 'word', locale) }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ nf.format(paragraphs) }} {{ unitFor(paragraphs, 'paragraph', locale) }}</span>
       <slot name="tools" />
     </footer>
   </article>
 </template>
-
-<style scoped>
-.editor-canvas {
-  display: grid;
-  padding: 34px 44px 14px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  min-block-size: 635px;
-  grid-template-rows: auto 1fr auto;
-}
-.title {
-  inline-size: 100%;
-  padding: 0 0 18px;
-  border: 0;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-  background: none;
-  color: var(--tilw-text-ink);
-  font: 700 44px/65px var(--tilw-font-ar);
-  outline: none;
-}
-.title:focus-visible {
-  border-block-end-color: var(--tilw-focus-ring);
-}
-.sheet {
-  position: relative;
-  margin-block: 34px 24px;
-}
-/* Shared text metrics: both layers must wrap identically. */
-.backdrop,
-textarea {
-  margin: 0;
-  padding: 2px 10px;
-  border: 0;
-  font: 400 25px/42px var(--tilw-font-ar);
-  letter-spacing: 0;
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
-  word-break: normal;
-  tab-size: 4;
-}
-.backdrop {
-  color: transparent;
-  min-block-size: 280px;
-}
-textarea {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
-  resize: none;
-  overflow: hidden;
-  background: transparent;
-  color: var(--tilw-text-ink);
-  caret-color: var(--tilw-action-primary);
-  outline: none;
-}
-textarea::placeholder {
-  color: var(--tilw-text-muted);
-}
-.para {
-  background: var(--tilw-surface-selected);
-  border-radius: 5px;
-  box-shadow: 0 0 0 6px var(--tilw-surface-selected);
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-.emph {
-  background: var(--tilw-stage-cue);
-  border-radius: 4px;
-}
-.note {
-  text-decoration: underline dotted var(--tilw-action-primary) 2px;
-  text-decoration-color: var(--tilw-action-primary);
-  text-underline-offset: 8px;
-  /* the backdrop text is transparent; make the underline itself visible */
-  -webkit-text-decoration-color: var(--tilw-action-primary);
-}
-.hit {
-  outline: 2px solid color-mix(in srgb, var(--tilw-action-primary) 45%, transparent);
-  border-radius: 3px;
-}
-.hit.on {
-  background: color-mix(in srgb, var(--tilw-stage-cue) 70%, transparent);
-  outline-color: var(--tilw-action-primary);
-}
-/* A pause is a zero-width point: its chip floats above the line without moving the text. */
-.pz {
-  position: relative;
-  display: inline-block;
-  inline-size: 0;
-  block-size: 1em;
-  vertical-align: text-top;
-}
-.pz::after {
-  content: attr(data-label);
-  position: absolute;
-  inset-block-start: -17px;
-  inset-inline-start: -2px;
-  padding: 0 5px;
-  border: 1px dashed var(--tilw-action-primary);
-  border-radius: 4px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-action-primary);
-  font: 500 11px/16px var(--tilw-font-lat);
-  white-space: nowrap;
-  translate: 50% 0;
-}
-[dir='ltr'] .pz::after {
-  translate: -50% 0;
-}
-/* Waiting dictation: the backdrop draws the text so part of it can be gray. */
-.dictating .backdrop {
-  color: var(--tilw-text-ink);
-}
-.dictating textarea {
-  color: transparent;
-}
-.pending {
-  color: var(--tilw-text-muted);
-  scroll-margin-block: 90px;
-}
-/* The microphone stays in reach on a long script. */
-.count {
-  position: sticky;
-  inset-block-end: 0;
-  z-index: 5;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 16px;
-  background: var(--tilw-surface-white);
-  padding: 8px;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-  font: 500 13px/21px var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-
-@media (max-width: 760px) {
-  .editor-canvas {
-    padding: 22px 12px 12px;
-    min-block-size: 0;
-  }
-  .title {
-    font-size: 31px;
-    line-height: 46px;
-  }
-  .backdrop,
-  textarea {
-    font-size: 19px;
-    line-height: 33px;
-    padding-inline: 6px;
-  }
-  .backdrop {
-    min-block-size: 200px;
-  }
-  /* Above the phone's fixed action bar. */
-  .count {
-    inset-block-end: calc(86px + env(safe-area-inset-bottom, 0px));
-  }
-}
-</style>

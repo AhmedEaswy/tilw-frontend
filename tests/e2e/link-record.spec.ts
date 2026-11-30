@@ -11,7 +11,7 @@ test.use({
 async function pairPhone(page: Page, context: BrowserContext) {
   await page.getByRole('button', { name: 'ربط الهاتف' }).first().click()
   const panel = page.getByRole('dialog', { name: 'ربط الهاتف' })
-  const code = (await panel.locator('.code').textContent())!.replace(/\D/g, '')
+  const code = (await panel.locator('.connect-panel__code').textContent())!.replace(/\D/g, '')
   const phone = await context.newPage()
   await phone.goto('/remote')
   await phone.getByLabel('رمز من 6 أرقام').fill(code)

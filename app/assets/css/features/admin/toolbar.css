@@ -1,0 +1,61 @@
+/*
+ * Toolbars and filters: .adm-toolbar (a row at the top of a card, hairline under it), .adm-filter (a filter row on
+ * the bare page hugging the table card under it) and .adm-field (a muted label before a kit control:
+ * UiSelect / UiDatePicker / UiAutocomplete).
+ */
+.adm-toolbar {
+  @apply relative flex flex-wrap items-center gap-10;
+  padding: 14px 20px;
+  border: 0;
+
+  /* an inset hairline under the toolbar, except above a table (its header band is the edge) */
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 20px;
+    block-size: 1px;
+    background: var(--tilw-hairline);
+    pointer-events: none;
+  }
+  &:has(+ .adm-scroll)::after,
+  &:last-child::after {
+    content: none;
+  }
+  & .adm-grow {
+    margin-inline-start: auto;
+  }
+  & > .ui-search {
+    inline-size: min(280px, 100%);
+  }
+}
+
+.adm-field {
+  @apply inline-flex items-center gap-8;
+
+  & > label {
+    @apply text-muted;
+    font: 500 12px/1.4 var(--tilw-font-ar);
+    white-space: nowrap;
+  }
+  & > .ui-select,
+  & > .ui-autocomplete {
+    min-inline-size: 160px;
+  }
+  & > .ui-date {
+    min-inline-size: 220px;
+  }
+}
+
+.adm-filter {
+  @apply flex flex-wrap items-center;
+  gap: 10px 18px;
+  margin-block-end: -12px;
+
+  & .adm-grow {
+    margin-inline-start: auto;
+  }
+  & > .ui-search {
+    inline-size: min(300px, 100%);
+  }
+}

@@ -85,20 +85,20 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
       <section class="adm-group" data-testid="an-recordings">
         <div class="adm-ghead"><h2>{{ t('admin.analytics.recordingsTitle') }}</h2><span class="adm-gsub">{{ t('admin.analytics.recordingsNote') }}</span></div>
         <div class="adm-card adm-card-pad">
-          <div class="two">
-            <div class="blk">
-              <h3>{{ t('admin.analytics.byLength') }}</h3>
+          <div class="adm-analytics__two">
+            <div class="adm-analytics__block">
+              <h3 class="adm-analytics__h3">{{ t('admin.analytics.byLength') }}</h3>
               <AdminBreakdown :rows="buckets" :caption="t('admin.analytics.byLength')" :label-head="t('admin.analytics.length')" :value-head="t('admin.analytics.recordings')" />
             </div>
-            <div class="blk">
-              <h3>{{ t('admin.analytics.byKind') }}</h3>
+            <div class="adm-analytics__block">
+              <h3 class="adm-analytics__h3">{{ t('admin.analytics.byKind') }}</h3>
               <AdminSplitBar :parts="byKind" :caption="t('admin.analytics.byKind')" />
             </div>
           </div>
         </div>
       </section>
 
-      <div class="two">
+      <div class="adm-analytics__two">
         <section class="adm-group" data-testid="an-practice">
           <div class="adm-ghead"><h2>{{ t('admin.analytics.practiceTitle') }}</h2><span class="adm-gsub adm-end">{{ t('admin.dash.utcDays') }}</span></div>
           <div class="adm-panel">
@@ -111,7 +111,7 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
               <div><dt>{{ t('admin.analytics.usersPractising') }}</dt><dd class="adm-ltr">{{ num(data.practice.usersPractising) }}</dd></div>
             </dl>
             <div class="adm-chartbox">
-              <h3>{{ t('admin.analytics.byVia') }}</h3>
+              <h3 class="adm-analytics__h3">{{ t('admin.analytics.byVia') }}</h3>
               <AdminSplitBar :parts="byVia" :caption="t('admin.analytics.byVia')" />
             </div>
           </div>
@@ -128,14 +128,14 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
               <div><dt>{{ t('admin.analytics.avgLinkDuration') }}</dt><dd class="adm-ltr">{{ clockTime(data.phoneLinks.avgDurationS) }}</dd></div>
             </dl>
             <div class="adm-chartbox">
-              <h3>{{ t('admin.analytics.byHost') }}</h3>
+              <h3 class="adm-analytics__h3">{{ t('admin.analytics.byHost') }}</h3>
               <AdminSplitBar :parts="byHost" :caption="t('admin.analytics.byHost')" />
             </div>
           </div>
         </section>
       </div>
 
-      <div class="three">
+      <div class="adm-analytics__three">
         <section class="adm-group" data-testid="an-scripts">
           <div class="adm-ghead"><h2>{{ t('admin.analytics.scriptsTitle') }}</h2></div>
           <div class="adm-panel">
@@ -179,7 +179,7 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
               </thead>
               <tbody>
                 <tr v-for="r in data.aiUsage" :key="`${r.provider}-${r.paidWith}-${r.unit}`">
-                  <td><span class="prov"><ProviderMark v-if="providerMark(r.provider)" :provider="providerMark(r.provider)!" :size="16" />{{ providerName(r.provider) }}</span></td>
+                  <td><span class="adm-analytics__prov"><ProviderMark v-if="providerMark(r.provider)" :provider="providerMark(r.provider)!" :size="16" />{{ providerName(r.provider) }}</span></td>
                   <td><span class="adm-chip" :class="r.paidWith === 'own_key' ? 'info' : ''">{{ t(`admin.analytics.paid.${r.paidWith}`) }}</span></td>
                   <td class="n adm-ltr">{{ num(r.calls) }}</td>
                   <td class="n adm-ltr">{{ num(r.failed) }}</td>
@@ -187,7 +187,7 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
                   <td class="n adm-ltr">{{ r.paidWith === 'own_key' ? '—' : num(r.credits) }}</td>
                 </tr>
               </tbody>
-              <tfoot>
+              <tfoot class="adm-analytics__total">
                 <tr>
                   <td colspan="2">{{ t('admin.analytics.total') }}</td>
                   <td class="n adm-ltr">{{ num(aiTotals.calls) }}</td>
@@ -204,39 +204,3 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
     </template>
   </div>
 </template>
-
-<style scoped>
-.two {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-.three {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 18px;
-  align-items: start;
-}
-.blk {
-  display: grid;
-  gap: 10px;
-  align-content: start;
-}
-h3 {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 600 13px/1.4 var(--tilw-font-ar);
-}
-.prov {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-}
-tfoot td {
-  border-block-start: 1px solid var(--tilw-hairline);
-  background: var(--tilw-band);
-  font-weight: 700;
-}
-</style>

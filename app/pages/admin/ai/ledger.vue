@@ -52,7 +52,7 @@ const tone = (k: CreditKind) => (k === 'grant' ? 'info' : k === 'refund' ? 'succ
       <div class="adm-actions"><button type="button" class="adm-btn primary" @click="startGrant">{{ t('admin.detail.a.credits') }}</button></div>
     </div>
     <div class="adm-filter">
-      <AdminPersonField v-model="who" class="who" inline :label="t('admin.ledger.person')" />
+      <AdminPersonField v-model="who" class="adm-ledger__who" inline :label="t('admin.ledger.person')" />
       <span class="adm-field"><label for="f-kind">{{ t('admin.ledger.kind') }}</label><UiSelect id="f-kind" v-model="kind" :options="kindOptions" size="sm" /></span>
       <span class="adm-field"><label for="f-range">{{ t('admin.range.label') }}</label><UiDatePicker id="f-range" v-model="range" mode="range" size="sm" :max="today" /></span>
       <span v-if="filters.userId && !who" class="adm-chip info">{{ t('admin.subs.onePerson') }} <button type="button" class="adm-link" :aria-label="t('common.close')" @click="filters.userId = undefined">×</button></span>
@@ -73,7 +73,7 @@ const tone = (k: CreditKind) => (k === 'grant' ? 'info' : k === 'refund' ? 'succ
                 <span v-else class="adm-muted">{{ t('admin.deletedPerson') }}</span>
               </td>
               <td><span class="adm-chip" :class="tone(e.kind)">{{ t(`admin.kind.${e.kind}`) }}</span></td>
-              <td class="n"><b :class="{ plus: e.amount > 0 }">{{ e.amount > 0 ? '+' : '' }}{{ num(e.amount) }}</b></td>
+              <td class="n"><b :class="{ 'adm-ledger__plus': e.amount > 0 }">{{ e.amount > 0 ? '+' : '' }}{{ num(e.amount) }}</b></td>
               <td><span class="adm-ltr">{{ e.createdBy?.email ?? '—' }}</span></td>
               <td>{{ e.reason ?? (e.capability ? t(`admin.capability.${e.capability}`) : '—') }}</td>
             </tr>
@@ -98,12 +98,3 @@ const tone = (k: CreditKind) => (k === 'grant' ? 'info' : k === 'refund' ? 'succ
     <CreditsDialog v-if="grantee" v-model:open="grantOpen" :user-id="grantee.id" :name="grantee.name" @done="list.reload" />
   </div>
 </template>
-
-<style scoped>
-.who {
-  inline-size: min(320px, 100%);
-}
-.plus {
-  color: var(--tilw-status-success);
-}
-</style>

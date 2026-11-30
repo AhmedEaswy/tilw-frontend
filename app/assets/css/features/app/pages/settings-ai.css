@@ -1,0 +1,48 @@
+/* pages/app/settings/ai.vue — Settings → AI & credits. */
+.ai-settings {
+  @apply grid;
+  gap: 20px;
+  padding-block: 30px 48px;
+
+  & .ai-settings__back {
+    @apply text-primary;
+    justify-self: start;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .ai-settings__title {
+    margin: 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  /* .ui-lede */
+  & .ai-settings__lede {
+    margin: -8px 0 0;
+  }
+  & .ai-settings__month {
+    margin: 16px 0 0;
+    font: 500 22px/1.36 var(--tilw-font-ar);
+  }
+  /* The skeleton keeps the page's 20px rhythm between its blocks. */
+  & .ai-settings__wait {
+    @apply grid;
+    gap: 20px;
+  }
+  & .ai-settings__h2-skel {
+    margin-block-start: 16px;
+  }
+  & .ai-settings__grid {
+    @apply grid items-start gap-24;
+    grid-template-columns: minmax(0, 548fr) minmax(0, 376fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .ai-settings {
+    & .ai-settings__title {
+      font-size: 28px;
+    }
+    & .ai-settings__grid {
+      @apply gap-14;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

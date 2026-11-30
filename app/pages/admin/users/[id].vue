@@ -147,11 +147,11 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
       </div>
 
       <!-- Header row: the avatar initial, name with its chips and the contact line, the main actions at the end. -->
-      <section class="adm-panel uhead" aria-labelledby="u-name">
+      <section class="adm-panel adm-user__head" aria-labelledby="u-name">
         <div class="adm-uhead">
           <span class="adm-av" aria-hidden="true">{{ initial }}</span>
           <div class="adm-ident">
-            <div class="title">
+            <div class="adm-user__title">
               <h1 id="u-name">{{ d.name }}</h1>
               <span class="adm-chip" :class="tone" data-testid="status">{{ t(`admin.status.${d.status}`) }}</span>
               <span class="adm-chip info">{{ name(d.plan.nameAr, d.plan.nameEn) }}</span>
@@ -173,7 +173,7 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
           <button v-if="allowed.admins && avail?.makeAdmin.shown" type="button" class="adm-btn ghost" :disabled="!avail.makeAdmin.enabled" :title="why('makeAdmin')" @click="ask('makeAdmin')">{{ t('admin.detail.a.makeAdmin') }}</button>
           <button v-if="allowed.admins && avail?.revokeAdmin.shown" type="button" class="adm-btn ghost" :disabled="!avail.revokeAdmin.enabled" :title="why('revokeAdmin')" @click="ask('revokeAdmin')">{{ t('admin.detail.a.revokeAdmin') }}</button>
           <template v-if="allowed.users">
-            <span class="spacer" />
+            <span class="adm-user__spacer" />
             <button v-if="avail?.unsuspend.shown" type="button" class="adm-btn" @click="ask('unsuspend')">{{ t('admin.detail.a.unsuspend') }}</button>
             <button v-if="avail?.suspend.shown" type="button" class="adm-btn danger" :disabled="!avail.suspend.enabled || isSuperTarget" :title="why('suspend')" @click="ask('suspend')">{{ t('admin.detail.a.suspend') }}</button>
             <button v-if="avail?.cancelDeletion.shown" type="button" class="adm-btn" @click="ask('cancelDeletion')">{{ t('admin.detail.a.cancelDeletion') }}</button>
@@ -193,7 +193,7 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
         {{ d.deletionBy ? t('admin.detail.deletionByAdmin') : t('admin.detail.deletionBySelf') }}
       </p>
 
-      <nav class="adm-seg tabs" :aria-label="t('admin.userTabs.label')" data-testid="user-tabs">
+      <nav class="adm-seg adm-user__tabs" :aria-label="t('admin.userTabs.label')" data-testid="user-tabs">
         <NuxtLink v-for="x in tabs" :key="x" :to="tabTo(x)" replace :aria-current="tab === x ? 'page' : undefined">{{ t(`admin.userTabs.tab.${x}`) }}</NuxtLink>
       </nav>
 
@@ -201,8 +201,8 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
         <component :is="panel" v-if="panel" :key="`${tab}-${d.id}`" :user-id="d.id" />
       </KeepAlive>
 
-      <div v-show="tab === 'overview'" class="grid">
-        <div class="col">
+      <div v-show="tab === 'overview'" class="adm-user__grid">
+        <div class="adm-user__col">
           <section v-if="can('money')" class="adm-group" aria-labelledby="ov-plan">
             <div class="adm-ghead"><h2 id="ov-plan">{{ t('admin.detail.plan') }}</h2></div>
             <div class="adm-panel">
@@ -240,7 +240,7 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
               <div class="adm-scroll">
                 <table class="adm-tbl">
                   <caption>{{ t('admin.detail.limits') }}</caption>
-                  <thead><tr><th scope="col">{{ t('admin.limits.limit') }}</th><th scope="col">{{ t('admin.limits.value') }}</th><th scope="col" class="n">{{ t('admin.limits.usage') }}</th><th v-if="allowed.plans" scope="col" class="act"><span class="sr">{{ t('admin.limits.edit') }}</span></th></tr></thead>
+                  <thead><tr><th scope="col">{{ t('admin.limits.limit') }}</th><th scope="col">{{ t('admin.limits.value') }}</th><th scope="col" class="n">{{ t('admin.limits.usage') }}</th><th v-if="allowed.plans" scope="col" class="act"><span class="sr-only">{{ t('admin.limits.edit') }}</span></th></tr></thead>
                   <tbody>
                     <tr v-for="l in d.limits" :key="l.key">
                       <td><span class="adm-person"><b>{{ locale === 'ar' ? l.labelAr : l.labelEn }}</b><small class="adm-ltr">{{ l.key }}</small></span></td>
@@ -269,7 +269,7 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
           </section>
         </div>
 
-        <aside class="side">
+        <aside class="adm-user__side adm-user__col">
           <section class="adm-group" aria-labelledby="ov-credits">
             <div class="adm-ghead"><h2 id="ov-credits">{{ t('admin.detail.credits') }}</h2><button v-if="allowed.ai" type="button" class="adm-link adm-end" @click="creditsOpen = true">{{ t('admin.detail.a.credits') }}</button></div>
             <div class="adm-panel">
@@ -340,51 +340,3 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
     </template>
   </div>
 </template>
-
-<style scoped>
-.title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-}
-.title h1 {
-  font: 700 22px/1.35 var(--tilw-font-ar);
-}
-.uhead .spacer {
-  flex: 1;
-}
-.tabs {
-  justify-self: start;
-  flex-wrap: wrap;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  align-items: start;
-}
-.col,
-.side {
-  display: grid;
-  gap: 28px;
-}
-.side .adm-panel > .adm-kv > div {
-  padding-inline: 18px;
-}
-.side .adm-panel > .adm-kv > div + div::before {
-  inset-inline: 18px;
-}
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-@media (max-width: 1100px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-</style>

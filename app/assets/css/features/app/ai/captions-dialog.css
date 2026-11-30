@@ -1,0 +1,5 @@
+/* CaptionsDialog — dialog body. Block .captions-dialog; text is .ui-note --lg. */
+.captions-dialog {
+  @apply grid;
+  gap: 14px;
+}

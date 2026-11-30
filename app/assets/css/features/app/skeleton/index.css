@@ -1,1 +1,3 @@
-/* skeleton: one file per component, imported here. */
+/* skeleton: one file per component, imported here. SkeletonRegion has no styles of its own. */
+@import "./skeleton-card.css";
+@import "./skeleton-rows.css";

@@ -1,0 +1,23 @@
+/* pages/admin/index — the attention band, the totals footer and the two-column groups. */
+.adm-dash__attention {
+  @apply flex flex-wrap items-center rounded-panel bg-warning-bg text-warning;
+  gap: 12px 24px;
+  padding: 14px 20px;
+  border: 0;
+  font: 500 14px/1.4 var(--tilw-font-ar);
+
+  & .adm-link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+.adm-dash__totals {
+  gap: 8px 24px;
+}
+.adm-dash__two {
+  @apply grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 18px;
+  align-items: start;
+}

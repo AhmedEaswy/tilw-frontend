@@ -1,0 +1,13 @@
+/* pages/forgot-password/sent.vue — reset request sent (6:102). */
+.forgot-sent {
+  @apply grid;
+  gap: 22px;
+
+  & .ui-btn {
+    @apply rounded-field;
+    min-block-size: 52px;
+  }
+  & a.forgot-sent__link {
+    @apply text-primary;
+  }
+}

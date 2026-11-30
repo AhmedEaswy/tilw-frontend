@@ -1,0 +1,112 @@
+/* ReaderSkeleton — loading shape of the rehearsal monitor: ReaderSurface's housing, __row (position + __bars) and
+   glass (.ui-glass --framed --clip) with a __column of __line shapes, the reading band on the .is-now one. */
+.reader-skeleton {
+  @apply grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  padding: 0 9px 9px;
+  border: 1px solid rgba(247, 242, 233, 0.15);
+  border-radius: 32px;
+  background: linear-gradient(to bottom, #2f3e46, #19272f);
+  box-shadow: 0 9px 28px rgba(0, 0, 0, 0.19);
+
+  & .reader-skeleton__row {
+    @apply flex items-center justify-between gap-16;
+    block-size: 61px;
+    padding-inline: 70px 55px;
+  }
+  & .reader-skeleton__bars {
+    @apply flex items-center gap-6;
+  }
+  & .reader-skeleton__bars i {
+    @apply bg-stage-dim;
+    inline-size: 17px;
+    block-size: 3px;
+    border-radius: 2px;
+  }
+  & .reader-skeleton__bars i.is-now {
+    inline-size: 36px;
+    block-size: 4px;
+    background: color-mix(in srgb, var(--tilw-stage-cue) 55%, var(--tilw-stage-dim));
+  }
+  /* .ui-glass --framed --clip */
+  & .reader-skeleton__glass {
+    @apply grid items-center;
+    min-block-size: 320px;
+  }
+  & .reader-skeleton__column {
+    @apply grid;
+    gap: 26px;
+    inline-size: calc(100% - 96px);
+    justify-self: center;
+    padding-block: 40px;
+  }
+  & .reader-skeleton__line {
+    @apply flex items-center;
+    block-size: 44px;
+  }
+  & .reader-skeleton__line .ui-skel {
+    block-size: 30px;
+  }
+  /* The reading band sits behind the current line, as in the live monitor. */
+  & .reader-skeleton__line.is-now {
+    margin-inline: -30px;
+    padding-inline: 30px;
+    border: 1px solid rgba(247, 242, 233, 0.12);
+    border-radius: 20px;
+    background: linear-gradient(to right, var(--tilw-stage-well), #454545);
+    block-size: 76px;
+  }
+  & .reader-skeleton__line.is-now .ui-skel {
+    block-size: 36px;
+  }
+}
+:dir(ltr) .reader-skeleton__line.is-now {
+  background: linear-gradient(to left, var(--tilw-stage-well), #454545);
+}
+
+@media (max-width: 760px) {
+  .reader-skeleton {
+    padding: 0 6px 6px;
+    border-radius: 26px;
+
+    & .reader-skeleton__row {
+      block-size: 53px;
+      padding-inline: 24px 32px;
+    }
+    & .reader-skeleton__bars i {
+      inline-size: 12px;
+    }
+    & .reader-skeleton__bars i.is-now {
+      inline-size: 27px;
+    }
+    /* radius 20px comes from .ui-glass--framed */
+    & .reader-skeleton__glass {
+      min-block-size: 240px;
+    }
+    & .reader-skeleton__column {
+      inline-size: calc(100% - 50px);
+      gap: 18px;
+    }
+    & .reader-skeleton__line {
+      block-size: 30px;
+    }
+    & .reader-skeleton__line .ui-skel {
+      block-size: 20px;
+    }
+    & .reader-skeleton__line.is-now {
+      margin-inline: -17px;
+      padding-inline: 17px;
+      border-radius: 15px;
+      block-size: 52px;
+    }
+    & .reader-skeleton__line.is-now .ui-skel {
+      block-size: 24px;
+    }
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .reader-skeleton .reader-skeleton__row {
+    display: none;
+  }
+}

@@ -1,0 +1,36 @@
+/* MarkedPreview — a script's paragraphs with delivery marks, read-only. Block .marked-preview; elements __para, __emph,
+   __noted (words under a note), __chip (--pause / --note). Not the shared .ui-chip: an inline-in-text mark tag. */
+.marked-preview {
+  @apply grid rounded-field bg-white text-ink;
+  gap: 14px;
+  padding: 18px;
+
+  & .marked-preview__para {
+    margin: 0;
+    font: 400 18px/1.9 var(--tilw-font-ar);
+    white-space: pre-wrap;
+  }
+  & .marked-preview__emph {
+    @apply text-primary;
+    font-weight: 700;
+  }
+  & .marked-preview__noted {
+    text-decoration: underline dotted var(--tilw-action-primary);
+    text-underline-offset: 5px;
+  }
+  & .marked-preview__chip {
+    display: inline-block;
+    margin-inline: 4px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font: 500 12px/1.9 var(--tilw-font-ar);
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  & .marked-preview__chip--pause {
+    background: var(--tilw-surface-sand, var(--tilw-surface-quiet));
+  }
+  & .marked-preview__chip--note {
+    @apply bg-selected text-primary;
+  }
+}

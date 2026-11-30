@@ -1,0 +1,42 @@
+/* pages/signup.vue — public sign-up (feature 006 US6, D11 314:100 open, 314:132 invite-only). */
+.signup {
+  & .signup__checking {
+    @apply text-muted type-body;
+  }
+  & .signup__agree {
+    @apply grid gap-6;
+
+    & label {
+      @apply flex gap-10 text-ink;
+      align-items: flex-start;
+      font: 400 15px/24px var(--tilw-font-ar);
+      cursor: pointer;
+    }
+    & input {
+      flex: 0 0 auto;
+      inline-size: 20px;
+      block-size: 20px;
+      margin-block-start: 2px;
+      accent-color: var(--tilw-action-solid);
+    }
+    & a {
+      @apply text-solid;
+    }
+    /* the error line is .ui-error-text --meta */
+  }
+  & .signup__closed {
+    @apply grid;
+    gap: 22px;
+
+    & .ui-btn {
+      @apply rounded-field;
+      min-block-size: 52px;
+    }
+  }
+  & .signup__alt {
+    @apply text-solid;
+    justify-self: start;
+    font: 500 16px/24px var(--tilw-font-ar);
+    text-decoration: none;
+  }
+}

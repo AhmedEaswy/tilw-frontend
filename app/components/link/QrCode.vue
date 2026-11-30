@@ -17,21 +17,10 @@ const qr = computed(() => {
 </script>
 
 <template>
-  <div class="qr" role="img" :aria-label="label">
+  <div class="qr-code" role="img" :aria-label="label">
     <svg :width="size" :height="size" :viewBox="`0 0 ${qr.size} ${qr.size}`" shape-rendering="crispEdges" aria-hidden="true">
       <rect :width="qr.size" :height="qr.size" fill="#ffffff" />
       <path :d="qr.d" fill="#1c2c35" />
     </svg>
   </div>
 </template>
-
-<style scoped>
-.qr {
-  display: inline-grid;
-  padding: 12px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 16px;
-  background: #ffffff;
-  line-height: 0;
-}
-</style>

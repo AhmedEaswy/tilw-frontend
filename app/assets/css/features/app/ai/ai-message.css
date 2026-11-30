@@ -1,0 +1,25 @@
+/* AiMessage — one AI message card (refusals, failures, negative balance). Block .ai-msg; tones .ai-msg--{warning|error|info};
+   elements __title, __text, __actions (+ .ui-actions --stack --gap-8). */
+.ai-msg {
+  @apply grid gap-8 rounded-field bg-white text-ink;
+  padding: 16px 18px;
+  border-inline-start: 4px solid var(--tilw-stage-cue, var(--tilw-action-primary));
+
+  &.ai-msg--error {
+    border-inline-start-color: var(--tilw-status-error);
+  }
+  &.ai-msg--info {
+    border-inline-start-color: var(--tilw-action-primary);
+  }
+  & .ai-msg__title {
+    font: 700 17px/1.45 var(--tilw-font-ar);
+  }
+  & .ai-msg__text {
+    @apply text-muted;
+    margin: 0;
+    font: 400 14px/1.6 var(--tilw-font-ar);
+  }
+  & .ai-msg__actions {
+    margin-block-start: 4px;
+  }
+}

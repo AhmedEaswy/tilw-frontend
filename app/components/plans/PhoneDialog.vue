@@ -55,7 +55,7 @@ async function send() {
 <template>
   <UiDialog v-model:open="open" class="phone-dialog" :title="t('upgrade.phoneTitle')">
     <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
-    <p class="lede">{{ t('upgrade.phoneLede') }}</p>
+    <p class="phone-dialog__lede">{{ t('upgrade.phoneLede') }}</p>
     <form :id="formId" novalidate @submit.prevent="send">
       <UiField
         v-model="phone"
@@ -78,12 +78,3 @@ async function send() {
     </template>
   </UiDialog>
 </template>
-
-<style scoped>
-.phone-dialog {
-  inline-size: 560px;
-}
-.lede {
-  margin: 0;
-}
-</style>

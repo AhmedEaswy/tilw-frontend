@@ -48,7 +48,7 @@ const targetId = textModel(filters, 'targetId')
       </div>
     </div>
     <div class="adm-filter">
-      <span class="adm-field"><label for="f-action">{{ t('admin.audit.action.label') }}</label><UiAutocomplete id="f-action" v-model="action" class="act" :source="findAction" :selected-options="actionOptions" :debounce="0" size="sm" :placeholder="t('admin.audit.allActions')" /></span>
+      <span class="adm-field"><label for="f-action">{{ t('admin.audit.action.label') }}</label><UiAutocomplete id="f-action" v-model="action" class="adm-audit-page__action" :source="findAction" :selected-options="actionOptions" :debounce="0" size="sm" :placeholder="t('admin.audit.allActions')" /></span>
       <UiSearchField v-model="targetId" kind="id" size="sm" :placeholder="t('admin.audit.targetId')" :label="t('admin.audit.targetId')" />
       <span class="adm-field"><label for="f-range">{{ t('admin.range.label') }}</label><UiDatePicker id="f-range" v-model="range" mode="range" size="sm" :max="today" /></span>
       <span v-if="filters.adminId" class="adm-chip info">{{ t('admin.audit.oneAdmin') }} <button type="button" class="adm-link" :aria-label="t('common.close')" @click="filters.adminId = undefined">×</button></span>
@@ -62,9 +62,3 @@ const targetId = textModel(filters, 'targetId')
     </section>
   </div>
 </template>
-
-<style scoped>
-.act {
-  inline-size: min(320px, 60vw);
-}
-</style>

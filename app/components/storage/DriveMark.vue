@@ -10,7 +10,7 @@ withDefaults(defineProps<{ size?: number; mono?: boolean; label?: string }>(), {
 <template>
   <svg
     class="drive-mark"
-    :class="{ mono }"
+    :class="{ 'drive-mark--mono': mono }"
     viewBox="0 0 87.3 78"
     :width="size"
     :height="Math.round(size * 78 / 87.3)"
@@ -27,13 +27,3 @@ withDefaults(defineProps<{ size?: number; mono?: boolean; label?: string }>(), {
     <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00" />
   </svg>
 </template>
-
-<style scoped>
-.drive-mark {
-  display: block;
-  flex: none;
-}
-.mono path {
-  fill: currentColor;
-}
-</style>

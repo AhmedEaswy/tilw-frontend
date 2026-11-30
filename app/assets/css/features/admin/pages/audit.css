@@ -1,0 +1,4 @@
+/* pages/admin/audit — the action filter's width. */
+.adm-audit-page__action {
+  inline-size: min(320px, 60vw);
+}

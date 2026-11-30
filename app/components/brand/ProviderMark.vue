@@ -37,20 +37,3 @@ const src = computed(() => `/brands/${props.provider}.svg`)
     :aria-hidden="label ? undefined : 'true'"
   />
 </template>
-
-<style scoped>
-.provider-mark {
-  display: inline-block;
-  flex: none;
-  vertical-align: middle;
-}
-span.provider-mark {
-  background: currentColor;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  -webkit-mask-size: contain;
-}
-</style>

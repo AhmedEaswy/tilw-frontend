@@ -1,0 +1,58 @@
+/* AudioImportDialog — dialog body. Block .audio-import; elements __drop (state .is-over), __drop-title, __drop-hint,
+   __drive, __text, __para. Small print is .ui-note --sm --tight. */
+.audio-import {
+  @apply grid;
+  gap: 14px;
+
+  & .audio-import__drop {
+    @apply grid justify-items-center gap-8 rounded-panel bg-white text-ink;
+    padding: 32px 16px;
+    border: 1.5px dashed var(--tilw-border-strong);
+    cursor: pointer;
+
+    &.is-over {
+      @apply border-primary bg-selected;
+    }
+    &:disabled {
+      cursor: progress;
+    }
+  }
+  & .audio-import__drive {
+    @apply flex items-center justify-center gap-10 rounded-panel bg-white text-ink;
+    min-block-size: var(--tilw-hit);
+    padding-inline: 16px;
+    border: 1px solid var(--tilw-border-subtle);
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+
+    &:hover {
+      @apply bg-quiet;
+    }
+    &:disabled {
+      opacity: 0.6;
+      cursor: progress;
+    }
+  }
+  & .audio-import__drive:focus-visible,
+  & .audio-import__drop:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  & .audio-import__drop-title {
+    font: 500 17px/1.4 var(--tilw-font-ar);
+  }
+  & .audio-import__drop-hint {
+    @apply text-muted;
+    margin: 0;
+    font: 400 13px/1.5 var(--tilw-font-ar);
+  }
+  & .audio-import__text {
+    @apply grid gap-10 rounded-field bg-white p-16;
+    max-block-size: 320px;
+    overflow-y: auto;
+  }
+  & .audio-import__para {
+    margin: 0;
+    font: 400 16px/1.8 var(--tilw-font-ar);
+  }
+}

@@ -56,7 +56,7 @@ async function submit() {
 </script>
 
 <template>
-  <div>
+  <div class="signin">
     <AuthHeading :title="t('auth.signIn')" :lede="t('auth.signInLede')" />
     <AuthForm :error="errors.form" @submit="submit">
       <UiField
@@ -82,7 +82,7 @@ async function submit() {
         :error="errors.password"
       >
         <template #aside>
-          <NuxtLink to="/forgot-password" class="forgot">{{ t('auth.forgot') }}</NuxtLink>
+          <NuxtLink to="/forgot-password" class="signin__forgot">{{ t('auth.forgot') }}</NuxtLink>
         </template>
       </UiField>
       <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('auth.signIn') }}</UiButton>
@@ -94,14 +94,3 @@ async function submit() {
     </AuthForm>
   </div>
 </template>
-
-<style scoped>
-.forgot {
-  font: 500 14px/22px var(--tilw-font-ar);
-  color: var(--tilw-action-solid);
-  text-decoration: none;
-}
-.forgot:hover {
-  text-decoration: underline;
-}
-</style>

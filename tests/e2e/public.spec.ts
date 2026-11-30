@@ -29,14 +29,17 @@ test('landing calls to action lead to real pages', async ({ page }) => {
 
 test('landing, privacy and terms switch between Arabic and English', async ({ page }) => {
   await page.goto('/')
+  await hydrated(page)
   await page.getByRole('link', { name: 'English' }).first().click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(page.getByRole('link', { name: /Try the prompter free/ })).toBeVisible()
   await expect(page.getByText('Do I need an account?')).toBeVisible()
 
   await page.goto('/privacy')
+  await hydrated(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible()
   await page.goto('/terms')
+  await hydrated(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible()
   await page.getByRole('button', { name: 'العربية' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'شروط الاستخدام' })).toBeVisible()
@@ -106,14 +109,17 @@ test.describe('landing plans', () => {
 
   test('Get Tilw Pro goes through sign-in to the upgrade sheet', async ({ page }) => {
     await page.goto('/')
+    await hydrated(page)
     await page.getByRole('button', { name: 'احصل على Tilw Pro' }).click()
     await expect(page).toHaveURL(/\/signin\?next=/)
+    await hydrated(page)
     await page.getByLabel('البريد الإلكتروني').fill('layan@example.com')
     await page.getByLabel('كلمة المرور', { exact: true }).fill('password123')
     await page.getByRole('button', { name: 'تسجيل الدخول' }).click()
     await expect(page.getByRole('dialog', { name: 'الترقية إلى Tilw Pro' })).toBeVisible()
 
     await page.goto('/')
+    await hydrated(page)
     await page.getByRole('button', { name: 'احصل على Tilw Pro' }).click()
     await expect(page.getByRole('dialog', { name: 'الترقية إلى Tilw Pro' })).toBeVisible()
   })

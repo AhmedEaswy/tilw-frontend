@@ -1,0 +1,8 @@
+/* PhoneDialog — WhatsApp number for an upgrade request. Block .phone-dialog (on the UiDialog root); element __lede. */
+.phone-dialog {
+  inline-size: 560px;
+
+  & .phone-dialog__lede {
+    margin: 0;
+  }
+}

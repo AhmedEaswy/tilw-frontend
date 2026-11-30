@@ -1,0 +1,33 @@
+/* PlanOverview — PlanCard beside RequestPanel or the "why Pro" block. Block .plan-overview; elements __why,
+   __why-title, __why-list. */
+.plan-overview {
+  @apply grid items-stretch;
+  grid-template-columns: minmax(0, 376fr) minmax(0, 558fr);
+  gap: 22px;
+
+  & .plan-overview__why {
+    @apply rounded-panel bg-white;
+    padding: 24px 27px;
+  }
+  & .plan-overview__why-title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .plan-overview__why-list {
+    @apply grid gap-10 text-muted;
+    margin: 14px 0 0;
+    padding-inline-start: 20px;
+    font: 400 16px/1.5 var(--tilw-font-ar);
+  }
+}
+
+@media (max-width: 760px) {
+  .plan-overview {
+    @apply gap-14;
+    grid-template-columns: 1fr;
+
+    & .plan-overview__why {
+      padding: 18px;
+    }
+  }
+}

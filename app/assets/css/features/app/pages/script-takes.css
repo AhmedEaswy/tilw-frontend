@@ -1,0 +1,39 @@
+/* pages/app/scripts/[id]/recordings.vue — the same row as the editor's (script-editor.css). */
+.script-takes {
+  & .script-takes__bar {
+    @apply flex items-center justify-between gap-16;
+    padding-block-start: 37px;
+  }
+  & .script-takes__back {
+    @apply inline-flex items-center gap-8 text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    text-decoration: none;
+
+    &:hover .script-takes__back-label {
+      text-decoration: underline;
+    }
+  }
+  & .script-takes__back-icon {
+    display: none;
+  }
+  /* RecordingsView's list */
+  & .rec-list {
+    padding-block-start: 20px;
+  }
+}
+
+@media (max-width: 760px) {
+  .script-takes {
+    & .script-takes__back .script-takes__back-label {
+      display: none;
+    }
+    & .script-takes__back-icon {
+      @apply inline-block text-ink;
+    }
+    & .script-takes__back {
+      @apply justify-center;
+      inline-size: var(--tilw-hit);
+      block-size: var(--tilw-hit);
+    }
+  }
+}

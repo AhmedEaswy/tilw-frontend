@@ -1,0 +1,16 @@
+/* AdminPersonField — a label over (or, --inline, before) a people autocomplete. */
+.adm-person-field {
+  @apply grid gap-6;
+
+  & .adm-person-field__label {
+    font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  &.adm-person-field--inline {
+    @apply items-center gap-8;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  &.adm-person-field--inline .adm-person-field__label {
+    @apply text-muted;
+    font-weight: 500;
+  }
+}

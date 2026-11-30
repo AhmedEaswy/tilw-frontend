@@ -1,1 +1,3 @@
 /* auth: one file per component, imported here. */
+@import "./auth-form.css";
+@import "./auth-heading.css";

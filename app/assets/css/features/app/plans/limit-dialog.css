@@ -1,0 +1,4 @@
+/* LimitDialog — limit reached. The dialog's own slot content: element .limit-dialog__pro (the Pro hint line). */
+.limit-dialog__pro {
+  font-size: 18px;
+}

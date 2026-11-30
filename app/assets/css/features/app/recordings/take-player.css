@@ -1,0 +1,126 @@
+/* TakePlayer — the take page's player: picture (video) or mic + waveform (audio), then the control bar.
+   Block .take-player; kind --video/--audio. The bar label is .ui-label (+ nowrap local). */
+.take-player {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 68px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--tilw-stage-background);
+  color: var(--tilw-stage-text);
+
+  & .take-player__pic {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-block-size: 0;
+    overflow: hidden;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  & .take-player__video {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    background: #0f1a20;
+  }
+  &.take-player--audio .take-player__pic {
+    align-content: center;
+    gap: 30px;
+  }
+  & .take-player__mic {
+    color: var(--tilw-stage-cue);
+  }
+  & .take-player__wave {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    direction: ltr;
+  }
+  & .take-player__wave-bar {
+    inline-size: 2.6px;
+    border-radius: 1px;
+    background: var(--tilw-stage-secondary);
+
+    &.take-player__wave-bar--done {
+      background: var(--tilw-stage-cue);
+    }
+  }
+  & .take-player__bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-inline: 13px 14px;
+    direction: ltr; /* playback controls read left to right in both languages, as drawn */
+  }
+  & .take-player__play {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 42px;
+    block-size: 42px;
+    padding: 0;
+    border: 0;
+    border-radius: 21px;
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+    }
+  }
+  & .take-player__mini {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 19px;
+    background: none;
+    color: var(--tilw-stage-secondary);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tilw-stage-text) 12%, transparent);
+      color: var(--tilw-stage-text);
+    }
+    &:disabled {
+      opacity: 0.4;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
+  & .take-player__play:focus-visible,
+  & .take-player__seek:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+  & .take-player__label {
+    white-space: nowrap;
+  }
+  & .take-player__time,
+  & .take-player__len {
+    flex: 0 0 auto;
+    font: 500 14px/26px var(--tilw-font-lat);
+    font-variant-numeric: tabular-nums;
+  }
+  & .take-player__len {
+    padding-inline: 8px;
+    border-radius: 5px;
+    background: var(--tilw-stage-background);
+  }
+  & .take-player__seek {
+    flex: 1;
+    min-inline-size: 40px;
+    accent-color: var(--tilw-stage-cue);
+
+    &:disabled {
+      opacity: 0.4;
+    }
+  }
+}

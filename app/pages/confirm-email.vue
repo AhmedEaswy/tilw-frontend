@@ -47,10 +47,10 @@ const signedIn = computed(() => auth.status === 'authed')
 </script>
 
 <template>
-  <main class="confirm">
-    <NuxtLink to="/" class="brand" aria-label="tilwprompter"><BrandSignature :width="143" /></NuxtLink>
+  <main class="confirm-email">
+    <NuxtLink to="/" class="confirm-email__brand" aria-label="tilwprompter"><BrandSignature :width="143" /></NuxtLink>
 
-    <div v-if="state === 'checking'" class="wait" aria-busy="true"><UiSkeleton h="260px" r="16px" /></div>
+    <div v-if="state === 'checking'" class="confirm-email__wait" aria-busy="true"><UiSkeleton h="260px" r="16px" /></div>
 
     <TaskCard v-else-if="state === 'done'" :kicker="t('settings.account')" :title="t('email.confirmedTitle')" :lede="t('email.confirmedLede', { email })">
       <template #actions>
@@ -70,21 +70,3 @@ const signedIn = computed(() => auth.status === 'authed')
     </TaskCard>
   </main>
 </template>
-
-<style scoped>
-.confirm {
-  min-block-size: 100dvh;
-  padding: 32px 16px;
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-}
-.brand {
-  display: block;
-  inline-size: fit-content;
-  margin-inline: auto;
-}
-.wait {
-  inline-size: min(628px, 100%);
-  margin: 70px auto;
-}
-</style>

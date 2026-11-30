@@ -1,1 +1,8 @@
 /* reader: one file per component, imported here. */
+@import "./reader-surface.css";
+@import "./reader-skeleton.css";
+@import "./reader-controls.css";
+@import "./countdown-view.css";
+@import "./settings-panel.css";
+@import "./voice-follow-setting.css";
+@import "./recovery-view.css";

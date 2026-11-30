@@ -227,7 +227,7 @@ async function removeFlag() {
           <span class="adm-chip adm-end" data-testid="signup-mode">{{ t(`admin.settings.mode.${data.signupMode}`) }}</span>
         </div>
         <div class="adm-panel">
-          <UiToggle v-model="openSignup" class="adm-line mode" :label="t('admin.settings.mode.toggle')" :description="t('admin.settings.mode.explain')" :busy="modeBusy" data-testid="signup-toggle" />
+          <UiToggle v-model="openSignup" class="adm-line adm-settings__mode" :label="t('admin.settings.mode.toggle')" :description="t('admin.settings.mode.explain')" :busy="modeBusy" data-testid="signup-toggle" />
         </div>
       </section>
 
@@ -240,24 +240,24 @@ async function removeFlag() {
           <div class="adm-line" data-testid="format-provider">
             <span class="adm-lab"><b :id="formatLabelId">{{ t('admin.settings.format.label') }}</b><small>{{ t('admin.settings.format.explain') }}</small></span>
             <span class="adm-ctl">
-              <UiSelect v-model="formatChoice" class="format" :options="formatOptions" :aria-labelledby="formatLabelId" :disabled="formatBusy" size="sm">
+              <UiSelect v-model="formatChoice" class="adm-settings__format" :options="formatOptions" :aria-labelledby="formatLabelId" :disabled="formatBusy" size="sm">
                 <template #lead="{ option }"><ProviderMark :provider="option.value" :size="16" /></template>
                 <template #option="{ option }">
                   <ProviderMark :provider="option.value" :size="18" />
-                  <span class="format-name" lang="en">{{ option.label }}</span>
+                  <span class="adm-settings__format-name" lang="en">{{ option.label }}</span>
                 </template>
               </UiSelect>
             </span>
           </div>
-          <div v-for="k in data.aiKeys" :key="k.provider" class="adm-line key" :data-testid="`key-${k.provider}`">
-            <span class="prov">
+          <div v-for="k in data.aiKeys" :key="k.provider" class="adm-line" :data-testid="`key-${k.provider}`">
+            <span class="adm-settings__prov">
               <ProviderMark :provider="k.provider" :size="22" />
               <span class="adm-lab"><b class="adm-ltr">{{ PROVIDER_NAMES[k.provider] }}</b><small>{{ t(`admin.settings.keys.use.${k.provider}`) }}{{ k.project ? ` · ${k.project}` : '' }}</small></span>
             </span>
             <span class="adm-ctl">
-              <span class="state">
+              <span class="adm-settings__state">
                 <span class="adm-chip" :class="SOURCE_TONE[k.source]">{{ t(`admin.settings.keys.source.${k.source}`) }}</span>
-                <span v-if="k.last4" class="adm-ltr last4">…{{ k.last4 }}</span>
+                <span v-if="k.last4" class="adm-ltr adm-settings__last4">…{{ k.last4 }}</span>
                 <span v-if="k.updatedAt" class="adm-muted" :title="utc(k.updatedAt)">{{ dateTime(k.updatedAt, locale) }}</span>
               </span>
               <template v-if="editing !== k.provider">
@@ -266,17 +266,17 @@ async function removeFlag() {
               </template>
             </span>
             <form v-if="editing === k.provider" class="adm-subform" autocomplete="off" @submit.prevent="saveKey(k.provider)">
-              <label class="adm-fcol grow"><span class="adm-flab">{{ t('admin.settings.keys.newKey') }}</span>
+              <label class="adm-fcol adm-fcol--grow"><span class="adm-flab">{{ t('admin.settings.keys.newKey') }}</span>
                 <input v-model="keyText" class="adm-input adm-ltr" type="password" autocomplete="new-password" spellcheck="false" minlength="8" maxlength="500" required>
               </label>
-              <label v-if="k.provider === 'deepgram'" class="adm-fcol proj"><span class="adm-flab">{{ t('admin.settings.keys.project') }}</span>
+              <label v-if="k.provider === 'deepgram'" class="adm-fcol adm-settings__project"><span class="adm-flab">{{ t('admin.settings.keys.project') }}</span>
                 <input v-model="project" class="adm-input adm-ltr" type="text" maxlength="100" autocomplete="off">
               </label>
-              <span class="acts">
+              <span class="adm-settings__key-actions">
                 <button type="submit" class="adm-btn primary" :disabled="keyText.trim().length < 8 || keyBusy">{{ t('common.save') }}</button>
                 <button type="button" class="adm-btn" @click="cancelKey">{{ t('common.cancel') }}</button>
               </span>
-              <p v-if="keyError" class="adm-err full" role="alert">{{ keyError }}</p>
+              <p v-if="keyError" class="adm-err adm-settings__full" role="alert">{{ keyError }}</p>
             </form>
           </div>
           <p class="adm-foot">{{ t('admin.settings.keys.cleared') }}</p>
@@ -293,17 +293,17 @@ async function removeFlag() {
             <li v-for="f in data.flags" :key="f.key" class="adm-line">
               <span class="adm-lab"><b class="adm-ltr">{{ f.key }}</b><small v-if="f.description">{{ f.description }}</small></span>
               <span class="adm-ctl">
-                <span class="adm-meta">{{ t('admin.settings.flags.changed') }} <span class="nowrap" :title="utc(f.updatedAt)">{{ dateTime(f.updatedAt, locale) }}</span></span>
+                <span class="adm-meta">{{ t('admin.settings.flags.changed') }} <span :title="utc(f.updatedAt)">{{ dateTime(f.updatedAt, locale) }}</span></span>
                 <UiToggle :model-value="pendingFlags.get(f.key) ?? f.enabled" :label="f.key" hide-label :busy="pendingFlags.has(f.key)" @update:model-value="toggleFlag(f.key, $event)" />
                 <button type="button" class="adm-link danger" :aria-label="`${t('admin.settings.flags.remove')} ${f.key}`" @click="removingFlag = f.key">{{ t('admin.settings.flags.remove') }}</button>
               </span>
             </li>
           </ul>
           <div class="adm-foot stack">
-            <form class="adm-addrow add" @submit.prevent="addFlag">
-              <label class="adm-fcol"><span class="adm-flab">{{ t('admin.settings.flags.key') }}</span><input v-model="newKey" class="adm-input adm-ltr fkey" placeholder="ai.captions" maxlength="64"></label>
-              <label class="adm-fcol grow"><span class="adm-flab">{{ t('admin.settings.flags.description') }}</span><input v-model="newDesc" class="adm-input" dir="auto" maxlength="200"></label>
-              <UiToggle v-model="newOn" class="chk" :label="t('admin.settings.flags.on')" size="sm" label-position="end" />
+            <form class="adm-addrow" @submit.prevent="addFlag">
+              <label class="adm-fcol"><span class="adm-flab">{{ t('admin.settings.flags.key') }}</span><input v-model="newKey" class="adm-input adm-ltr adm-settings__flag-key" placeholder="ai.captions" maxlength="64"></label>
+              <label class="adm-fcol adm-fcol--grow"><span class="adm-flab">{{ t('admin.settings.flags.description') }}</span><input v-model="newDesc" class="adm-input" dir="auto" maxlength="200"></label>
+              <UiToggle v-model="newOn" class="adm-settings__flag-on" :label="t('admin.settings.flags.on')" size="sm" label-position="end" />
               <button type="submit" class="adm-btn primary" :disabled="addBusy">{{ t('admin.settings.flags.add') }}</button>
             </form>
             <p class="adm-hint" :class="{ 'adm-err': flagError }" role="status">{{ flagError || t('admin.settings.flags.keyRule') }}</p>
@@ -348,51 +348,3 @@ async function removeFlag() {
     />
   </div>
 </template>
-
-<style scoped>
-.prov {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-inline-size: 0;
-}
-.state {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.last4 {
-  color: var(--tilw-text-ink);
-  font-family: var(--tilw-font-mono);
-}
-.format {
-  inline-size: 200px;
-}
-.format-name {
-  flex: 1;
-}
-.proj .adm-input {
-  inline-size: 200px;
-}
-.acts {
-  display: inline-flex;
-  gap: 8px;
-}
-.full {
-  flex-basis: 100%;
-}
-.fkey {
-  inline-size: 200px;
-}
-.chk {
-  align-self: center;
-  block-size: 36px;
-}
-.mode :deep(.ui-toggle__label) {
-  font: 600 14.5px/1.45 var(--tilw-font-ar);
-}
-.mode :deep(.ui-toggle__desc) {
-  max-inline-size: 64ch;
-  font: 500 13px/1.6 var(--tilw-font-ar);
-}
-</style>

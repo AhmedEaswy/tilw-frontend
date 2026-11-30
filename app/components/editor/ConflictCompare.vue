@@ -22,153 +22,38 @@ const titleDiffers = computed(() => props.mine.title !== props.theirs.title)
 </script>
 
 <template>
-  <section v-if="!confirming" class="compare">
-    <h1>{{ t('editor.conflict.title') }}</h1>
-    <p class="lede">{{ t('editor.conflict.lede') }}</p>
-    <div class="copies">
-      <article class="copy mine">
-        <h2>{{ t('editor.conflict.mine') }}</h2>
-        <p class="where">{{ t('editor.conflict.mineWhere') }}</p>
-        <p v-if="titleDiffers" class="t" dir="auto">{{ mine.title }}</p>
-        <p class="txt" dir="auto">{{ diff.mine || '—' }}</p>
+  <section v-if="!confirming" class="conflict-compare">
+    <h1 class="conflict-compare__title">{{ t('editor.conflict.title') }}</h1>
+    <p class="ui-lede ui-lede--lg conflict-compare__lede">{{ t('editor.conflict.lede') }}</p>
+    <div class="conflict-compare__copies">
+      <article class="conflict-compare__copy conflict-compare__copy--mine">
+        <h2 class="conflict-compare__copy-title">{{ t('editor.conflict.mine') }}</h2>
+        <p class="conflict-compare__where">{{ t('editor.conflict.mineWhere') }}</p>
+        <p v-if="titleDiffers" class="conflict-compare__name" dir="auto">{{ mine.title }}</p>
+        <p class="conflict-compare__txt" dir="auto">{{ diff.mine || '—' }}</p>
       </article>
-      <article class="copy theirs">
-        <h2>{{ t('editor.conflict.theirs') }}</h2>
-        <p class="where">{{ t('editor.conflict.theirsWhere') }}</p>
-        <p v-if="titleDiffers" class="t" dir="auto">{{ theirs.title }}</p>
-        <p class="txt" dir="auto">{{ diff.theirs || '—' }}</p>
+      <article class="conflict-compare__copy conflict-compare__copy--theirs">
+        <h2 class="conflict-compare__copy-title">{{ t('editor.conflict.theirs') }}</h2>
+        <p class="conflict-compare__where">{{ t('editor.conflict.theirsWhere') }}</p>
+        <p v-if="titleDiffers" class="conflict-compare__name" dir="auto">{{ theirs.title }}</p>
+        <p class="conflict-compare__txt" dir="auto">{{ diff.theirs || '—' }}</p>
       </article>
     </div>
-    <p v-if="diff.index > 0" class="where">{{ t('editor.conflict.paragraph', { n: diff.index + 1 }) }}</p>
-    <div class="acts">
+    <p v-if="diff.index > 0" class="conflict-compare__where">{{ t('editor.conflict.paragraph', { n: diff.index + 1 }) }}</p>
+    <div class="ui-actions ui-actions--center conflict-compare__acts">
       <UiButton :loading="busy" @click="emit('saveMine')">{{ t('editor.conflict.saveMine') }}</UiButton>
       <UiButton tone="secondary" :disabled="busy" @click="confirming = true">{{ t('editor.conflict.useTheirs') }}</UiButton>
-      <button type="button" class="back" @click="emit('back')">{{ t('editor.conflict.back') }}</button>
+      <button type="button" class="conflict-compare__back" @click="emit('back')">{{ t('editor.conflict.back') }}</button>
     </div>
   </section>
 
-  <section v-else class="confirm" role="alertdialog" aria-labelledby="cf-t" aria-describedby="cf-d">
-    <p class="kicker">{{ t('editor.conflict.review') }}</p>
-    <h1 id="cf-t">{{ t('editor.conflict.confirmTitle') }}</h1>
-    <p id="cf-d" class="lede">{{ t('editor.conflict.confirmLede') }}</p>
-    <div class="acts">
+  <section v-else class="conflict-compare conflict-compare--confirm" role="alertdialog" aria-labelledby="cf-t" aria-describedby="cf-d">
+    <p class="ui-kicker">{{ t('editor.conflict.review') }}</p>
+    <h1 id="cf-t" class="conflict-compare__title">{{ t('editor.conflict.confirmTitle') }}</h1>
+    <p id="cf-d" class="ui-lede ui-lede--xl conflict-compare__lede">{{ t('editor.conflict.confirmLede') }}</p>
+    <div class="ui-actions ui-actions--center ui-actions--between conflict-compare__acts">
       <UiButton @click="emit('useTheirs')">{{ t('editor.conflict.useTheirs') }}</UiButton>
       <UiButton tone="secondary" @click="confirming = false">{{ t('common.back') }}</UiButton>
     </div>
   </section>
 </template>
-
-<style scoped>
-.compare {
-  display: grid;
-  gap: 0;
-  padding-block: 37px 40px;
-}
-h1 {
-  font: 700 41px/1.36 var(--tilw-font-ar);
-}
-.lede {
-  margin-block: 12px 56px;
-  font: 400 18px/1.36 var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-.copies {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-.copy {
-  display: grid;
-  align-content: start;
-  min-block-size: 244px;
-  padding: 24px 23px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-}
-.copy.mine {
-  background: var(--tilw-surface-selected);
-}
-.copy h2 {
-  font: 500 23px/1.36 var(--tilw-font-ar);
-}
-.where {
-  margin-block: 16px 0;
-  font: 400 15px/1.36 var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-.copy .where {
-  padding-block-end: 22px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-.t {
-  margin-block-start: 18px;
-  font: 700 19px/1.4 var(--tilw-font-ar);
-}
-.txt {
-  margin-block-start: 22px;
-  font: 400 21px/1.48 var(--tilw-font-ar);
-  white-space: pre-wrap;
-}
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 22px;
-  margin-block-start: 43px;
-}
-.acts :deep(.ui-btn--primary) {
-  min-inline-size: 280px;
-}
-.acts :deep(.ui-btn--secondary) {
-  min-inline-size: 236px;
-}
-.back {
-  margin-inline-start: auto;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-.back:hover {
-  text-decoration: underline;
-}
-.confirm {
-  display: grid;
-  max-inline-size: 628px;
-  margin: 70px auto 0;
-  padding: 32px 40px 70px;
-  border-radius: 16px;
-  background: var(--tilw-surface-white);
-}
-.kicker {
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  color: var(--tilw-action-primary);
-}
-.confirm h1 {
-  margin-block-start: 32px;
-  font-size: 34px;
-}
-.confirm .lede {
-  margin-block: 22px 0;
-  font-size: 19px;
-  line-height: 1.52;
-}
-.confirm .acts {
-  justify-content: space-between;
-  margin-block-start: 140px;
-}
-.confirm .acts :deep(.ui-btn--secondary) {
-  min-inline-size: 175px;
-}
-
-@media (max-width: 760px) {
-  h1 { font-size: 30px; }
-  .lede { margin-block-end: 28px; }
-  .copies { grid-template-columns: 1fr; gap: 10px; }
-  .acts { flex-direction: column; align-items: stretch; }
-  .acts :deep(.ui-btn) { min-inline-size: 0; }
-  .back { margin-inline-start: 0; padding: 10px; }
-  .confirm { margin-block-start: 24px; padding: 24px 20px; }
-  .confirm .acts { margin-block-start: 48px; }
-}
-</style>

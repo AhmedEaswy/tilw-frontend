@@ -1,0 +1,24 @@
+/*
+ * .adm-seg — segmented buttons/links on a quiet track (period picker, filters, user tabs). Intentionally unchanged by
+ * direction D. The kit's .ui-segbar is the same look plus hover ink and a focus ring, so it isn't swapped in here.
+ */
+.adm-seg {
+  @apply inline-flex gap-2 rounded-field bg-quiet;
+  padding: 3px;
+
+  & button,
+  & a {
+    @apply rounded-sm text-muted;
+    padding: 5px 12px;
+    border: 0;
+    background: none;
+    font: 500 13px/1.4 var(--tilw-font-ar);
+    cursor: pointer;
+    text-decoration: none;
+  }
+  & [aria-pressed='true'],
+  & [aria-current='page'] {
+    @apply bg-white text-ink;
+    font-weight: 600;
+  }
+}

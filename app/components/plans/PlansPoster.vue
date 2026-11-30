@@ -1,4 +1,6 @@
 <script setup lang="ts">
+// Unlayered on purpose: the poster must win over the landing's section styles (pages layer), as it always has.
+import '~/assets/css/components/plans-poster.css'
 /**
  * The home-page plans poster (landing #plans), extracted so the landing (R2-13 `259:692`) and the in-app upgrade
  * sheet (R2-4 `264:1321`) render the same design. Release-2 changes only: "Plus" → "Pro", a price row with a
@@ -9,7 +11,6 @@
  * upgrade: Free → "خطتك الحالية" (disabled) when on Free, Pro → "طلب الترقية" / "طلب التجديد" (emits `cta`).
  */
 import type { Plan, UpgradePeriod } from '~/services/types'
-import './plans-poster.css'
 
 const props = withDefaults(defineProps<{
   plans: Plan[]

@@ -1,0 +1,8 @@
+/* QrCode — the remote address as a QR (research R2). Block .qr-code: white in both themes so phones read it. */
+.qr-code {
+  @apply rounded-lg p-12;
+  display: inline-grid;
+  border: 1px solid var(--tilw-border-subtle);
+  background: #ffffff;
+  line-height: 0;
+}

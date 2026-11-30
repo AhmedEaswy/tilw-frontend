@@ -18,75 +18,18 @@ const share = (v: number) => (total.value ? Math.round((v / total.value) * 100) 
 </script>
 
 <template>
-  <table class="brk">
+  <table class="adm-brk">
     <caption>{{ caption }}</caption>
     <thead>
-      <tr><th scope="col">{{ labelHead }}</th><th scope="col" class="bar"><span class="sr">{{ t('admin.analytics.share') }}</span></th><th scope="col" class="n">{{ valueHead }}</th><th scope="col" class="n">%</th></tr>
+      <tr><th scope="col">{{ labelHead }}</th><th scope="col" class="adm-brk__bar"><span class="sr-only">{{ t('admin.analytics.share') }}</span></th><th scope="col" class="adm-brk__num">{{ valueHead }}</th><th scope="col" class="adm-brk__num">%</th></tr>
     </thead>
     <tbody>
       <tr v-for="r in rows" :key="r.key">
-        <th scope="row"><span class="lbl"><ProviderMark v-if="r.provider" :provider="r.provider" :size="16" />{{ r.label }}</span></th>
-        <td class="bar" aria-hidden="true"><span class="track"><span class="fill" :style="{ inlineSize: `${r.value ? Math.max(2, (r.value / max) * 100) : 0}%` }" /></span></td>
-        <td class="n adm-ltr">{{ r.value.toLocaleString('en') }}</td>
-        <td class="n adm-ltr muted">{{ share(r.value) }}%</td>
+        <th scope="row"><span class="adm-brk__label"><ProviderMark v-if="r.provider" :provider="r.provider" :size="16" />{{ r.label }}</span></th>
+        <td class="adm-brk__bar" aria-hidden="true"><span class="adm-brk__track"><span class="adm-brk__fill" :style="{ inlineSize: `${r.value ? Math.max(2, (r.value / max) * 100) : 0}%` }" /></span></td>
+        <td class="adm-brk__num adm-ltr">{{ r.value.toLocaleString('en') }}</td>
+        <td class="adm-brk__num adm-ltr ui-muted">{{ share(r.value) }}%</td>
       </tr>
     </tbody>
   </table>
 </template>
-
-<style scoped>
-.brk {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font: 500 13px/1.45 var(--tilw-font-ar);
-}
-caption,
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-th,
-td {
-  padding: 7px 6px;
-  text-align: start;
-  font-weight: 500;
-}
-thead th {
-  color: var(--tilw-text-muted);
-  font-size: 12px;
-}
-tbody th {
-  white-space: nowrap;
-}
-.lbl {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.bar {
-  inline-size: 60%;
-}
-.track {
-  display: block;
-  block-size: 10px;
-  border-radius: 3px;
-  background: var(--tilw-band);
-}
-.fill {
-  display: block;
-  block-size: 100%;
-  border-radius: 3px;
-  background: var(--tilw-action-primary);
-}
-.n {
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.muted {
-  color: var(--tilw-text-muted);
-}
-</style>

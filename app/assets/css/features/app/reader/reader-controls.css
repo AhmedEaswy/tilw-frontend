@@ -1,0 +1,84 @@
+/* ReaderControls — "Reader transport" (6:26, 6:27, phone 6:31). Block .reader-controls; __main (prev / __play /
+   next), __extra (rewind + the __chip text buttons into reading settings), __round icon buttons. */
+.reader-controls {
+  @apply flex items-center justify-between gap-24 bg-stage-surface;
+  inline-size: min(1036px, 100%);
+  min-block-size: 86px;
+  margin-inline: auto;
+  padding-inline: 18px 40px;
+  border: 1px solid rgba(247, 242, 233, 0.16);
+  border-radius: 25px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.24), inset 0 1px 1px rgba(247, 242, 233, 0.06);
+
+  & .reader-controls__main,
+  & .reader-controls__extra {
+    @apply flex items-center;
+    gap: 17px;
+  }
+  & .reader-controls__extra {
+    gap: 34px;
+  }
+  & .reader-controls__round {
+    @apply bg-stage text-stage-text;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+  }
+  & .reader-controls__round:disabled {
+    opacity: 0.4;
+  }
+  & .reader-controls__round:not(:disabled):hover {
+    background: #33495a;
+  }
+  & .reader-controls__play {
+    inline-size: 150px;
+    min-inline-size: 0;
+  }
+  & .reader-controls__play .ui-glyph {
+    inline-size: 17px !important;
+    block-size: 17px !important;
+  }
+  & .reader-controls__play:disabled {
+    @apply text-stage;
+    background: color-mix(in srgb, var(--tilw-stage-cue) 35%, var(--tilw-stage-surface));
+  }
+  & .reader-controls__chip {
+    @apply text-stage-text;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .reader-controls__chip:hover {
+    text-decoration: underline;
+  }
+  & .reader-controls__round:focus-visible,
+  & .reader-controls__chip:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+}
+
+/* Phone (6:31): only previous / play / next, spread across the bar. */
+@media (max-width: 760px) {
+  .reader-controls {
+    min-block-size: 83px;
+    padding-inline: 21px;
+    border-radius: 22px;
+
+    & .reader-controls__main {
+      flex: 1;
+      justify-content: space-between;
+    }
+    & .reader-controls__play {
+      inline-size: 146px;
+    }
+    & .reader-controls__extra {
+      display: none;
+    }
+  }
+}

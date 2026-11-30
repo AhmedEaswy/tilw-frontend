@@ -102,10 +102,10 @@ function startReplace() {
 </script>
 
 <template>
-  <section class="key" :aria-labelledby="titleId" data-testid="own-key">
-    <h2 :id="titleId">{{ t('ai.key.title') }}</h2>
+  <section class="own-key" :aria-labelledby="titleId" data-testid="own-key">
+    <h2 :id="titleId" class="own-key__title">{{ t('ai.key.title') }}</h2>
 
-    <SkeletonRegion v-if="keyWaiting" class="key-wait" data-testid="own-key-skeleton">
+    <SkeletonRegion v-if="keyWaiting" class="own-key__wait" data-testid="own-key-skeleton">
       <UiSkeleton h="14px" w="90%" r="4px" />
       <UiSkeleton h="14px" w="60%" r="4px" />
       <UiSkeleton h="48px" r="10px" />
@@ -115,24 +115,24 @@ function startReplace() {
 
     <!-- locked by plan -->
     <template v-if="!keyWaiting && !allowed && !key">
-      <p class="muted">{{ t('ai.key.lockedText') }}</p>
+      <p class="ui-note">{{ t('ai.key.lockedText') }}</p>
       <UiButton v-if="!plan.isPro && upgrade.available.value" block @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
     </template>
 
     <!-- saved -->
     <template v-if="key && !editing">
-      <div class="saved">
-        <b dir="ltr" class="masked">
+      <div class="own-key__saved">
+        <b dir="ltr" class="own-key__masked">
           <ProviderMark :provider="key.provider" :size="20" />
           <span data-testid="own-key-masked">{{ providerName(key.provider) }} · ••••{{ key.last4 }}</span>
         </b>
-        <span class="state" :class="key.checkOk ? 'ok' : 'bad'">{{ key.checkOk ? t('ai.key.works') : t('ai.key.failing') }}</span>
+        <span class="own-key__state" :class="key.checkOk ? 'own-key__state--ok' : 'own-key__state--bad'">{{ key.checkOk ? t('ai.key.works') : t('ai.key.failing') }}</span>
       </div>
-      <p class="muted">
+      <p class="ui-note">
         {{ t('ai.key.checked', { when: relativeTime(key.checkedAt, locale) }) }}<template v-if="key.usable && key.checkOk"> · {{ t('ai.key.noCredits') }}</template>
       </p>
-      <p v-if="key.reason" class="muted warn">{{ t('ai.key.notUsed') }}</p>
-      <div class="acts">
+      <p v-if="key.reason" class="ui-note own-key__warn">{{ t('ai.key.notUsed') }}</p>
+      <div class="ui-actions ui-actions--gap-8">
         <UiButton size="sm" tone="secondary" :loading="busy === 'check'" @click="check">{{ t('ai.key.check') }}</UiButton>
         <UiButton v-if="allowed" size="sm" tone="secondary" @click="startReplace">{{ t('ai.key.replace') }}</UiButton>
         <UiButton size="sm" tone="ghost" @click="confirming = true">{{ t('ai.key.delete') }}</UiButton>
@@ -140,15 +140,15 @@ function startReplace() {
     </template>
 
     <!-- empty or replacing -->
-    <form v-if="showForm" class="form" autocomplete="off" @submit.prevent="save">
-      <p v-if="!key" class="muted">{{ t('ai.key.lede') }}</p>
-      <div class="prov">
-        <label :for="providerId">{{ t('ai.key.provider') }}</label>
+    <form v-if="showForm" class="own-key__form" autocomplete="off" @submit.prevent="save">
+      <p v-if="!key" class="ui-note">{{ t('ai.key.lede') }}</p>
+      <div class="own-key__prov">
+        <label :for="providerId" class="own-key__prov-label">{{ t('ai.key.provider') }}</label>
         <UiSelect :id="providerId" v-model="choice" :options="providerOptions">
           <template #lead="{ option }"><ProviderMark :provider="option.value" :size="20" /></template>
           <template #option="{ option }">
             <ProviderMark :provider="option.value" :size="18" />
-            <span lang="en" class="prov-name">{{ option.label }}</span>
+            <span lang="en" class="own-key__prov-name">{{ option.label }}</span>
           </template>
         </UiSelect>
       </div>
@@ -167,7 +167,7 @@ function startReplace() {
     </form>
 
     <AiMessage v-if="message" :title="message.title" :text="message.text" tone="error" data-testid="own-key-error" />
-    <p class="note">{{ t('ai.key.speechNote') }}</p>
+    <p class="ui-note ui-note--sm">{{ t('ai.key.speechNote') }}</p>
 
     <UiDialog v-model:open="confirming" :title="t('ai.key.deleteTitle')">
       <p>{{ t('ai.key.deleteText') }}</p>
@@ -178,78 +178,3 @@ function startReplace() {
     </UiDialog>
   </section>
 </template>
-
-<style scoped>
-.key-wait {
-  display: grid;
-  gap: 12px;
-}
-.key {
-  display: grid;
-  gap: 12px;
-  align-content: start;
-  padding: 24px 28px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-}
-h2 {
-  margin: 0;
-  font: 700 20px/1.4 var(--tilw-font-ar);
-}
-.muted,
-.note {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.6 var(--tilw-font-ar);
-}
-.note {
-  font-size: 13px;
-}
-.warn {
-  color: var(--tilw-action-primary);
-}
-.saved {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.saved b {
-  font: 500 17px/1.4 var(--tilw-font-lat);
-}
-.masked {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.prov {
-  display: grid;
-  gap: var(--tilw-space-8);
-}
-.prov label {
-  color: var(--tilw-text-ink);
-  font: 500 15px/1.53 var(--tilw-font-ar);
-}
-.prov-name {
-  flex: 1;
-}
-.state {
-  font: 500 14px/1.4 var(--tilw-font-ar);
-}
-.state.ok {
-  color: var(--tilw-status-success);
-}
-.state.bad {
-  color: var(--tilw-status-error);
-}
-.acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.form {
-  display: grid;
-  gap: 12px;
-}
-</style>

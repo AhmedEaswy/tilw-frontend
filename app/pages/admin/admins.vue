@@ -105,7 +105,7 @@ async function remove() {
               <th scope="col">{{ t('admin.admins.role') }}</th>
               <th scope="col">{{ t('admin.admins.permissions') }}</th>
               <th scope="col">{{ t('admin.admins.lastActive') }}</th>
-              <th scope="col" class="act"><span class="sr">{{ t('admin.list.actions') }}</span></th>
+              <th scope="col" class="act"><span class="sr-only">{{ t('admin.list.actions') }}</span></th>
             </tr>
           </thead>
           <tbody>
@@ -118,7 +118,7 @@ async function remove() {
                 </span>
               </td>
               <td>
-                <span class="chips">
+                <span class="adm-admins__chips">
                   <span class="adm-chip" :class="a.adminRole === 'super' ? 'warning' : 'info'">{{ a.adminRole === 'super' ? t('admin.admins.super') : t('admin.admins.roleAdmin') }}</span>
                   <span v-if="a.adminRole === 'super'" class="adm-chip" data-testid="locked">{{ t('admin.admins.locked') }}</span>
                   <span v-if="isSelf(a)" class="adm-chip">{{ t('admin.admins.you') }}</span>
@@ -128,13 +128,13 @@ async function remove() {
               <td>
                 <span v-if="a.adminRole === 'super'" class="adm-muted">{{ t('admin.admins.everything') }}</span>
                 <span v-else-if="!granted(a).length" class="adm-muted">{{ t('admin.admins.nothing') }}</span>
-                <span v-else class="chips" data-testid="perm-summary">
+                <span v-else class="adm-admins__chips" data-testid="perm-summary">
                   <span v-for="s in granted(a)" :key="s" class="adm-chip" :class="tone(a.adminPermissions[s])">{{ t(`admin.admins.sections.${s}`) }} · {{ t(`admin.admins.level.${a.adminPermissions[s]}`) }}</span>
                 </span>
               </td>
               <td class="nowrap" :title="utc(a.lastActiveAt)">{{ a.lastActiveAt ? dateTime(a.lastActiveAt, locale) : '—' }}</td>
               <td class="act">
-                <span class="row-actions">
+                <span class="adm-admins__row-actions">
                   <button type="button" class="adm-btn" :disabled="locked(a)" :title="lockReason(a)" :aria-label="`${t('admin.admins.edit')} · ${a.name}`" data-testid="edit-admin" @click="edit(a)">{{ t('admin.admins.edit') }}</button>
                   <button type="button" class="adm-btn danger" :disabled="locked(a)" :title="lockReason(a)" :aria-label="`${t('admin.admins.remove')} · ${a.name}`" data-testid="remove-admin" @click="askRemove(a)">{{ t('admin.admins.remove') }}</button>
                 </span>
@@ -160,25 +160,3 @@ async function remove() {
     />
   </div>
 </template>
-
-<style scoped>
-.chips {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.row-actions {
-  display: inline-flex;
-  gap: 6px;
-}
-.foot {
-  font-size: 12.5px;
-}
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-</style>

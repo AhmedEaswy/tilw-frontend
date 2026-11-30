@@ -133,14 +133,14 @@ async function save() {
 
 <template>
   <UiDialog v-model:open="open" :title="title" :dismissible="!busy" data-testid="audio-import">
-    <div class="ai-imp">
+    <div class="audio-import">
       <!-- Kept mounted in every phase: "Choose another file" reopens it after a refusal. -->
       <input ref="input" class="visually-hidden" type="file" accept="audio/*" :aria-label="t('ai.speech.pick')" tabindex="-1" data-testid="audio-file" @change="onPick">
       <template v-if="phase === 'pick' || phase === 'reading'">
         <button
           type="button"
-          class="drop"
-          :class="{ over: dragging }"
+          class="audio-import__drop"
+          :class="{ 'is-over': dragging }"
           :aria-busy="phase === 'reading' || undefined"
           :disabled="phase === 'reading'"
           data-testid="audio-drop"
@@ -150,14 +150,14 @@ async function save() {
           @drop.prevent="onDrop"
         >
           <UiGlyph name="file" :size="28" />
-          <b>{{ phase === 'reading' ? (source === 'drive' ? t('ai.speech.readingDrive') : t('ai.speech.reading')) : t('ai.speech.pick') }}</b>
-          <small>{{ t('ai.speech.pickHint', { minutes: maxMinutes() }) }}</small>
-          <small v-if="phase === 'pick'">{{ t('ai.speech.dropHint') }}</small>
+          <b class="audio-import__drop-title">{{ phase === 'reading' ? (source === 'drive' ? t('ai.speech.readingDrive') : t('ai.speech.reading')) : t('ai.speech.pick') }}</b>
+          <small class="audio-import__drop-hint">{{ t('ai.speech.pickHint', { minutes: maxMinutes() }) }}</small>
+          <small v-if="phase === 'pick'" class="audio-import__drop-hint">{{ t('ai.speech.dropHint') }}</small>
         </button>
         <button
           v-if="drive.available.value"
           type="button"
-          class="drive"
+          class="audio-import__drive"
           :disabled="phase === 'reading'"
           data-testid="audio-from-drive"
           @click="fromDrive"
@@ -165,7 +165,7 @@ async function save() {
           <ProviderMark provider="google-drive" :size="20" />
           <span>{{ t('ai.speech.fromDrive') }}</span>
         </button>
-        <p v-else-if="drive.configured && storage.status && !storage.linked" class="muted">
+        <p v-else-if="drive.configured && storage.status && !storage.linked" class="ui-note ui-note--sm ui-note--tight">
           {{ t('ai.speech.driveNotLinked') }} <NuxtLink to="/app/settings/storage">{{ t('ai.speech.linkDrive') }}</NuxtLink>
         </p>
       </template>
@@ -186,10 +186,10 @@ async function save() {
       />
 
       <template v-else-if="phase === 'result'">
-        <div class="text" dir="auto" data-testid="audio-result">
-          <p v-for="(p, i) in splitParagraphs(text)" :key="i" dir="auto">{{ p }}</p>
+        <div class="audio-import__text" dir="auto" data-testid="audio-result">
+          <p v-for="(p, i) in splitParagraphs(text)" :key="i" class="audio-import__para" dir="auto">{{ p }}</p>
         </div>
-        <p class="muted">{{ t('ai.speech.resultMeta', { words }) }}</p>
+        <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.speech.resultMeta', { words }) }}</p>
       </template>
     </div>
     <template v-if="phase !== 'cost'" #actions>
@@ -208,76 +208,3 @@ async function save() {
     </template>
   </UiDialog>
 </template>
-
-<style scoped>
-.ai-imp {
-  display: grid;
-  gap: 14px;
-}
-.drop {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 32px 16px;
-  border: 1.5px dashed var(--tilw-border-strong);
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  cursor: pointer;
-}
-.drop.over {
-  border-color: var(--tilw-action-primary);
-  background: var(--tilw-surface-selected);
-}
-.drop:disabled {
-  cursor: progress;
-}
-.drive {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-block-size: var(--tilw-hit);
-  padding-inline: 16px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.drive:hover {
-  background: var(--tilw-surface-quiet);
-}
-.drive:disabled {
-  opacity: 0.6;
-  cursor: progress;
-}
-.drive:focus-visible,
-.drop:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.drop b {
-  font: 500 17px/1.4 var(--tilw-font-ar);
-}
-.drop small,
-.muted {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 13px/1.5 var(--tilw-font-ar);
-}
-.text {
-  display: grid;
-  gap: 10px;
-  max-block-size: 320px;
-  padding: 16px;
-  overflow-y: auto;
-  border-radius: 10px;
-  background: var(--tilw-surface-white);
-}
-.text p {
-  margin: 0;
-  font: 400 16px/1.8 var(--tilw-font-ar);
-}
-</style>

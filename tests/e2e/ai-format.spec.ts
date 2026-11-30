@@ -35,7 +35,7 @@ test('shows the cost first, formats with the same words, and applies with an AI 
   await expect(drawer.getByText('خُصم 1 رصيد · رصيدك 19')).toBeVisible()
   const previewWords = await preview.evaluate((el) => {
     const c = el.cloneNode(true) as HTMLElement
-    c.querySelectorAll('.chip').forEach(x => x.remove())
+    c.querySelectorAll('.marked-preview__chip').forEach(x => x.remove())
     return [...c.querySelectorAll('p')].map(x => x.textContent ?? '').join(' ')
   })
   expect(words(previewWords)).toBe(words(before))

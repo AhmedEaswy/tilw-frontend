@@ -1,1 +1,6 @@
 /* scripts: one file per component, imported here. */
+@import "./last-opened-card.css";
+@import "./last-opened-skeleton.css";
+@import "./library-dialogs.css";
+@import "./script-row.css";
+@import "./script-tabs.css";

@@ -1,0 +1,7 @@
+/* pages/admin/admins — chip lists and the edit/remove buttons in the admins table. */
+.adm-admins__chips {
+  @apply inline-flex flex-wrap gap-4;
+}
+.adm-admins__row-actions {
+  @apply inline-flex gap-6;
+}

@@ -1,0 +1,54 @@
+/* TaskCard — the settings "task dialog" card (6:66–6:71, G4, G5). Block .task-card; kicker .ui-kicker,
+   lede .ui-lede.ui-lede--xl, actions .ui-actions.ui-actions--between. */
+.task-card {
+  @apply rounded-lg bg-white text-ink;
+  inline-size: min(628px, 100%);
+  margin: 70px auto 40px;
+  padding: 32px 40px 48px;
+
+  & .task-card__title {
+    margin: 32px 0 0;
+    font: 700 34px/1.36 var(--tilw-font-ar);
+  }
+  & .task-card__lede {
+    margin: 22px 0 0;
+  }
+  & .task-card__body {
+    @apply grid gap-16;
+    margin-block-start: 34px;
+  }
+  & .task-card__actions {
+    margin-block-start: 30px;
+
+    & .ui-btn--primary,
+    & .ui-btn--danger {
+      min-inline-size: 282px;
+    }
+    & .ui-btn--secondary {
+      min-inline-size: 175px;
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  .task-card {
+    margin-block: 24px;
+    padding: 24px 20px 32px;
+
+    & .task-card__title {
+      margin-block-start: 16px;
+      font-size: 28px;
+    }
+    & .task-card__lede {
+      font-size: 17px;
+    }
+    & .task-card__actions {
+      flex-direction: column;
+
+      & .ui-btn {
+        inline-size: 100%;
+        min-inline-size: 0 !important;
+      }
+    }
+  }
+}

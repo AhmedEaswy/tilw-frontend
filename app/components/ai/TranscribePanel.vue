@@ -124,39 +124,39 @@ const langOptions = computed(() => (['auto', 'ar', 'en'] as const).map(v => ({ v
 </script>
 
 <template>
-  <div class="tp" data-testid="transcribe-panel">
+  <div class="transcribe-panel" data-testid="transcribe-panel">
     <p class="visually-hidden" aria-live="polite">{{ live }}</p>
 
     <template v-if="phase === 'cost'">
-      <dl class="rows">
-        <div v-for="r in rows ?? []" :key="r.label"><dt>{{ r.label }}</dt><dd dir="auto">{{ r.value }}</dd></div>
-        <div><dt>{{ t('ai.speech.length') }}</dt><dd dir="ltr">{{ clockLabel(seconds) }}</dd></div>
-        <div><dt>{{ t('ai.speech.cost') }}</dt><dd data-testid="transcribe-cost">{{ estimate ? credits(estimate.credits) : '…' }}</dd></div>
-        <div><dt>{{ t('ai.speech.balance') }}</dt><dd dir="ltr" data-testid="transcribe-balance">{{ estimate?.balance ?? '…' }}</dd></div>
+      <dl class="transcribe-panel__rows">
+        <div v-for="r in rows ?? []" :key="r.label" class="transcribe-panel__row"><dt class="transcribe-panel__term">{{ r.label }}</dt><dd class="transcribe-panel__value" dir="auto">{{ r.value }}</dd></div>
+        <div class="transcribe-panel__row"><dt class="transcribe-panel__term">{{ t('ai.speech.length') }}</dt><dd class="transcribe-panel__value" dir="ltr">{{ clockLabel(seconds) }}</dd></div>
+        <div class="transcribe-panel__row"><dt class="transcribe-panel__term">{{ t('ai.speech.cost') }}</dt><dd class="transcribe-panel__value" data-testid="transcribe-cost">{{ estimate ? credits(estimate.credits) : '…' }}</dd></div>
+        <div class="transcribe-panel__row"><dt class="transcribe-panel__term">{{ t('ai.speech.balance') }}</dt><dd class="transcribe-panel__value" dir="ltr" data-testid="transcribe-balance">{{ estimate?.balance ?? '…' }}</dd></div>
       </dl>
       <UiSegmented v-model="language" :label="t('ai.common.language')" :options="langOptions" />
-      <p class="note">{{ t('ai.common.ownKeyNoSpeech') }}</p>
-      <p class="note">{{ t('ai.common.privacy') }}</p>
+      <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.ownKeyNoSpeech') }}</p>
+      <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.privacy') }}</p>
       <AiMessage v-if="short" :title="short.title" :text="short.text" data-testid="transcribe-short">
         <template #actions>
           <UiButton v-if="!plan.isPro && upgrade.available.value" size="sm" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
         </template>
       </AiMessage>
-      <div class="acts">
+      <div class="ui-actions ui-actions--stack ui-actions--gap-10">
         <UiButton :disabled="!estimate || !!short" data-testid="transcribe-go" @click="go">{{ t(goKey ?? 'ai.speech.go', { cost: credits(estimate?.credits ?? 1) }) }}</UiButton>
         <UiButton tone="secondary" @click="emit('cancel')">{{ cancelLabel ?? t('ai.common.cancel') }}</UiButton>
       </div>
     </template>
 
     <template v-else-if="phase === 'working'">
-      <ol class="steps" aria-busy="true">
-        <li v-for="s in steps" :key="s.key" :class="s.state">
+      <ol class="transcribe-panel__steps" aria-busy="true">
+        <li v-for="s in steps" :key="s.key" class="transcribe-panel__step" :class="`transcribe-panel__step--${s.state}`">
           <UiGlyph v-if="s.state === 'done'" name="check" :size="18" />
-          <i v-else aria-hidden="true" />
+          <i v-else class="transcribe-panel__dot" aria-hidden="true" />
           <span>{{ s.label }}</span>
         </li>
       </ol>
-      <p class="note">{{ t('ai.common.privacy') }}</p>
+      <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.privacy') }}</p>
     </template>
 
     <template v-else-if="error">
@@ -168,78 +168,3 @@ const langOptions = computed(() => (['auto', 'ar', 'en'] as const).map(v => ({ v
     </template>
   </div>
 </template>
-
-<style scoped>
-.tp {
-  display: grid;
-  gap: 14px;
-}
-.rows {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 16px;
-  border-radius: 10px;
-  background: var(--tilw-surface-white);
-}
-.rows > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-dt,
-.note {
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.5 var(--tilw-font-ar);
-}
-dd {
-  margin: 0;
-  font: 500 16px/1.5 var(--tilw-font-ar);
-  text-align: end;
-}
-.note {
-  margin: 0;
-  font-size: 13px;
-}
-.acts {
-  display: grid;
-  gap: 10px;
-}
-.steps {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.steps li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--tilw-text-ink);
-  font: 400 16px/1.5 var(--tilw-font-ar);
-}
-.steps li.todo {
-  color: var(--tilw-text-muted);
-}
-.steps li.now {
-  font-weight: 500;
-}
-.steps i {
-  inline-size: 12px;
-  block-size: 12px;
-  margin-inline: 3px;
-  border-radius: 50%;
-  background: var(--tilw-border-strong);
-}
-.steps li.now i {
-  background: var(--tilw-action-primary);
-  animation: pulse 1.2s ease-in-out infinite;
-}
-@keyframes pulse {
-  50% { opacity: 0.4; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .steps li.now i { animation: none; }
-}
-</style>

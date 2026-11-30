@@ -171,39 +171,39 @@ const endedNote = computed(() => {
 </script>
 
 <template>
-  <div class="review">
-    <header class="mast">
-      <NuxtLink to="/app/scripts" class="brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
-      <p class="mast-title">{{ t('recordings.library') }}</p>
-      <NuxtLink to="/app/recordings" class="round" :aria-label="t('recordings.all')"><UiGlyph name="back" :size="20" /></NuxtLink>
+  <div class="take-page">
+    <header class="take-page__mast">
+      <NuxtLink to="/app/scripts" class="take-page__brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
+      <p class="take-page__mast-title">{{ t('recordings.library') }}</p>
+      <NuxtLink to="/app/recordings" class="take-page__round" :aria-label="t('recordings.all')"><UiGlyph name="back" :size="20" /></NuxtLink>
     </header>
 
-    <main class="wrap">
+    <main class="take-page__wrap">
       <!-- Loading: the review's own layout — title row, then the details column beside the player. -->
       <SkeletonRegion v-if="status === 'loading'" data-testid="take-skeleton">
-        <div class="head" aria-hidden="true">
-          <div class="head-skel">
+        <div class="take-page__head" aria-hidden="true">
+          <div class="take-page__head-skel">
             <UiSkeleton h="44px" w="min(360px, 70vw)" r="8px" />
             <UiSkeleton h="15px" w="120px" r="4px" />
           </div>
-          <div class="head-links links-skel"><UiSkeleton h="16px" w="96px" r="4px" /><UiSkeleton h="16px" w="110px" r="4px" /></div>
+          <div class="take-page__head-links take-page__links-skel"><UiSkeleton h="16px" w="96px" r="4px" /><UiSkeleton h="16px" w="110px" r="4px" /></div>
         </div>
-        <div class="grid" aria-hidden="true">
-          <div class="side">
-            <UiSkeleton class="h2-skel" h="30px" w="58%" />
-            <div class="stats">
-              <div><UiSkeleton h="14px" w="60%" r="4px" /><UiSkeleton h="22px" w="44%" r="4px" /></div>
-              <div><UiSkeleton h="14px" w="52%" r="4px" /><UiSkeleton h="22px" w="70%" r="4px" /></div>
+        <div class="take-page__grid" aria-hidden="true">
+          <div class="take-page__side">
+            <UiSkeleton class="take-page__h2-skel" h="30px" w="58%" />
+            <div class="take-page__stats">
+              <div class="take-page__stat"><UiSkeleton h="14px" w="60%" r="4px" /><UiSkeleton h="22px" w="44%" r="4px" /></div>
+              <div class="take-page__stat"><UiSkeleton h="14px" w="52%" r="4px" /><UiSkeleton h="22px" w="70%" r="4px" /></div>
             </div>
             <UiSkeleton h="18px" w="46%" r="4px" />
             <UiSkeleton h="22px" w="54%" r="4px" />
-            <span class="lede-skel"><UiSkeleton h="16px" w="92%" r="4px" /><UiSkeleton h="16px" w="64%" r="4px" /></span>
+            <span class="take-page__lede-skel"><UiSkeleton h="16px" w="92%" r="4px" /><UiSkeleton h="16px" w="64%" r="4px" /></span>
             <UiSkeleton v-for="i in 3" :key="i" h="48px" r="12px" />
           </div>
-          <div class="main">
-            <UiSkeleton class="player" h="" r="14px" />
+          <div class="take-page__main">
+            <UiSkeleton class="take-page__player" h="" r="14px" />
             <UiSkeleton h="16px" w="90px" r="4px" />
-            <div class="take-list"><UiSkeleton v-for="i in 3" :key="i" h="51px" r="8px" /></div>
+            <div class="take-page__take-list"><UiSkeleton v-for="i in 3" :key="i" h="51px" r="8px" /></div>
           </div>
         </div>
       </SkeletonRegion>
@@ -213,28 +213,28 @@ const endedNote = computed(() => {
       </UiEmptyState>
 
       <template v-else>
-        <div class="head">
+        <div class="take-page__head">
           <div>
-            <h1 dir="auto">{{ take.scriptTitle }}</h1>
-            <p class="sub">{{ subtitle }}<span v-if="take.starred" class="star">{{ t('recordings.best') }}</span></p>
+            <h1 class="take-page__title" dir="auto">{{ take.scriptTitle }}</h1>
+            <p class="take-page__sub">{{ subtitle }}<span v-if="take.starred" class="take-page__star">{{ t('recordings.best') }}</span></p>
           </div>
-          <div class="head-links">
-            <NuxtLink v-if="take.scriptId !== 'none'" :to="`/app/scripts/${take.scriptId}`" class="link" data-testid="take-open-script">{{ t('recordings.openScript') }}</NuxtLink>
-            <NuxtLink to="/app/recordings" class="link">{{ t('recordings.all') }}</NuxtLink>
+          <div class="take-page__head-links">
+            <NuxtLink v-if="take.scriptId !== 'none'" :to="`/app/scripts/${take.scriptId}`" class="take-page__link" data-testid="take-open-script">{{ t('recordings.openScript') }}</NuxtLink>
+            <NuxtLink to="/app/recordings" class="take-page__link">{{ t('recordings.all') }}</NuxtLink>
           </div>
         </div>
 
-        <div class="grid">
-          <section class="side" :aria-label="t('recordings.reviewTake')">
+        <div class="take-page__grid">
+          <section class="take-page__side" :aria-label="t('recordings.reviewTake')">
             <template v-if="!downloaded">
-              <h2>{{ t('recordings.reviewTake') }}</h2>
-              <dl class="stats">
-                <div><dt>{{ t('recordings.duration') }}</dt><dd class="lat">{{ formatDuration(take.durationMs) }}</dd></div>
-                <div><dt>{{ t('recordings.format') }}</dt><dd>{{ container }} · {{ kindLabel }}</dd></div>
+              <h2 class="take-page__side-title">{{ t('recordings.reviewTake') }}</h2>
+              <dl class="take-page__stats">
+                <div class="take-page__stat"><dt class="take-page__stat-label">{{ t('recordings.duration') }}</dt><dd class="take-page__stat-value take-page__stat-value--lat">{{ formatDuration(take.durationMs) }}</dd></div>
+                <div class="take-page__stat"><dt class="take-page__stat-label">{{ t('recordings.format') }}</dt><dd class="take-page__stat-value">{{ container }} · {{ kindLabel }}</dd></div>
               </dl>
               <TakeStorageStatus :take="take" actions detailed />
-              <h3>{{ take.driveOnly ? t('uploads.driveOnlyTitle') : place === 'drive' ? t('uploads.bothTitle') : t('recordings.savedHere') }}</h3>
-              <p class="lede">{{ take.driveOnly ? t('uploads.driveOnlyLede') : endedNote || (place === 'drive' ? t('uploads.bothLede') : t('recordings.keepCopy')) }}</p>
+              <h3 class="take-page__place">{{ take.driveOnly ? t('uploads.driveOnlyTitle') : place === 'drive' ? t('uploads.bothTitle') : t('recordings.savedHere') }}</h3>
+              <p class="ui-lede ui-lede--lg take-page__lede">{{ take.driveOnly ? t('uploads.driveOnlyLede') : endedNote || (place === 'drive' ? t('uploads.bothLede') : t('recordings.keepCopy')) }}</p>
               <UiButton block icon="download" :loading="busy" @click="download">{{ t('recordings.downloadOriginal') }}</UiButton>
               <UiButton v-if="canBackUp" block tone="secondary" icon="up" @click="uploads.enqueue(take.id)">{{ t('uploads.copyLong') }}</UiButton>
               <UiButton v-if="take.scriptId !== 'none'" block tone="secondary" :to="`/app/scripts/${take.scriptId}/record`">{{ t('recordings.recordAnother') }}</UiButton>
@@ -243,43 +243,44 @@ const endedNote = computed(() => {
             </template>
             <!-- 6:48 / 6:76 after the download starts -->
             <template v-else>
-              <p class="kicker">{{ t('nav.recordings') }}</p>
-              <h2 role="status">{{ t('recordings.sentTitle') }}</h2>
-              <p class="lede">{{ t('recordings.sentLede') }}</p>
+              <p class="ui-kicker">{{ t('nav.recordings') }}</p>
+              <h2 class="take-page__side-title" role="status">{{ t('recordings.sentTitle') }}</h2>
+              <p class="ui-lede ui-lede--lg take-page__lede">{{ t('recordings.sentLede') }}</p>
               <UiButton block to="/app/recordings">{{ t('recordings.all') }}</UiButton>
               <UiButton block tone="secondary" @click="downloaded = false">{{ t('library.back') }}</UiButton>
             </template>
 
-            <div class="manage">
-              <button type="button" class="link" :aria-pressed="take.starred" @click="toggleStar">
+            <div class="take-page__manage">
+              <button type="button" class="take-page__link" :aria-pressed="take.starred" @click="toggleStar">
                 {{ take.starred ? t('recordings.unstar') : t('recordings.star') }}
               </button>
-              <button type="button" class="link danger" @click="confirmDelete = true">{{ t('recordings.delete') }}</button>
+              <button type="button" class="take-page__link take-page__link--danger" @click="confirmDelete = true">{{ t('recordings.delete') }}</button>
             </div>
           </section>
 
-          <div class="main">
-            <TakePlayer ref="player" class="player" :take="take" :src="src" :start="start" @mini="minimize" />
-            <div v-if="siblings.length > 1" class="takes">
-              <p>{{ t('recordings.takes') }}</p>
-              <div class="take-list">
+          <div class="take-page__main">
+            <TakePlayer ref="player" class="take-page__player" :take="take" :src="src" :start="start" @mini="minimize" />
+            <div v-if="siblings.length > 1" class="take-page__takes">
+              <p class="take-page__takes-label">{{ t('recordings.takes') }}</p>
+              <div class="take-page__take-list">
                 <NuxtLink
                   v-for="s in siblings"
                   :key="s.id"
                   :to="`/app/recordings/${s.id}`"
                   :aria-current="s.id === take.id ? 'page' : undefined"
+                  class="take-page__take"
                   replace
                 >
-                  <b>{{ t('recordings.take', { n: num(s.number) }) }}<span v-if="s.starred" class="star sm">{{ t('recordings.best') }}</span></b>
-                  <small dir="ltr">{{ formatDuration(s.durationMs) }}</small>
+                  <b class="take-page__take-name">{{ t('recordings.take', { n: num(s.number) }) }}<span v-if="s.starred" class="take-page__star take-page__star--sm">{{ t('recordings.best') }}</span></b>
+                  <small class="take-page__take-time" dir="ltr">{{ formatDuration(s.durationMs) }}</small>
                 </NuxtLink>
               </div>
             </div>
           </div>
         </div>
 
-        <footer v-if="take.scriptId !== 'none'" class="foot">
-          <NuxtLink :to="`/app/scripts/${take.scriptId}`" class="link">{{ t('studio.backToScript') }}</NuxtLink>
+        <footer v-if="take.scriptId !== 'none'" class="take-page__foot">
+          <NuxtLink :to="`/app/scripts/${take.scriptId}`" class="take-page__link">{{ t('studio.backToScript') }}</NuxtLink>
         </footer>
       </template>
     </main>
@@ -288,256 +289,3 @@ const endedNote = computed(() => {
     <CaptionsDialog v-if="take && captionsOpen" v-model:open="captionsOpen" :take="take" :title="captionTitle" />
   </div>
 </template>
-
-<style scoped>
-.head-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 20px;
-}
-.review {
-  min-block-size: 100dvh;
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-}
-.mast {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-  block-size: 80px;
-  padding-inline: max(46px, env(safe-area-inset-left, 0px)) max(45px, env(safe-area-inset-right, 0px));
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-.brand {
-  display: flex;
-}
-.mast-title {
-  margin: 0;
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.round {
-  display: grid;
-  place-items: center;
-  inline-size: 46px;
-  block-size: 46px;
-  margin-inline-start: auto;
-  border-radius: 23px;
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.wrap {
-  inline-size: min(1172px, calc(100% - 64px));
-  margin-inline: auto;
-  padding-block: 39px 40px;
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block-end: 16px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-.head h1 {
-  margin: 0;
-  font: 700 39px/1.36 var(--tilw-font-ar);
-}
-.sub {
-  margin: 14px 0 0;
-  color: var(--tilw-text-muted);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  white-space: pre;
-}
-.star {
-  display: inline-block;
-  margin-inline-start: 10px;
-  padding: 0 8px;
-  border-radius: 9px;
-  background: var(--tilw-stage-cue);
-  color: var(--tilw-stage-background);
-  font: 500 12px/18px var(--tilw-font-ar);
-}
-.star.sm {
-  margin-inline-start: 6px;
-}
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-decoration: none;
-  cursor: pointer;
-}
-.link:hover {
-  text-decoration: underline;
-}
-.link.danger {
-  color: var(--tilw-status-error);
-}
-.link:focus-visible,
-.round:focus-visible,
-.take-list a:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 423px) minmax(0, 718px);
-  justify-content: space-between;
-  gap: 31px;
-  padding-block: 30px;
-}
-.side {
-  display: grid;
-  align-content: start;
-  gap: 15px;
-}
-.side h2 {
-  margin: 0 0 12px;
-  font: 700 27px/1.36 var(--tilw-font-ar);
-}
-.kicker {
-  margin: 0;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-.stats {
-  display: grid;
-  grid-template-columns: 201fr 209fr;
-  gap: 12px;
-  margin: 0 0 24px;
-}
-.stats div {
-  display: grid;
-  gap: 4px;
-  padding: 8px 14px 12px;
-  border-radius: 8px;
-  background: var(--tilw-surface-quiet);
-}
-.stats dt {
-  color: var(--tilw-text-muted);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-}
-.stats dd {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.stats dd.lat {
-  font-family: var(--tilw-font-lat);
-}
-.side h3 {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.lede {
-  margin: 0 0 22px;
-  color: var(--tilw-text-muted);
-  font: 400 18px/1.36 var(--tilw-font-ar);
-}
-.manage {
-  display: flex;
-  gap: 24px;
-  margin-block-start: 18px;
-  padding-block-start: 16px;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-.main {
-  display: grid;
-  gap: 8px;
-  align-content: start;
-}
-.player {
-  block-size: 420px;
-}
-.takes p {
-  margin: 0 0 6px;
-  font: 500 16px/24px var(--tilw-font-ar);
-}
-.take-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 10px;
-}
-.take-list a {
-  display: grid;
-  min-block-size: 51px;
-  padding: 4px 14px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  text-decoration: none;
-}
-.take-list a[aria-current='page'] {
-  border-color: var(--tilw-action-primary);
-  background: var(--tilw-surface-selected);
-}
-.take-list b {
-  font: 500 15px/24px var(--tilw-font-ar);
-}
-.take-list small {
-  justify-self: end;
-  color: var(--tilw-text-muted);
-  font: 500 12px/17px var(--tilw-font-lat);
-}
-:dir(rtl) .take-list small {
-  justify-self: start;
-}
-.foot {
-  padding-block-start: 6px;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-
-/* Loading shapes */
-.head-skel {
-  display: grid;
-  gap: 14px;
-  padding-block: 5px 2px;
-}
-.h2-skel {
-  margin-block-end: 12px;
-}
-.stats div :deep(.ui-skel) {
-  --skel-base: var(--tilw-surface-white);
-}
-.lede-skel {
-  display: grid;
-  gap: 8px;
-  margin-block-end: 22px;
-}
-
-@media (max-width: 1000px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .main {
-    order: -1;
-  }
-}
-@media (max-width: 760px) {
-  .mast {
-    gap: 12px;
-    block-size: 64px;
-    padding-inline: 16px;
-  }
-  .brand {
-    display: none;
-  }
-  .wrap {
-    inline-size: calc(100% - 32px);
-    padding-block: 20px 32px;
-  }
-  .head h1 {
-    font-size: 28px;
-  }
-  .head .link,
-  .links-skel {
-    display: none;
-  }
-  .player {
-    block-size: 300px;
-  }
-}
-</style>

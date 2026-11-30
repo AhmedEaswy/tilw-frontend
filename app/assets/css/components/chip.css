@@ -10,7 +10,7 @@
  *                            .readonly → --muted + color ink (single use)
  *   admin .adm-chip        → .ui-chip --sm --muted --dot · .info → drop --muted; .success/.warning → --success/--warning;
  *                            .error → --error + local bg color-mix(error 14%, surface-white) (admin mixes with white,
- *                            the studio with transparent); .adm-ghead .adm-chip align-self stays in admin.css
+ *                            the studio with transparent); .adm-ghead .adm-chip align-self stays in features/admin/chip.css
  *   Not this pattern (keep local): MarkedPreview .chip (inline-in-text mark tag: 0 10px, radius 10px, 500 12px/1.9,
  *     vertical-align middle; tone from the mark type) · ReaderControls .chip (a text button) · UiAutocomplete .chip
  *     (kit removable chip; could use .ui-chip + gap 2px, padding-inline 10px 4px, 500 13px/1) · RemoteControls .pill (a button).

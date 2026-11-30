@@ -1,1 +1,5 @@
 /* layouts: one file per component, imported here. */
+@import "./app.css";
+@import "./auth.css";
+@import "./remote.css";
+@import "./reader.css";

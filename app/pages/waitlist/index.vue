@@ -31,7 +31,7 @@ async function submit() {
 </script>
 
 <template>
-  <div>
+  <div class="waitlist">
     <AuthHeading icon="field-mail" :title="t('waitlist.title')" :lede="t('waitlist.lede')" />
     <AuthForm :error="errors.form" @submit="submit">
       <UiField
@@ -47,19 +47,6 @@ async function submit() {
       />
       <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('waitlist.submit') }}</UiButton>
     </AuthForm>
-    <NuxtLink to="/signin" class="alt">{{ t('waitlist.haveAccount') }}</NuxtLink>
+    <NuxtLink to="/signin" class="waitlist__alt">{{ t('waitlist.haveAccount') }}</NuxtLink>
   </div>
 </template>
-
-<style scoped>
-.alt {
-  display: inline-block;
-  margin-block-start: 32px;
-  color: var(--tilw-action-solid);
-  font: 500 16px/24px var(--tilw-font-ar);
-  text-decoration: none;
-}
-.alt:hover {
-  text-decoration: underline;
-}
-</style>

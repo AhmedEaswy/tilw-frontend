@@ -1,1 +1,7 @@
-/* recordings: one file per component, imported here. */
+/* recordings: one file per component, imported here. (MiniPlayer is in features/global: app.vue mounts it.) */
+@import "./take-cover.css";
+@import "./take-actions-menu.css";
+@import "./take-storage-status.css";
+@import "./take-player.css";
+@import "./player-picker.css";
+@import "./recordings-view.css";

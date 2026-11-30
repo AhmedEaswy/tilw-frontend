@@ -30,18 +30,18 @@ const reason = (r: string | null) => (!r ? '' : te(`admin.userTabs.links.reason.
 </script>
 
 <template>
-  <div class="conn" data-testid="tab-connections">
+  <div class="adm-conn" data-testid="tab-connections">
     <div v-if="error" class="adm-note error" role="alert">
       {{ errorText(error) }} <button type="button" class="adm-link" @click="load">{{ t('common.retry') }}</button>
     </div>
     <UiSkeleton v-else-if="!data" h="160px" />
-    <div v-else class="cols">
+    <div v-else class="adm-cols">
       <section class="adm-group">
         <div class="adm-ghead"><h2>{{ t('admin.userTabs.conn.storage') }}</h2></div>
         <div class="adm-panel">
           <dl v-if="data.storage.length" class="adm-kv">
             <div v-for="s in data.storage" :key="s.provider">
-              <dt class="prov"><ProviderMark v-if="providerMark(s.provider)" :provider="providerMark(s.provider)!" :size="16" />{{ providerName(s.provider) }}</dt>
+              <dt class="adm-conn__prov"><ProviderMark v-if="providerMark(s.provider)" :provider="providerMark(s.provider)!" :size="16" />{{ providerName(s.provider) }}</dt>
               <dd>
                 <span class="adm-ltr">{{ s.accountEmail }}</span>
                 <span class="adm-chip" :class="s.state === 'linked' ? 'success' : 'warning'">{{ t(`admin.userTabs.conn.storageState.${s.state}`) }}</span>
@@ -58,7 +58,7 @@ const reason = (r: string | null) => (!r ? '' : te(`admin.userTabs.links.reason.
         <div class="adm-panel">
           <dl v-if="data.aiKeys.length" class="adm-kv">
             <div v-for="k in data.aiKeys" :key="`${k.capability}-${k.provider}`">
-              <dt class="prov"><ProviderMark :provider="k.provider" :size="16" />{{ providerName(k.provider) }}</dt>
+              <dt class="adm-conn__prov"><ProviderMark :provider="k.provider" :size="16" />{{ providerName(k.provider) }}</dt>
               <dd>
                 <span class="adm-ltr">…{{ k.last4 }}</span>
                 <span class="adm-chip" :class="k.checkOk ? 'success' : 'error'">{{ k.checkOk ? t('admin.userTabs.conn.keyOk') : t('admin.userTabs.conn.keyFailed') }}</span>
@@ -133,34 +133,3 @@ const reason = (r: string | null) => (!r ? '' : te(`admin.userTabs.links.reason.
     </section>
   </div>
 </template>
-
-<style scoped>
-.conn,
-.cols {
-  display: grid;
-  gap: 28px;
-}
-.cols {
-  gap: 24px;
-}
-.cols {
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  align-items: start;
-}
-.prov {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-dd {
-  display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-}
-td .adm-person + .adm-person {
-  margin-block-start: 6px;
-}
-</style>

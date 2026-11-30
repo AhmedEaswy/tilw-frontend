@@ -1,0 +1,66 @@
+/*
+ * Native switches (role=switch checkboxes) and plain checkboxes on admin pages and in dialogs: flat, no knob shadow.
+ * The UI kit's own hidden native inputs (UiToggle, UiCheckbox, UiChoiceGroup) are left alone. Selectors are written
+ * out (not :is()) so the page and dialog variants keep their own specificity.
+ */
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native),
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  inline-size: 40px;
+  block-size: 24px;
+  margin: 0;
+  border-radius: var(--tilw-radius-pill);
+  background: var(--tilw-switch-off);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color 0.15s;
+}
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native)::before,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native)::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: 3px;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: var(--tilw-switch-knob-off);
+  transition: inset-inline-start 0.15s;
+}
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked {
+  background: var(--tilw-action-solid);
+}
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked::before,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):checked::before {
+  inset-inline-start: 19px;
+  background: var(--tilw-text-on-solid);
+}
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):hover:not(:disabled):not(:checked),
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):hover:not(:disabled):not(:checked) {
+  background: color-mix(in srgb, var(--tilw-switch-off) 80%, var(--tilw-border-strong));
+}
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):focus-visible,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):focus-visible {
+  outline: 2px solid var(--tilw-focus-ring);
+  outline-offset: 2px;
+}
+.adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):disabled,
+.adm-html .ui-dialog input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.adm-page input[type='checkbox']:not([role='switch']):not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native),
+.adm-html .ui-dialog input[type='checkbox']:not([role='switch']):not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native) {
+  accent-color: var(--tilw-action-solid);
+}
+@media (prefers-reduced-motion: reduce) {
+  .adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native),
+  .adm-page input[type='checkbox'][role='switch']:not(.ui-toggle__native, .ui-checkbox__native, .ui-choice__native)::before {
+    transition: none;
+  }
+}
+

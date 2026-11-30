@@ -1,0 +1,90 @@
+/* LastOpenedSkeleton — loading shape of LastOpenedCard; mirrors last-opened-card.css's box model, keep the two in step.
+   Block .lo-skel on .ui-card.ui-card--stage; actions on .ui-actions.ui-actions--stack. */
+.lo-skel {
+  & .lo-skel__head {
+    display: grid;
+    gap: 14px;
+    padding: 18px 16px 18px;
+  }
+  & .lo-skel__title {
+    margin-block: 2px 6px;
+  }
+  & .lo-skel__monitor {
+    @apply grid gap-12 bg-stage-surface;
+    padding: 14px 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 45%, transparent);
+    border-radius: 9px;
+
+    & .ui-skel.ui-skel--stage {
+      --skel-base: color-mix(in srgb, var(--tilw-stage-background) 70%, var(--tilw-stage-surface));
+    }
+  }
+  & .lo-skel__pos {
+    @apply grid gap-10;
+    margin-block-start: 4px;
+  }
+  & .lo-skel__bars {
+    display: flex;
+    gap: 5px;
+
+    & i {
+      flex: 1;
+      block-size: 2px;
+      border-radius: 1px;
+      background: color-mix(in srgb, var(--tilw-stage-secondary) 35%, transparent);
+    }
+  }
+  & .lo-skel__rehearse-phone {
+    display: none;
+  }
+  & .lo-skel__actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 26px 14px 10px;
+  }
+}
+
+@media (max-width: 760px) {
+  .lo-skel {
+    grid-template-columns: 1fr 93px;
+    gap: 12px;
+    padding: 12px;
+
+    & .lo-skel__photo {
+      grid-column: 2;
+      grid-row: 1;
+      block-size: 100px !important;
+    }
+    & .lo-skel__head {
+      grid-column: 1;
+      grid-row: 1;
+      align-content: start;
+      gap: 10px;
+      padding: 4px 4px 0;
+    }
+    & .lo-skel__title {
+      block-size: 30px !important;
+    }
+    & .lo-skel__monitor {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+
+      & > .ui-skel:not(.lo-skel__rehearse-phone) {
+        grid-column: 1 / -1;
+      }
+    }
+    & .lo-skel__pos {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    & .lo-skel__rehearse-phone {
+      display: block;
+      grid-column: 2;
+      grid-row: 3;
+    }
+    & .lo-skel__actions {
+      display: none;
+    }
+  }
+}

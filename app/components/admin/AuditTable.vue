@@ -49,9 +49,9 @@ const isUser = (e: AuditEntry) => e.targetType === 'User' && !!e.targetId
           </tr>
           <tr v-if="open.has(e.id)" class="sel">
             <td :colspan="compact ? 3 : 5">
-              <div class="diff">
-                <div><p class="adm-muted">{{ t('admin.audit.before') }}</p><pre class="adm-mono">{{ json(e.before) }}</pre></div>
-                <div><p class="adm-muted">{{ t('admin.audit.after') }}</p><pre class="adm-mono">{{ json(e.after) }}</pre></div>
+              <div class="adm-audit__diff">
+                <div><p class="adm-muted">{{ t('admin.audit.before') }}</p><pre class="adm-mono adm-audit__json">{{ json(e.before) }}</pre></div>
+                <div><p class="adm-muted">{{ t('admin.audit.after') }}</p><pre class="adm-mono adm-audit__json">{{ json(e.after) }}</pre></div>
               </div>
             </td>
           </tr>
@@ -60,22 +60,3 @@ const isUser = (e: AuditEntry) => e.targetType === 'User' && !!e.targetId
     </table>
   </div>
 </template>
-
-<style scoped>
-.diff {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.diff > div {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--tilw-surface-white);
-}
-pre {
-  margin: 4px 0 0;
-  white-space: pre-wrap;
-  font-size: 12px;
-  line-height: 1.6;
-}
-</style>

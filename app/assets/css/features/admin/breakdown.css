@@ -1,0 +1,48 @@
+/* AdminBreakdown — a small table of label · share bar · count · %. Block .adm-brk (the <table>). */
+.adm-brk {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font: 500 13px/1.45 var(--tilw-font-ar);
+
+  & caption {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & th,
+  & td {
+    padding: 7px 6px;
+    text-align: start;
+    font-weight: 500;
+  }
+  & thead th {
+    @apply text-muted;
+    font-size: 12px;
+  }
+  & tbody th {
+    white-space: nowrap;
+  }
+  & .adm-brk__label {
+    @apply inline-flex items-center gap-8;
+  }
+  & .adm-brk__bar {
+    inline-size: 60%;
+  }
+  & .adm-brk__track {
+    @apply block bg-band;
+    block-size: 10px;
+    border-radius: 3px;
+  }
+  & .adm-brk__fill {
+    @apply block bg-primary;
+    block-size: 100%;
+    border-radius: 3px;
+  }
+  & .adm-brk__num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}

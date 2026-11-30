@@ -190,28 +190,28 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
 </script>
 
 <template>
-  <div class="scrim" aria-hidden="true" @click="emit('close')" />
-  <section ref="panel" class="drawer" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1" data-testid="format-drawer">
-    <header>
-      <h2 :id="titleId">{{ title }}</h2>
+  <div class="ui-scrim format-drawer__scrim" aria-hidden="true" @click="emit('close')" />
+  <section ref="panel" class="ui-drawer format-drawer" role="dialog" aria-modal="true" :aria-labelledby="titleId" tabindex="-1" data-testid="format-drawer">
+    <header class="ui-drawer__head">
+      <h2 :id="titleId" class="format-drawer__title">{{ title }}</h2>
       <UiButton size="sm" tone="secondary" @click="emit('close')">{{ t('ai.common.close') }}</UiButton>
     </header>
     <p class="visually-hidden" aria-live="polite">{{ live }}</p>
 
-    <div class="scroll">
+    <div class="format-drawer__scroll">
       <!-- loading -->
-      <div v-if="view === 'loading'" class="skel" aria-busy="true"><UiSkeleton h="22px" w="70%" /><UiSkeleton h="170px" r="10px" /><UiSkeleton h="48px" r="8px" /></div>
+      <div v-if="view === 'loading'" class="format-drawer__skel" aria-busy="true"><UiSkeleton h="22px" w="70%" /><UiSkeleton h="170px" r="10px" /><UiSkeleton h="48px" r="8px" /></div>
 
       <!-- cost (A2 `292:101`) -->
       <template v-else-if="view === 'cost' && estimate">
-        <p class="lede">{{ t('ai.format.lede') }}</p>
-        <div class="card" data-testid="format-cost">
-          <span class="lbl">{{ t('ai.format.cost') }}</span>
-          <b class="big">{{ estimate.paidWith === 'own_key' ? t('ai.tools.formatOwnKey') : credits(estimate.credits) }}</b>
-          <span class="muted">{{ t('ai.format.costRule', { words }) }}</span>
-          <hr>
-          <span class="bal" data-testid="format-balance">{{ t('ai.format.balanceNow', { n: estimate.balance }) }}</span>
-          <span class="muted">{{ paidLine }}</span>
+        <p class="ui-note">{{ t('ai.format.lede') }}</p>
+        <div class="ui-card format-drawer__card" data-testid="format-cost">
+          <span class="format-drawer__label">{{ t('ai.format.cost') }}</span>
+          <b class="format-drawer__big">{{ estimate.paidWith === 'own_key' ? t('ai.tools.formatOwnKey') : credits(estimate.credits) }}</b>
+          <span class="ui-note">{{ t('ai.format.costRule', { words }) }}</span>
+          <hr class="format-drawer__rule">
+          <span class="format-drawer__bal" data-testid="format-balance">{{ t('ai.format.balanceNow', { n: estimate.balance }) }}</span>
+          <span class="ui-note">{{ paidLine }}</span>
         </div>
 
         <AiMessage v-if="editor.readOnly" :title="t('ai.errors.read_only.title')" :text="t('ai.format.readOnly')" />
@@ -224,16 +224,16 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
         </AiMessage>
 
         <UiButton block :disabled="!canFormat" :loading="busy" data-testid="format-go" @click="format()">{{ goLabel }}</UiButton>
-        <p class="note">{{ t('ai.format.note') }}</p>
-        <NuxtLink v-if="!shortCopy" to="/app/settings/ai" class="link">{{ t('ai.common.creditsLink') }}</NuxtLink>
+        <p class="ui-note">{{ t('ai.format.note') }}</p>
+        <NuxtLink v-if="!shortCopy" to="/app/settings/ai" class="format-drawer__link">{{ t('ai.common.creditsLink') }}</NuxtLink>
       </template>
 
       <!-- formatting (A2 `293:260`) -->
       <template v-else-if="view === 'working'">
-        <div class="card progress" aria-busy="true">
-          <b class="big sm">{{ t('ai.format.working') }}</b>
-          <span class="track"><span class="bar" /></span>
-          <span class="muted">{{ t('ai.format.workingNote') }}</span>
+        <div class="ui-card format-drawer__card format-drawer__card--progress" aria-busy="true">
+          <b class="format-drawer__big format-drawer__big--sm">{{ t('ai.format.working') }}</b>
+          <span class="format-drawer__track"><span class="format-drawer__bar" /></span>
+          <span class="ui-note">{{ t('ai.format.workingNote') }}</span>
         </div>
       </template>
 
@@ -251,8 +251,8 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
           :direction="direction"
         />
         <MarkedPreview v-else :body="suggestion.body" :marks="suggestion.marks" :direction="direction" data-testid="format-preview" />
-        <p class="note">{{ t('ai.format.same', { when: expires }) }}</p>
-        <p class="note strong">{{ spentLine }}</p>
+        <p class="ui-note">{{ t('ai.format.same', { when: expires }) }}</p>
+        <p class="ui-note format-drawer__note-strong">{{ spentLine }}</p>
       </template>
 
       <!-- errors (A2 `294:298`, `294:416`) -->
@@ -286,139 +286,14 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
             </template>
           </template>
         </AiMessage>
-        <span v-if="ownKey && error.kind === 'key_refused'" class="muted">{{ providerName(ownKey.provider) }} ••••{{ ownKey.last4 }}</span>
+        <span v-if="ownKey && error.kind === 'key_refused'" class="ui-note">{{ providerName(ownKey.provider) }} ••••{{ ownKey.last4 }}</span>
       </template>
     </div>
 
-    <footer v-if="view === 'preview' && suggestion">
+    <footer v-if="view === 'preview' && suggestion" class="ui-drawer__foot format-drawer__foot">
       <UiButton block :loading="busy" :disabled="editor.readOnly" data-testid="format-apply" @click="apply">{{ t('ai.format.apply') }}</UiButton>
       <UiButton block tone="secondary" :disabled="busy" data-testid="format-discard" @click="discard">{{ t('ai.format.discard') }}</UiButton>
-      <p class="note">{{ t('ai.format.applyNote') }}</p>
+      <p class="ui-note">{{ t('ai.format.applyNote') }}</p>
     </footer>
   </section>
 </template>
-
-<style scoped>
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  background: var(--tilw-scrim);
-}
-.drawer {
-  position: fixed;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 31;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  inline-size: min(428px, 100vw);
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-  box-shadow: var(--tilw-shadow-pop);
-  outline: none;
-}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 24px 24px 16px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-h2 {
-  margin: 0;
-  font: 700 25px/1.36 var(--tilw-font-ar);
-}
-.scroll {
-  display: grid;
-  align-content: start;
-  gap: 16px;
-  padding: 18px 24px 24px;
-  overflow-y: auto;
-}
-.lede,
-.note,
-.muted {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.6 var(--tilw-font-ar);
-}
-.note.strong {
-  color: var(--tilw-text-ink);
-  font-weight: 500;
-}
-.card {
-  display: grid;
-  gap: 8px;
-  padding: 18px;
-  border-radius: 10px;
-  background: var(--tilw-surface-white);
-}
-.card hr {
-  margin: 4px 0;
-  border: 0;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-.lbl {
-  color: var(--tilw-text-muted);
-  font: 500 14px/1.4 var(--tilw-font-ar);
-}
-.big {
-  font: 700 32px/1.3 var(--tilw-font-ar);
-}
-.big.sm {
-  font-size: 20px;
-}
-.bal {
-  font: 500 15px/1.5 var(--tilw-font-ar);
-}
-.link {
-  color: var(--tilw-action-primary);
-  font: 500 15px/1.4 var(--tilw-font-ar);
-}
-.track {
-  position: relative;
-  display: block;
-  block-size: 6px;
-  overflow: hidden;
-  border-radius: 3px;
-  background: var(--tilw-surface-quiet);
-}
-.bar {
-  position: absolute;
-  inset-block: 0;
-  inline-size: 40%;
-  border-radius: 3px;
-  background: var(--tilw-action-primary);
-  animation: slide 1.6s ease-in-out infinite;
-}
-@keyframes slide {
-  from { inset-inline-start: -40%; }
-  to { inset-inline-start: 100%; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bar { animation: none; inset-inline-start: 30%; }
-}
-.skel {
-  display: grid;
-  gap: 12px;
-}
-footer {
-  display: grid;
-  gap: 10px;
-  padding: 16px 24px calc(20px + env(safe-area-inset-bottom, 0px));
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-@media (max-width: 760px) {
-  .drawer {
-    inset-block: auto 0;
-    inset-inline: 0;
-    inline-size: 100%;
-    block-size: min(720px, 88dvh);
-    border-start-start-radius: 19px;
-    border-start-end-radius: 19px;
-    overflow: hidden;
-  }
-}
-</style>

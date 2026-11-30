@@ -30,7 +30,7 @@ test('search filters by body text', async ({ page, isMobile }) => {
 
 test('sort and reverse, pin, and archive / restore', async ({ page }) => {
   await signIn(page)
-  const rows = page.locator('.rows .title')
+  const rows = page.locator('.library__rows .script-row__title')
   const sortBy = page.getByRole('combobox', { name: 'ترتيب النصوص' })
   await sortBy.click()
   await page.getByRole('option', { name: 'العنوان' }).click()

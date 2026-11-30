@@ -1,0 +1,219 @@
+/* ReaderSurface — reading monitor of "Rehearsal" (6:26, phone 6:31). Block .reader-surface (--bare = the prompter
+   inside the recording monitor, 6:44): __row (__where, __bars `i` .is-done / .is-now), the glass (.ui-glass --framed
+   --clip, __glass) with the cue __band (.is-smooth) and the __mirror (.is-mirrored) holding the __column (.is-smooth)
+   of phrase blocks __ph (.is-now / .is-past / .is-end; script measures them), notes __nt (.is-on), pause chips __pz
+   (.is-hold), emphasis __em and the word voice follow heard, __said. */
+.reader-surface {
+  @apply grid;
+  position: relative;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  padding: 0 9px 9px;
+  border: 1px solid rgba(247, 242, 233, 0.15);
+  border-radius: 32px;
+  background: linear-gradient(to bottom, #2f3e46, #19272f);
+  box-shadow: 0 9px 28px rgba(0, 0, 0, 0.19);
+
+  & .reader-surface__row {
+    @apply flex items-center justify-between gap-16;
+    block-size: 61px;
+    padding-inline: 70px 55px;
+  }
+  & .reader-surface__where {
+    @apply text-stage-secondary;
+    margin: 0;
+    font: 500 17px/28px var(--tilw-font-ar);
+  }
+  & .reader-surface__bars {
+    @apply flex items-center gap-6;
+  }
+  & .reader-surface__bars i {
+    @apply bg-stage-dim;
+    inline-size: 17px;
+    block-size: 3px;
+    border-radius: 2px;
+  }
+  & .reader-surface__bars i.is-done {
+    background: #9f7e69;
+  }
+  & .reader-surface__bars i.is-now {
+    @apply bg-stage-cue;
+    inline-size: 36px;
+    block-size: 4px;
+    box-shadow: 0 0 3px rgba(242, 178, 139, 0.2);
+  }
+
+  /* .ui-glass --framed --clip */
+  & .reader-surface__band {
+    position: absolute;
+    inset-inline: 30px;
+    border: 1px solid rgba(247, 242, 233, 0.12);
+    border-radius: 20px;
+    background: linear-gradient(to right, var(--tilw-stage-well), #454545);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.21);
+  }
+}
+/* Any ltr ancestor, as the scoped `:dir(ltr) .band` matched. */
+:dir(ltr) .reader-surface__band {
+  background: linear-gradient(to left, var(--tilw-stage-well), #454545);
+}
+.reader-surface {
+  & .reader-surface__band.is-smooth {
+    transition: inset-block-start 0.35s cubic-bezier(0.2, 0.7, 0.2, 1), block-size 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .reader-surface__mirror {
+    position: absolute;
+    inset: 0;
+    /* The lines fade out toward the glass edges so the eye stays on the block being read. */
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  }
+  & .reader-surface__mirror.is-mirrored {
+    transform: scaleX(-1);
+  }
+  & .reader-surface__column {
+    @apply text-stage-secondary;
+    inline-size: min(var(--lw), calc(100% - 96px));
+    margin-inline: auto;
+    font: 400 calc(var(--fs) * 1px) / 1.43 var(--tilw-font-ar);
+    will-change: transform;
+  }
+  & .reader-surface__column.is-smooth {
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .reader-surface__column .reader-surface__ph {
+    margin: 0 0 0.6em;
+    text-align: start;
+    transition: color 0.25s, opacity 0.25s;
+  }
+  /* A sentence break is a stop: the gap after it is wider than the line gap inside a block. */
+  & .reader-surface__column .reader-surface__ph.is-end {
+    margin-block-end: 1.1em;
+  }
+  & .reader-surface__column .reader-surface__ph.is-now {
+    @apply text-stage-text;
+  }
+  & .reader-surface__column .reader-surface__ph:not(.is-now) {
+    opacity: 0.5;
+  }
+  & .reader-surface__column .reader-surface__ph.is-past {
+    opacity: 0.32;
+  }
+  /* Pause mark from the editor: a chip where the speaker stops, lit while the reader is holding. */
+  & .reader-surface__column .reader-surface__pz {
+    @apply flex items-center gap-6 text-stage-secondary;
+    inline-size: fit-content;
+    margin: 0 0 28px; /* clears the band around the block that follows */
+    padding: 3px 12px;
+    border: 1px solid var(--tilw-stage-secondary);
+    border-radius: 14px;
+    font: 500 15px/20px var(--tilw-font-ar);
+  }
+  /* Note for the speaker: a tip above its block, shown while that block is the one being read. */
+  & .reader-surface__column .reader-surface__nt {
+    @apply flex items-start gap-6 text-stage-secondary;
+    max-inline-size: 100%;
+    inline-size: fit-content;
+    margin: 0 0 28px;
+    padding: 3px 12px;
+    border: 1px solid var(--tilw-stage-secondary);
+    border-radius: 12px;
+    font: 500 15px/20px var(--tilw-font-ar);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  & .reader-surface__column .reader-surface__nt .ui-glyph {
+    flex: none;
+    margin-block-start: 3px;
+  }
+  & .reader-surface__column .reader-surface__nt.is-on {
+    @apply text-stage-cue;
+    border-color: var(--tilw-stage-cue);
+    opacity: 1;
+  }
+  /* Emphasis keeps its size and weight, so nothing reflows: only the colour changes. */
+  & .reader-surface__column .reader-surface__em {
+    @apply text-stage-cue;
+    background: none;
+  }
+  /* Voice follow: the last word heard takes the stage's primary colour; nothing reflows. */
+  & .reader-surface__column .reader-surface__said {
+    @apply text-stage-cue;
+  }
+  & .reader-surface__column .reader-surface__pz.is-hold {
+    @apply text-stage-cue;
+    border-color: var(--tilw-stage-cue);
+  }
+  & .reader-surface__column[dir='ltr'] {
+    @apply font-lat;
+  }
+
+  /* Recording prompter (6:44): the capture monitor provides the glass. */
+  &.reader-surface--bare {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+
+    & .reader-surface__row {
+      block-size: 64px;
+      padding-inline: 38px 24px;
+    }
+    & .reader-surface__glass {
+      border: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+    & .reader-surface__band {
+      inset-inline: 0 22px;
+    }
+    & .reader-surface__column {
+      inline-size: calc(100% - 60px);
+      margin-inline: 16px auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader-surface {
+    & .reader-surface__column.is-smooth,
+    & .reader-surface__band.is-smooth,
+    & .reader-surface__column .reader-surface__nt,
+    & .reader-surface__column .reader-surface__ph {
+      transition: none;
+    }
+  }
+}
+
+/* Phone (6:31): smaller housing radius, the cue line at 30 px for the default size. */
+@media (max-width: 760px) {
+  .reader-surface {
+    padding: 0 6px 6px;
+    border-radius: 26px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.19);
+
+    & .reader-surface__row {
+      block-size: 53px;
+      padding-inline: 24px 32px;
+    }
+    & .reader-surface__where {
+      font: 400 15px/24px var(--tilw-font-ar);
+    }
+    & .reader-surface__bars i {
+      inline-size: 12px;
+    }
+    & .reader-surface__bars i.is-now {
+      inline-size: 27px;
+    }
+    /* glass radius 20px comes from .ui-glass--framed */
+    & .reader-surface__band {
+      inset-inline: 8px;
+      border-radius: 15px;
+    }
+    & .reader-surface__column {
+      inline-size: calc(100% - 50px);
+      font-size: calc(var(--fs) * 0.625px);
+    }
+  }
+}

@@ -1,0 +1,227 @@
+/* pages/app/recordings/[takeId].vue — reviewing one take: masthead, title row, details column beside the player.
+   The sent-state kicker is .ui-kicker and the ledes .ui-lede --lg (exact, + local margin). */
+.take-page {
+  @apply bg-paper text-ink;
+  min-block-size: 100dvh;
+
+  & .take-page__head-links {
+    @apply flex flex-wrap items-center;
+    gap: 8px 20px;
+  }
+  & .take-page__mast {
+    @apply flex items-center gap-32;
+    block-size: 80px;
+    padding-inline: max(46px, env(safe-area-inset-left, 0px)) max(45px, env(safe-area-inset-right, 0px));
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .take-page__brand {
+    @apply flex;
+  }
+  & .take-page__mast-title {
+    margin: 0;
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .take-page__round {
+    @apply grid place-items-center bg-quiet text-ink;
+    inline-size: 46px;
+    block-size: 46px;
+    margin-inline-start: auto;
+    border-radius: 23px;
+  }
+  & .take-page__wrap {
+    inline-size: min(1172px, calc(100% - 64px));
+    margin-inline: auto;
+    padding-block: 39px 40px;
+  }
+  & .take-page__head {
+    @apply flex items-center justify-between gap-16;
+    padding-block-end: 16px;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .take-page__title {
+    margin: 0;
+    font: 700 39px/1.36 var(--tilw-font-ar);
+  }
+  & .take-page__sub {
+    @apply text-muted;
+    margin: 14px 0 0;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    white-space: pre;
+  }
+  & .take-page__star {
+    @apply inline-block rounded-row bg-stage-cue text-stage;
+    margin-inline-start: 10px;
+    padding: 0 8px;
+    font: 500 12px/18px var(--tilw-font-ar);
+
+    &.take-page__star--sm {
+      margin-inline-start: 6px;
+    }
+  }
+  & .take-page__link {
+    @apply bg-transparent text-primary;
+    padding: 0;
+    border: 0;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+    &.take-page__link--danger {
+      @apply text-error;
+    }
+  }
+  & .take-page__link:focus-visible,
+  & .take-page__round:focus-visible,
+  & .take-page__take:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  & .take-page__grid {
+    @apply grid justify-between;
+    grid-template-columns: minmax(0, 423px) minmax(0, 718px);
+    gap: 31px;
+    padding-block: 30px;
+  }
+  & .take-page__side {
+    @apply grid content-start;
+    gap: 15px;
+  }
+  & .take-page__side-title {
+    margin: 0 0 12px;
+    font: 700 27px/1.36 var(--tilw-font-ar);
+  }
+  & .take-page__stats {
+    @apply grid gap-12;
+    grid-template-columns: 201fr 209fr;
+    margin: 0 0 24px;
+  }
+  & .take-page__stat {
+    @apply grid gap-4 rounded-sm bg-quiet;
+    padding: 8px 14px 12px;
+
+    & .ui-skel {
+      --skel-base: var(--tilw-surface-white);
+    }
+  }
+  & .take-page__stat-label {
+    @apply text-muted;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+  }
+  & .take-page__stat-value {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+
+    &.take-page__stat-value--lat {
+      font-family: var(--tilw-font-lat);
+    }
+  }
+  & .take-page__place {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  /* .ui-lede --lg */
+  & .take-page__lede {
+    margin: 0 0 22px;
+  }
+  & .take-page__manage {
+    @apply flex gap-24;
+    margin-block-start: 18px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  & .take-page__main {
+    @apply grid gap-8 content-start;
+  }
+  /* TakePlayer / its skeleton */
+  & .take-page__player {
+    block-size: 420px;
+  }
+  & .take-page__takes-label {
+    margin: 0 0 6px;
+    font: 500 16px/24px var(--tilw-font-ar);
+  }
+  & .take-page__take-list {
+    @apply grid gap-10;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  & .take-page__take {
+    @apply grid rounded-sm bg-white text-ink;
+    min-block-size: 51px;
+    padding: 4px 14px;
+    border: 1px solid var(--tilw-border-subtle);
+    text-decoration: none;
+
+    &[aria-current='page'] {
+      @apply border-primary bg-selected;
+    }
+  }
+  & .take-page__take-name {
+    font: 500 15px/24px var(--tilw-font-ar);
+  }
+  & .take-page__take-time {
+    @apply text-muted;
+    justify-self: end;
+    font: 500 12px/17px var(--tilw-font-lat);
+  }
+  & .take-page__foot {
+    padding-block-start: 6px;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+
+  /* Loading shapes */
+  & .take-page__head-skel {
+    @apply grid gap-14;
+    padding-block: 5px 2px;
+  }
+  & .take-page__h2-skel {
+    margin-block-end: 12px;
+  }
+  & .take-page__lede-skel {
+    @apply grid gap-8;
+    margin-block-end: 22px;
+  }
+}
+/* the time is dir="ltr" itself, so the rtl check is on an ancestor */
+:dir(rtl) .take-page .take-page__take-time {
+  justify-self: start;
+}
+
+@media (max-width: 1000px) {
+  .take-page {
+    & .take-page__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .take-page__main {
+      order: -1;
+    }
+  }
+}
+@media (max-width: 760px) {
+  .take-page {
+    & .take-page__mast {
+      @apply gap-12;
+      block-size: 64px;
+      padding-inline: 16px;
+    }
+    & .take-page__brand {
+      display: none;
+    }
+    & .take-page__wrap {
+      inline-size: calc(100% - 32px);
+      padding-block: 20px 32px;
+    }
+    & .take-page__title {
+      font-size: 28px;
+    }
+    & .take-page__head .take-page__link,
+    & .take-page__links-skel {
+      display: none;
+    }
+    & .take-page__player {
+      block-size: 300px;
+    }
+  }
+}

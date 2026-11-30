@@ -1,0 +1,225 @@
+/* PlayerPicker — the header's "Listen" menu (layouts/app.vue): pick a take to play in the mini player.
+   Block .player-picker; built like .profile-menu (same surface). */
+.player-picker {
+  position: relative;
+  margin-inline-start: auto;
+
+  & .player-picker__trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    block-size: 38px;
+    padding-inline: 12px 10px;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: var(--tilw-radius-pill);
+    background: var(--tilw-surface-white);
+    color: var(--tilw-text-ink);
+    font: var(--tilw-type-label);
+    cursor: pointer;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:hover,
+    &[aria-expanded='true'] {
+      border-color: var(--tilw-border-strong);
+    }
+    &.player-picker__trigger--live {
+      color: var(--tilw-action-primary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .player-picker__chev {
+    color: var(--tilw-text-muted);
+  }
+  & .player-picker__eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    block-size: 12px;
+  }
+  & .player-picker__eq-bar {
+    inline-size: 3px;
+    border-radius: 1px;
+    background: currentColor;
+    animation: player-picker-eq 0.9s ease-in-out infinite;
+
+    &:nth-child(2) {
+      animation-delay: -0.3s;
+    }
+    &:nth-child(3) {
+      animation-delay: -0.6s;
+    }
+  }
+
+  & .player-picker__menu {
+    @apply z-menu;
+    position: absolute;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-end: 0;
+    display: grid;
+    gap: 6px;
+    inline-size: 360px;
+    max-inline-size: calc(100vw - 32px);
+    padding: 8px;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: var(--tilw-radius-control);
+    background: var(--tilw-surface-white);
+    box-shadow: var(--tilw-shadow-pop);
+  }
+  & .player-picker__heading {
+    margin: 0;
+    padding: 6px 8px 2px;
+    color: var(--tilw-text-muted);
+    font: var(--tilw-type-meta);
+  }
+  & .player-picker__search {
+    block-size: 40px;
+    margin-inline: 2px;
+    padding-inline: 12px;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: var(--tilw-radius-field);
+    background: var(--tilw-surface-paper);
+    color: var(--tilw-text-ink);
+    font: var(--tilw-type-label);
+
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 0;
+    }
+  }
+  & .player-picker__scroll {
+    display: grid;
+    gap: 2px;
+    max-block-size: min(380px, 60dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  & .player-picker__note {
+    margin: 0;
+    padding: 14px 8px;
+    color: var(--tilw-text-muted);
+    font: var(--tilw-type-label);
+  }
+  & .player-picker__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    inline-size: 100%;
+    min-block-size: 58px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--tilw-text-ink);
+    text-align: start;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--tilw-surface-quiet);
+      outline: none;
+    }
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
+    }
+    &[aria-current='true'] {
+      background: var(--tilw-surface-selected);
+    }
+  }
+  & .player-picker__kind {
+    display: grid;
+    flex: 0 0 auto;
+    place-items: center;
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: 9px;
+    background: var(--tilw-surface-sage);
+    color: var(--tilw-text-ink);
+
+    &.player-picker__kind--audio {
+      background: var(--tilw-surface-selected);
+      color: var(--tilw-action-primary);
+    }
+  }
+  & .player-picker__text {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  & .player-picker__title {
+    overflow: hidden;
+    /* Titles keep their own direction but line up with the rest of the row. */
+    text-align: left;
+    unicode-bidi: plaintext;
+    font: 500 16px/1.4 var(--tilw-font-ar);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .player-picker__meta {
+    overflow: hidden;
+    color: var(--tilw-text-muted);
+    font: 400 13px/1.4 var(--tilw-font-ar);
+    text-overflow: ellipsis;
+    white-space: pre;
+  }
+  & .player-picker__go {
+    color: var(--tilw-action-primary);
+  }
+  & .player-picker__now {
+    flex: 0 0 auto;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    font: 500 12px/20px var(--tilw-font-ar);
+  }
+  & .player-picker__all {
+    padding: 8px 10px 4px;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+    color: var(--tilw-action-primary);
+    font: var(--tilw-type-label);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  &:dir(rtl) .player-picker__title {
+    text-align: right;
+  }
+}
+
+@keyframes player-picker-eq {
+  0%, 100% { block-size: 4px; }
+  50% { block-size: 12px; }
+}
+
+@media (max-width: 760px) {
+  .player-picker {
+    & .player-picker__trigger {
+      inline-size: 38px;
+      padding: 0;
+      justify-content: center;
+    }
+    & .player-picker__label,
+    & .player-picker__chev,
+    & .player-picker__eq {
+      display: none;
+    }
+    & .player-picker__menu {
+      position: fixed;
+      inset-block-start: 72px;
+      inset-inline: 12px;
+      inline-size: auto;
+      max-inline-size: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-picker .player-picker__eq-bar {
+    animation: none;
+    block-size: 8px;
+  }
+}

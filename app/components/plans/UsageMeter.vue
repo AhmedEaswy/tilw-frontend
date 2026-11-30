@@ -29,14 +29,14 @@ const valueText = computed(() => {
 </script>
 
 <template>
-  <div class="meter-row" :class="{ muted, warn }">
-    <div class="top">
-      <span class="lbl">{{ label }}</span>
-      <span class="val" :class="{ warn }">{{ valueText }}</span>
+  <div class="ui-meter usage-meter" :class="{ 'usage-meter--muted': muted, 'usage-meter--warn': warn }">
+    <div class="ui-meter__head usage-meter__head">
+      <span class="usage-meter__label">{{ label }}</span>
+      <span class="usage-meter__value">{{ valueText }}</span>
     </div>
     <div
       v-if="ratio !== null && !muted"
-      class="bar"
+      class="ui-meter__bar"
       role="meter"
       :aria-label="label"
       aria-valuemin="0"
@@ -44,66 +44,7 @@ const valueText = computed(() => {
       :aria-valuenow="limit.usage ?? 0"
       :aria-valuetext="valueText"
     >
-      <span class="fill" :style="{ inlineSize: `${Math.max(2, ratio * 100)}%` }" />
+      <span class="ui-meter__fill" :class="{ 'ui-meter__fill--primary': warn }" :style="{ inlineSize: `${Math.max(2, ratio * 100)}%` }" />
     </div>
   </div>
 </template>
-
-<style scoped>
-.meter-row {
-  display: grid;
-  gap: 10px;
-  padding: 18px 22px;
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-}
-.top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-.lbl {
-  font: 500 18px/1.36 var(--tilw-font-ar);
-}
-.val {
-  color: var(--tilw-text-muted);
-  font: 400 16px/1.36 var(--tilw-font-ar);
-  text-align: end;
-}
-.val.warn {
-  color: var(--tilw-action-primary);
-  font-weight: 500;
-}
-.bar {
-  block-size: 6px;
-  border-radius: 3px;
-  background: var(--tilw-surface-quiet);
-  overflow: hidden;
-}
-.fill {
-  display: block;
-  block-size: 100%;
-  border-radius: inherit;
-  background: var(--tilw-status-success);
-}
-.warn .fill {
-  background: var(--tilw-action-primary);
-}
-.muted .lbl,
-.muted .val {
-  color: var(--tilw-text-muted);
-  opacity: 0.75;
-}
-@media (max-width: 760px) {
-  .meter-row {
-    padding: 14px 16px;
-  }
-  .lbl {
-    font-size: 16px;
-  }
-  .val {
-    font-size: 14px;
-  }
-}
-</style>

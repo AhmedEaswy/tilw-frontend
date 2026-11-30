@@ -75,8 +75,8 @@ const uid = useId()
         {{ t('admin.override.value') }}
         <input v-model="intVal" class="adm-input adm-ltr" type="number" min="0" step="1" :disabled="unlimited">
       </label>
-      <label v-if="limit.type === 'int'" class="chk"><input v-model="unlimited" type="checkbox"> {{ t('admin.limits.unlimited') }}</label>
-      <label v-else-if="limit.type === 'bool'" class="chk"><input v-model="boolVal" type="checkbox"> {{ t('admin.override.on') }}</label>
+      <label v-if="limit.type === 'int'" class="adm-check"><input v-model="unlimited" type="checkbox"> {{ t('admin.limits.unlimited') }}</label>
+      <label v-else-if="limit.type === 'bool'" class="adm-check"><input v-model="boolVal" type="checkbox"> {{ t('admin.override.on') }}</label>
       <label v-else class="adm-label">
         {{ t('admin.override.list') }}
         <input v-model="listVal" class="adm-input adm-ltr" type="text">
@@ -91,22 +91,10 @@ const uid = useId()
       </label>
       <p v-if="error" class="adm-note error" role="alert">{{ error }}</p>
       <div class="adm-dialog-actions">
-        <button v-if="limit.overridden" type="button" class="adm-link danger rm" @click="remove">{{ t('admin.override.remove') }}</button>
+        <button v-if="limit.overridden" type="button" class="adm-link danger adm-override__remove" @click="remove">{{ t('admin.override.remove') }}</button>
         <button type="button" class="adm-btn" @click="open = false">{{ t('common.cancel') }}</button>
         <button type="submit" class="adm-btn primary" :disabled="value === undefined || user.busy === 'override'">{{ t('common.save') }}</button>
       </div>
     </form>
   </UiDialog>
 </template>
-
-<style scoped>
-.chk {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font: 500 14px/1.4 var(--tilw-font-ar);
-}
-.rm {
-  margin-inline-end: auto;
-}
-</style>

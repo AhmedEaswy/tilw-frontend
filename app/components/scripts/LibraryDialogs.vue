@@ -135,27 +135,27 @@ async function downloadScript() {
     <UiBanner v-if="formError" tone="error">{{ formError }}</UiBanner>
 
     <!-- 6:23 نص جديد -->
-    <form v-if="mode === 'new'" id="lib-new" class="form" novalidate @submit.prevent="createScript">
+    <form v-if="mode === 'new'" id="lib-new" class="lib-dialog__form" novalidate @submit.prevent="createScript">
       <UiField v-model="title" :label="t('library.titleLabel')" :placeholder="t('library.titlePlaceholder')" :maxlength="120" :error="fieldError" autofocus />
     </form>
 
     <!-- 6:24 استيراد نص -->
     <template v-else-if="mode === 'import'">
       <p>{{ t('library.importLede') }}</p>
-      <p class="hint">{{ t('library.importHint') }}</p>
+      <p class="lib-dialog__hint">{{ t('library.importHint') }}</p>
       <input ref="fileInput" type="file" accept=".txt,text/plain" hidden @change="onFile">
     </template>
 
     <!-- 6:109 تغيير العنوان -->
-    <form v-else-if="mode === 'rename'" id="lib-rename" class="form" novalidate @submit.prevent="renameScript">
+    <form v-else-if="mode === 'rename'" id="lib-rename" class="lib-dialog__form" novalidate @submit.prevent="renameScript">
       <UiField v-model="title" :label="t('library.titleLabel')" :maxlength="120" :error="fieldError" autofocus />
     </form>
 
     <!-- 6:110 تنزيل النص -->
     <template v-else-if="mode === 'download' && target">
-      <div class="file">
+      <div class="lib-dialog__file">
         <UiGlyph name="file" :size="20" />
-        <span><b dir="auto">{{ target.title }}</b><small class="ltr">TXT</small></span>
+        <span class="lib-dialog__file-text"><b class="lib-dialog__file-name" dir="auto">{{ target.title }}</b><small class="lib-dialog__file-type ltr">TXT</small></span>
       </div>
       <p>{{ t('library.downloadLede') }}</p>
     </template>
@@ -180,41 +180,3 @@ async function downloadScript() {
     </template>
   </UiDialog>
 </template>
-
-<style scoped>
-.form :deep(.ui-field__box) {
-  block-size: 64px;
-  border: 0;
-  border-radius: 9px;
-}
-.form :deep(input) {
-  font: 400 20px/1.36 var(--tilw-font-ar);
-}
-.form :deep(label) {
-  font: 400 22px/1.36 var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-.hint {
-  font-size: 15px;
-}
-.file {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 16px;
-  border-radius: 9px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-}
-.file > span:not(.ui-glyph) {
-  display: grid;
-}
-.file b {
-  font: 500 17px/1.4 var(--tilw-font-ar);
-}
-.file small {
-  font: 400 13px/1.4 var(--tilw-font-lat);
-  color: var(--tilw-text-muted);
-  text-align: start;
-}
-</style>

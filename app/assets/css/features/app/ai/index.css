@@ -1,1 +1,10 @@
 /* ai: one file per component, imported here. */
+@import "./ai-message.css";
+@import "./marked-preview.css";
+@import "./transcribe-panel.css";
+@import "./credit-entries.css";
+@import "./credits-card.css";
+@import "./own-key-card.css";
+@import "./captions-dialog.css";
+@import "./audio-import-dialog.css";
+@import "./format-drawer.css";

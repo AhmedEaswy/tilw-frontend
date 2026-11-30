@@ -1,0 +1,188 @@
+/*
+ * Direction D layout: a heading on the bare page with a flat panel below it (.adm-group + .adm-ghead + .adm-panel),
+ * settings as rows with the label and help at the start and the control at the end (.adm-line), footer bands
+ * (.adm-foot), key/value rows (.adm-kv) and the "load more" band (.adm-more).
+ */
+.adm-group {
+  @apply grid gap-12;
+  align-content: start;
+  min-inline-size: 0;
+}
+.adm-ghead {
+  @apply flex flex-wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-inline: 4px;
+
+  &.stack {
+    @apply grid gap-2;
+  }
+  & h2 {
+    @apply text-ink;
+    font: 700 17px/1.4 var(--tilw-font-ar);
+  }
+  & .adm-chip {
+    align-self: center;
+  }
+  & > .adm-end {
+    margin-inline-start: auto;
+  }
+}
+.adm-gsub {
+  @apply text-muted;
+  font: 500 13px/1.6 var(--tilw-font-ar);
+}
+
+/* a flat panel of rows: the card look, rows split by hairlines inset from the panel edge */
+.adm-panel {
+  --tilw-control-fill: var(--tilw-field-fill);
+  --tilw-control-fill-hover: var(--tilw-field-fill-hover);
+  @apply grid rounded-panel bg-white;
+  align-content: start;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
+}
+.adm-panel > * + *,
+.adm-list > * + * {
+  position: relative;
+}
+.adm-panel > * + *::before,
+.adm-list > * + *::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 20px;
+  block-size: 1px;
+  background: var(--tilw-hairline);
+  pointer-events: none;
+}
+/* bands, tables and charts carry their own edge */
+.adm-panel > :is(.adm-foot, .adm-scroll, .adm-chartbox, .adm-more)::before {
+  content: none;
+}
+.adm-list {
+  @apply grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* a row: label and help at the start, the control at the end */
+.adm-line {
+  @apply grid items-center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 15px 20px;
+}
+label.adm-line {
+  cursor: default;
+}
+/* A UiToggle used as a settings line keeps its own flex row (label start, switch end); only the line's padding applies. */
+.ui-toggle.adm-line {
+  @apply flex gap-12;
+}
+.adm-lab {
+  @apply grid;
+  gap: 3px;
+  min-inline-size: 0;
+
+  & > * {
+    justify-self: start;
+  }
+  & b,
+  & label {
+    @apply text-ink;
+    font: 600 14.5px/1.45 var(--tilw-font-ar);
+  }
+  & small {
+    @apply text-muted;
+    max-inline-size: 64ch;
+    font: 500 13px/1.6 var(--tilw-font-ar);
+  }
+}
+.adm-ctl {
+  @apply flex flex-wrap items-center justify-end gap-12;
+}
+.adm-meta {
+  @apply text-muted;
+  font: 500 12.5px/1.4 var(--tilw-font-ar);
+}
+
+/* a footer band (save, totals, hints) */
+.adm-foot {
+  @apply flex flex-wrap items-center gap-10 bg-band;
+  margin: 0;
+  padding: 12px 20px;
+
+  &.stack {
+    @apply grid gap-8;
+  }
+  & > .adm-end {
+    margin-inline-start: auto;
+  }
+}
+p.adm-foot {
+  @apply text-muted;
+  font: 500 13px/1.5 var(--tilw-font-ar);
+}
+
+/* key/value rows separated by hairlines (the card padding insets them from the card edge) */
+.adm-kv {
+  @apply grid gap-0;
+
+  & > div {
+    @apply flex items-center justify-between gap-12;
+    margin: 0;
+    padding-block: 10px;
+    font: 500 13.5px/1.45 var(--tilw-font-ar);
+  }
+  & > div + div {
+    border-block-start: 1px solid var(--tilw-hairline);
+  }
+  & dt {
+    @apply text-muted;
+  }
+  & dd {
+    @apply text-ink;
+    margin: 0;
+    font-weight: 600;
+    text-align: end;
+  }
+}
+.adm-more {
+  @apply flex items-center justify-center gap-12;
+  border-block-start: 1px solid var(--tilw-hairline);
+  background: none;
+  padding: var(--tilw-space-12) var(--tilw-space-16);
+}
+
+/* a note or empty line straight in a panel */
+.adm-panel > p.adm-muted {
+  padding: 14px 20px;
+  font-size: 13px;
+}
+/* key/value rows straight in a panel get the row padding and inset hairlines */
+.adm-panel > .adm-kv > div {
+  position: relative;
+  padding: 11px 20px;
+  border: 0;
+}
+.adm-panel > .adm-kv > div + div::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 20px;
+  block-size: 1px;
+  background: var(--tilw-hairline);
+}
+
+@media (max-width: 720px) {
+  .adm-line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .adm-ctl {
+    justify-content: flex-start;
+  }
+}

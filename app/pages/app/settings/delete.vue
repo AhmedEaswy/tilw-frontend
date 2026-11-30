@@ -49,9 +49,9 @@ onBeforeUnmount(() => {
 
 <template>
   <TaskCard v-if="step === 'confirm'" :kicker="t('settings.account')" :title="t('settings.deleteHeading')" :lede="t('settings.deleteLede')">
-    <ul class="what">
-      <li class="gone">{{ t('settings.deleteGone') }}</li>
-      <li class="stays">{{ t('settings.deleteStays') }}</li>
+    <ul class="delete-page__what">
+      <li class="delete-page__item delete-page__item--gone">{{ t('settings.deleteGone') }}</li>
+      <li class="delete-page__item delete-page__item--stays">{{ t('settings.deleteStays') }}</li>
     </ul>
     <form id="delete-form" novalidate @submit.prevent="submit">
       <UiField v-model="password" type="password" :label="t('settings.confirmPassword')" autocomplete="current-password" :error="error" />
@@ -68,34 +68,12 @@ onBeforeUnmount(() => {
     :title="t('deletion.doneTitle')"
     :lede="dueAt ? t('deletion.doneLede', { date: formatDay(dueAt, locale) }) : t('settings.deletedLede')"
   >
-    <ul class="what">
-      <li class="stays">{{ t('deletion.cancelHint') }}</li>
-      <li class="stays">{{ t('deletion.driveStays') }}</li>
+    <ul class="delete-page__what">
+      <li class="delete-page__item delete-page__item--stays">{{ t('deletion.cancelHint') }}</li>
+      <li class="delete-page__item delete-page__item--stays">{{ t('deletion.driveStays') }}</li>
     </ul>
     <template #actions>
       <UiButton @click="finish">{{ t('settings.toHome') }}</UiButton>
     </template>
   </TaskCard>
 </template>
-
-<style scoped>
-.what {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font: 400 17px/1.5 var(--tilw-font-ar);
-}
-.what li {
-  padding: 12px 16px;
-  border-radius: 9px;
-  background: var(--tilw-surface-paper);
-}
-.what .gone {
-  border-inline-start: 3px solid var(--tilw-status-error);
-}
-.what .stays {
-  border-inline-start: 3px solid var(--tilw-status-success);
-}
-</style>

@@ -4,33 +4,9 @@ defineProps<{ label: string; value: string | number; note?: string }>()
 </script>
 
 <template>
-  <div class="stat">
-    <span class="l">{{ label }}</span>
-    <strong class="v adm-ltr">{{ value }}</strong>
-    <span v-if="note" class="n">{{ note }}</span>
+  <div class="adm-stat">
+    <span class="adm-stat__label">{{ label }}</span>
+    <strong class="adm-stat__value adm-ltr">{{ value }}</strong>
+    <span v-if="note" class="adm-stat__note">{{ note }}</span>
   </div>
 </template>
-
-<style scoped>
-.stat {
-  display: grid;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 0;
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-band);
-}
-.l,
-.n {
-  color: var(--tilw-text-muted);
-  font: 500 13px/1.4 var(--tilw-font-ar);
-}
-.n {
-  font-size: 12px;
-}
-.v {
-  justify-self: start;
-  font: 700 26px/1.2 var(--tilw-font-ar);
-  font-variant-numeric: tabular-nums;
-}
-</style>

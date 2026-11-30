@@ -1,0 +1,104 @@
+/* layouts/auth.vue — auth frame (6:62, phone 6:100): studio photograph on one side, signature + form column on the
+   other, legal links at the bottom. __img--glass is the waitlist photo's crop (not the .ui-glass pattern). */
+.auth-layout {
+  @apply grid gap-24 p-24 bg-paper;
+  grid-template-columns: minmax(0, 476fr) minmax(0, 620fr);
+  min-block-size: 100dvh;
+  padding-inline: max(var(--tilw-space-24), env(safe-area-inset-left, 0px)) max(var(--tilw-space-24), env(safe-area-inset-right, 0px));
+
+  /* In Arabic the photograph sits on the left (inline-end); in English it mirrors. */
+  & .auth-layout__photo {
+    @apply bg-stage-surface;
+    order: 2;
+    position: sticky;
+    inset-block-start: var(--tilw-space-24);
+    block-size: calc(100dvh - 48px);
+    border-radius: 22px;
+    overflow: hidden;
+  }
+  & .auth-layout__img {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: 42% 30%;
+
+    &.auth-layout__img--glass {
+      object-position: 30% 50%;
+    }
+  }
+  & .auth-layout__col {
+    order: 1;
+    min-inline-size: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    padding-block: 27px 4px;
+  }
+  & .auth-layout__top {
+    @apply flex items-center justify-between gap-16;
+    inline-size: min(456px, 100%);
+    min-block-size: 44px;
+  }
+  & .auth-layout__brand {
+    display: flex;
+  }
+  & .auth-layout__back {
+    @apply grid place-items-center bg-white text-ink;
+    inline-size: var(--tilw-hit);
+    block-size: var(--tilw-hit);
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: 11px;
+
+    &:hover {
+      @apply border-strong;
+    }
+  }
+  & .auth-layout__content {
+    align-self: center;
+    inline-size: min(456px, 100%);
+    padding-block: var(--tilw-space-48);
+  }
+  & .auth-layout__legal {
+    @apply flex flex-wrap items-center;
+    gap: var(--tilw-space-12) var(--tilw-space-32);
+    inline-size: min(456px, 100%);
+    font: 400 13px/1.6 var(--tilw-font-ar);
+
+    /* LocaleSwitch's root; heavier than its own rule (same layer). */
+    & .auth-layout__locale {
+      margin-inline-start: auto;
+    }
+  }
+  & .auth-layout__legal-link {
+    @apply text-muted;
+    text-decoration: none;
+
+    &:hover {
+      @apply text-ink;
+      text-decoration: underline;
+    }
+  }
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 max(25px, env(safe-area-inset-left, 0px)) 0 max(25px, env(safe-area-inset-right, 0px));
+
+    & .auth-layout__photo {
+      display: none;
+    }
+    & .auth-layout__col {
+      padding-block: 25px calc(20px + env(safe-area-inset-bottom, 0px));
+    }
+    & .auth-layout__top {
+      inline-size: 100%;
+    }
+    & .auth-layout__content {
+      inline-size: 100%;
+      align-self: start;
+      padding-block: 86px var(--tilw-space-32);
+    }
+    & .auth-layout__legal {
+      inline-size: 100%;
+    }
+  }
+}

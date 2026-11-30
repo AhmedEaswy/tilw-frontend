@@ -1,0 +1,52 @@
+/* SkeletonRows — placeholder list rows. Block .skeleton-rows, variant --plain / --card / --divided; __row
+   ([data-skeleton-row]) with __lead, __text, __trail (--menu). The variant rules stay two classes heavy so the
+   lists that restyle the rows (RecordingsView) win. */
+.skeleton-rows {
+  @apply grid;
+}
+.skeleton-rows .skeleton-rows__row {
+  @apply flex items-center gap-14;
+  position: relative;
+  padding: 12px 20px;
+}
+.skeleton-rows .skeleton-rows__text {
+  @apply grid gap-8;
+  flex: 1;
+  min-inline-size: 0;
+}
+.skeleton-rows .skeleton-rows__trail.skeleton-rows__trail--menu {
+  margin-inline: 11px 19px;
+}
+/* plain: the library's rows (ScriptRow: 76px, 43px cover, 17px gap, hairline under each). */
+.skeleton-rows--plain .skeleton-rows__row {
+  gap: 17px;
+  padding-block: 15px;
+  padding-inline: 19px 8px;
+}
+.skeleton-rows--plain .skeleton-rows__row::after {
+  @apply bg-subtle;
+  content: '';
+  position: absolute;
+  inset-inline: 14px;
+  inset-block-end: -2px;
+  block-size: 1px;
+}
+.skeleton-rows--card .skeleton-rows__row {
+  @apply rounded-sm bg-white;
+}
+.skeleton-rows--divided {
+  @apply rounded-panel bg-white;
+  padding: 8px 28px;
+}
+.skeleton-rows--divided .skeleton-rows__row {
+  padding-inline: 0;
+  border-block-end: 1px solid var(--tilw-border-subtle);
+}
+.skeleton-rows--divided .skeleton-rows__row:last-child {
+  border-block-end: 0;
+}
+@media (max-width: 760px) {
+  .skeleton-rows--card .skeleton-rows__row {
+    padding-inline: 14px;
+  }
+}

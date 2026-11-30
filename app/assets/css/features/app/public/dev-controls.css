@@ -1,0 +1,60 @@
+/* pages/dev/controls.vue — dev-only showcase of the form controls. The admin styles (.adm-seg, .adm-input,
+   .adm-select) come from features/admin/index.css, imported by the page. */
+.dev-controls {
+  @apply bg-paper text-ink p-24 type-meta;
+  min-block-size: 100vh;
+}
+.dev-controls__bar {
+  @apply flex flex-wrap items-center gap-12;
+  margin-block-end: var(--tilw-space-24);
+}
+.dev-controls__title {
+  margin-inline-end: auto;
+  font: 700 24px/1.3 var(--tilw-font-ar);
+}
+.dev-controls__heading {
+  margin-block-end: var(--tilw-space-12);
+  font: 700 18px/1.4 var(--tilw-font-ar);
+}
+.dev-controls__section {
+  margin-block-end: var(--tilw-space-32);
+}
+.dev-controls__grid {
+  @apply grid gap-16;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.dev-controls__cell {
+  @apply grid gap-6;
+  align-content: start;
+  font: 600 13px/1.4 var(--tilw-font-ar);
+}
+.dev-controls__stack-sm {
+  @apply grid gap-8;
+  max-inline-size: 360px;
+}
+.dev-controls__stack {
+  @apply grid gap-24;
+  margin-block-start: var(--tilw-space-16);
+}
+.dev-controls__row {
+  @apply flex flex-wrap items-center gap-12;
+
+  & > :is(.ui-select, .ui-date, .ui-search) {
+    inline-size: 200px;
+  }
+}
+.dev-controls__code {
+  @apply text-muted;
+  font: 400 12px/1.4 var(--tilw-font-mono);
+  direction: ltr;
+  text-align: start;
+}
+.dev-controls__inline {
+  @apply flex gap-6 items-center;
+  font-weight: 400;
+}
+/* in the UiDialog slot */
+.dev-controls__dialog-body {
+  @apply grid gap-8;
+  padding-block: var(--tilw-space-16);
+}

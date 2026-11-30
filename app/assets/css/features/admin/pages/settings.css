@@ -1,0 +1,42 @@
+/* pages/admin/settings — sign-up mode line, AI key rows (provider, state, replace form) and the feature flags form. */
+.adm-settings__mode {
+  & .ui-toggle__label {
+    font: 600 14.5px/1.45 var(--tilw-font-ar);
+  }
+  & .ui-toggle__desc {
+    max-inline-size: 64ch;
+    font: 500 13px/1.6 var(--tilw-font-ar);
+  }
+}
+.adm-settings__format {
+  inline-size: 200px;
+}
+.adm-settings__format-name {
+  flex: 1;
+}
+.adm-settings__prov {
+  @apply flex items-center gap-12;
+  min-inline-size: 0;
+}
+.adm-settings__state {
+  @apply inline-flex items-center gap-8;
+}
+.adm-settings__last4 {
+  @apply text-ink font-mono;
+}
+.adm-settings__project .adm-input {
+  inline-size: 200px;
+}
+.adm-settings__key-actions {
+  @apply inline-flex gap-8;
+}
+.adm-settings__full {
+  flex-basis: 100%;
+}
+.adm-settings__flag-key {
+  inline-size: 200px;
+}
+.adm-settings__flag-on {
+  align-self: center;
+  block-size: 36px;
+}

@@ -1,0 +1,7 @@
+/* pages/admin/ai/ledger — the person filter's width and positive amounts. */
+.adm-ledger__who {
+  inline-size: min(320px, 100%);
+}
+.adm-ledger__plus {
+  @apply text-success;
+}

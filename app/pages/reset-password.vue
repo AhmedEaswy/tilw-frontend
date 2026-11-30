@@ -61,13 +61,13 @@ async function submit() {
 </script>
 
 <template>
-  <div>
-    <p v-if="state === 'checking'" class="checking" role="status">{{ t('auth.reset.checking') }}</p>
+  <div class="reset-password">
+    <p v-if="state === 'checking'" class="reset-password__checking" role="status">{{ t('auth.reset.checking') }}</p>
 
     <template v-else-if="state === 'form'">
       <AuthHeading icon="field-lock" :title="t('auth.reset.title')">
-        <i18n-t keypath="auth.reset.lede" tag="p" class="lede" scope="global">
-          <template #email><bdi>{{ email }}</bdi></template>
+        <i18n-t keypath="auth.reset.lede" tag="p" class="reset-password__lede" scope="global">
+          <template #email><bdi class="reset-password__email">{{ email }}</bdi></template>
         </i18n-t>
       </AuthHeading>
       <AuthForm :error="errors.form" @submit="submit">
@@ -96,46 +96,14 @@ async function submit() {
       </AuthForm>
     </template>
 
-    <div v-else class="dead">
+    <div v-else class="reset-password__dead">
       <AuthHeading
         icon="clock"
         :title="state === 'expired' ? t('auth.reset.expiredTitle') : t('auth.reset.invalidTitle')"
         :lede="state === 'expired' ? t('auth.reset.expiredLede') : t('auth.reset.invalidLede')"
       />
       <UiButton to="/forgot-password" block icon-end="arrow-action">{{ t('auth.reset.requestNew') }}</UiButton>
-      <NuxtLink to="/signin" class="alt">{{ t('auth.recovery.backToSignIn') }}</NuxtLink>
+      <NuxtLink to="/signin" class="reset-password__alt">{{ t('auth.recovery.backToSignIn') }}</NuxtLink>
     </div>
   </div>
 </template>
-
-<style scoped>
-.checking {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-body);
-}
-.lede {
-  font: 400 18px/29px var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-.lede bdi {
-  color: var(--tilw-text-ink);
-  font-family: var(--tilw-font-lat);
-}
-.dead {
-  display: grid;
-  gap: 22px;
-}
-.dead :deep(.ui-btn) {
-  min-block-size: 52px;
-  border-radius: 10px;
-}
-.alt {
-  justify-self: start;
-  color: var(--tilw-action-solid);
-  font: 500 16px/24px var(--tilw-font-ar);
-  text-decoration: none;
-}
-.alt:hover {
-  text-decoration: underline;
-}
-</style>

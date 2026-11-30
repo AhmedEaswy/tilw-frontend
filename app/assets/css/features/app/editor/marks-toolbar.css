@@ -1,0 +1,116 @@
+/* MarksToolbar — delivery marks toolbar (G7) floating over the selected words in EditorCanvas. Block .marks-toolbar;
+   __row of __btn (with a __sw swatch: --emph / --pz / --note), the pause __menu, the __note form (__go, __off, __err). */
+.marks-toolbar {
+  @apply z-inline grid gap-6 bg-stage text-stage-text;
+  position: absolute;
+  translate: -50% calc(-100% - 10px);
+  min-inline-size: 0;
+  padding: 5px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+
+  & .marks-toolbar__row {
+    @apply flex gap-2;
+  }
+  & .marks-toolbar__btn {
+    @apply inline-flex items-center gap-8 px-12 rounded-sm;
+    min-block-size: 40px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    white-space: nowrap;
+  }
+  & .marks-toolbar__btn:hover,
+  & .marks-toolbar__menu button:hover {
+    background: rgba(247, 242, 233, 0.1);
+  }
+  & .marks-toolbar__btn[aria-pressed='true'] {
+    background: rgba(247, 242, 233, 0.18);
+  }
+  & .marks-toolbar__sw {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 4px;
+    font: 600 12px/1 var(--tilw-font-lat);
+  }
+  & .marks-toolbar__sw.marks-toolbar__sw--emph { @apply bg-stage-cue; }
+  & .marks-toolbar__sw.marks-toolbar__sw--pz { @apply text-stage-cue; border: 1px dashed var(--tilw-stage-cue); }
+  & .marks-toolbar__sw.marks-toolbar__sw--note { border-block-end: 2px dotted var(--tilw-stage-cue); border-radius: 0; }
+  & .marks-toolbar__menu {
+    @apply grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .marks-toolbar__menu button {
+    @apply px-12 rounded-sm;
+    inline-size: 100%;
+    min-block-size: 40px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+    text-align: start;
+  }
+  & .marks-toolbar__menu button[aria-checked='true'] {
+    background: rgba(247, 242, 233, 0.18);
+    font-weight: 500;
+  }
+  /* Lighter than `.marks-toolbar__menu button`: the menu's "remove" item keeps the inherited colour (as before). */
+  & .marks-toolbar__off {
+    @apply text-stage-secondary;
+  }
+  & .marks-toolbar__note {
+    @apply flex flex-wrap items-center gap-6;
+    padding: 2px;
+  }
+  & .marks-toolbar__note input {
+    @apply px-12 rounded-sm;
+    flex: 1 1 160px;
+    min-inline-size: 0;
+    block-size: 40px;
+    border: 1px solid rgba(247, 242, 233, 0.25);
+    background: rgba(247, 242, 233, 0.08);
+    color: inherit;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+    outline: none;
+
+    &:focus-visible {
+      border-color: var(--tilw-stage-cue);
+    }
+    &::placeholder {
+      @apply text-stage-secondary;
+    }
+  }
+  & .marks-toolbar__go {
+    @apply bg-stage-cue text-stage rounded-sm;
+    min-block-size: 40px;
+    padding-inline: 14px;
+    border: 0;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+  }
+  & .marks-toolbar__note .marks-toolbar__off {
+    @apply px-8;
+    min-block-size: 40px;
+    border: 0;
+    background: none;
+    font: 400 14px/1.36 var(--tilw-font-ar);
+  }
+  & .marks-toolbar__err {
+    @apply text-error;
+    flex-basis: 100%;
+    margin: 0;
+    padding-inline: 4px;
+    font: 400 13px/1.4 var(--tilw-font-ar);
+  }
+}
+
+@media (max-width: 760px) {
+  .marks-toolbar .marks-toolbar__btn {
+    @apply gap-6 px-8;
+    font-size: 14px;
+  }
+}

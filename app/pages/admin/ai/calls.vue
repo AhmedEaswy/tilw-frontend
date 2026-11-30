@@ -78,7 +78,7 @@ const tone = (s: string) => (s === 'failed' ? 'error' : s === 'succeeded' ? 'suc
               <td class="n">{{ num(c.units) }} {{ t(`admin.ai.unit.${c.unit}`) }}</td>
               <td class="n">{{ num(c.credits) }}</td>
               <td><span class="adm-chip" :class="tone(c.status)">{{ t(`admin.ai.status.${c.status}`) }}</span></td>
-              <td><span v-if="c.failure" class="adm-mono err">{{ c.failure }}</span><span v-else>—</span></td>
+              <td><span v-if="c.failure" class="adm-mono adm-calls__error">{{ c.failure }}</span><span v-else>—</span></td>
             </tr>
           </tbody>
         </table>
@@ -90,10 +90,3 @@ const tone = (s: string) => (s === 'failed' ? 'error' : s === 'succeeded' ? 'suc
     </section>
   </div>
 </template>
-
-<style scoped>
-.err {
-  color: var(--tilw-status-error);
-  font-size: 12px;
-}
-</style>

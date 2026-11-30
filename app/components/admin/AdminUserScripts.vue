@@ -28,7 +28,7 @@ onMounted(list.reload)
           <tbody>
             <tr v-for="x in list.items.value" :key="x.id">
               <td>
-                <span class="ttl">
+                <span class="adm-user-scripts__title">
                   <b dir="auto">{{ x.title || t('admin.userTabs.scripts.untitled') }}</b>
                   <span v-if="x.pinned" class="adm-chip info">{{ t('admin.userTabs.scripts.pinned') }}</span>
                   <span v-if="x.archived" class="adm-chip">{{ t('admin.userTabs.scripts.archived') }}</span>
@@ -51,12 +51,3 @@ onMounted(list.reload)
     </div>
   </section>
 </template>
-
-<style scoped>
-.ttl {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-</style>

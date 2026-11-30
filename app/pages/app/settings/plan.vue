@@ -31,105 +31,36 @@ const rows = computed(() => {
 </script>
 
 <template>
-  <div class="plan">
-    <NuxtLink to="/app/settings" class="back">{{ t('settings.backToSettings') }}</NuxtLink>
-    <h1>{{ t('plan.title') }}</h1>
+  <div class="plan-page">
+    <NuxtLink to="/app/settings" class="plan-page__back">{{ t('settings.backToSettings') }}</NuxtLink>
+    <h1 class="plan-page__title">{{ t('plan.title') }}</h1>
 
     <!-- Loading: plan card + why block, then the usage heading and one meter row per known limit. -->
     <SkeletonRegion v-if="!plan.my && (plan.loading || !plan.error)" data-testid="plan-skeleton">
-      <PlanOverviewSkeleton class="grid" />
-      <div class="use-h" aria-hidden="true"><UiSkeleton h="28px" w="160px" /></div>
-      <div class="rows" aria-hidden="true">
-        <div v-for="(w, i) in meterWidths" :key="i" class="meter-skel">
-          <span class="top"><UiSkeleton h="20px" :w="w" r="4px" /><UiSkeleton h="16px" w="72px" r="4px" /></span>
+      <PlanOverviewSkeleton class="plan-page__grid" />
+      <div class="plan-page__usage" aria-hidden="true"><UiSkeleton h="28px" w="160px" /></div>
+      <div class="plan-page__rows" aria-hidden="true">
+        <div v-for="(w, i) in meterWidths" :key="i" class="plan-page__meter-skel">
+          <span class="plan-page__meter-top"><UiSkeleton h="20px" :w="w" r="4px" /><UiSkeleton h="16px" w="72px" r="4px" /></span>
           <UiSkeleton h="6px" r="3px" />
         </div>
       </div>
     </SkeletonRegion>
 
-    <UiBanner v-else-if="!plan.my" tone="error" class="err">
+    <UiBanner v-else-if="!plan.my" tone="error" class="plan-page__msg">
       {{ errorText(plan.error) }}
       <template #action><UiButton size="sm" tone="secondary" @click="plan.load()">{{ t('common.retry') }}</UiButton></template>
     </UiBanner>
 
     <template v-else>
-      <ProEndingBanner class="banner" />
-      <PlanOverview class="grid" :my="plan.my" @upgrade="upgrade.open()" />
+      <ProEndingBanner class="plan-page__msg" />
+      <PlanOverview class="plan-page__grid" :my="plan.my" @upgrade="upgrade.open()" />
 
-      <h2 class="use-h">{{ t('plan.usage') }}</h2>
-      <div class="rows">
+      <h2 class="plan-page__usage">{{ t('plan.usage') }}</h2>
+      <div class="plan-page__rows">
         <UsageMeter v-for="l in rows" :key="l.key" :limit="l" />
       </div>
-      <NuxtLink to="/app/settings/ai" class="ai-link">{{ t('ai.credits.planLink') }}</NuxtLink>
+      <NuxtLink to="/app/settings/ai" class="plan-page__ai-link">{{ t('ai.credits.planLink') }}</NuxtLink>
     </template>
   </div>
 </template>
-
-<style scoped>
-.plan {
-  padding-block: 30px 48px;
-}
-.back {
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-h1 {
-  margin: 16px 0 0;
-  font: 700 41px/1.36 var(--tilw-font-ar);
-}
-.banner,
-.err {
-  margin-block-start: 24px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 376fr) minmax(0, 558fr);
-  gap: 22px;
-  margin-block-start: 30px;
-  align-items: stretch;
-}
-.use-h {
-  margin: 36px 0 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.ai-link {
-  display: inline-block;
-  margin-block-start: 14px;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-.rows {
-  display: grid;
-  gap: 12px;
-  margin-block-start: 16px;
-}
-/* UsageMeter.vue's row box */
-.meter-skel {
-  display: grid;
-  gap: 12px;
-  padding: 18px 22px;
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-}
-.meter-skel .top {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-@media (max-width: 760px) {
-  .plan {
-    padding-block: 20px;
-  }
-  h1 {
-    font-size: 32px;
-  }
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin-block-start: 18px;
-  }
-  .meter-skel {
-    padding: 14px 16px;
-  }
-}
-</style>

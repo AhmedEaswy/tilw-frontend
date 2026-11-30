@@ -1,0 +1,4 @@
+/* OverrideDialog — "remove override" sits at the start of the dialog actions. The checkbox rows are .adm-check. */
+.adm-override__remove {
+  margin-inline-end: auto;
+}

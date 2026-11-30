@@ -1,0 +1,122 @@
+/* LastOpenedCard — "continue current script" (6:18 desktop, 6:20 phone). Block .lo-card on .ui-card.ui-card--stage;
+   kicker on .ui-kicker.ui-kicker--stage; actions on .ui-actions.ui-actions--stack. Bar state .is-on. */
+.lo-card {
+  & .lo-card__photo {
+    inline-size: 100%;
+    block-size: 166px;
+    object-fit: cover;
+    border-radius: 9px;
+  }
+  & .lo-card__head {
+    padding: 14px 16px 10px;
+  }
+  & .lo-card__kicker {
+    @apply flex items-center gap-8;
+    font: 500 15px/22px var(--tilw-font-ar);
+  }
+  & .lo-card__cue {
+    @apply bg-stage-cue;
+    inline-size: 10px;
+    block-size: 3px;
+    border-radius: 1px;
+  }
+  & .lo-card__title {
+    margin-block-start: 6px;
+    font: 700 40px/56px var(--tilw-font-ar);
+    overflow-wrap: anywhere;
+  }
+  & .lo-card__monitor {
+    @apply grid gap-12 bg-stage-surface;
+    padding: 12px 14px 14px;
+    border: 1px solid var(--tilw-stage-secondary);
+    border-radius: 9px;
+  }
+  & .lo-card__line {
+    font: 400 21px/31px var(--tilw-font-ar);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  & .lo-card__pos {
+    @apply grid gap-8 text-stage-secondary;
+    font: 500 13px/20px var(--tilw-font-ar);
+  }
+  & .lo-card__bars {
+    display: flex;
+    gap: 5px;
+  }
+  & .lo-card__bar {
+    @apply bg-stage-secondary;
+    flex: 1;
+    block-size: 2px;
+    border-radius: 1px;
+
+    &.is-on {
+      @apply bg-stage-cue;
+      block-size: 4px;
+      margin-block-start: -1px;
+    }
+  }
+  & .lo-card__rehearse-phone {
+    display: none;
+  }
+  & .lo-card__actions {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    padding: 26px 14px 10px;
+
+    & .ui-btn--dark {
+      background: transparent;
+    }
+    & .ui-btn--dark:hover {
+      @apply bg-stage-surface;
+    }
+  }
+}
+
+/* Phone (6:20): photo beside the title, rehearse inside the monitor, no recording button. */
+@media (max-width: 760px) {
+  .lo-card {
+    grid-template-columns: 1fr 93px;
+    gap: 12px;
+    padding: 12px;
+
+    & .lo-card__photo {
+      grid-column: 2;
+      grid-row: 1;
+      block-size: 100px;
+    }
+    & .lo-card__head {
+      grid-column: 1;
+      grid-row: 1;
+      padding: 4px 4px 0;
+    }
+    & .lo-card__title {
+      font-size: 26px;
+      line-height: 38px;
+    }
+    & .lo-card__monitor {
+      grid-column: 1 / -1;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+    & .lo-card__line {
+      grid-column: 1 / -1;
+      font-size: 18px;
+      line-height: 27px;
+    }
+    & .lo-card__pos {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    & .lo-card__rehearse-phone {
+      display: inline-flex;
+      grid-column: 2;
+      grid-row: 2;
+    }
+    & .lo-card__actions {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,96 @@
+/* pages/app/settings/recover.vue — scripts from an older version: consent / choose / confirm.
+   The consent note is .ui-lede (exact). */
+.recover-page {
+  padding-block: 37px 48px;
+
+  & .recover-page__title {
+    margin: 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  & .recover-page__lede {
+    @apply text-muted;
+    margin: 10px 0 0;
+    font: 400 17px/1.36 var(--tilw-font-ar);
+  }
+  & .recover-page__list {
+    @apply grid;
+    gap: 18px;
+    margin: 46px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .recover-page__item {
+    @apply flex items-center gap-14 rounded-sm bg-white;
+    min-block-size: 80px;
+    padding-inline: 18px 20px;
+  }
+  & .recover-page__icon {
+    @apply text-primary;
+  }
+  & .recover-page__text {
+    @apply grid flex-1 gap-4;
+  }
+  & .recover-page__name {
+    font: 500 19px/1.36 var(--tilw-font-ar);
+  }
+  & .recover-page__kind {
+    @apply text-muted;
+    font: 400 14px/1.36 var(--tilw-font-ar);
+  }
+  & .recover-page__pick {
+    @apply bg-transparent text-primary;
+    padding: 6px 0;
+    border: 0;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .recover-page__done {
+    @apply text-success;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+  }
+  /* UiButton */
+  & .recover-page__back {
+    margin-block-start: 58px;
+    min-inline-size: 232px;
+  }
+}
+
+/* the chosen script, in the confirm TaskCard */
+.recover-page__chosen {
+  @apply grid gap-6 rounded-row bg-paper;
+  padding: 14px 18px 18px;
+
+  & .recover-page__chosen-title {
+    font: 500 18px/1.36 var(--tilw-font-ar);
+  }
+  & .recover-page__chosen-email {
+    @apply text-muted;
+    font: 400 15px/1.36 var(--tilw-font-lat);
+    text-align: end;
+  }
+}
+/* the email is dir="ltr" itself, so the rtl check is on an ancestor */
+:dir(rtl) .recover-page__chosen .recover-page__chosen-email {
+  text-align: start;
+}
+
+@media (max-width: 760px) {
+  .recover-page {
+    padding-block: 24px;
+
+    & .recover-page__title {
+      font-size: 32px;
+    }
+    & .recover-page__list {
+      margin-block-start: 24px;
+    }
+    & .recover-page__back {
+      inline-size: 100%;
+    }
+  }
+}

@@ -1,0 +1,38 @@
+/* UsageMeter — one limit row on Plan & usage, on .ui-meter (__head, __bar, __fill, __fill--primary when warn).
+   Block .usage-meter; modifiers --warn, --muted; elements __label, __value. */
+.usage-meter {
+  gap: 10px;
+
+  & .usage-meter__head {
+    align-items: baseline;
+  }
+  & .usage-meter__label {
+    font: 500 18px/1.36 var(--tilw-font-ar);
+  }
+  & .usage-meter__value {
+    @apply text-muted;
+    font: 400 16px/1.36 var(--tilw-font-ar);
+    text-align: end;
+  }
+  &.usage-meter--warn .usage-meter__value {
+    @apply text-primary;
+    font-weight: 500;
+  }
+  &.usage-meter--muted :is(.usage-meter__label, .usage-meter__value) {
+    @apply text-muted;
+    opacity: 0.75;
+  }
+}
+
+@media (max-width: 760px) {
+  .usage-meter {
+    padding: 14px 16px;
+
+    & .usage-meter__label {
+      font-size: 16px;
+    }
+    & .usage-meter__value {
+      font-size: 14px;
+    }
+  }
+}

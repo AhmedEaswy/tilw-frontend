@@ -61,25 +61,25 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
 </script>
 
 <template>
-  <aside class="panel" role="dialog" :aria-labelledby="titleId" data-reader-panel>
-    <header>
-      <h2 :id="titleId">{{ t('reader.settings.title') }}</h2>
-      <UiButton ref="doneBtn" tone="secondary" class="done" @click="emit('close')">{{ t('reader.settings.done') }}</UiButton>
+  <aside class="settings-panel" role="dialog" :aria-labelledby="titleId" data-reader-panel>
+    <header class="settings-panel__head">
+      <h2 :id="titleId" class="settings-panel__title">{{ t('reader.settings.title') }}</h2>
+      <UiButton ref="doneBtn" tone="secondary" class="settings-panel__done" @click="emit('close')">{{ t('reader.settings.done') }}</UiButton>
     </header>
 
-    <div class="scroll">
+    <div class="settings-panel__scroll">
       <template v-if="view === 'main'">
-        <h3>{{ t('reader.settings.mode') }}</h3>
-        <UiSegmented v-model="mode" class="seg tall" :options="modeOptions" :label="t('reader.settings.mode')" />
+        <h3 class="settings-panel__h3">{{ t('reader.settings.mode') }}</h3>
+        <UiSegmented v-model="mode" class="settings-panel__seg settings-panel__seg--tall" :options="modeOptions" :label="t('reader.settings.mode')" />
 
         <template v-if="settings.mode === 'constant'">
-          <div class="field">
+          <div class="settings-panel__field">
             <span>{{ t('reader.settings.wpm') }}</span>
             <UiStepper v-model="wpm" :min="WPM_MIN" :max="WPM_MAX" :step="WPM_STEP" :label="t('reader.settings.wpm')" />
           </div>
           <input
             v-model.number="wpm"
-            class="range"
+            class="settings-panel__range"
             type="range"
             :min="WPM_MIN"
             :max="WPM_MAX"
@@ -90,212 +90,47 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
           <VoiceFollowSetting v-if="voiceDirection" :direction="voiceDirection" speed-note />
         </template>
 
-        <hr>
-        <h3>{{ t('reader.settings.shape') }}</h3>
-        <div class="field">
+        <hr class="settings-panel__rule">
+        <h3 class="settings-panel__h3">{{ t('reader.settings.shape') }}</h3>
+        <div class="settings-panel__field">
           <span>{{ t('reader.settings.fontSize') }}</span>
           <UiStepper v-model="fontIdx" :min="0" :max="FONT_STEPS.length - 1" :label="t('reader.settings.fontSize')" :format="i => String(FONT_PX[FONT_STEPS[i]!])" />
         </div>
-        <div class="field">
+        <div class="settings-panel__field">
           <span :id="`${titleId}-mirror`">{{ t('reader.settings.mirror') }}</span>
           <UiSwitch v-model="mirror" :label="t('reader.settings.mirror')" />
         </div>
 
-        <hr>
-        <button type="button" class="more" @click="view = 'more'">
+        <hr class="settings-panel__rule">
+        <button type="button" class="settings-panel__more" @click="view = 'more'">
           <span>{{ t('reader.settings.more') }}</span>
           <UiGlyph name="arr" :size="20" />
         </button>
-        <p class="hint">{{ t('reader.settings.moreHint') }}</p>
+        <p class="settings-panel__hint">{{ t('reader.settings.moreHint') }}</p>
       </template>
 
       <template v-else>
-        <button ref="firstMore" type="button" class="back" @click="view = 'main'">{{ t('reader.settings.backToSettings') }}</button>
-        <h3>{{ t('reader.settings.textWidth') }}</h3>
-        <div class="field">
+        <button ref="firstMore" type="button" class="settings-panel__back" @click="view = 'main'">{{ t('reader.settings.backToSettings') }}</button>
+        <h3 class="settings-panel__h3">{{ t('reader.settings.textWidth') }}</h3>
+        <div class="settings-panel__field">
           <span>{{ t('reader.settings.lineWidth') }}</span>
           <UiStepper v-model="lineIdx" :min="0" :max="LINE_STEPS.length - 1" :label="t('reader.settings.lineWidth')" :format="i => String(LINE_PX[LINE_STEPS[i]!])" />
         </div>
-        <hr>
+        <hr class="settings-panel__rule">
         <template v-if="showDirection">
-          <h3>{{ t('reader.settings.direction') }}</h3>
-          <UiSegmented v-model="dir" class="seg" :options="dirOptions" :label="t('reader.settings.direction')" />
+          <h3 class="settings-panel__h3">{{ t('reader.settings.direction') }}</h3>
+          <UiSegmented v-model="dir" class="settings-panel__seg" :options="dirOptions" :label="t('reader.settings.direction')" />
         </template>
-        <h3>{{ t('reader.settings.countdown') }}</h3>
-        <UiSegmented v-model="countdown" class="seg" :options="countdownOptions" :label="t('reader.settings.countdown')" />
-        <hr>
-        <h3>{{ t('reader.settings.shortcuts') }}</h3>
-        <dl class="keys">
+        <h3 class="settings-panel__h3">{{ t('reader.settings.countdown') }}</h3>
+        <UiSegmented v-model="countdown" class="settings-panel__seg" :options="countdownOptions" :label="t('reader.settings.countdown')" />
+        <hr class="settings-panel__rule">
+        <h3 class="settings-panel__h3">{{ t('reader.settings.shortcuts') }}</h3>
+        <dl class="settings-panel__keys">
           <div><dt>{{ t('reader.settings.space') }}</dt><dd>{{ t('reader.settings.spaceDo') }}</dd></div>
-          <div><dt class="lat">Esc</dt><dd>{{ t('reader.settings.escDo') }}</dd></div>
+          <div><dt class="settings-panel__lat">Esc</dt><dd>{{ t('reader.settings.escDo') }}</dd></div>
           <div><dt>{{ t('reader.settings.arrows') }}</dt><dd>{{ t('reader.settings.arrowsDo') }}</dd></div>
         </dl>
       </template>
     </div>
   </aside>
 </template>
-
-<style scoped>
-.panel {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  block-size: 100%;
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  block-size: 82px;
-  padding-inline: 28px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-  background: var(--tilw-surface-white);
-}
-h2 {
-  margin: 0;
-  font: 700 26px/1.36 var(--tilw-font-ar);
-}
-.done {
-  min-inline-size: 67px;
-  padding-inline: 12px;
-}
-.scroll {
-  display: grid;
-  align-content: start;
-  gap: 15px;
-  padding: 24px 28px 40px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-h3 {
-  margin: 0;
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-hr {
-  inline-size: 100%;
-  margin: 8px 0;
-  border: 0;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-.seg {
-  min-block-size: 44px;
-}
-.seg.tall {
-  min-block-size: 50px;
-}
-.seg :deep(button) {
-  font-size: 15px;
-}
-.field {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-block-size: 48px;
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.field :deep(.ui-step) {
-  grid-template-columns: 44px 59px 44px;
-}
-.range {
-  inline-size: calc(100% - 6px);
-  block-size: 5px;
-  margin: 8px 3px;
-  border-radius: 3px;
-  appearance: none;
-  -webkit-appearance: none;
-  cursor: pointer;
-}
-.range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  inline-size: 22px;
-  block-size: 22px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--tilw-action-primary);
-}
-.range::-moz-range-thumb {
-  inline-size: 22px;
-  block-size: 22px;
-  border: 0;
-  border-radius: 11px;
-  background: var(--tilw-action-primary);
-}
-.range:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 8px;
-}
-.more {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-block-size: 62px;
-  padding-inline: 18px 15px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-ink);
-  font: 500 20px/1.36 var(--tilw-font-ar);
-  text-align: start;
-}
-.more .ui-glyph {
-  color: var(--tilw-action-primary);
-}
-.more:hover {
-  background: var(--tilw-surface-selected);
-}
-.hint {
-  margin: -4px 0 0;
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.36 var(--tilw-font-ar);
-}
-.back {
-  justify-self: start;
-  margin-block-end: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-.back:hover {
-  text-decoration: underline;
-}
-.keys {
-  display: grid;
-  gap: 0;
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 500 16px/1.65 var(--tilw-font-ar);
-}
-.keys div {
-  display: flex;
-  gap: 12px;
-}
-.keys dd {
-  margin: 0;
-}
-.lat {
-  font-family: var(--tilw-font-lat);
-}
-.more:focus-visible,
-.back:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-
-@media (max-width: 760px) {
-  header {
-    block-size: 81px;
-    padding-inline: 23px;
-  }
-  h2 {
-    font-size: 25px;
-  }
-  .scroll {
-    padding-inline: 23px;
-  }
-}
-</style>

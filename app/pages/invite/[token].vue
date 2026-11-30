@@ -68,8 +68,8 @@ async function submit() {
 </script>
 
 <template>
-  <div>
-    <p v-if="state === 'checking'" class="checking" role="status">{{ t('common.loading') }}</p>
+  <div class="invite-page">
+    <p v-if="state === 'checking'" class="invite-page__checking" role="status">{{ t('common.loading') }}</p>
 
     <template v-else-if="state === 'form'">
       <AuthHeading icon="mail-check" :title="t('auth.invite.title')" :lede="t('auth.invite.lede')" />
@@ -104,7 +104,7 @@ async function submit() {
           icon="field-lock"
           :error="errors.confirm"
         />
-        <div class="agree" :class="{ invalid: errors.agree }">
+        <div class="invite-page__agree" :class="{ 'is-invalid': errors.agree }">
           <label>
             <input v-model="agreed" type="checkbox" :aria-invalid="errors.agree ? 'true' : undefined" aria-describedby="agree-err">
             <i18n-t keypath="auth.invite.agree" tag="span" scope="global">
@@ -112,13 +112,13 @@ async function submit() {
               <template #privacy><NuxtLink to="/privacy" target="_blank">{{ t('legal.privacy') }}</NuxtLink></template>
             </i18n-t>
           </label>
-          <p v-if="errors.agree" id="agree-err" class="err" role="alert">{{ errors.agree }}</p>
+          <p v-if="errors.agree" id="agree-err" class="ui-error-text ui-error-text--meta" role="alert">{{ errors.agree }}</p>
         </div>
         <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('auth.invite.submit') }}</UiButton>
       </AuthForm>
     </template>
 
-    <div v-else class="dead">
+    <div v-else class="invite-page__dead">
       <AuthHeading
         icon="clock"
         :title="state === 'expired' ? t('auth.invite.expiredTitle') : t('auth.invite.invalidTitle')"
@@ -127,57 +127,7 @@ async function submit() {
       <UiButton :to="state === 'expired' ? '/waitlist' : '/signin'" block icon-end="arrow-action">
         {{ state === 'expired' ? t('auth.joinWaitlist') : t('auth.signIn') }}
       </UiButton>
-      <NuxtLink v-if="state === 'expired'" to="/signin" class="alt">{{ t('auth.invite.haveAccount') }}</NuxtLink>
+      <NuxtLink v-if="state === 'expired'" to="/signin" class="invite-page__alt">{{ t('auth.invite.haveAccount') }}</NuxtLink>
     </div>
   </div>
 </template>
-
-<style scoped>
-.checking {
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-body);
-}
-.agree {
-  display: grid;
-  gap: 6px;
-}
-.agree label {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font: 400 15px/24px var(--tilw-font-ar);
-  color: var(--tilw-text-ink);
-  cursor: pointer;
-}
-.agree input {
-  flex: 0 0 auto;
-  inline-size: 20px;
-  block-size: 20px;
-  margin-block-start: 2px;
-  accent-color: var(--tilw-action-solid);
-}
-.agree a {
-  color: var(--tilw-action-solid);
-}
-.agree .err {
-  font: var(--tilw-type-meta);
-  color: var(--tilw-status-error);
-}
-.dead {
-  display: grid;
-  gap: 22px;
-}
-.dead :deep(.ui-btn) {
-  min-block-size: 52px;
-  border-radius: 10px;
-}
-.alt {
-  justify-self: start;
-  color: var(--tilw-action-solid);
-  font: 500 16px/24px var(--tilw-font-ar);
-  text-decoration: none;
-}
-.alt:hover {
-  text-decoration: underline;
-}
-</style>

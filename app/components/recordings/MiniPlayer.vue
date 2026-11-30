@@ -137,7 +137,7 @@ watch([cw, ch, vw, vh], () => {
 
 function onDown(e: PointerEvent) {
   if (e.button !== 0 || !pos.value) return
-  if ((e.target as HTMLElement).closest('a, input, button:not(.grip)')) return
+  if ((e.target as HTMLElement).closest('a, input, button:not(.mini-player__grip)')) return
   start = { id: e.pointerId, px: e.clientX, py: e.clientY, x: pos.value.x, y: pos.value.y }
   moved = false
 }
@@ -186,17 +186,18 @@ const style = computed(() => (pos.value ? { transform: `translate3d(${pos.value.
   <div
     v-show="visible"
     ref="card"
-    class="mp"
-    :class="[take?.kind, { dragging }]"
+    class="mini-player"
+    :class="[take ? `mini-player--${take.kind}` : null, { 'is-dragging': dragging }]"
     :style="style"
     role="region"
     :aria-label="t('player.region')"
     data-testid="mini-player"
     @pointerdown="onDown"
   >
-    <div v-show="isVideo" class="screen" @click="onScreenClick">
+    <div v-show="isVideo" class="mini-player__screen" @click="onScreenClick">
       <video
         ref="media"
+        class="mini-player__video"
         :src="player.src ?? undefined"
         playsinline
         preload="metadata"
@@ -206,51 +207,51 @@ const style = computed(() => (pos.value ? { transform: `translate3d(${pos.value.
         @ended="player.playing = false"
         @timeupdate="onTime"
       />
-      <span v-if="!player.playing && player.status === 'ready'" class="big-play" aria-hidden="true"><UiGlyph name="play" :size="26" /></span>
+      <span v-if="!player.playing && player.status === 'ready'" class="mini-player__big-play" aria-hidden="true"><UiGlyph name="play" :size="26" /></span>
     </div>
 
-    <div v-if="take" class="body">
-      <div class="top">
-        <small class="meta">{{ meta }}</small>
-        <button type="button" class="grip" :aria-label="t('player.move')" @keydown="onGripKey"><i /></button>
-        <span class="acts">
-          <NuxtLink :to="`/app/recordings/${take.id}`" class="ic" :aria-label="t('player.open')" :title="t('player.open')">
+    <div v-if="take" class="mini-player__body">
+      <div class="mini-player__top">
+        <small class="mini-player__meta">{{ meta }}</small>
+        <button type="button" class="mini-player__grip" :aria-label="t('player.move')" @keydown="onGripKey"><i class="mini-player__grip-bar" /></button>
+        <span class="mini-player__actions ui-actions ui-actions--nowrap">
+          <NuxtLink :to="`/app/recordings/${take.id}`" class="mini-player__icon-btn" :aria-label="t('player.open')" :title="t('player.open')">
             <UiGlyph name="expand" :size="16" />
           </NuxtLink>
-          <button type="button" class="ic" :aria-label="t('player.close')" :title="t('player.close')" data-testid="mini-close" @click="player.close()">
+          <button type="button" class="mini-player__icon-btn" :aria-label="t('player.close')" :title="t('player.close')" data-testid="mini-close" @click="player.close()">
             <UiGlyph name="close" :size="16" />
           </button>
         </span>
       </div>
 
-      <div class="row">
-        <b class="title">{{ take.scriptTitle }}</b>
-        <div class="ctrls" dir="ltr">
-          <button type="button" class="ic skip" :aria-label="t('player.back10')" :title="t('player.back10')" :disabled="player.status !== 'ready'" @click="player.skip(-10)">
+      <div class="mini-player__row">
+        <b class="mini-player__title">{{ take.scriptTitle }}</b>
+        <div class="mini-player__controls" dir="ltr">
+          <button type="button" class="mini-player__icon-btn mini-player__skip" :aria-label="t('player.back10')" :title="t('player.back10')" :disabled="player.status !== 'ready'" @click="player.skip(-10)">
             <UiGlyph name="rewind" :size="18" />
           </button>
           <button
             type="button"
-            class="play"
+            class="mini-player__play"
             :aria-label="player.playing ? t('recordings.pause') : t('recordings.play')"
             :disabled="player.status !== 'ready'"
             data-testid="mini-toggle"
             @click="player.toggle()"
           >
-            <span v-if="player.status === 'loading'" class="spin" aria-hidden="true" />
+            <span v-if="player.status === 'loading'" class="mini-player__spin" aria-hidden="true" />
             <UiGlyph v-else :name="player.playing ? 'pause' : 'play'" :size="22" />
           </button>
-          <button type="button" class="ic skip fwd" :aria-label="t('player.fwd10')" :title="t('player.fwd10')" :disabled="player.status !== 'ready'" @click="player.skip(10)">
+          <button type="button" class="mini-player__icon-btn mini-player__skip mini-player__skip--fwd" :aria-label="t('player.fwd10')" :title="t('player.fwd10')" :disabled="player.status !== 'ready'" @click="player.skip(10)">
             <UiGlyph name="rewind" :size="18" />
           </button>
         </div>
       </div>
 
-      <p v-if="player.status === 'error'" class="err" role="alert">{{ t('player.failed') }}</p>
-      <div v-else class="prog" dir="ltr">
-        <span class="time">{{ fmt(player.current) }}</span>
+      <p v-if="player.status === 'error'" class="mini-player__error" role="alert">{{ t('player.failed') }}</p>
+      <div v-else class="mini-player__progress" dir="ltr">
+        <span class="mini-player__time">{{ fmt(player.current) }}</span>
         <input
-          class="seek"
+          class="mini-player__seek"
           type="range"
           min="0"
           :max="player.duration"
@@ -262,282 +263,8 @@ const style = computed(() => (pos.value ? { transform: `translate3d(${pos.value.
           :aria-valuetext="`${fmt(player.current)} / ${fmt(player.duration)}`"
           @input="player.seek(Number(($event.target as HTMLInputElement).value))"
         >
-        <span class="time">{{ fmt(player.duration) }}</span>
+        <span class="mini-player__time">{{ fmt(player.duration) }}</span>
       </div>
     </div>
   </div>
 </template>
-
-<style scoped>
-.mp {
-  position: fixed;
-  inset-block-start: 0;
-  left: 0;
-  z-index: 35;
-  display: grid;
-  inline-size: min(400px, calc(100vw - 24px));
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 45%, transparent);
-  border-radius: var(--tilw-radius-card);
-  background: var(--tilw-stage-background);
-  color: var(--tilw-stage-text);
-  box-shadow: 0 20px 50px rgba(10, 18, 22, 0.35);
-  touch-action: none;
-  user-select: none;
-  cursor: grab;
-  transition: box-shadow 0.15s, scale 0.15s;
-}
-.mp.video {
-  inline-size: min(420px, calc(100vw - 24px));
-}
-.mp.dragging {
-  cursor: grabbing;
-  scale: 1.02;
-  box-shadow: 0 28px 60px rgba(10, 18, 22, 0.45);
-}
-
-.screen {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
-  background: #0f1a20;
-  cursor: pointer;
-}
-.mp.dragging .screen {
-  cursor: grabbing;
-}
-video {
-  inline-size: 100%;
-  block-size: 100%;
-  object-fit: contain;
-  pointer-events: none;
-}
-.big-play {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  inline-size: 56px;
-  block-size: 56px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--tilw-stage-background) 75%, transparent);
-  color: var(--tilw-stage-cue);
-}
-
-.body {
-  display: grid;
-  gap: 6px;
-  padding: 8px 14px 12px 18px;
-}
-.top {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-block-size: 30px;
-}
-.meta {
-  flex: 1;
-  min-inline-size: 0;
-  overflow: hidden;
-  color: var(--tilw-stage-secondary);
-  font: var(--tilw-type-meta);
-  text-overflow: ellipsis;
-  white-space: pre;
-}
-.grip {
-  position: absolute;
-  inset-block-start: -4px;
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  display: grid;
-  place-items: center;
-  inline-size: 56px;
-  block-size: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--tilw-radius-pill);
-  background: none;
-  cursor: grab;
-}
-:dir(rtl) .grip {
-  translate: 50% 0;
-}
-.grip i {
-  inline-size: 36px;
-  block-size: 4px;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--tilw-stage-secondary) 55%, transparent);
-}
-.acts {
-  display: flex;
-  gap: 2px;
-}
-.ic {
-  display: grid;
-  place-items: center;
-  inline-size: 30px;
-  block-size: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--tilw-stage-secondary);
-  cursor: pointer;
-}
-.ic:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--tilw-stage-text) 12%, transparent);
-  color: var(--tilw-stage-text);
-}
-.ic:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.title {
-  flex: 1;
-  min-inline-size: 0;
-  overflow: hidden;
-  text-align: left;
-  unicode-bidi: plaintext;
-  font: 500 22px/1.4 var(--tilw-font-ar);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ctrls {
-  display: flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: 4px;
-}
-.skip.fwd :deep(.ui-glyph) {
-  transform: scaleX(-1);
-}
-.play {
-  display: grid;
-  place-items: center;
-  inline-size: 52px;
-  block-size: 52px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tilw-stage-cue);
-  color: var(--tilw-stage-background);
-  cursor: pointer;
-  transition: transform 0.12s;
-}
-.play:hover:not(:disabled) {
-  transform: scale(1.05);
-}
-.play:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-.spin {
-  inline-size: 20px;
-  block-size: 20px;
-  border: 2.5px solid currentColor;
-  border-inline-end-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
-}
-@keyframes spin {
-  to {
-    rotate: 1turn;
-  }
-}
-
-.prog {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.time {
-  flex: 0 0 auto;
-  min-inline-size: 36px;
-  color: var(--tilw-stage-secondary);
-  font: 500 12px/1 var(--tilw-font-lat);
-  font-variant-numeric: tabular-nums;
-}
-.time:last-child {
-  text-align: end;
-}
-.seek {
-  flex: 1;
-  min-inline-size: 40px;
-  block-size: 18px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-  appearance: none;
-}
-.seek::-webkit-slider-runnable-track {
-  block-size: 4px;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--tilw-stage-cue) var(--p, 0%), color-mix(in srgb, var(--tilw-stage-secondary) 30%, transparent) var(--p, 0%));
-}
-.seek::-moz-range-track {
-  block-size: 4px;
-  border-radius: 2px;
-  background: linear-gradient(to right, var(--tilw-stage-cue) var(--p, 0%), color-mix(in srgb, var(--tilw-stage-secondary) 30%, transparent) var(--p, 0%));
-}
-.seek::-webkit-slider-thumb {
-  inline-size: 14px;
-  block-size: 14px;
-  margin-block-start: -5px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tilw-stage-cue);
-  appearance: none;
-}
-.seek::-moz-range-thumb {
-  inline-size: 14px;
-  block-size: 14px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tilw-stage-cue);
-}
-.seek:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.err {
-  margin: 0;
-  color: var(--tilw-stage-cue);
-  font: var(--tilw-type-meta);
-}
-.ic:focus-visible,
-.play:focus-visible,
-.grip:focus-visible,
-.seek:focus-visible {
-  outline: 2px solid var(--tilw-stage-cue);
-  outline-offset: 2px;
-}
-
-@media (max-width: 760px) {
-  .body {
-    padding: 6px 10px 10px 14px;
-  }
-  .title {
-    font-size: 18px;
-  }
-  .play {
-    inline-size: 46px;
-    block-size: 46px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mp,
-  .play {
-    transition: none;
-  }
-}
-:dir(rtl) .title {
-  text-align: right;
-}
-</style>

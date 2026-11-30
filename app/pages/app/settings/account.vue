@@ -150,43 +150,43 @@ async function changePassword() {
 </script>
 
 <template>
-  <div class="acc">
-    <NuxtLink to="/app/settings" class="back">{{ t('settings.backToSettings') }}</NuxtLink>
-    <h1>{{ t('nav.profile') }}</h1>
+  <div class="account">
+    <NuxtLink to="/app/settings" class="account__back">{{ t('settings.backToSettings') }}</NuxtLink>
+    <h1 class="account__title">{{ t('nav.profile') }}</h1>
 
-    <div class="cols">
-      <form class="card" novalidate @submit.prevent="saveName">
-        <h2>{{ t('settings.identity') }}</h2>
+    <div class="account__cols">
+      <form class="ui-card account__card" novalidate @submit.prevent="saveName">
+        <h2 class="ui-card__title account__card-title">{{ t('settings.identity') }}</h2>
         <UiField v-model="name" :label="t('auth.invite.name')" autocomplete="name" :maxlength="80" :error="nameError" />
         <UiField :model-value="auth.user?.email ?? ''" type="email" :label="t('auth.email')" readonly :hint="pending ? undefined : t('email.hint')" />
         <!-- Until we know whether an email change is waiting: the link's place, not a "Change email" that may be wrong. -->
-        <UiSkeleton v-if="!pendingChecked" class="start" h="22px" w="130px" r="4px" />
-        <div v-else-if="pending" class="pending" role="status">
-          <p>{{ t('email.pending') }} <b dir="ltr">{{ pending.email }}</b></p>
-          <small>{{ t('email.pendingHint', { date: formatDay(pending.expiresAt, locale) }) }}</small>
-          <span class="p-acts">
-            <button type="button" class="link" @click="resendEmail">{{ t('email.resend') }}</button>
-            <button type="button" class="link danger" @click="cancelEmail">{{ t('email.cancel') }}</button>
+        <UiSkeleton v-if="!pendingChecked" h="22px" w="130px" r="4px" />
+        <div v-else-if="pending" class="account__pending" role="status">
+          <p class="account__pending-text">{{ t('email.pending') }} <b class="account__pending-email" dir="ltr">{{ pending.email }}</b></p>
+          <small class="ui-note ui-note--tight">{{ t('email.pendingHint', { date: formatDay(pending.expiresAt, locale) }) }}</small>
+          <span class="ui-actions ui-actions--gap-16">
+            <button type="button" class="account__link" @click="resendEmail">{{ t('email.resend') }}</button>
+            <button type="button" class="account__link account__link--danger" @click="cancelEmail">{{ t('email.cancel') }}</button>
           </span>
         </div>
-        <button v-else-if="!emailOpen" type="button" class="link start" @click="emailOpen = true">{{ t('email.change') }}</button>
+        <button v-else-if="!emailOpen" type="button" class="account__link account__link--start" @click="emailOpen = true">{{ t('email.change') }}</button>
         <UiButton type="submit" :loading="savingName" :disabled="!nameDirty">{{ t('common.save') }}</UiButton>
       </form>
 
-      <form v-if="emailOpen && !pending" class="card" novalidate @submit.prevent="requestEmail">
-        <h2>{{ t('email.change') }}</h2>
+      <form v-if="emailOpen && !pending" class="ui-card account__card" novalidate @submit.prevent="requestEmail">
+        <h2 class="ui-card__title account__card-title">{{ t('email.change') }}</h2>
         <UiBanner v-if="em.form" tone="error">{{ em.form }}</UiBanner>
         <UiField v-model="newEmail" type="email" :label="t('email.newEmail')" autocomplete="email" :error="em.email" />
         <UiField v-model="emailPw" type="password" :label="t('settings.currentPassword')" autocomplete="current-password" :error="em.password" />
-        <p class="note">{{ t('email.note') }}</p>
-        <span class="row-acts">
+        <p class="ui-note ui-note--tight">{{ t('email.note') }}</p>
+        <span class="ui-actions ui-actions--gap-16">
           <UiButton type="submit" :loading="savingEmail">{{ t('email.send') }}</UiButton>
           <UiButton tone="secondary" @click="emailOpen = false">{{ t('common.cancel') }}</UiButton>
         </span>
       </form>
 
-      <form class="card" novalidate @submit.prevent="changePassword">
-        <h2>{{ t('settings.changePassword') }}</h2>
+      <form class="ui-card account__card" novalidate @submit.prevent="changePassword">
+        <h2 class="ui-card__title account__card-title">{{ t('settings.changePassword') }}</h2>
         <UiBanner v-if="pw.form" tone="error">{{ pw.form }}</UiBanner>
         <UiField v-model="current" type="password" :label="t('settings.currentPassword')" autocomplete="current-password" :error="pw.current" />
         <UiField v-model="next" type="password" :label="t('auth.reset.new')" autocomplete="new-password" :hint="t('auth.passwordMin', { min: PASSWORD_MIN })" :error="pw.next" />
@@ -195,22 +195,22 @@ async function changePassword() {
       </form>
     </div>
 
-    <section class="devices" aria-labelledby="dev-h">
-      <h2 id="dev-h">{{ t('devices.title') }}</h2>
-      <p class="note">{{ t('devices.lede') }}</p>
+    <section class="account__devices" aria-labelledby="dev-h">
+      <h2 id="dev-h" class="account__devices-title">{{ t('devices.title') }}</h2>
+      <p class="ui-note ui-note--tight">{{ t('devices.lede') }}</p>
       <UiBanner v-if="devicesError" tone="error">{{ devicesError }}</UiBanner>
       <SkeletonRegion v-else-if="!devices" data-testid="devices-skeleton">
         <SkeletonRows :count="2" height="72px" lead="icon" title-h="17px" meta-h="14px" trail="text" />
       </SkeletonRegion>
-      <ul v-else class="dev-list">
-        <li v-for="d in devices" :key="d.id" class="dev">
-          <UiGlyph :name="d.platform === 'web' ? 'file' : 'mic'" :size="22" class="d-ic" />
-          <span class="d-txt">
-            <b dir="auto">{{ deviceName(d) }}</b>
-            <small>{{ t(`devices.platform.${d.platform}`) }} · {{ t('devices.since', { date: formatDay(d.createdAt, locale) }) }}<template v-if="d.lastUsedAt"> · {{ t('devices.lastUsed', { when: relativeTime(d.lastUsedAt, locale) }) }}</template></small>
+      <ul v-else class="account__device-list">
+        <li v-for="d in devices" :key="d.id" class="account__device">
+          <UiGlyph :name="d.platform === 'web' ? 'file' : 'mic'" :size="22" class="account__device-icon" />
+          <span class="account__device-text">
+            <b class="account__device-name" dir="auto">{{ deviceName(d) }}</b>
+            <small class="account__device-meta">{{ t(`devices.platform.${d.platform}`) }} · {{ t('devices.since', { date: formatDay(d.createdAt, locale) }) }}<template v-if="d.lastUsedAt"> · {{ t('devices.lastUsed', { when: relativeTime(d.lastUsedAt, locale) }) }}</template></small>
           </span>
-          <span v-if="d.current" class="here">{{ t('devices.current') }}</span>
-          <button v-else type="button" class="link danger" @click="revoking = d">{{ t('devices.signOut') }}</button>
+          <span v-if="d.current" class="account__here">{{ t('devices.current') }}</span>
+          <button v-else type="button" class="account__link account__link--danger" @click="revoking = d">{{ t('devices.signOut') }}</button>
         </li>
       </ul>
     </section>
@@ -224,147 +224,3 @@ async function changePassword() {
     </UiDialog>
   </div>
 </template>
-
-<style scoped>
-.acc {
-  padding-block: 30px 48px;
-}
-.back {
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-h1 {
-  margin: 16px 0 0;
-  font: 700 41px/1.36 var(--tilw-font-ar);
-}
-.cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 22px;
-  margin-block-start: 30px;
-  align-items: start;
-}
-.card {
-  display: grid;
-  gap: 20px;
-  padding: 26px 28px 30px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-}
-.card h2 {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.card :deep(.ui-btn) {
-  justify-self: start;
-  min-inline-size: 200px;
-}
-.pending {
-  display: grid;
-  gap: 4px;
-  padding: 12px 14px;
-  border-radius: 8px;
-  background: var(--tilw-surface-selected);
-}
-.pending p {
-  margin: 0;
-  font: 400 16px/1.5 var(--tilw-font-ar);
-}
-.pending b {
-  font-family: var(--tilw-font-lat);
-  font-weight: 500;
-}
-.pending small,
-.note {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.5 var(--tilw-font-ar);
-}
-.p-acts,
-.row-acts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-.link {
-  padding: 2px;
-  border: 0;
-  background: none;
-  color: var(--tilw-action-primary);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.link.start {
-  justify-self: start;
-}
-.link.danger {
-  color: var(--tilw-status-error);
-}
-.link:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.devices {
-  display: grid;
-  gap: 12px;
-  margin-block-start: 34px;
-}
-.devices h2 {
-  margin: 0;
-  font: 500 21px/1.36 var(--tilw-font-ar);
-}
-.dev-list {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.dev {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-block-size: 72px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  background: var(--tilw-surface-white);
-}
-.d-ic {
-  color: var(--tilw-action-primary);
-}
-.d-txt {
-  display: grid;
-  flex: 1;
-  gap: 2px;
-  min-inline-size: 0;
-}
-.d-txt b {
-  font: 500 17px/1.36 var(--tilw-font-ar);
-}
-.d-txt small {
-  color: var(--tilw-text-muted);
-  font: 400 14px/1.4 var(--tilw-font-ar);
-}
-.here {
-  color: var(--tilw-status-success);
-  font: 500 14px/1.36 var(--tilw-font-ar);
-}
-@media (max-width: 760px) {
-  .dev {
-    flex-wrap: wrap;
-    padding: 12px 14px;
-  }
-  .acc {
-    padding-block: 20px;
-  }
-  h1 {
-    font-size: 32px;
-  }
-  .card {
-    padding: 20px 18px;
-  }
-  .card :deep(.ui-btn) {
-    justify-self: stretch;
-  }
-}
-</style>

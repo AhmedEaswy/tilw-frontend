@@ -13,7 +13,7 @@ test('Plan & usage shows the plan, meters with a warning at 80 %, and hides unkn
   await expect(page.getByText('المجانية', { exact: true })).toBeVisible()
   const active = page.getByRole('meter', { name: 'النصوص النشطة' })
   await expect(active).toHaveAttribute('aria-valuetext', '3 من 3')
-  await expect(page.locator('.meter-row.warn')).toHaveCount(1)
+  await expect(page.locator('.usage-meter.usage-meter--warn')).toHaveCount(1)
   await expect(page.getByText('انتقال')).toHaveCount(0)
   await expect(page.getByText('رصيد الذكاء الاصطناعي الشهري')).toBeVisible() // greyed until feature 004
 })

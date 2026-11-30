@@ -1,0 +1,43 @@
+/* AdminSplitBar — one stacked bar of parts plus a legend; tones __c0…__c3 colour both the bar and the swatches. */
+.adm-split {
+  @apply grid gap-10;
+  margin: 0;
+
+  & .adm-split__svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 12px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  & .adm-split__empty {
+    fill: var(--tilw-hairline);
+  }
+  & .adm-split__c0 { fill: var(--tilw-action-primary); background: var(--tilw-action-primary); }
+  & .adm-split__c1 { fill: var(--tilw-status-success); background: var(--tilw-status-success); }
+  & .adm-split__c2 { fill: var(--tilw-warning-ink); background: var(--tilw-warning-ink); }
+  & .adm-split__c3 { fill: var(--tilw-text-muted); background: var(--tilw-text-muted); }
+  & .adm-split__legend {
+    @apply flex flex-wrap;
+    gap: 6px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  & .adm-split__legend li {
+    @apply inline-flex items-center gap-6;
+  }
+  & .adm-split__swatch {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 3px;
+  }
+  & .adm-split__pct {
+    @apply text-muted;
+    font-size: 12px;
+  }
+  & .adm-split__value {
+    font-variant-numeric: tabular-nums;
+  }
+}

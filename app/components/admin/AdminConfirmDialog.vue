@@ -36,7 +36,7 @@ function submit() {
 <template>
   <UiDialog v-model:open="open" :title="title">
     <form class="adm-form" @submit.prevent="submit">
-      <p class="txt">{{ text }}</p>
+      <p class="adm-confirm__text">{{ text }}</p>
       <label v-if="reason" class="adm-label">
         {{ t('admin.confirm.reason') }}
         <textarea v-model="reasonText" class="adm-input" dir="auto" maxlength="500" required />
@@ -54,10 +54,3 @@ function submit() {
     </form>
   </UiDialog>
 </template>
-
-<style scoped>
-.txt {
-  color: var(--tilw-text-muted);
-  font: 500 14px/1.6 var(--tilw-font-ar);
-}
-</style>

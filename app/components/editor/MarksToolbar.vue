@@ -100,7 +100,7 @@ defineExpose({ el: root })
 <template>
   <div
     ref="root"
-    class="marks-bar"
+    class="marks-toolbar"
     role="toolbar"
     :aria-label="t('editor.marks.title')"
     :style="{ left, top: `${at.y}px` }"
@@ -109,30 +109,30 @@ defineExpose({ el: root })
     @focusin="emit('focusIn', true)"
     @focusout="(e: FocusEvent) => !root?.contains(e.relatedTarget as Node | null) && emit('focusIn', false)"
   >
-    <div class="row">
-      <button type="button" class="b" :aria-pressed="emphasis.length > 0" @click="toggleEmphasis">
-        <span class="sw emph" aria-hidden="true" />{{ t('editor.marks.addEmphasis') }}
+    <div class="marks-toolbar__row">
+      <button type="button" class="marks-toolbar__btn" :aria-pressed="emphasis.length > 0" @click="toggleEmphasis">
+        <span class="marks-toolbar__sw marks-toolbar__sw--emph" aria-hidden="true" />{{ t('editor.marks.addEmphasis') }}
       </button>
-      <button type="button" class="b" :aria-pressed="!!noteMark" :aria-expanded="open === 'note'" @click="openNote">
-        <span class="sw note" aria-hidden="true" />{{ t('editor.marks.noteLabel') }}
+      <button type="button" class="marks-toolbar__btn" :aria-pressed="!!noteMark" :aria-expanded="open === 'note'" @click="openNote">
+        <span class="marks-toolbar__sw marks-toolbar__sw--note" aria-hidden="true" />{{ t('editor.marks.noteLabel') }}
       </button>
-      <button type="button" class="b" :aria-pressed="!!pauseMark" :aria-expanded="open === 'pause'" aria-haspopup="menu" @click="open = open === 'pause' ? '' : 'pause'">
-        <span class="sw pz" aria-hidden="true">/</span>{{ t('editor.marks.addPause') }}
+      <button type="button" class="marks-toolbar__btn" :aria-pressed="!!pauseMark" :aria-expanded="open === 'pause'" aria-haspopup="menu" @click="open = open === 'pause' ? '' : 'pause'">
+        <span class="marks-toolbar__sw marks-toolbar__sw--pz" aria-hidden="true">/</span>{{ t('editor.marks.addPause') }}
       </button>
     </div>
 
-    <ul v-if="open === 'pause'" class="menu" role="menu">
+    <ul v-if="open === 'pause'" class="marks-toolbar__menu" role="menu">
       <li v-for="p in PRESETS" :key="p.key" role="none">
         <button type="button" role="menuitemradio" :aria-checked="pauseMark?.pauseSec === p.sec" @click="setPause(p.sec)">
           {{ t(`editor.marks.${p.key}`, { s: p.sec }) }}
         </button>
       </li>
       <li v-if="pauseMark" role="none">
-        <button type="button" role="menuitem" class="off" @click="clearPause">{{ t('editor.marks.removePause') }}</button>
+        <button type="button" role="menuitem" class="marks-toolbar__off" @click="clearPause">{{ t('editor.marks.removePause') }}</button>
       </li>
     </ul>
 
-    <form v-else-if="open === 'note'" class="note" @submit.prevent="saveNote">
+    <form v-else-if="open === 'note'" class="marks-toolbar__note" @submit.prevent="saveNote">
       <input
         ref="noteInput"
         v-model="note"
@@ -142,139 +142,9 @@ defineExpose({ el: root })
         :aria-invalid="!!noteError"
         :placeholder="t('editor.marks.notePlaceholder')"
       >
-      <button type="submit" class="go">{{ t('editor.marks.saveNote') }}</button>
-      <button v-if="noteMark" type="button" class="off" @click="clearNote">{{ t('editor.marks.removeNote') }}</button>
-      <p v-if="noteError" class="err" role="alert">{{ noteError }}</p>
+      <button type="submit" class="marks-toolbar__go">{{ t('editor.marks.saveNote') }}</button>
+      <button v-if="noteMark" type="button" class="marks-toolbar__off" @click="clearNote">{{ t('editor.marks.removeNote') }}</button>
+      <p v-if="noteError" class="marks-toolbar__err" role="alert">{{ noteError }}</p>
     </form>
   </div>
 </template>
-
-<style scoped>
-.marks-bar {
-  position: absolute;
-  z-index: 5;
-  translate: -50% calc(-100% - 10px);
-  display: grid;
-  gap: 6px;
-  min-inline-size: 0;
-  padding: 5px;
-  border-radius: 12px;
-  background: var(--tilw-stage-background);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-  color: var(--tilw-stage-text);
-}
-.row {
-  display: flex;
-  gap: 2px;
-}
-.b {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-block-size: 40px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  white-space: nowrap;
-}
-.b:hover,
-.menu button:hover {
-  background: rgba(247, 242, 233, 0.1);
-}
-.b[aria-pressed='true'] {
-  background: rgba(247, 242, 233, 0.18);
-}
-.sw {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 18px;
-  block-size: 18px;
-  border-radius: 4px;
-  font: 600 12px/1 var(--tilw-font-lat);
-}
-.sw.emph { background: var(--tilw-stage-cue); }
-.sw.pz { border: 1px dashed var(--tilw-stage-cue); color: var(--tilw-stage-cue); }
-.sw.note { border-block-end: 2px dotted var(--tilw-stage-cue); border-radius: 0; }
-.menu {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.menu button {
-  inline-size: 100%;
-  min-block-size: 40px;
-  padding-inline: 12px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: inherit;
-  font: 400 15px/1.36 var(--tilw-font-ar);
-  text-align: start;
-}
-.menu button[aria-checked='true'] {
-  background: rgba(247, 242, 233, 0.18);
-  font-weight: 500;
-}
-.off {
-  color: var(--tilw-stage-secondary);
-}
-.note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: 2px;
-}
-.note input {
-  flex: 1 1 160px;
-  min-inline-size: 0;
-  block-size: 40px;
-  padding-inline: 12px;
-  border: 1px solid rgba(247, 242, 233, 0.25);
-  border-radius: 8px;
-  background: rgba(247, 242, 233, 0.08);
-  color: inherit;
-  font: 400 15px/1.36 var(--tilw-font-ar);
-  outline: none;
-}
-.note input:focus-visible {
-  border-color: var(--tilw-stage-cue);
-}
-.note input::placeholder {
-  color: var(--tilw-stage-secondary);
-}
-.go {
-  min-block-size: 40px;
-  padding-inline: 14px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--tilw-stage-cue);
-  color: var(--tilw-stage-background);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-}
-.note .off {
-  min-block-size: 40px;
-  padding-inline: 8px;
-  border: 0;
-  background: none;
-  font: 400 14px/1.36 var(--tilw-font-ar);
-}
-.err {
-  flex-basis: 100%;
-  margin: 0;
-  padding-inline: 4px;
-  color: var(--tilw-status-error);
-  font: 400 13px/1.4 var(--tilw-font-ar);
-}
-@media (max-width: 760px) {
-  .b {
-    gap: 6px;
-    padding-inline: 8px;
-    font-size: 14px;
-  }
-}
-</style>

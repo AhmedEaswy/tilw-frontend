@@ -62,23 +62,10 @@ function again() {
   </TaskCard>
 
   <TaskCard v-else :kicker="t('settings.accountData')" :title="t('recordings.sentTitle')" :lede="t('settings.exportSentLede')">
-    <p class="file" dir="ltr">{{ FILE }}</p>
+    <p class="export-page__file" dir="ltr">{{ FILE }}</p>
     <template #actions>
       <UiButton to="/app/settings">{{ t('settings.backToSettings') }}</UiButton>
       <UiButton tone="secondary" @click="again">{{ t('settings.downloadAgain') }}</UiButton>
     </template>
   </TaskCard>
 </template>
-
-<style scoped>
-.file {
-  margin: 0;
-  padding: 16px 18px;
-  border-radius: 9px;
-  background: var(--tilw-surface-paper);
-  font: 500 17px/1.36 var(--tilw-font-lat);
-}
-:dir(rtl) .file {
-  text-align: end;
-}
-</style>

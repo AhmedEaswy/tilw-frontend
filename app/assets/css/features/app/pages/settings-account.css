@@ -1,0 +1,120 @@
+/* pages/app/settings/account.vue — profile: identity, email change, password, signed-in devices.
+   Cards are .ui-card (+ __title); the notes and the pending hint are .ui-note --tight; action rows .ui-actions --gap-16. */
+.account {
+  padding-block: 30px 48px;
+
+  & .account__back {
+    @apply text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .account__title {
+    margin: 16px 0 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  & .account__cols {
+    @apply grid items-start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: 22px;
+    margin-block-start: 30px;
+  }
+  & .account__card {
+    gap: 20px;
+    padding: 26px 28px 30px;
+
+    & .account__card-title {
+      font: 500 21px/1.36 var(--tilw-font-ar);
+    }
+    & .ui-btn {
+      justify-self: start;
+      min-inline-size: 200px;
+    }
+  }
+  & .account__pending {
+    @apply grid gap-4 rounded-sm bg-selected;
+    padding: 12px 14px;
+  }
+  & .account__pending-text {
+    margin: 0;
+    font: 400 16px/1.5 var(--tilw-font-ar);
+  }
+  & .account__pending-email {
+    font-family: var(--tilw-font-lat);
+    font-weight: 500;
+  }
+  & .account__link {
+    @apply bg-transparent text-primary;
+    padding: 2px;
+    border: 0;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+
+    &.account__link--start {
+      justify-self: start;
+    }
+    &.account__link--danger {
+      @apply text-error;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .account__devices {
+    @apply grid gap-12;
+    margin-block-start: 34px;
+  }
+  & .account__devices-title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .account__device-list {
+    @apply grid gap-10;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .account__device {
+    @apply flex items-center gap-14 rounded-sm bg-white;
+    min-block-size: 72px;
+    padding: 12px 20px;
+  }
+  & .account__device-icon {
+    @apply text-primary;
+  }
+  & .account__device-text {
+    @apply grid flex-1 gap-2;
+    min-inline-size: 0;
+  }
+  & .account__device-name {
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .account__device-meta {
+    @apply text-muted;
+    font: 400 14px/1.4 var(--tilw-font-ar);
+  }
+  & .account__here {
+    @apply text-success;
+    font: 500 14px/1.36 var(--tilw-font-ar);
+  }
+}
+
+@media (max-width: 760px) {
+  .account {
+    padding-block: 20px;
+
+    & .account__device {
+      flex-wrap: wrap;
+      padding: 12px 14px;
+    }
+    & .account__title {
+      font-size: 32px;
+    }
+    & .account__card {
+      padding: 20px 18px;
+
+      & .ui-btn {
+        justify-self: stretch;
+      }
+    }
+  }
+}

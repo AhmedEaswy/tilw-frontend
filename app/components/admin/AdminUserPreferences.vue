@@ -33,12 +33,12 @@ function show(key: string, v: unknown): string {
 </script>
 
 <template>
-  <div data-testid="tab-settings">
+  <div class="adm-prefs" data-testid="tab-settings">
     <div v-if="error" class="adm-note error" role="alert">
       {{ errorText(error) }} <button type="button" class="adm-link" @click="load">{{ t('common.retry') }}</button>
     </div>
     <UiSkeleton v-else-if="!data" h="200px" />
-    <div v-else class="cols">
+    <div v-else class="adm-cols">
       <section class="adm-group">
         <div class="adm-ghead"><h2>{{ t('admin.userTabs.prefs.general') }}</h2></div>
         <div class="adm-panel">
@@ -58,19 +58,6 @@ function show(key: string, v: unknown): string {
         </div>
       </section>
     </div>
-    <p class="adm-muted ro">{{ t('admin.userTabs.prefs.readOnly') }}</p>
+    <p class="adm-muted adm-prefs__note">{{ t('admin.userTabs.prefs.readOnly') }}</p>
   </div>
 </template>
-
-<style scoped>
-.cols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 24px;
-  align-items: start;
-}
-.ro {
-  margin-block-start: 10px;
-  font-size: 12.5px;
-}
-</style>

@@ -1,0 +1,172 @@
+/* RecoveryView — reader recovery (T065): the notice on the stage (6:79, --notice) and "choose a paragraph" (6:80,
+   --choose, a .ui-card with a .ui-kicker). Block .recovery-view; text buttons __link (__close, __choose, __cancel). */
+.recovery-view {
+  & .recovery-view__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .recovery-view__link:hover {
+    text-decoration: underline;
+  }
+  & .recovery-view__link:focus-visible,
+  & li button:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* 6:79 */
+  &.recovery-view--notice {
+    @apply z-scrim flex flex-col items-center bg-stage text-stage-text;
+    position: fixed;
+    inset: 0;
+    padding: 28px max(24px, env(safe-area-inset-left, 0px)) 40px;
+    overflow-y: auto;
+  }
+  & .recovery-view__head {
+    @apply flex items-center justify-between;
+    inline-size: min(1010px, 100%);
+  }
+  & .recovery-view__name {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .recovery-view__close {
+    @apply text-stage-secondary;
+  }
+  & .recovery-view__notice {
+    @apply flex items-center justify-between gap-24 rounded-panel bg-paper text-ink;
+    inline-size: min(908px, 100%);
+    margin-block-start: 50px;
+    padding: 14px 28px 18px 18px;
+  }
+  & .recovery-view__notice h2 {
+    margin: 0;
+    font: 500 18px/1.36 var(--tilw-font-ar);
+  }
+  & .recovery-view__notice p {
+    @apply text-muted;
+    margin: 8px 0 0;
+    font: 400 16px/1.36 var(--tilw-font-ar);
+  }
+  & .recovery-view__choose {
+    @apply text-primary;
+    flex: 0 0 auto;
+    font-size: 18px;
+  }
+  & .recovery-view__lines {
+    @apply grid gap-24;
+    inline-size: min(948px, 100%);
+    margin-block: 66px 0;
+    text-align: center;
+  }
+  & .recovery-view__lines p {
+    margin: 0;
+    font: 400 48px/1.36 var(--tilw-font-ar);
+  }
+  & .recovery-view__lines .recovery-view__dim {
+    @apply text-stage-secondary;
+  }
+  & .recovery-view__lines .recovery-view__lit {
+    font-size: 51px;
+  }
+  & .recovery-view__resume {
+    inline-size: 274px;
+    margin-block-start: clamp(48px, 18dvh, 170px);
+  }
+
+  /* 6:80 */
+  &.recovery-view--choose {
+    @apply z-scrim grid bg-paper text-ink;
+    position: fixed;
+    inset: 0;
+    place-items: start center;
+    padding: 70px 16px 40px;
+    overflow-y: auto;
+  }
+  /* .ui-card */
+  & .recovery-view__card {
+    @apply block rounded-lg;
+    inline-size: min(628px, 100%);
+    padding: 32px 40px 48px 42px;
+  }
+  & .recovery-view__card h2 {
+    margin: 32px 0 0;
+    font: 700 34px/1.36 var(--tilw-font-ar);
+  }
+  & .recovery-view__sub {
+    @apply text-muted;
+    margin: 22px 0 0;
+    font: 400 19px/1.52 var(--tilw-font-ar);
+  }
+  & .recovery-view__list {
+    @apply grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    margin: 26px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  & li button {
+    @apply flex items-center gap-16 bg-paper text-ink;
+    inline-size: 100%;
+    min-block-size: 52px;
+    padding-inline: 18px 24px;
+    border: 0;
+    border-radius: 7px;
+    font: 400 17px/1.36 var(--tilw-font-ar);
+    text-align: start;
+  }
+  & li button:hover {
+    @apply bg-quiet;
+  }
+  & li button[aria-current='true'] {
+    @apply bg-selected;
+  }
+  & .recovery-view__n {
+    @apply text-muted;
+    flex: 0 0 46px;
+    font: 500 17px/1.36 var(--tilw-font-lat);
+    text-align: center;
+  }
+  & .recovery-view__txt {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .recovery-view__cancel {
+    @apply text-primary;
+    margin-block-start: 30px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 760px) {
+  .recovery-view {
+    & .recovery-view__notice {
+      flex-direction: column;
+      align-items: start;
+      margin-block-start: 28px;
+      padding: 16px 18px;
+    }
+    & .recovery-view__lines p {
+      font-size: 26px;
+    }
+    & .recovery-view__lines .recovery-view__lit {
+      font-size: 30px;
+    }
+    & .recovery-view__resume {
+      inline-size: 100%;
+    }
+    & .recovery-view__card {
+      padding: 24px 20px 32px;
+    }
+    & .recovery-view__card h2 {
+      margin-block-start: 16px;
+      font-size: 28px;
+    }
+  }
+}

@@ -7,7 +7,8 @@ const port = Number(process.env.E2E_PORT ?? 3100)
 
 export default defineConfig({
   testDir: 'tests/e2e',
-  use: { baseURL: `http://localhost:${port}`, locale: 'ar' },
+  // Service workers off: the PWA precache (~2 MB per fresh browser) would compete with the flows; the PWA has its own checks.
+  use: { baseURL: `http://localhost:${port}`, locale: 'ar', serviceWorkers: 'block' },
   webServer: {
     command: `npx nuxt generate && node tests/e2e/static-server.mjs .output/public ${port}`,
     url: `http://localhost:${port}`,

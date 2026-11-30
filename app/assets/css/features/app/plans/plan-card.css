@@ -1,0 +1,35 @@
+/* PlanCard — the person's plan on the dark stage card. Block .plan-card; elements __kicker (+ .ui-kicker --stage),
+   __name, __period, __go (the UiButton). */
+.plan-card {
+  @apply grid gap-0 rounded-panel bg-stage text-stage-text;
+  align-content: start;
+  padding: 27px 30px;
+
+  & .plan-card__kicker {
+    font-size: 19px;
+  }
+  & .plan-card__name {
+    margin: 18px 0 0;
+    font: 700 34px/1.36 var(--tilw-font-ar);
+  }
+  & .plan-card__period {
+    @apply text-stage-secondary;
+    margin: 10px 0 0;
+    font: 400 17px/1.5 var(--tilw-font-ar);
+  }
+  & .plan-card__go {
+    justify-self: start;
+    margin-block-start: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .plan-card {
+    padding: 20px 18px;
+
+    & .plan-card__name {
+      font-size: 26px;
+      margin-block-start: 10px;
+    }
+  }
+}

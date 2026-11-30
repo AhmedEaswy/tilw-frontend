@@ -1,0 +1,103 @@
+/* ScriptRow — one row of "كل النصوص" (6:18 / 6:20). Block .script-row; state .is-current (the last-opened row).
+   __more is UiMenu's trigger (passed as trigger-class). */
+.script-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-block-size: 76px;
+  border-radius: var(--tilw-radius-row);
+
+  &:not(.is-current)::after {
+    content: '';
+    position: absolute;
+    inset-inline: 14px;
+    inset-block-end: -2px;
+    block-size: 1px;
+    background: var(--tilw-border-subtle);
+  }
+  &.is-current {
+    @apply bg-white;
+    border: 1px solid var(--tilw-border-subtle);
+  }
+  & .script-row__link {
+    flex: 1;
+    min-inline-size: 0;
+    display: flex;
+    align-items: center;
+    gap: 17px;
+    padding-block: 15px;
+    padding-inline: 19px 8px;
+    color: inherit;
+    text-decoration: none;
+    border-radius: inherit;
+  }
+  /* Only this row's own link: a bare `.main` here also matched the layout's <main> (all titles lit). */
+  & .script-row__link:hover .script-row__title,
+  & .script-row__link:focus-visible .script-row__title {
+    @apply text-primary;
+  }
+  & .script-row__cover {
+    @apply text-ink;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    inline-size: 43px;
+    block-size: 43px;
+    border-radius: 6px;
+  }
+  & .script-row__txt {
+    min-inline-size: 0;
+    display: grid;
+    gap: 3px;
+  }
+  & .script-row__title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 500 21px/31px var(--tilw-font-ar);
+  }
+  & .script-row__meta {
+    @apply flex items-center gap-6 text-muted;
+    white-space: pre;
+    font: 400 14px/20px var(--tilw-font-ar);
+  }
+  & .script-row__takes {
+    @apply inline-flex items-center gap-4;
+    margin-inline-start: 4px;
+
+    &::before {
+      @apply text-muted;
+      content: '·';
+      margin-inline-end: 4px;
+    }
+  }
+  & .script-row__meta .ui-glyph {
+    @apply text-primary;
+  }
+  & .script-row__menu {
+    flex: 0 0 auto;
+  }
+  & .script-row__menu .script-row__more {
+    @apply text-ink;
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    inline-size: var(--tilw-hit);
+    block-size: var(--tilw-hit);
+    margin-inline-end: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+  }
+  & .script-row__menu .script-row__more:hover,
+  & .script-row__menu .script-row__more[aria-expanded='true'] {
+    @apply bg-quiet;
+  }
+  & .script-row__menu .script-row__more:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+}
+@media (max-width: 760px) {
+  .script-row .script-row__title { font-size: 19px; line-height: 28px; }
+}

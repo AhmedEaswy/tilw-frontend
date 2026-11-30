@@ -1,0 +1,13 @@
+/* pages/waitlist/index.vue — waitlist, signup by invitation (6:63). */
+.waitlist {
+  & .waitlist__alt {
+    @apply inline-block text-solid;
+    margin-block-start: 32px;
+    font: 500 16px/24px var(--tilw-font-ar);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

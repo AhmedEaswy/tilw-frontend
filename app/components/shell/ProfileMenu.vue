@@ -89,11 +89,11 @@ async function onSignOut() {
 </script>
 
 <template>
-  <div ref="root" class="pm">
+  <div ref="root" class="profile-menu">
     <button
       ref="button"
       type="button"
-      class="avatar"
+      class="profile-menu__avatar"
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-controls="open ? menuId : undefined"
@@ -102,28 +102,28 @@ async function onSignOut() {
       @keydown="onButtonKey"
     >{{ initial }}</button>
 
-    <div v-if="open" :id="menuId" ref="menu" class="menu" role="menu" :aria-label="t('nav.account', { name: auth.user?.name ?? '' })" @keydown="onMenuKey">
-      <div class="who">
-        <span class="badge" aria-hidden="true">{{ initial }}</span>
-        <span class="id">
-          <b>{{ auth.user?.name }}</b>
-          <small dir="ltr">{{ auth.user?.email }}</small>
+    <div v-if="open" :id="menuId" ref="menu" class="profile-menu__menu" role="menu" :aria-label="t('nav.account', { name: auth.user?.name ?? '' })" @keydown="onMenuKey">
+      <div class="profile-menu__who">
+        <span class="profile-menu__badge" aria-hidden="true">{{ initial }}</span>
+        <span class="profile-menu__id">
+          <b class="profile-menu__name">{{ auth.user?.name }}</b>
+          <small class="profile-menu__email" dir="ltr">{{ auth.user?.email }}</small>
         </span>
       </div>
-      <hr>
-      <NuxtLink to="/app/settings/account" class="item" role="menuitem" tabindex="-1">
+      <hr class="profile-menu__rule">
+      <NuxtLink to="/app/settings/account" class="profile-menu__item" role="menuitem" tabindex="-1">
         <UiGlyph name="edit" :size="18" />{{ t('nav.profile') }}
       </NuxtLink>
-      <NuxtLink to="/app/settings" class="item" role="menuitem" tabindex="-1">
+      <NuxtLink to="/app/settings" class="profile-menu__item" role="menuitem" tabindex="-1">
         <UiGlyph name="settings" :size="18" />{{ t('nav.settings') }}
       </NuxtLink>
-      <button v-if="plan.my && !plan.isPro && upgrade.available.value" type="button" class="item" role="menuitem" tabindex="-1" @click="openUpgrade">
+      <button v-if="plan.my && !plan.isPro && upgrade.available.value" type="button" class="profile-menu__item" role="menuitem" tabindex="-1" @click="openUpgrade">
         <UiGlyph name="up" :size="18" />{{ t('upgrade.cta') }}
       </button>
-      <hr>
-      <div class="choice" role="group" :aria-label="t('menu.appearance')" data-testid="menu-theme">
-        <span class="choice-h" aria-hidden="true"><UiGlyph name="sun" :size="18" />{{ t('menu.appearance') }}</span>
-        <div class="seg">
+      <hr class="profile-menu__rule">
+      <div class="profile-menu__choice" role="group" :aria-label="t('menu.appearance')" data-testid="menu-theme">
+        <span class="profile-menu__choice-head" aria-hidden="true"><UiGlyph name="sun" :size="18" />{{ t('menu.appearance') }}</span>
+        <div class="ui-segbar ui-segbar--fill">
           <button
             v-for="th in themes"
             :key="th.value"
@@ -135,207 +135,29 @@ async function onSignOut() {
           >{{ th.label }}</button>
         </div>
       </div>
-      <div class="choice" role="group" :aria-label="t('menu.language')" data-testid="menu-language">
-        <span class="choice-h" aria-hidden="true"><UiGlyph name="language" :size="18" />{{ t('menu.language') }}</span>
-        <div class="seg">
+      <div class="profile-menu__choice" role="group" :aria-label="t('menu.language')" data-testid="menu-language">
+        <span class="profile-menu__choice-head" aria-hidden="true"><UiGlyph name="language" :size="18" />{{ t('menu.language') }}</span>
+        <div class="ui-segbar ui-segbar--fill">
           <button
             v-for="l in languages"
             :key="l.code"
             type="button"
             role="menuitemradio"
             :lang="l.code"
-            :class="{ lat: l.code === 'en' }"
+            :class="{ 'ui-segbar__item--lat': l.code === 'en' }"
             :aria-checked="locale === l.code"
             tabindex="-1"
             @click="chooseLocale(l.code)"
           >{{ l.name }}</button>
         </div>
       </div>
-      <hr>
-      <NuxtLink to="/" class="item" role="menuitem" tabindex="-1">
+      <hr class="profile-menu__rule">
+      <NuxtLink to="/" class="profile-menu__item" role="menuitem" tabindex="-1">
         <UiGlyph name="back" :size="18" />{{ t('nav.backToSite') }}
       </NuxtLink>
-      <button type="button" class="item out" role="menuitem" tabindex="-1" :disabled="busy" @click="onSignOut">
+      <button type="button" class="profile-menu__item profile-menu__item--out" role="menuitem" tabindex="-1" :disabled="busy" @click="onSignOut">
         <UiGlyph name="sign-out" :size="18" />{{ t('auth.signOut') }}
       </button>
     </div>
   </div>
 </template>
-
-<style scoped>
-.pm {
-  position: relative;
-  margin-inline-start: auto;
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  inline-size: 38px;
-  block-size: 38px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-  font: 500 20px/1 var(--tilw-font-ar);
-  cursor: pointer;
-  transition: box-shadow 0.15s;
-}
-.avatar:hover,
-.avatar[aria-expanded='true'] {
-  box-shadow: 0 0 0 2px var(--tilw-border-strong);
-}
-.avatar:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-
-.menu {
-  position: absolute;
-  inset-block-start: calc(100% + 10px);
-  inset-inline-end: 0;
-  z-index: 40;
-  display: grid;
-  gap: 2px;
-  inline-size: 272px;
-  max-inline-size: calc(100vw - 32px);
-  padding: 8px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: var(--tilw-radius-control);
-  background: var(--tilw-surface-white);
-  box-shadow: var(--tilw-shadow-pop);
-}
-.who {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 8px 10px;
-}
-.badge {
-  display: grid;
-  flex: 0 0 auto;
-  place-items: center;
-  inline-size: 40px;
-  block-size: 40px;
-  border-radius: 50%;
-  background: var(--tilw-surface-selected);
-  color: var(--tilw-action-primary);
-  font: 500 20px/1 var(--tilw-font-ar);
-}
-.id {
-  display: grid;
-  min-inline-size: 0;
-}
-.id b {
-  overflow: hidden;
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.id small {
-  overflow: hidden;
-  color: var(--tilw-text-muted);
-  font: 400 13px/1.4 var(--tilw-font-lat);
-  text-align: end;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-:dir(ltr) .id small {
-  text-align: start;
-}
-hr {
-  margin: 4px 6px;
-  border: 0;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  inline-size: 100%;
-  min-block-size: var(--tilw-hit);
-  padding-inline: 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tilw-text-ink);
-  font: var(--tilw-type-label);
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.item:hover,
-.item:focus-visible {
-  background: var(--tilw-surface-quiet);
-  outline: none;
-}
-.item:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
-}
-.item :deep(.ui-glyph) {
-  color: var(--tilw-text-muted);
-}
-.item.out {
-  color: var(--tilw-status-error);
-}
-.item.out :deep(.ui-glyph) {
-  color: currentColor;
-}
-.item:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.choice {
-  display: grid;
-  gap: 6px;
-  padding: 6px 10px 8px;
-}
-.choice-h {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-label);
-}
-.seg {
-  display: flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--tilw-surface-quiet);
-}
-.seg button {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 32px;
-  padding-inline: 6px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--tilw-text-muted);
-  font: 500 14px/1.2 var(--tilw-font-ar);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-.seg button.lat {
-  font-family: var(--tilw-font-lat);
-}
-.seg button:hover {
-  color: var(--tilw-text-ink);
-}
-.seg button[aria-checked='true'] {
-  background: var(--tilw-surface-white);
-  color: var(--tilw-action-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-}
-.seg button:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 1px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .seg button,
-  .avatar {
-    transition: none;
-  }
-}
-</style>

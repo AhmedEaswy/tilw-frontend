@@ -1,0 +1,48 @@
+/* DeviceSelect — a device row (6:39 "الأجهزة"); a transparent native <select> sits over it. Block .device-select. */
+.device-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 49px;
+  padding-inline: 13px 9px;
+  border-radius: 8px;
+  background: var(--tilw-surface-white);
+
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--tilw-focus-ring);
+  }
+  & .device-select__name {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 9px;
+    color: var(--tilw-text-ink);
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .device-select__current {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 0;
+    color: var(--tilw-text-muted);
+    font: 500 14px/1.36 var(--tilw-font-ar);
+  }
+  & .device-select__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .device-select__select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    opacity: 0;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+}

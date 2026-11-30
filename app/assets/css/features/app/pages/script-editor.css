@@ -1,0 +1,106 @@
+/* pages/app/scripts/[id]/index.vue — the script editor page: top row (back, save chip, tabs), canvas + tools,
+   phone action bar. The save chip is .ui-chip (+ --muted / --error). */
+.script-page {
+  padding-block: 26px 40px;
+
+  & .script-page__bar {
+    @apply flex items-center justify-between gap-16;
+    margin-block-end: 26px;
+  }
+  & .script-page__bar-end {
+    @apply flex flex-wrap items-center justify-end gap-10;
+  }
+  & .script-page__back {
+    @apply inline-flex items-center gap-8 text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    text-decoration: none;
+
+    &:hover .script-page__back-label {
+      text-decoration: underline;
+    }
+  }
+  & .script-page__back-icon {
+    display: none;
+  }
+  /* .ui-chip */
+  & .script-page__chip {
+    min-block-size: 29px;
+    padding-inline: 18px;
+    border-radius: 14px;
+
+    &.script-page__chip--warn {
+      cursor: pointer;
+    }
+    &.script-page__chip--readonly {
+      @apply text-ink;
+    }
+  }
+  /* UiBanners */
+  & .script-page__restored {
+    margin-block-end: 16px;
+  }
+  & .script-page__ro {
+    margin-block-end: 18px;
+
+    & .ui-banner__txt {
+      @apply grid gap-2;
+    }
+  }
+  & .script-page__ro-acts {
+    @apply inline-flex flex-wrap gap-8;
+  }
+  & .script-page__grid {
+    @apply grid items-start;
+    grid-template-columns: minmax(0, 831fr) minmax(260px, 298fr);
+    gap: 33px;
+  }
+  & .script-page__err {
+    margin-block-start: 32px;
+  }
+  & .script-page__phone-acts {
+    display: none;
+  }
+}
+
+@media (max-width: 1000px) {
+  .script-page .script-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phone (6:21): back arrow only, no side panel chrome, actions pinned to the bottom. */
+@media (max-width: 760px) {
+  .script-page {
+    padding-block: 12px 110px;
+
+    & .script-page__bar {
+      margin-block-end: 12px;
+    }
+    & .script-page__back .script-page__back-label {
+      display: none;
+    }
+    & .script-page__back-icon {
+      @apply inline-block text-ink;
+    }
+    & .script-page__back {
+      @apply justify-center;
+      inline-size: var(--tilw-hit);
+      block-size: var(--tilw-hit);
+    }
+    & .script-page__grid {
+      @apply gap-16;
+    }
+    /* WritingTools: the session block, its actions and the rule move to the phone bar */
+    & .script-page__grid .writing-tools :is(.writing-tools__session, .writing-tools__acts, .writing-tools__rule) {
+      display: none;
+    }
+    & .script-page__phone-acts {
+      @apply z-local-2 grid gap-14 bg-quiet;
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: 0;
+      grid-template-columns: 1fr 1fr;
+      padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
+      border-block-start: 1px solid var(--tilw-border-subtle);
+    }
+  }
+}

@@ -30,40 +30,14 @@ function dismiss() {
 </script>
 
 <template>
-  <UiBanner v-if="visible && plan.my?.endsAt" tone="warning" class="ending">
+  <UiBanner v-if="visible && plan.my?.endsAt" tone="warning" class="pro-ending">
     <b>{{ t('plan.endingTitle', { date: formatDay(plan.my.endsAt, locale) }) }}</b>
     <span>{{ t('plan.endingLede') }}</span>
     <template #action>
-      <span class="acts">
+      <span class="ui-actions ui-actions--inline ui-actions--nowrap ui-actions--center ui-actions--gap-8">
         <UiButton v-if="upgrade.available.value" size="sm" @click="upgrade.open()">{{ t('upgrade.renew') }}</UiButton>
-        <button type="button" class="x" :aria-label="t('plan.dismiss')" @click="dismiss"><UiGlyph name="close" :size="18" /></button>
+        <button type="button" class="pro-ending__close" :aria-label="t('plan.dismiss')" @click="dismiss"><UiGlyph name="close" :size="18" /></button>
       </span>
     </template>
   </UiBanner>
 </template>
-
-<style scoped>
-.ending :deep(.ui-banner__txt) {
-  display: grid;
-  gap: 2px;
-}
-.acts {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.x {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tilw-text-muted);
-  cursor: pointer;
-}
-.x:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-}
-</style>

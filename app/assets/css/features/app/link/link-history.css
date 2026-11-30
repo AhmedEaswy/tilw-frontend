@@ -1,0 +1,49 @@
+/* LinkHistory — the owner's phone links (Figma L8 290:1482, empty 290:1546). Block .link-history; the lede is
+   .ui-note --lg --tight. */
+.link-history {
+  @apply grid gap-12;
+
+  & .link-history__title {
+    margin: 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .link-history__list {
+    @apply grid gap-10;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .link-history__row {
+    @apply flex items-center bg-white rounded-sm;
+    gap: 14px;
+    min-block-size: 72px;
+    padding: 12px 20px;
+  }
+  & .link-history__txt {
+    @apply grid gap-2;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  & .link-history__name {
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .link-history__detail {
+    @apply text-muted;
+    font: 400 14px/1.4 var(--tilw-font-ar);
+  }
+  & .link-history__link {
+    min-block-size: 44px;
+    padding: 0 8px;
+    border: 0;
+    background: none;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .link-history__link.link-history__link--danger {
+    @apply text-error;
+  }
+  & .link-history__link:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring, var(--tilw-action-primary));
+    outline-offset: 2px;
+  }
+}

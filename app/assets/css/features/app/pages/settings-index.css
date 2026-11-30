@@ -1,0 +1,212 @@
+/* pages/app/settings/index.vue — the settings hub: plan, rows, footer, danger zone, reading-settings drawer.
+   The scrim is .ui-scrim (exact). */
+.settings-page {
+  padding-block: 37px 48px;
+
+  & .settings-page__title {
+    margin: 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-page__plan {
+    margin-block-start: 33px;
+  }
+  /* UiButton */
+  & .settings-page__full-plan {
+    margin-block-start: 14px;
+  }
+  & .settings-page__row:focus-visible,
+  & .settings-page__out:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  & .settings-page__rows {
+    @apply grid gap-12;
+    margin-block-start: 26px;
+  }
+  & .settings-page__row {
+    @apply flex items-center gap-16 rounded-sm bg-white text-ink;
+    min-block-size: 81px;
+    padding-inline: 22px 19px;
+    border: 0;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      @apply bg-selected;
+      --provider-ring: var(--tilw-surface-selected);
+    }
+  }
+  /* One slot for every row's leading mark, so the titles line up whatever the mark's width. */
+  & .settings-page__lead {
+    @apply grid flex-none place-items-center;
+    inline-size: 44px;
+  }
+  & .settings-page__avatar {
+    @apply grid place-items-center bg-stage text-stage-cue;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 50%;
+    font: 500 21px/1 var(--tilw-font-ar);
+  }
+  /* Name and email are isolated (bdi) so they line up with the page's reading direction, not their own. */
+  & .settings-page__row--account .settings-page__text {
+    min-inline-size: 0;
+
+    & > * {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  & .settings-page__plan-badge {
+    @apply flex-none rounded-pill bg-quiet text-ink;
+    padding: 3px 12px;
+    font: 500 14px/1.4 var(--tilw-font-ar);
+
+    &.settings-page__plan-badge--pro {
+      @apply bg-stage text-stage-cue;
+    }
+  }
+  & .settings-page__chev {
+    @apply text-muted;
+  }
+  & .settings-page__icon {
+    @apply text-primary;
+  }
+  & .settings-page__drive {
+    @apply relative grid flex-none place-items-center;
+    inline-size: 24px;
+    block-size: 24px;
+  }
+  & .settings-page__dot {
+    position: absolute;
+    inset-block-end: -3px;
+    inset-inline-end: -4px;
+    inline-size: 10px;
+    block-size: 10px;
+    border: 2px solid var(--tilw-surface-white);
+    border-radius: 50%;
+
+    &.settings-page__dot--ok { @apply bg-success; }
+    &.settings-page__dot--bad { @apply bg-error; }
+  }
+  & .settings-page__text {
+    @apply grid flex-1 gap-4;
+  }
+  & .settings-page__label {
+    font: 500 20px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-page__hint {
+    @apply text-muted;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-page__hint--email {
+    font-family: var(--tilw-font-lat);
+  }
+  /* Holds the hint's line box (15px × 1.36) so the row keeps its height when the hint arrives. */
+  & .settings-page__hint-skel {
+    margin-block: 3px;
+  }
+  & .settings-page__go {
+    @apply text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-page__foot {
+    @apply flex items-center justify-between gap-16;
+    margin-block-start: 34px;
+  }
+  & .settings-page__legal {
+    @apply flex gap-48;
+  }
+  & .settings-page__legal-link {
+    @apply text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-page__out {
+    @apply bg-transparent text-error;
+    padding: 0;
+    border: 0;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .settings-page__danger {
+    @apply flex items-center justify-between gap-16 rounded-field;
+    margin-block-start: 40px;
+    padding: 20px 22px;
+    border: 1px solid color-mix(in srgb, var(--tilw-status-error) 40%, transparent);
+  }
+  & .settings-page__danger-title {
+    @apply text-error;
+    margin: 0;
+    font: 500 18px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-page__danger-text {
+    @apply text-muted;
+    margin: 4px 0 0;
+    font: 400 15px/1.5 var(--tilw-font-ar);
+  }
+  /* UiButton */
+  & .settings-page__delete {
+    @apply text-error;
+    flex: 0 0 auto;
+  }
+  /* SettingsPanel (reader) as a side drawer */
+  & .settings-page__drawer {
+    @apply z-drawer;
+    position: fixed;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: min(428px, 100vw);
+    box-shadow: var(--tilw-shadow-pop);
+  }
+}
+
+/* Phone (6:104): stacked plan card, compact rows. */
+@media (max-width: 760px) {
+  .settings-page {
+    padding-block: 24px;
+
+    & .settings-page__title {
+      font-size: 34px;
+    }
+    & .settings-page__plan {
+      margin-block-start: 18px;
+    }
+    & .settings-page__full-plan {
+      inline-size: 100%;
+    }
+    & .settings-page__plan-badge {
+      padding-inline: 9px;
+      font-size: 13px;
+    }
+    & .settings-page__row {
+      min-block-size: 72px;
+      padding-inline: 16px;
+    }
+    & .settings-page__label {
+      font-size: 18px;
+    }
+    & .settings-page__hint {
+      font-size: 13px;
+    }
+    & .settings-page__foot {
+      flex-direction: column;
+      align-items: start;
+      gap: 22px;
+    }
+    & .settings-page__danger {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    & .settings-page__drawer {
+      inset-block: auto 0;
+      inset-inline: 0;
+      inline-size: 100%;
+      block-size: min(700px, 88dvh);
+      border-start-start-radius: 19px;
+      border-start-end-radius: 19px;
+      overflow: hidden;
+    }
+  }
+}

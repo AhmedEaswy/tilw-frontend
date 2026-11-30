@@ -1,0 +1,170 @@
+/* TakeStorageStatus — where a take is (R2-7 `262:1018`). Block .take-status; tone --ok/--bad/--busy/--plain,
+   --detailed. Elements: __mark (+ --<place>), __ring/__track/__fill, __dot (--ok/--bad), __text/__label/__note,
+   __actions (.ui-actions --inline --center; gap 4px 14px and margin local), __act (--quiet), __bar/__bar-fill. */
+.take-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--tilw-text-muted);
+
+  /* The mark: a 32px disc holding the glyph or the Drive logo, a ring while busy, a badge when settled. */
+  & .take-status__mark {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 50%;
+    background: var(--tilw-surface-white);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tilw-text-ink) 10%, transparent);
+    color: var(--tilw-text-muted);
+  }
+  &.take-status--busy .take-status__mark,
+  &.take-status--bad .take-status__mark {
+    box-shadow: none;
+  }
+  &.take-status--bad .take-status__mark {
+    background: color-mix(in srgb, var(--tilw-status-error) 10%, var(--tilw-surface-white));
+    color: var(--tilw-status-error);
+  }
+  & .take-status__ring {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    transform: rotate(-90deg);
+  }
+  & .take-status__ring circle {
+    fill: none;
+    stroke-width: 2.5;
+  }
+  & .take-status__ring .take-status__track {
+    stroke: color-mix(in srgb, var(--tilw-action-primary) 18%, transparent);
+  }
+  & .take-status__mark--waiting .take-status__ring .take-status__track {
+    stroke: var(--tilw-action-primary);
+    stroke-dasharray: 4 5;
+    animation: take-status-spin 6s linear infinite;
+    transform-origin: center;
+  }
+  & .take-status__ring .take-status__fill {
+    stroke: var(--tilw-action-primary);
+    stroke-linecap: round;
+    transition: stroke-dasharray 0.35s ease;
+  }
+  & .take-status__dot {
+    position: absolute;
+    inset-block-end: -2px;
+    inset-inline-end: -3px;
+    display: grid;
+    place-items: center;
+    inline-size: 14px;
+    block-size: 14px;
+    border: 2px solid var(--tilw-surface-paper);
+    border-radius: 50%;
+    color: var(--tilw-text-on-solid);
+    font: 700 9px/1 var(--tilw-font-lat);
+
+    &.take-status__dot--ok {
+      background: var(--tilw-status-success);
+    }
+    &.take-status__dot--bad {
+      background: var(--tilw-status-error);
+    }
+  }
+
+  & .take-status__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    min-inline-size: 0;
+  }
+  & .take-status__label {
+    color: var(--tilw-text-ink);
+    font: 500 14px/1.36 var(--tilw-font-ar);
+  }
+  &.take-status--ok .take-status__label {
+    color: var(--tilw-status-success);
+  }
+  &.take-status--busy .take-status__label {
+    color: var(--tilw-action-primary);
+    font-variant-numeric: tabular-nums;
+  }
+  &.take-status--bad .take-status__label {
+    color: var(--tilw-status-error);
+  }
+  & .take-status__note {
+    color: var(--tilw-text-muted);
+    font: 400 13px/1.36 var(--tilw-font-ar);
+  }
+
+  & .take-status__actions {
+    gap: 4px 14px;
+    margin-inline-start: 4px;
+  }
+  & .take-status__act {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 32px;
+    padding: 0 12px;
+    border: 1px solid color-mix(in srgb, var(--tilw-action-primary) 35%, transparent);
+    border-radius: var(--tilw-radius-pill);
+    background: none;
+    color: var(--tilw-action-primary);
+    font: 500 14px/1.36 var(--tilw-font-ar);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tilw-surface-selected);
+    }
+    &.take-status__act--quiet {
+      padding-inline: 2px;
+      border-color: transparent;
+    }
+    &.take-status__act--quiet:hover {
+      background: none;
+      text-decoration: underline;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  & .take-status__bar {
+    flex-basis: 100%;
+    block-size: 4px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--tilw-action-primary) 16%, transparent);
+  }
+  & .take-status__bar-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--tilw-action-primary);
+    transition: inline-size 0.35s ease;
+  }
+}
+
+@keyframes take-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .take-status {
+    & .take-status__mark--waiting .take-status__ring .take-status__track {
+      animation: none;
+    }
+    & .take-status__ring .take-status__fill,
+    & .take-status__bar-fill {
+      transition: none;
+    }
+  }
+}

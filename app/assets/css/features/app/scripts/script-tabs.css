@@ -1,0 +1,4 @@
+/* ScriptTabs — Script / Recordings tabs on .ui-segbar (same look as admin's `.adm-seg`). Block .script-tabs. */
+.script-tabs > a {
+  white-space: nowrap;
+}

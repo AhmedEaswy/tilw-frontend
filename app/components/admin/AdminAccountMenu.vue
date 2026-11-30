@@ -76,11 +76,11 @@ async function onSignOut() {
 </script>
 
 <template>
-  <div ref="root" class="me">
+  <div ref="root" class="adm-acct">
     <button
       ref="button"
       type="button"
-      class="av"
+      class="adm-acct__avatar"
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-controls="open ? menuId : undefined"
@@ -90,16 +90,16 @@ async function onSignOut() {
       @keydown="onButtonKey"
     >{{ initials }}</button>
 
-    <div v-if="open" :id="menuId" ref="menu" class="pop" role="menu" :aria-label="t('admin.accountMenu')" @keydown="onMenuKey">
-      <p class="who"><b>{{ auth.user?.name }}</b><small class="adm-ltr">{{ auth.user?.email }}</small></p>
-      <hr>
-      <NuxtLink to="/app/settings" class="item" role="menuitem" tabindex="-1">
+    <div v-if="open" :id="menuId" ref="menu" class="adm-acct__pop" role="menu" :aria-label="t('admin.accountMenu')" @keydown="onMenuKey">
+      <p class="adm-acct__who"><b>{{ auth.user?.name }}</b><small class="adm-ltr">{{ auth.user?.email }}</small></p>
+      <hr class="adm-acct__rule">
+      <NuxtLink to="/app/settings" class="adm-acct__item" role="menuitem" tabindex="-1">
         <UiGlyph name="settings" :size="18" />{{ t('nav.settings') }}
       </NuxtLink>
-      <hr>
-      <div class="choice" role="group" :aria-label="t('menu.appearance')" data-testid="admin-menu-theme">
-        <span class="choice-h" aria-hidden="true"><UiGlyph name="sun" :size="18" />{{ t('menu.appearance') }}</span>
-        <div class="seg">
+      <hr class="adm-acct__rule">
+      <div class="adm-acct__choice" role="group" :aria-label="t('menu.appearance')" data-testid="admin-menu-theme">
+        <span class="adm-acct__choice-head" aria-hidden="true"><UiGlyph name="sun" :size="18" />{{ t('menu.appearance') }}</span>
+        <div class="ui-segbar ui-segbar--fill">
           <button
             v-for="th in themes"
             :key="th.value"
@@ -111,181 +111,29 @@ async function onSignOut() {
           >{{ th.label }}</button>
         </div>
       </div>
-      <div class="choice" role="group" :aria-label="t('menu.language')" data-testid="admin-menu-language">
-        <span class="choice-h" aria-hidden="true"><UiGlyph name="language" :size="18" />{{ t('menu.language') }}</span>
-        <div class="seg">
+      <div class="adm-acct__choice" role="group" :aria-label="t('menu.language')" data-testid="admin-menu-language">
+        <span class="adm-acct__choice-head" aria-hidden="true"><UiGlyph name="language" :size="18" />{{ t('menu.language') }}</span>
+        <div class="ui-segbar ui-segbar--fill">
           <button
             v-for="l in languages"
             :key="l.code"
             type="button"
             role="menuitemradio"
             :lang="l.code"
-            :class="{ lat: l.code === 'en' }"
+            :class="{ 'ui-segbar__item--lat': l.code === 'en' }"
             :aria-checked="locale === l.code"
             tabindex="-1"
             @click="chooseLocale(l.code)"
           >{{ l.name }}</button>
         </div>
       </div>
-      <hr>
-      <a href="/" target="_blank" rel="noopener" class="item" role="menuitem" tabindex="-1" @click="hide(false)">
-        <UiGlyph name="back" :size="18" />{{ t('admin.openSite') }}<span class="sr">({{ t('admin.newTab') }})</span>
+      <hr class="adm-acct__rule">
+      <a href="/" target="_blank" rel="noopener" class="adm-acct__item" role="menuitem" tabindex="-1" @click="hide(false)">
+        <UiGlyph name="back" :size="18" />{{ t('admin.openSite') }}<span class="sr-only">({{ t('admin.newTab') }})</span>
       </a>
-      <button type="button" class="item out" role="menuitem" tabindex="-1" :disabled="busy" @click="onSignOut">
+      <button type="button" class="adm-acct__item adm-acct__item--out" role="menuitem" tabindex="-1" :disabled="busy" @click="onSignOut">
         <UiGlyph name="sign-out" :size="18" />{{ t('auth.signOut') }}
       </button>
     </div>
   </div>
 </template>
-
-<style scoped>
-.me {
-  position: relative;
-}
-.av {
-  inline-size: 32px;
-  block-size: 32px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--tilw-surface-selected);
-  color: var(--tilw-action-primary);
-  font: 600 12px/1 var(--tilw-font-ar);
-  cursor: pointer;
-}
-.av:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.pop {
-  position: absolute;
-  inset-inline-end: 0;
-  inset-block-start: 40px;
-  z-index: 40;
-  display: grid;
-  gap: 2px;
-  inline-size: 272px;
-  max-inline-size: calc(100vw - 32px);
-  padding: 8px;
-  border: 1px solid var(--tilw-border-subtle);
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  box-shadow: var(--tilw-shadow-pop);
-}
-.who {
-  display: grid;
-  min-inline-size: 0;
-  padding: 6px 8px 8px;
-  font: 500 13px/1.4 var(--tilw-font-ar);
-}
-.who b,
-.who small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.who small {
-  color: var(--tilw-text-muted);
-}
-hr {
-  margin: 4px 6px;
-  border: 0;
-  border-block-start: 1px solid var(--tilw-border-subtle);
-}
-.item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  inline-size: 100%;
-  min-block-size: 40px;
-  padding-inline: 10px;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  color: var(--tilw-text-ink);
-  font: 500 14px/1.3 var(--tilw-font-ar);
-  text-align: start;
-  text-decoration: none;
-  cursor: pointer;
-}
-.item:hover,
-.item:focus-visible {
-  background: var(--tilw-surface-quiet);
-  outline: none;
-}
-.item:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
-}
-.item :deep(.ui-glyph) {
-  color: var(--tilw-text-muted);
-}
-.item.out {
-  color: var(--tilw-status-error);
-}
-.item.out :deep(.ui-glyph) {
-  color: currentColor;
-}
-.item:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-.sr {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.choice {
-  display: grid;
-  gap: 6px;
-  padding: 6px 10px 8px;
-}
-.choice-h {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--tilw-text-muted);
-  font: 500 14px/1.3 var(--tilw-font-ar);
-}
-.seg {
-  display: flex;
-  padding: 3px;
-  border-radius: 10px;
-  background: var(--tilw-surface-quiet);
-}
-.seg button {
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 32px;
-  padding-inline: 6px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--tilw-text-muted);
-  font: 500 14px/1.2 var(--tilw-font-ar);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
-}
-.seg button.lat {
-  font-family: var(--tilw-font-lat);
-}
-.seg button:hover {
-  color: var(--tilw-text-ink);
-}
-.seg button[aria-checked='true'] {
-  background: var(--tilw-surface-white);
-  color: var(--tilw-action-primary);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-}
-.seg button:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 1px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .seg button {
-    transition: none;
-  }
-}
-</style>

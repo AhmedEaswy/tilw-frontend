@@ -1,1 +1,2 @@
-/* shell: one file per component, imported here. */
+/* shell: one file per component, imported here. (OfflineBanner is in features/global: app.vue mounts it.) */
+@import "./profile-menu.css";

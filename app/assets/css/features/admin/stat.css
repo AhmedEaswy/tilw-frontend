@@ -1,0 +1,20 @@
+/* AdminStat — a figure tile: label, big value, optional note. Block .adm-stat; the strip/page restyles are in stats.css. */
+.adm-stat {
+  @apply grid gap-4 rounded-field bg-band;
+  padding: 14px 16px;
+  border: 0;
+
+  & .adm-stat__label,
+  & .adm-stat__note {
+    @apply text-muted;
+    font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  & .adm-stat__note {
+    font-size: 12px;
+  }
+  & .adm-stat__value {
+    justify-self: start;
+    font: 700 26px/1.2 var(--tilw-font-ar);
+    font-variant-numeric: tabular-nums;
+  }
+}

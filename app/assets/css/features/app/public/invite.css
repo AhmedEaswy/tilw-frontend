@@ -1,0 +1,46 @@
+/* pages/invite/[token].vue — accept an invitation (G1/G2 on the auth frame). */
+.invite-page {
+  & .invite-page__checking {
+    @apply text-muted type-body;
+  }
+  & .invite-page__agree {
+    @apply grid gap-6;
+
+    & label {
+      @apply flex gap-10 text-ink;
+      align-items: flex-start;
+      font: 400 15px/24px var(--tilw-font-ar);
+      cursor: pointer;
+    }
+    & input {
+      flex: 0 0 auto;
+      inline-size: 20px;
+      block-size: 20px;
+      margin-block-start: 2px;
+      accent-color: var(--tilw-action-solid);
+    }
+    & a {
+      @apply text-solid;
+    }
+    /* the error line is .ui-error-text --meta */
+  }
+  & .invite-page__dead {
+    @apply grid;
+    gap: 22px;
+
+    & .ui-btn {
+      @apply rounded-field;
+      min-block-size: 52px;
+    }
+  }
+  & .invite-page__alt {
+    @apply text-solid;
+    justify-self: start;
+    font: 500 16px/24px var(--tilw-font-ar);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

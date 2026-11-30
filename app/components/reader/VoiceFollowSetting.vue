@@ -22,23 +22,11 @@ const lang = computed<DictationLang | null>({
 </script>
 
 <template>
-  <div v-if="voice.supported" class="vf-set">
+  <div v-if="voice.supported" class="voice-follow-setting">
     <UiToggle v-model="voice.enabled.value" :label="t('reader.voice.label')" :description="t('reader.voice.note')" />
     <template v-if="voice.enabled.value">
       <UiSelect v-if="options.length > 1" v-model="lang" size="sm" :options="options" :label="t('reader.voice.lang')" />
-      <p v-if="speedNote" class="note">{{ t('reader.voice.speed') }}</p>
+      <p v-if="speedNote" class="ui-note voice-follow-setting__note">{{ t('reader.voice.speed') }}</p>
     </template>
   </div>
 </template>
-
-<style scoped>
-.vf-set {
-  display: grid;
-  gap: 10px;
-}
-.note {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 14px/22px var(--tilw-font-ar);
-}
-</style>

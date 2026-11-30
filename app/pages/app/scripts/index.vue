@@ -131,29 +131,29 @@ const emptyText = computed(() => {
 </script>
 
 <template>
-  <div class="lib">
+  <div class="library">
     <!-- The empty library (6:22) has no page header: its card carries the actions. -->
-    <header v-if="!(store.status === 'ready' && !store.hasAny)" class="head">
-      <h1>{{ t('nav.scripts') }}</h1>
-      <div class="head-acts">
-        <span v-if="activeCap && store.status === 'ready'" class="cap" :class="{ full: activeCap.n >= activeCap.max }">{{ t('limits.activeCount', { n: activeCap.n, max: activeCap.max }) }}</span>
-        <UiMenu trigger-class="new-btn" :items="newItems" :label="t('library.new')" data-testid="new-menu" @select="onNew">
+    <header v-if="!(store.status === 'ready' && !store.hasAny)" class="library__head">
+      <h1 class="library__title">{{ t('nav.scripts') }}</h1>
+      <div class="library__head-acts">
+        <span v-if="activeCap && store.status === 'ready'" class="library__cap" :class="{ 'library__cap--full': activeCap.n >= activeCap.max }">{{ t('limits.activeCount', { n: activeCap.n, max: activeCap.max }) }}</span>
+        <UiMenu trigger-class="library__new-btn" :items="newItems" :label="t('library.new')" data-testid="new-menu" @select="onNew">
           <template #trigger>{{ t('library.new') }}<UiGlyph name="chevron-down" :size="16" /></template>
         </UiMenu>
       </div>
     </header>
 
-    <ProEndingBanner class="pro-end" />
+    <ProEndingBanner class="library__pro-end" />
 
     <!-- Loading -->
     <!-- Loading: the same two columns as the library — the last-opened card and the list (heading, search, filters, rows). -->
-    <SkeletonRegion v-if="store.status === 'idle' || store.status === 'loading'" class="body" data-testid="library-skeleton">
-      <LastOpenedSkeleton class="card-skel" />
-      <div class="list-col">
-        <div class="list-head"><UiSkeleton h="37px" w="34%" r="8px" /></div>
-        <UiSkeleton class="search-skel" h="48px" r="12px" />
-        <div class="tools">
-          <span class="pills-skel"><UiSkeleton v-for="w in ['64px', '84px', '92px']" :key="w" h="36px" :w="w" r="999px" /></span>
+    <SkeletonRegion v-if="store.status === 'idle' || store.status === 'loading'" class="library__body" data-testid="library-skeleton">
+      <LastOpenedSkeleton class="library__last" />
+      <div class="library__list-col">
+        <div class="library__list-head"><UiSkeleton h="37px" w="34%" r="8px" /></div>
+        <UiSkeleton class="library__search-skel" h="48px" r="12px" />
+        <div class="library__tools">
+          <span class="library__pills-skel"><UiSkeleton v-for="w in ['64px', '84px', '92px']" :key="w" h="36px" :w="w" r="999px" /></span>
           <UiSkeleton h="16px" w="72px" r="4px" />
         </div>
         <SkeletonRows variant="plain" :count="5" height="76px" lead="square" title-h="21px" meta-h="14px" trail="menu" />
@@ -161,48 +161,48 @@ const emptyText = computed(() => {
     </SkeletonRegion>
 
     <!-- Error -->
-    <UiBanner v-else-if="store.status === 'error'" tone="error" class="err">
+    <UiBanner v-else-if="store.status === 'error'" tone="error" class="library__err">
       {{ errorText(store.error) }}
       <template #action><UiButton size="sm" tone="secondary" @click="store.load(true)">{{ t('common.retry') }}</UiButton></template>
     </UiBanner>
 
     <!-- Empty library (6:22) -->
-    <section v-else-if="!store.hasAny" class="first">
+    <section v-else-if="!store.hasAny" class="library__first">
       <img src="/brand/ta-mark.svg" alt="" width="67" height="62">
-      <h2>{{ t('library.emptyTitle') }}</h2>
-      <p>{{ t('library.emptyLede') }}</p>
-      <div class="first-acts">
+      <h2 class="library__first-title">{{ t('library.emptyTitle') }}</h2>
+      <p class="library__first-lede">{{ t('library.emptyLede') }}</p>
+      <div class="library__first-acts">
         <UiButton @click="dialog = 'new'">{{ t('library.new') }}</UiButton>
         <UiButton tone="secondary" @click="dialog = 'import'">{{ t('library.importFile') }}</UiButton>
         <UiButton v-if="plan.cloudSpeech" tone="secondary" @click="audioOpen = true">{{ t('ai.speech.newFromAudio') }}</UiButton>
       </div>
     </section>
 
-    <div v-else class="body">
-      <LastOpenedCard v-if="store.lastOpened && store.filter !== 'archived'" class="last" :script="store.lastOpened" />
+    <div v-else class="library__body">
+      <LastOpenedCard v-if="store.lastOpened && store.filter !== 'archived'" class="library__last" :script="store.lastOpened" />
 
-      <section class="list-col" aria-labelledby="all-h">
-        <div class="list-head">
-          <h2 id="all-h">{{ t('library.all') }}</h2>
-          <button type="button" class="search-toggle" :aria-expanded="searchOpen" :aria-label="t('library.search')" @click="toggleSearch">
+      <section class="library__list-col" aria-labelledby="all-h">
+        <div class="library__list-head">
+          <h2 id="all-h" class="library__list-title">{{ t('library.all') }}</h2>
+          <button type="button" class="library__search-toggle" :aria-expanded="searchOpen" :aria-label="t('library.search')" @click="toggleSearch">
             <UiGlyph name="search" :size="20" />
           </button>
         </div>
 
-        <label class="search" :class="{ open: searchOpen }">
+        <label class="library__search" :class="{ 'is-open': searchOpen }">
           <UiGlyph name="search" :size="18" />
           <span class="visually-hidden">{{ t('library.search') }}</span>
           <!-- Empty, dir="auto" resolves to LTR and drags the placeholder with it; so it only applies to typed text. -->
-          <input ref="searchInput" v-model="search" type="search" :placeholder="t('library.search')" :dir="search ? 'auto' : undefined">
+          <input ref="searchInput" class="library__search-input" v-model="search" type="search" :placeholder="t('library.search')" :dir="search ? 'auto' : undefined">
         </label>
 
-        <div class="tools">
+        <div class="library__tools">
           <UiPills v-model="store.filter" :options="filters" :label="t('library.filterLabel')" />
-          <div class="sort">
-            <UiSelect v-model="sortModel" class="sort-by" :options="sortOptions" size="sm" :label="t('library.sortTitle')" data-testid="sort-by" />
+          <div class="library__sort">
+            <UiSelect v-model="sortModel" class="library__sort-by" :options="sortOptions" size="sm" :label="t('library.sortTitle')" data-testid="sort-by" />
             <button
               type="button"
-              class="sort-dir"
+              class="library__sort-dir"
               :aria-label="t('library.sortReverse')"
               :title="t('library.sortReverse')"
               :aria-pressed="store.reversed"
@@ -219,7 +219,7 @@ const emptyText = computed(() => {
         <SkeletonRegion v-if="listWaiting">
           <SkeletonRows variant="plain" :count="4" height="76px" lead="square" title-h="21px" meta-h="14px" trail="menu" />
         </SkeletonRegion>
-        <ul v-else-if="store.visible.length" class="rows">
+        <ul v-else-if="store.visible.length" class="library__rows">
           <ScriptRow
             v-for="s in store.visible"
             :key="s.id"
@@ -229,13 +229,13 @@ const emptyText = computed(() => {
             @action="a => onAction(s, a)"
           />
         </ul>
-        <p v-else-if="!store.reloading" class="none">{{ emptyText }}</p>
+        <p v-else-if="!store.reloading" class="library__none">{{ emptyText }}</p>
         <!-- Load more: the next rows' shape appended under the list while the page arrives. -->
         <SkeletonRegion v-if="moreWaiting && !listWaiting" data-testid="library-more-skeleton">
           <SkeletonRows variant="plain" :count="3" height="76px" lead="square" title-h="21px" meta-h="14px" trail="menu" />
         </SkeletonRegion>
         <UiBanner v-if="store.moreError && !listWaiting" tone="error" data-testid="scripts-more-error">{{ errorText(store.moreError) }}</UiBanner>
-        <div v-if="store.visible.length && store.hasMore && !listWaiting" class="more-row">
+        <div v-if="store.visible.length && store.hasMore && !listWaiting" class="library__more-row">
           <UiButton tone="secondary" :loading="store.loadingMore" data-testid="scripts-load-more" @click="store.loadMore()">{{ t('library.loadMore') }}</UiButton>
         </div>
       </section>
@@ -245,249 +245,3 @@ const emptyText = computed(() => {
     <AudioImportDialog v-if="audioOpen" v-model:open="audioOpen" />
   </div>
 </template>
-
-<style scoped>
-.lib {
-  padding-block: 39px 0;
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--tilw-space-16);
-  padding-block-end: 26px;
-  border-block-end: 1px solid var(--tilw-border-subtle);
-}
-h1 {
-  font: 700 52px/1.36 var(--tilw-font-ar);
-}
-.head-acts {
-  display: flex;
-  align-items: center;
-  gap: 40px;
-}
-.cap {
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.36 var(--tilw-font-ar);
-}
-.cap.full {
-  color: var(--tilw-action-primary);
-  font-weight: 500;
-}
-.pro-end {
-  margin-block-start: 20px;
-}
-/* The menu trigger looks like a primary UiButton. */
-.head-acts :deep(.new-btn) {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-block-size: var(--tilw-control-h);
-  min-inline-size: 120px;
-  padding-inline: var(--tilw-space-24);
-  border: 0;
-  border-radius: var(--tilw-radius-control);
-  background: var(--tilw-action-solid);
-  color: var(--tilw-text-on-solid);
-  font: var(--tilw-type-control);
-  white-space: nowrap;
-  cursor: pointer;
-}
-.head-acts :deep(.new-btn:hover) {
-  background: color-mix(in srgb, var(--tilw-action-solid) 88%, #000);
-}
-.head-acts :deep(.new-btn:focus-visible) {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.body {
-  display: grid;
-  grid-template-columns: minmax(0, 614fr) minmax(0, 504fr);
-  gap: 46px;
-  align-items: start;
-  padding-block-start: 35px;
-}
-/* RTL: the card sits at the start (right), the list at the end (left), as in 6:18. */
-.last,
-.card-skel {
-  order: -1;
-}
-.list-col {
-  display: grid;
-  gap: 18px;
-}
-.pills-skel {
-  display: flex;
-  gap: 8px;
-}
-.list-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.list-head h2 {
-  font: 700 27px/1.36 var(--tilw-font-ar);
-}
-.search-toggle {
-  display: none;
-  place-items: center;
-  inline-size: var(--tilw-hit);
-  block-size: var(--tilw-hit);
-  border: 0;
-  border-radius: 10px;
-  background: none;
-  color: var(--tilw-text-ink);
-}
-.search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  block-size: 48px;
-  padding-inline: 16px;
-  border-radius: 12px;
-  background: var(--tilw-surface-white);
-  color: var(--tilw-text-muted);
-}
-.search:focus-within {
-  box-shadow: 0 0 0 2px var(--tilw-focus-ring);
-}
-.search input {
-  flex: 1;
-  min-inline-size: 0;
-  border: 0;
-  background: none;
-  outline: none;
-  font: 400 17px/1.36 var(--tilw-font-ar);
-  color: var(--tilw-text-ink);
-}
-.search input::placeholder {
-  color: var(--tilw-text-muted);
-}
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.sort {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.sort-by {
-  inline-size: 150px;
-}
-.sort-dir {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  padding: 0;
-  border: 1px solid var(--tilw-control-edge);
-  border-radius: var(--tilw-radius-field);
-  background: var(--tilw-control-fill);
-  color: var(--tilw-text-ink);
-  cursor: pointer;
-}
-.sort-dir:hover {
-  border-color: var(--tilw-control-edge-hover);
-  background: var(--tilw-control-fill-hover);
-}
-.sort-dir:focus-visible {
-  outline: 2px solid var(--tilw-focus-ring);
-  outline-offset: 2px;
-}
-.rows {
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.more-row {
-  display: flex;
-  justify-content: center;
-  padding-block: 20px 8px;
-}
-.none {
-  padding: 24px 14px;
-  color: var(--tilw-text-muted);
-  font: var(--tilw-type-body);
-}
-.err {
-  margin-block-start: 32px;
-}
-
-/* 6:22 empty library */
-.first {
-  display: grid;
-  justify-items: center;
-  gap: 18px;
-  max-inline-size: 744px;
-  margin: 74px auto 0;
-  padding: 47px 32px 64px;
-  border-radius: 18px;
-  background: var(--tilw-surface-white);
-  text-align: center;
-}
-.first h2 {
-  margin-block-start: 8px;
-  font: 700 36px/1.36 var(--tilw-font-ar);
-}
-.first p {
-  font: 400 19px/1.36 var(--tilw-font-ar);
-  color: var(--tilw-text-muted);
-}
-.first-acts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 23px;
-  margin-block-start: 24px;
-}
-.first-acts :deep(.ui-btn) {
-  min-inline-size: 168px;
-}
-
-@media (max-width: 1000px) {
-  .body {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-  }
-}
-/* Phone (6:20) */
-@media (max-width: 760px) {
-  .lib {
-    padding-block-start: 20px;
-  }
-  .head {
-    padding-block-end: 16px;
-    border: 0;
-  }
-  h1 {
-    font-size: 35px;
-  }
-  .body {
-    padding-block-start: 4px;
-  }
-  .search-toggle {
-    display: grid;
-  }
-  .search:not(.open),
-  .search-skel {
-    display: none;
-  }
-  .list-head h2 {
-    font-size: 24px;
-  }
-  .first {
-    margin-block-start: 24px;
-    padding: 36px 20px 40px;
-  }
-  .first h2 {
-    font-size: 28px;
-  }
-}
-</style>

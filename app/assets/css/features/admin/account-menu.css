@@ -1,0 +1,91 @@
+/*
+ * AdminAccountMenu — the avatar button in the top bar and its menu (who, settings, theme/language rows, open site,
+ * sign out). Block .adm-acct; the theme/language rows are the kit's .ui-segbar.ui-segbar--fill.
+ */
+.adm-acct {
+  position: relative;
+
+  & .adm-acct__avatar {
+    @apply bg-selected text-primary;
+    inline-size: 32px;
+    block-size: 32px;
+    border: 0;
+    border-radius: 50%;
+    font: 600 12px/1 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .adm-acct__avatar:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  & .adm-acct__pop {
+    @apply absolute z-menu grid gap-2 p-8 rounded-panel bg-white;
+    box-shadow: var(--tilw-shadow-pop);
+    inset-inline-end: 0;
+    inset-block-start: 40px;
+    inline-size: 272px;
+    max-inline-size: calc(100vw - 32px);
+    border: 1px solid var(--tilw-border-subtle);
+  }
+  & .adm-acct__who {
+    @apply grid;
+    min-inline-size: 0;
+    padding: 6px 8px 8px;
+    font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  & .adm-acct__who b,
+  & .adm-acct__who small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .adm-acct__who small {
+    @apply text-muted;
+  }
+  & .adm-acct__rule {
+    margin: 4px 6px;
+    border: 0;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  & .adm-acct__item {
+    @apply flex items-center gap-10 rounded-sm text-ink;
+    inline-size: 100%;
+    min-block-size: 40px;
+    padding-inline: 10px;
+    border: 0;
+    background: none;
+    font: 500 14px/1.3 var(--tilw-font-ar);
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  & .adm-acct__item:hover,
+  & .adm-acct__item:focus-visible {
+    @apply bg-quiet;
+    outline: none;
+  }
+  & .adm-acct__item:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
+  }
+  & .adm-acct__item .ui-glyph {
+    @apply text-muted;
+  }
+  & .adm-acct__item.adm-acct__item--out {
+    @apply text-error;
+  }
+  & .adm-acct__item.adm-acct__item--out .ui-glyph {
+    color: currentColor;
+  }
+  & .adm-acct__item:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  & .adm-acct__choice {
+    @apply grid gap-6;
+    padding: 6px 10px 8px;
+  }
+  & .adm-acct__choice-head {
+    @apply flex items-center gap-10 text-muted;
+    font: 500 14px/1.3 var(--tilw-font-ar);
+  }
+}

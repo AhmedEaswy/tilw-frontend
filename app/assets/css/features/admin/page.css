@@ -1,0 +1,33 @@
+/* The page frame (.adm-page) and its header row (.adm-head: title + sub on the bare page, actions at the end). */
+.adm-page {
+  @apply grid;
+  gap: 28px;
+  padding: var(--tilw-space-24) var(--tilw-space-32) var(--tilw-space-48);
+}
+.adm-head {
+  @apply flex flex-wrap items-end gap-12;
+
+  & h1 {
+    font: 700 26px/1.35 var(--tilw-font-ar);
+  }
+  & .adm-sub {
+    @apply text-muted type-meta;
+  }
+  & .adm-actions {
+    @apply flex flex-wrap gap-8;
+    margin-inline-start: auto;
+  }
+}
+.adm-crumb {
+  @apply text-muted type-caption;
+
+  & a {
+    color: inherit;
+  }
+}
+
+@media (max-width: 1023px) {
+  .adm-page {
+    padding-inline: var(--tilw-space-16);
+  }
+}

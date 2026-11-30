@@ -30,7 +30,7 @@ async function archive() {
 <template>
   <UiDialog v-model:open="open" :title="t(copy.title)">
     <p>{{ t(copy.text, copy.params) }}</p>
-    <p v-if="showUpgrade" class="pro">{{ t('limits.dialog.proHint') }}</p>
+    <p v-if="showUpgrade" class="limit-dialog__pro">{{ t('limits.dialog.proHint') }}</p>
     <template #actions>
       <UiButton v-if="showUpgrade" @click="upgrade.open()">{{ t('upgrade.cta') }}</UiButton>
       <UiButton v-else-if="copy.action !== 'archive'" @click="close">{{ t('limits.dialog.ok') }}</UiButton>
@@ -39,9 +39,3 @@ async function archive() {
     </template>
   </UiDialog>
 </template>
-
-<style scoped>
-.pro {
-  font-size: 18px;
-}
-</style>

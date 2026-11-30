@@ -32,7 +32,7 @@ const tone = (s: AdminTake['state']) => (s === 'backed_up' ? 'success' : s === '
             <tr v-for="x in list.items.value" :key="x.id">
               <td>
                 <span class="adm-person">
-                  <b>{{ x.title }}<span v-if="x.starred" class="star" :title="t('admin.userTabs.takes.starred')"> ★</span></b>
+                  <b>{{ x.title }}<span v-if="x.starred" class="adm-user-takes__star" :title="t('admin.userTabs.takes.starred')"> ★</span></b>
                   <small>{{ x.scriptTitle ?? t('admin.userTabs.takes.noScript') }}</small>
                 </span>
               </td>
@@ -53,9 +53,3 @@ const tone = (s: AdminTake['state']) => (s === 'backed_up' ? 'success' : s === '
     </div>
   </section>
 </template>
-
-<style scoped>
-.star {
-  color: var(--tilw-action-primary);
-}
-</style>

@@ -1,0 +1,66 @@
+/* MarksDialog — the delivery marks in the script (G7), inside a UiDialog. Block .marks-dialog (on the dialog);
+   swatch __sw (--emph / --pz / --note), rows in __list with __jump (__kind, __val) and __rm. */
+.marks-dialog {
+  & .marks-dialog__sw {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 18px;
+    block-size: 18px;
+    border-radius: 4px;
+    font: 600 12px/1 var(--tilw-font-lat);
+  }
+  & .marks-dialog__sw.marks-dialog__sw--emph { @apply bg-stage-cue; }
+  & .marks-dialog__sw.marks-dialog__sw--pz { @apply text-primary; border: 1px dashed var(--tilw-action-primary); }
+  & .marks-dialog__sw.marks-dialog__sw--note { border-block-end: 2px dotted var(--tilw-action-primary); border-radius: 0; }
+  & .marks-dialog__h3 {
+    @apply text-ink;
+    margin-block-start: 12px;
+    font: 500 18px/1.36 var(--tilw-font-ar);
+  }
+  & .marks-dialog__empty {
+    font-size: 15px;
+  }
+  & .marks-dialog__list {
+    @apply grid gap-6;
+    max-block-size: 240px;
+    overflow: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .marks-dialog__list li {
+    @apply flex items-center gap-6 rounded-sm bg-white;
+  }
+  & .marks-dialog__jump {
+    @apply flex items-center gap-10 text-ink;
+    flex: 1;
+    min-inline-size: 0;
+    padding: 10px 12px;
+    border: 0;
+    background: none;
+    font: 400 15px/1.4 var(--tilw-font-ar);
+    text-align: start;
+  }
+  & .marks-dialog__kind {
+    @apply text-primary;
+    flex: 0 0 auto;
+    font-weight: 500;
+  }
+  & .marks-dialog__val {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .marks-dialog__rm {
+    @apply grid rounded-sm text-muted;
+    place-items: center;
+    inline-size: 40px;
+    block-size: 40px;
+    border: 0;
+    background: none;
+
+    &:hover {
+      @apply text-error;
+    }
+  }
+}

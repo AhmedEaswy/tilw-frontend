@@ -1,0 +1,30 @@
+/* layouts/remote.vue — the phone remote's frame (Figma L4 278:164, L5 278:273): brand and language on the dark stage. */
+.remote-layout {
+  @apply grid bg-stage text-stage-text;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 100dvh;
+
+  & .remote-layout__bar {
+    @apply flex items-center justify-between gap-12;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 8px max(20px, env(safe-area-inset-left, 0px));
+  }
+  & .remote-layout__lang {
+    @apply inline-flex items-center gap-6 text-stage-secondary;
+    min-block-size: 44px;
+    padding: 0 4px;
+    border: 0;
+    background: none;
+    font: 500 15px/1.36 var(--tilw-font-ar);
+
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
+  & .remote-layout__body {
+    @apply flex flex-col;
+    inline-size: min(100%, 480px);
+    margin-inline: auto;
+    padding: 12px max(20px, env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  }
+}

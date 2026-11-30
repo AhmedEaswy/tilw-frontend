@@ -1,1 +1,5 @@
 /* studio: one file per component, imported here. */
+@import "./device-select.css";
+@import "./level-meter.css";
+@import "./viewfinder.css";
+@import "./recording-view.css";

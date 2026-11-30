@@ -1,0 +1,62 @@
+/* pages/app/settings/plan.vue — Settings → Plan and usage. */
+.plan-page {
+  padding-block: 30px 48px;
+
+  & .plan-page__back {
+    @apply text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .plan-page__title {
+    margin: 16px 0 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  /* ProEndingBanner / the error banner */
+  & .plan-page__msg {
+    margin-block-start: 24px;
+  }
+  /* PlanOverview / PlanOverviewSkeleton */
+  & .plan-page__grid {
+    @apply grid items-stretch;
+    grid-template-columns: minmax(0, 376fr) minmax(0, 558fr);
+    gap: 22px;
+    margin-block-start: 30px;
+  }
+  & .plan-page__usage {
+    margin: 36px 0 0;
+    font: 500 21px/1.36 var(--tilw-font-ar);
+  }
+  & .plan-page__ai-link {
+    @apply inline-block text-primary;
+    margin-block-start: 14px;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .plan-page__rows {
+    @apply grid gap-12 mt-16;
+  }
+  /* UsageMeter.vue's row box */
+  & .plan-page__meter-skel {
+    @apply grid gap-12 rounded-sm bg-white;
+    padding: 18px 22px;
+  }
+  & .plan-page__meter-top {
+    @apply flex justify-between gap-12;
+  }
+}
+
+@media (max-width: 760px) {
+  .plan-page {
+    padding-block: 20px;
+
+    & .plan-page__title {
+      font-size: 32px;
+    }
+    & .plan-page__grid {
+      @apply gap-14;
+      grid-template-columns: 1fr;
+      margin-block-start: 18px;
+    }
+    & .plan-page__meter-skel {
+      padding: 14px 16px;
+    }
+  }
+}

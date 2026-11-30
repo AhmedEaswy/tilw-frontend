@@ -1,0 +1,5 @@
+/* layouts/reader.vue — full-bleed dark stage for rehearsal and recording (Figma 6:26, 6:38–6:56). */
+.reader-layout {
+  @apply bg-stage text-stage-text;
+  min-block-size: 100dvh;
+}

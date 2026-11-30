@@ -20,13 +20,13 @@ function all(level: AdminLevel) {
 </script>
 
 <template>
-  <div class="matrix">
+  <div class="adm-matrix">
     <table>
       <caption>{{ t('admin.admins.matrix') }}</caption>
       <thead>
         <tr>
           <th scope="col">{{ t('admin.admins.section') }}</th>
-          <th v-for="l in LEVELS" :key="l" scope="col" class="c">
+          <th v-for="l in LEVELS" :key="l" scope="col" class="adm-matrix__level">
             <button type="button" class="adm-link" :disabled="disabled" :aria-label="t('admin.admins.setAll', { level: t(`admin.admins.level.${l}`) })" @click="all(l)">{{ t(`admin.admins.level.${l}`) }}</button>
           </th>
         </tr>
@@ -34,10 +34,10 @@ function all(level: AdminLevel) {
       <tbody>
         <tr v-for="s in ADMIN_SECTIONS" :key="s" role="radiogroup" :aria-labelledby="`${uid}-${s}`" :data-section="s">
           <th :id="`${uid}-${s}`" scope="row">
-            <span class="sec">{{ t(`admin.admins.sections.${s}`) }}</span>
+            <span class="adm-matrix__section">{{ t(`admin.admins.sections.${s}`) }}</span>
             <small>{{ t(`admin.admins.sectionHint.${s}`) }}</small>
           </th>
-          <td v-for="l in LEVELS" :key="l" class="c">
+          <td v-for="l in LEVELS" :key="l" class="adm-matrix__level">
             <input
               type="radio"
               :name="`${uid}-${s}`"
@@ -54,61 +54,3 @@ function all(level: AdminLevel) {
     </table>
   </div>
 </template>
-
-<style scoped>
-.matrix {
-  overflow-x: auto;
-}
-table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font: 500 13.5px/1.45 var(--tilw-font-ar);
-}
-caption {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-th,
-td {
-  padding: 8px 6px;
-  text-align: start;
-}
-tbody tr + tr > * {
-  border-block-start: 1px solid var(--tilw-hairline);
-}
-thead th {
-  color: var(--tilw-text-muted);
-  font-size: 12px;
-  font-weight: 600;
-}
-.c {
-  inline-size: 72px;
-  text-align: center;
-}
-tbody th {
-  display: grid;
-  gap: 2px;
-  font-weight: 500;
-}
-.sec {
-  color: var(--tilw-text-ink);
-  font-weight: 600;
-}
-small {
-  color: var(--tilw-text-muted);
-  font-size: 12px;
-}
-input[type='radio'] {
-  inline-size: 18px;
-  block-size: 18px;
-  accent-color: var(--tilw-action-primary);
-  cursor: pointer;
-}
-input:disabled {
-  cursor: not-allowed;
-  opacity: 0.4;
-}
-</style>

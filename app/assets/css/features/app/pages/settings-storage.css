@@ -1,0 +1,48 @@
+/* pages/app/settings/storage.vue — Settings → Storage (Drive). */
+.storage-page {
+  padding-block: 30px 48px;
+
+  & .storage-page__back {
+    @apply text-primary;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .storage-page__title {
+    margin: 16px 0 0;
+    font: 700 41px/1.36 var(--tilw-font-ar);
+  }
+  /* .ui-lede */
+  & .storage-page__lede {
+    margin: 8px 0 0;
+  }
+  & .storage-page__msg {
+    margin-block-start: 22px;
+  }
+  & .storage-page__grid {
+    @apply grid items-start;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 22px;
+    margin-block-start: 30px;
+  }
+  & .storage-page__side {
+    @apply grid;
+    gap: 28px;
+  }
+  & .storage-page__sync-skel {
+    @apply grid gap-14;
+  }
+}
+
+@media (max-width: 860px) {
+  .storage-page {
+    padding-block: 20px;
+
+    & .storage-page__title {
+      font-size: 32px;
+    }
+    & .storage-page__grid {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      margin-block-start: 18px;
+    }
+  }
+}

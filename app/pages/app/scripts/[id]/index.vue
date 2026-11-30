@@ -223,16 +223,16 @@ const formatHint = computed(() => {
 </script>
 
 <template>
-  <div class="ed">
+  <div class="script-page">
     <!-- loading / missing / error -->
     <!-- Loading: the real top row (back, tabs) with the status chip's shape, then the canvas and tools' shape. -->
-    <SkeletonRegion v-if="editor.status === 'idle' || editor.status === 'loading'" class="loading" data-testid="editor-skeleton">
-      <div class="bar">
-        <NuxtLink to="/app/scripts" class="back">
-          <UiGlyph class="back-ic" name="back" :size="22" />
-          <span class="lbl">{{ t('library.backToScripts') }}</span>
+    <SkeletonRegion v-if="editor.status === 'idle' || editor.status === 'loading'" data-testid="editor-skeleton">
+      <div class="script-page__bar">
+        <NuxtLink to="/app/scripts" class="script-page__back">
+          <UiGlyph class="script-page__back-icon" name="back" :size="22" />
+          <span class="script-page__back-label">{{ t('library.backToScripts') }}</span>
         </NuxtLink>
-        <div class="bar-end">
+        <div class="script-page__bar-end">
           <UiSkeleton h="29px" w="88px" r="14px" />
           <ScriptTabs :script-id="id" current="script" />
         </div>
@@ -242,7 +242,7 @@ const formatHint = computed(() => {
     <UiEmptyState v-else-if="editor.status === 'missing'" icon="file" :title="t('editor.missingTitle')" :text="t('editor.missingText')">
       <UiButton to="/app/scripts">{{ t('library.backToScripts') }}</UiButton>
     </UiEmptyState>
-    <UiBanner v-else-if="editor.status === 'error'" tone="error" class="err">
+    <UiBanner v-else-if="editor.status === 'error'" tone="error" class="script-page__err">
       {{ errorText(editor.loadError) }}
       <template #action><UiButton size="sm" tone="secondary" @click="editor.load(id)">{{ t('common.retry') }}</UiButton></template>
     </UiBanner>
@@ -260,37 +260,47 @@ const formatHint = computed(() => {
 
     <!-- 6:19 / 6:21 -->
     <template v-else>
-      <div class="bar">
-        <NuxtLink to="/app/scripts" class="back">
-          <UiGlyph class="back-ic" name="back" :size="22" />
-          <span class="lbl">{{ t('library.backToScripts') }}</span>
+      <div class="script-page__bar">
+        <NuxtLink to="/app/scripts" class="script-page__back">
+          <UiGlyph class="script-page__back-icon" name="back" :size="22" />
+          <span class="script-page__back-label">{{ t('library.backToScripts') }}</span>
         </NuxtLink>
-        <div class="bar-end">
+        <div class="script-page__bar-end">
           <button
             v-if="editor.saveState === 'conflict'"
             type="button"
-            class="chip warn"
+            class="ui-chip ui-chip--error script-page__chip script-page__chip--warn"
             @click="editor.reviewing = false"
           >{{ statusLabel }}</button>
-          <span v-else class="chip" :class="editor.readOnly ? 'readonly' : editor.saveState" role="status">{{ statusLabel }}</span>
+          <span
+            v-else
+            class="ui-chip script-page__chip"
+            :class="editor.readOnly
+              ? 'ui-chip--muted script-page__chip--readonly'
+              : {
+                'ui-chip--muted': editor.saveState === 'saving' || editor.saveState === 'unsaved',
+                'ui-chip--error': editor.saveState === 'offline' || editor.saveState === 'error',
+              }"
+            role="status"
+          >{{ statusLabel }}</span>
           <ScriptTabs :script-id="id" current="script" />
         </div>
       </div>
 
-      <UiBanner v-if="editor.readOnly" tone="warning" class="ro">
+      <UiBanner v-if="editor.readOnly" tone="warning" class="script-page__ro">
         <b>{{ t('limits.readOnlyTitle') }}</b>
         <span>{{ readOnlyText }}</span>
         <template #action>
-          <span class="ro-acts">
+          <span class="script-page__ro-acts">
             <UiButton v-if="!plan.isPro && upgrade.available.value" size="sm" @click="upgrade.open()">{{ t('upgrade.cta') }}</UiButton>
             <UiButton size="sm" tone="secondary" to="/app/scripts">{{ t('limits.dialog.archive') }}</UiButton>
           </span>
         </template>
       </UiBanner>
 
-      <UiBanner v-if="editor.restoredDraft && editor.saveState !== 'conflict'" tone="info" class="restored">{{ t('editor.restored') }}</UiBanner>
+      <UiBanner v-if="editor.restoredDraft && editor.saveState !== 'conflict'" tone="info" class="script-page__restored">{{ t('editor.restored') }}</UiBanner>
 
-      <div class="grid">
+      <div class="script-page__grid">
         <EditorCanvas
           ref="canvas"
           :title="editor.title"
@@ -353,7 +363,7 @@ const formatHint = computed(() => {
       </div>
 
       <!-- Phone action bar (6:21) -->
-      <div class="phone-acts">
+      <div class="script-page__phone-acts">
         <UiButton :to="`/app/scripts/${id}/rehearse`">{{ t('library.rehearse') }}</UiButton>
         <UiButton tone="secondary" :to="`/app/scripts/${id}/record`">{{ t('library.setupRecording') }}</UiButton>
       </div>
@@ -371,140 +381,3 @@ const formatHint = computed(() => {
     </template>
   </div>
 </template>
-
-<style scoped>
-.ed {
-  padding-block: 26px 40px;
-}
-.bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-block-end: 26px;
-}
-.bar-end {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-.back {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-decoration: none;
-}
-.back:hover .lbl {
-  text-decoration: underline;
-}
-.back-ic {
-  display: none;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: 29px;
-  padding-inline: 18px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--tilw-surface-selected);
-  color: var(--tilw-action-primary);
-  font: 500 13px/1.36 var(--tilw-font-ar);
-}
-.chip.saving,
-.chip.unsaved {
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-muted);
-}
-.chip.offline,
-.chip.error,
-.chip.warn {
-  background: color-mix(in srgb, var(--tilw-status-error) 14%, transparent);
-  color: var(--tilw-status-error);
-}
-.chip.warn {
-  cursor: pointer;
-}
-.restored {
-  margin-block-end: 16px;
-}
-.chip.readonly {
-  background: var(--tilw-surface-quiet);
-  color: var(--tilw-text-ink);
-}
-.ro {
-  margin-block-end: 18px;
-}
-.ro :deep(.ui-banner__txt) {
-  display: grid;
-  gap: 2px;
-}
-.ro-acts {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 831fr) minmax(260px, 298fr);
-  gap: 33px;
-  align-items: start;
-}
-.err {
-  margin-block-start: 32px;
-}
-.phone-acts {
-  display: none;
-}
-
-@media (max-width: 1000px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-/* Phone (6:21): back arrow only, no side panel chrome, actions pinned to the bottom. */
-@media (max-width: 760px) {
-  .ed {
-    padding-block: 12px 110px;
-  }
-  .bar {
-    margin-block-end: 12px;
-  }
-  .back .lbl {
-    display: none;
-  }
-  .back-ic {
-    display: inline-block;
-    color: var(--tilw-text-ink);
-  }
-  .back {
-    inline-size: var(--tilw-hit);
-    block-size: var(--tilw-hit);
-    justify-content: center;
-  }
-  .grid {
-    gap: 16px;
-  }
-  .grid :deep(.tools .session),
-  .grid :deep(.tools .acts),
-  .grid :deep(.tools hr) {
-    display: none;
-  }
-  .phone-acts {
-    position: fixed;
-    inset-inline: 0;
-    inset-block-end: 0;
-    z-index: 15;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px));
-    border-block-start: 1px solid var(--tilw-border-subtle);
-    background: var(--tilw-surface-quiet);
-  }
-}
-</style>

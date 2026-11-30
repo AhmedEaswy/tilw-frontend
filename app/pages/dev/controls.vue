@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '~/assets/css/features/app/index.css'
+import '~/assets/css/features/admin/index.css'
 /**
  * Dev-only showcase of the form controls (UiSelect, UiAutocomplete, UiDatePicker, UiSearchField, UiTabs, UiToggle,
  * UiCheckbox, UiChoiceGroup) in every state.
@@ -142,9 +143,9 @@ const dialogOpen = ref(false)
 </script>
 
 <template>
-  <div class="dev" :dir="localeProperties.dir" :lang="locale">
-    <header class="bar">
-      <h1>Form controls</h1>
+  <div class="dev-controls" :dir="localeProperties.dir" :lang="locale">
+    <header class="dev-controls__bar">
+      <h1 class="dev-controls__title">Form controls</h1>
       <div class="adm-seg" role="group" aria-label="Language">
         <button type="button" :aria-pressed="locale === 'ar'" @click="setLocale('ar')">العربية</button>
         <button type="button" :aria-pressed="locale === 'en'" @click="setLocale('en')">English</button>
@@ -156,129 +157,129 @@ const dialogOpen = ref(false)
       <UiButton size="sm" tone="secondary" @click="dialogOpen = true">{{ L('داخل نافذة', 'Inside a dialog') }}</UiButton>
     </header>
 
-    <section>
-      <h2>UiSelect</h2>
-      <div class="grid">
-        <label class="cell">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiSelect</h2>
+      <div class="dev-controls__grid">
+        <label class="dev-controls__cell">
           <span id="lbl-plan">{{ L('الخطة', 'Plan') }} (md, clearable)</span>
           <UiSelect v-model="plan" :options="planOptions" clearable aria-labelledby="lbl-plan" />
-          <code>{{ plan }}</code>
+          <code class="dev-controls__code">{{ plan }}</code>
         </label>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="sel-status">{{ L('الحالة', 'Status') }} (groups, icons)</label>
           <UiSelect id="sel-status" v-model="status" :options="statusOptions" clearable />
-          <code>{{ status }}</code>
+          <code class="dev-controls__code">{{ status }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="sel-sm">sm</label>
           <UiSelect id="sel-sm" v-model="planSm" :options="planOptions" size="sm" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="sel-err">error</label>
           <UiSelect id="sel-err" v-model="planSm" :options="planOptions" :error="L('اختر خطة', 'Choose a plan')" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="sel-dis">disabled</label>
           <UiSelect id="sel-dis" v-model="plan" :options="planOptions" disabled />
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>UiAutocomplete</h2>
-      <div class="grid">
-        <div class="cell">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiAutocomplete</h2>
+      <div class="dev-controls__grid">
+        <div class="dev-controls__cell">
           <label for="ac-one">{{ L('شخص', 'Person') }} (single)</label>
           <UiAutocomplete id="ac-one" v-model="person" :source="people" />
-          <code>{{ person }}</code>
+          <code class="dev-controls__code">{{ person }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="ac-many">{{ L('الفريق', 'Team') }} (multiple, chips)</label>
           <UiAutocomplete id="ac-many" v-model="team" :source="people" multiple :selected-options="teamKnown" />
-          <code>{{ team }}</code>
+          <code class="dev-controls__code">{{ team }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="ac-min">minChars 3, sm</label>
           <UiAutocomplete id="ac-min" v-model="person" :source="people" :min-chars="3" size="sm" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="ac-err">error</label>
           <UiAutocomplete id="ac-err" v-model="person" :source="people" :error="L('مطلوب', 'Required')" />
-          <label class="inline"><input v-model="failNext" type="checkbox"> source fails</label>
+          <label class="dev-controls__inline"><input v-model="failNext" type="checkbox"> source fails</label>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="ac-dis">disabled</label>
           <UiAutocomplete id="ac-dis" v-model="team" :source="people" multiple :selected-options="teamKnown" disabled />
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>UiDatePicker</h2>
-      <div class="grid">
-        <div class="cell">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiDatePicker</h2>
+      <div class="dev-controls__grid">
+        <div class="dev-controls__cell">
           <label for="dp-one">{{ L('التاريخ', 'Date') }}</label>
           <UiDatePicker id="dp-one" v-model="day" />
-          <code>{{ day }}</code>
+          <code class="dev-controls__code">{{ day }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="dp-range">{{ L('الفترة', 'Period') }} (range, min/max)</label>
           <UiDatePicker id="dp-range" v-model="period" mode="range" :min="minDay" :max="maxDay" />
-          <code>{{ period }}</code>
+          <code class="dev-controls__code">{{ period }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="dp-sm">sm</label>
           <UiDatePicker id="dp-sm" v-model="daySm" size="sm" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="dp-err">error</label>
           <UiDatePicker id="dp-err" v-model="day" :error="L('اختر تاريخًا', 'Pick a date')" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <label for="dp-dis">disabled</label>
           <UiDatePicker id="dp-dis" v-model="daySm" disabled />
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>UiSearchField</h2>
-      <div class="grid">
-        <div class="cell">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiSearchField</h2>
+      <div class="dev-controls__grid">
+        <div class="dev-controls__cell">
           <span>text (debounce 300)</span>
           <UiSearchField v-model="q" @search="searches.unshift($event)" />
-          <code>{{ q }} · {{ searches.slice(0, 3) }}</code>
+          <code class="dev-controls__code">{{ q }} · {{ searches.slice(0, 3) }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <span>email</span>
           <UiSearchField v-model="qEmail" kind="email" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <span>id, sm</span>
           <UiSearchField v-model="qId" kind="id" size="sm" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <span>error</span>
           <UiSearchField v-model="q" :error="L('نص غير صالح', 'Invalid text')" />
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <span>disabled</span>
           <UiSearchField v-model="q" disabled />
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>UiTabs</h2>
-      <div class="stack">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiTabs</h2>
+      <div class="dev-controls__stack">
         <UiTabs v-model="tab" :tabs="tabsMain" :label="L('أقسام الحساب', 'Account sections')">
-          <template #general><div class="stack-sm">{{ L('إعدادات عامة', 'General settings') }} <UiSearchField v-model="q" size="sm" /></div></template>
+          <template #general><div class="dev-controls__stack-sm">{{ L('إعدادات عامة', 'General settings') }} <UiSearchField v-model="q" size="sm" /></div></template>
           <template #billing><p>{{ L('الفواتير', 'Invoices') }}</p></template>
           <template #team><p>{{ L('أعضاء الفريق', 'Team members') }}</p></template>
         </UiTabs>
-        <div class="row">
+        <div class="dev-controls__row">
           <UiTabs v-model="tabPills" :tabs="tabsPeriod" variant="pills" size="sm" :panels="false" :label="L('الفترة', 'Period')" />
-          <code>{{ tab }} · {{ tabPills }}</code>
+          <code class="dev-controls__code">{{ tab }} · {{ tabPills }}</code>
         </div>
         <UiTabs v-model="tab" :tabs="tabsMain" vertical :label="L('أقسام (عمودي)', 'Sections (vertical)')">
           <template #panel="{ tab: t }"><p>{{ t.label }} — {{ L('محتوى', 'content') }}</p></template>
@@ -286,52 +287,52 @@ const dialogOpen = ref(false)
       </div>
     </section>
 
-    <section>
-      <h2>UiToggle · UiCheckbox</h2>
-      <div class="grid">
-        <div class="cell">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiToggle · UiCheckbox</h2>
+      <div class="dev-controls__grid">
+        <div class="dev-controls__cell">
           <UiToggle v-model="notify" :label="L('إشعارات البريد', 'Email notifications')" :description="L('نرسل ملخصًا أسبوعيًا', 'A weekly summary')" />
           <UiToggle v-model="beta" :label="L('ميزات تجريبية', 'Beta features')" size="sm" label-position="end" />
           <UiToggle v-model="beta" :label="L('معطّل', 'Disabled')" disabled />
           <UiToggle v-model="notify" :label="L('يحفظ…', 'Saving…')" busy />
-          <code>{{ notify }} · {{ beta }}</code>
+          <code class="dev-controls__code">{{ notify }} · {{ beta }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <UiCheckbox v-model="agree" :label="L('أوافق على الشروط', 'I agree to the terms')" :description="L('يجب الموافقة للمتابعة', 'Required to continue')" />
           <UiCheckbox v-model="partial" :label="L('غير محدد', 'Indeterminate')" indeterminate />
           <UiCheckbox v-model="agree" :label="L('خطأ', 'Error')" :error="L('مطلوب', 'Required')" size="sm" />
           <UiCheckbox v-model="partial" :label="L('معطّل', 'Disabled')" disabled />
-          <code>{{ agree }}</code>
+          <code class="dev-controls__code">{{ agree }}</code>
         </div>
       </div>
     </section>
 
-    <section>
-      <h2>UiChoiceGroup</h2>
-      <div class="grid">
-        <div class="cell">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">UiChoiceGroup</h2>
+      <div class="dev-controls__grid">
+        <div class="dev-controls__cell">
           <UiChoiceGroup v-model="billing" :options="billingOptions" :legend="L('دورة الفوترة', 'Billing cycle')" />
-          <code>{{ billing }}</code>
+          <code class="dev-controls__code">{{ billing }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <UiChoiceGroup v-model="channels" :options="channelOptions" multiple select-all :legend="L('القنوات', 'Channels')" :hint="L('اختر واحدة أو أكثر', 'Pick one or more')" />
-          <code>{{ channels }}</code>
+          <code class="dev-controls__code">{{ channels }}</code>
         </div>
-        <div class="cell">
+        <div class="dev-controls__cell">
           <UiChoiceGroup v-model="billing" :options="billingOptions" orientation="horizontal" size="sm" :legend="L('أفقي', 'Horizontal')" :error="L('اختر دورة', 'Choose a cycle')" />
         </div>
       </div>
-      <div class="stack">
+      <div class="dev-controls__stack">
         <UiChoiceGroup v-model="planCard" :options="planCards" variant="cards" :legend="L('الخطة (بطاقات، اختيار واحد)', 'Plan (cards, single)')" />
-        <code>{{ planCard }}</code>
+        <code class="dev-controls__code">{{ planCard }}</code>
         <UiChoiceGroup v-model="features" :options="featureCards" variant="cards" multiple :legend="L('الميزات (بطاقات، متعدد)', 'Features (cards, multiple)')" min-card-width="180px" />
-        <code>{{ features }}</code>
+        <code class="dev-controls__code">{{ features }}</code>
       </div>
     </section>
 
-    <section>
-      <h2>Next to native admin inputs</h2>
-      <div class="row">
+    <section class="dev-controls__section">
+      <h2 class="dev-controls__heading">Next to native admin inputs</h2>
+      <div class="dev-controls__row">
         <input class="adm-input" placeholder="adm-input">
         <select class="adm-select"><option>adm-select</option></select>
         <UiSelect v-model="planSm" :options="planOptions" size="sm" label="Plan" />
@@ -341,7 +342,7 @@ const dialogOpen = ref(false)
     </section>
 
     <UiDialog v-model:open="dialogOpen" :title="L('داخل نافذة', 'Inside a dialog')">
-      <div class="dialog-body">
+      <div class="dev-controls__dialog-body">
         <label for="dlg-sel">{{ L('الحالة', 'Status') }}</label>
         <UiSelect id="dlg-sel" v-model="status" :options="statusOptions" />
         <label for="dlg-ac">{{ L('شخص', 'Person') }}</label>
@@ -355,82 +356,3 @@ const dialogOpen = ref(false)
     </UiDialog>
   </div>
 </template>
-
-<style scoped>
-@import '~/assets/css/admin.css';
-
-.dev {
-  min-block-size: 100vh;
-  padding: var(--tilw-space-24);
-  background: var(--tilw-surface-paper);
-  color: var(--tilw-text-ink);
-  font: var(--tilw-type-meta);
-}
-.bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tilw-space-12);
-  margin-block-end: var(--tilw-space-24);
-}
-h1 {
-  margin-inline-end: auto;
-  font: 700 24px/1.3 var(--tilw-font-ar);
-}
-h2 {
-  margin-block-end: var(--tilw-space-12);
-  font: 700 18px/1.4 var(--tilw-font-ar);
-}
-section {
-  margin-block-end: var(--tilw-space-32);
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: var(--tilw-space-16);
-}
-.cell {
-  display: grid;
-  align-content: start;
-  gap: 6px;
-  font: 600 13px/1.4 var(--tilw-font-ar);
-}
-.stack-sm {
-  display: grid;
-  gap: 8px;
-  max-inline-size: 360px;
-}
-.stack {
-  display: grid;
-  gap: var(--tilw-space-24);
-  margin-block-start: var(--tilw-space-16);
-}
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--tilw-space-12);
-}
-.row > :deep(.ui-select),
-.row > :deep(.ui-date),
-.row > :deep(.ui-search) {
-  inline-size: 200px;
-}
-code {
-  color: var(--tilw-text-muted);
-  font: 400 12px/1.4 var(--tilw-font-mono);
-  direction: ltr;
-  text-align: start;
-}
-.inline {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-weight: 400;
-}
-.dialog-body {
-  display: grid;
-  gap: 8px;
-  padding-block: var(--tilw-space-16);
-}
-</style>

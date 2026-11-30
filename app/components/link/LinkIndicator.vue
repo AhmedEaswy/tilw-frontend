@@ -22,55 +22,9 @@ const tone = computed(() => {
 </script>
 
 <template>
-  <button type="button" class="ind" :class="tone" :aria-expanded="expanded" @click="$emit('open')">
-    <span class="dot" aria-hidden="true" />
-    <span class="label" aria-live="polite">{{ t(`link.status.${status}`) }}</span>
-    <span v-if="badge" class="badge" aria-hidden="true" />
+  <button type="button" class="link-indicator" :class="`link-indicator--${tone}`" :aria-expanded="expanded" @click="$emit('open')">
+    <span class="link-indicator__dot" aria-hidden="true" />
+    <span class="link-indicator__label" aria-live="polite">{{ t(`link.status.${status}`) }}</span>
+    <span v-if="badge" class="link-indicator__badge" aria-hidden="true" />
   </button>
 </template>
-
-<style scoped>
-.ind {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-block-size: 44px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 22px;
-  background: var(--tilw-stage-surface);
-  color: var(--tilw-stage-text);
-  font: 500 15px/1.36 var(--tilw-font-ar);
-  white-space: nowrap;
-}
-.ind:focus-visible {
-  outline: 2px solid var(--tilw-stage-cue);
-  outline-offset: 2px;
-}
-.ind.wait {
-  border-color: var(--tilw-stage-cue);
-}
-.dot {
-  inline-size: 8px;
-  block-size: 8px;
-  border-radius: 50%;
-  background: var(--tilw-stage-secondary);
-}
-.ok .dot {
-  background: var(--tilw-status-success);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tilw-status-success) 35%, transparent);
-}
-.wait .dot {
-  background: var(--tilw-stage-cue);
-}
-.badge {
-  position: absolute;
-  inset-block-start: 4px;
-  inset-inline-end: 6px;
-  inline-size: 9px;
-  block-size: 9px;
-  border-radius: 50%;
-  background: var(--tilw-stage-rec);
-}
-</style>

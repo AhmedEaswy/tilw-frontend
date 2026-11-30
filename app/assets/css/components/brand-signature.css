@@ -1,0 +1,26 @@
+/* BrandSignature (components/BrandSignature.vue) — Figma 12:60. Lives with the kit because the admin layout renders
+   it too. Block .brand-sig; surface .brand-sig--light / --stage; parts __symbol, __tilw, __prompter. */
+.brand-sig {
+  position: relative;
+  display: block;
+  aspect-ratio: 143 / 23.315;
+  direction: ltr;
+
+  & .brand-sig__part {
+    position: absolute;
+    display: block;
+    max-inline-size: none;
+  }
+}
+/* physical offsets on purpose: the signature is drawn left to right in both directions */
+.brand-sig__symbol { left: 0.17%; top: 4.29%; width: 16.19%; height: 91.36%; }
+.brand-sig__tilw { left: 20.46%; top: 14.71%; width: 23.09%; height: 56.93%; }
+.brand-sig__prompter { left: 45.14%; top: 21.33%; width: 54.48%; height: 67.05%; }
+
+/* In the dark app theme the light-surface wordmark switches to ivory. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .brand-sig--light .brand-sig__tilw,
+  :root:not([data-theme='light']) .brand-sig--light .brand-sig__prompter { filter: brightness(0) invert(0.95) sepia(0.08); }
+}
+:root[data-theme='dark'] .brand-sig--light .brand-sig__tilw,
+:root[data-theme='dark'] .brand-sig--light .brand-sig__prompter { filter: brightness(0) invert(0.95) sepia(0.08); }

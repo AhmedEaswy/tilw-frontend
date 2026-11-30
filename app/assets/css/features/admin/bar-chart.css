@@ -1,0 +1,20 @@
+/* AdminBarChart — daily bars (zero days in hairline), the first/last label under them, a hidden data table. */
+.adm-barchart {
+  @apply grid gap-6;
+
+  & .adm-barchart__svg {
+    inline-size: 100%;
+    display: block;
+  }
+  & .adm-barchart__bar {
+    fill: var(--tilw-action-primary);
+
+    &.is-zero {
+      fill: var(--tilw-hairline);
+    }
+  }
+  & .adm-barchart__axis {
+    @apply flex justify-between text-muted;
+    font: 500 11px/1.4 var(--tilw-font-ar);
+  }
+}

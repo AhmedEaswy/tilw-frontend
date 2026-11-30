@@ -1,0 +1,26 @@
+/*
+ * Direction D (2026-11) control hooks: point the UI kit's --tilw-control-* / toggle / dialog hooks at the flat fills
+ * (tokens.css). On the bare page (and the dialog paper) a field uses the page fill; inside a card or panel it uses
+ * the card well (.adm-panel sets its own in panel.css). `.adm-html` is put on <html> by layouts/admin.vue.
+ */
+:root.adm-html {
+  --tilw-control-fill: var(--tilw-field-fill-page);
+  --tilw-control-fill-hover: var(--tilw-field-fill-page-hover);
+  --tilw-control-edge: transparent;
+  --tilw-control-edge-hover: transparent;
+  --tilw-control-edge-disabled: transparent;
+  --tilw-toggle-off: var(--tilw-switch-off);
+  --tilw-toggle-knob-off: var(--tilw-switch-knob-off);
+  --tilw-toggle-knob-shadow: none;
+  --tilw-dialog-shadow: none; /* the scrim separates a dialog */
+  --tilw-dialog-rule: var(--tilw-hairline);
+}
+.adm-card {
+  --tilw-control-fill: var(--tilw-field-fill);
+  --tilw-control-fill-hover: var(--tilw-field-fill-hover);
+}
+/* a dialog sits on its own paper panel wherever it is declared */
+.adm-html .ui-dialog {
+  --tilw-control-fill: var(--tilw-field-fill-page);
+  --tilw-control-fill-hover: var(--tilw-field-fill-page-hover);
+}

@@ -1,0 +1,99 @@
+/*
+ * pages/admin/plans — the plan cards (tighter rows), the limits table with editable cells (__value), and the
+ * limit dialog (a row card on the dialog paper, a larger field).
+ */
+.adm-plans__cards {
+  @apply grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+  align-items: start;
+
+  & .adm-line {
+    gap: 8px 14px;
+    padding: 12px 18px;
+  }
+  & .adm-panel > * + *::before {
+    inset-inline: 18px;
+  }
+  & .adm-foot {
+    padding: 10px 18px;
+  }
+}
+
+/* the limit name column: a plain row head, not the sticky header band */
+.adm-plans__rowh {
+  @apply text-ink;
+  position: static;
+  background: none;
+  font-weight: 500;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--tilw-hairline);
+}
+/* table.css still wins these over the row head (it used to by specificity; the pages layer would now beat it) */
+.adm-tbl tbody tr:last-child > .adm-plans__rowh {
+  border-block-end: 0;
+}
+.adm-tbl tbody tr:hover > .adm-plans__rowh {
+  background: var(--tilw-row-hover);
+}
+
+/* editable cell: the same filled well as the fields, a pencil on hover/focus */
+.adm-plans__value {
+  @apply relative rounded-field bg-field text-ink;
+  min-inline-size: 116px;
+  padding-block: 7px;
+  padding-inline: 12px 32px;
+  border: 0;
+  font: 600 13.5px/1.3 var(--tilw-font-ar);
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.12s;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 10px;
+    inline-size: 13px;
+    block-size: 13px;
+    margin-block-start: -6.5px;
+    background: var(--tilw-action-primary);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.7l2.5 2.5L6 12.5l-3.3.8.8-3.3z'/%3E%3Cpath d='M9.3 4.2l2.5 2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.8 2.7l2.5 2.5L6 12.5l-3.3.8.8-3.3z'/%3E%3Cpath d='M9.3 4.2l2.5 2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  &:hover {
+    @apply bg-field-hover;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 0;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+  }
+}
+
+/* the limit dialog: the value as a row card on the dialog paper, a larger field */
+.adm-plans__dialog-form {
+  gap: var(--tilw-space-24);
+}
+.adm-plans__dialog-panel {
+  & .adm-line {
+    padding: 16px 22px;
+  }
+  & .adm-lab b,
+  & .adm-lab label {
+    font-size: 16px;
+  }
+  & .adm-plans__big {
+    inline-size: 160px;
+    block-size: 44px;
+    font-size: 15px;
+  }
+}
+.adm-plans__unset {
+  margin-inline-end: auto;
+}

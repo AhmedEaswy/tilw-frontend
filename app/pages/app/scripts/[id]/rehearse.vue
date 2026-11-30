@@ -215,15 +215,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="rh" :class="{ docked }">
-    <div class="main">
-      <header class="top">
-        <NuxtLink :to="editorPath" class="round back" :aria-label="t('library.backToScripts')">
+  <div class="rehearse" :class="{ 'is-docked': docked }">
+    <div class="rehearse__main">
+      <header class="rehearse__top">
+        <NuxtLink :to="editorPath" class="rehearse__round" :aria-label="t('library.backToScripts')">
           <UiGlyph name="back" :size="20" />
         </NuxtLink>
-        <h1 class="name" dir="auto"><UiSkeleton v-if="!reader.script && (reader.status === 'idle' || reader.status === 'loading')" tone="stage" h="22px" w="min(220px, 100%)" r="6px" inline /><template v-else>{{ reader.script?.title ?? '' }}</template></h1>
-        <p class="mode">{{ t('reader.title') }}</p>
-        <div class="link-ind">
+        <h1 class="rehearse__name" dir="auto"><UiSkeleton v-if="!reader.script && (reader.status === 'idle' || reader.status === 'loading')" tone="stage" h="22px" w="min(220px, 100%)" r="6px" inline /><template v-else>{{ reader.script?.title ?? '' }}</template></h1>
+        <p class="rehearse__mode">{{ t('reader.title') }}</p>
+        <div class="rehearse__link-ind">
           <LinkIndicator
             ref="linkBtn"
             :status="link.status"
@@ -241,11 +241,11 @@ onBeforeUnmount(() => {
             @decline="declineRequest"
           />
         </div>
-        <NuxtLink :to="`/app/scripts/${id}/record`" class="rec">{{ t('library.setupRecording') }}</NuxtLink>
+        <NuxtLink :to="`/app/scripts/${id}/record`" class="rehearse__rec">{{ t('library.setupRecording') }}</NuxtLink>
         <button
           ref="settingsBtn"
           type="button"
-          class="round settings"
+          class="rehearse__round rehearse__round--settings"
           :aria-label="t('reader.openSettings')"
           :aria-expanded="settingsOpen"
           @click="settingsOpen ? closeSettings() : openSettings()"
@@ -254,19 +254,19 @@ onBeforeUnmount(() => {
         </button>
       </header>
 
-      <div class="stage-body">
-        <SkeletonRegion v-if="reader.status === 'idle' || reader.status === 'loading'" class="surface wait" data-testid="reader-skeleton">
-          <ReaderSkeleton class="wait-monitor" />
+      <div class="rehearse__stage-body">
+        <SkeletonRegion v-if="reader.status === 'idle' || reader.status === 'loading'" class="rehearse__surface rehearse__wait" data-testid="reader-skeleton">
+          <ReaderSkeleton />
         </SkeletonRegion>
-        <div v-else-if="reader.status === 'missing' || reader.status === 'error'" class="state">
-          <p>{{ reader.status === 'missing' ? t('editor.missingTitle') : errorText(reader.loadError) }}</p>
+        <div v-else-if="reader.status === 'missing' || reader.status === 'error'" class="rehearse__state">
+          <p class="rehearse__state-text">{{ reader.status === 'missing' ? t('editor.missingTitle') : errorText(reader.loadError) }}</p>
           <UiButton v-if="reader.status === 'error'" tone="cue" @click="load">{{ t('common.retry') }}</UiButton>
           <UiButton v-else tone="cue" to="/app/scripts">{{ t('library.backToScripts') }}</UiButton>
         </div>
-        <StudioRemote v-else-if="link.studioIsRemote" class="surface studio-remote" />
+        <StudioRemote v-else-if="link.studioIsRemote" class="rehearse__surface rehearse__studio-remote" />
         <ReaderSurface
           v-else
-          class="surface"
+          class="rehearse__surface"
           :paragraphs="reader.paragraphs"
           :units="reader.units"
           :hold-at="engine.holdAt.value"
@@ -278,14 +278,14 @@ onBeforeUnmount(() => {
           :settings="settings"
           :smooth="smooth"
         >
-          <div v-if="!reader.paragraphs.length" class="overlay">
-            <p>{{ t('reader.empty') }}</p>
+          <div v-if="!reader.paragraphs.length" class="rehearse__overlay">
+            <p class="rehearse__overlay-text">{{ t('reader.empty') }}</p>
             <UiButton tone="cue" :to="editorPath">{{ t('reader.openEditor') }}</UiButton>
           </div>
-          <div v-else-if="engine.ended.value" class="overlay end" role="status">
-            <h2>{{ t('reader.end.title') }}</h2>
-            <p>{{ t('reader.end.lede') }}</p>
-            <div class="end-acts">
+          <div v-else-if="engine.ended.value" class="rehearse__overlay rehearse__end" role="status">
+            <h2 class="rehearse__end-title">{{ t('reader.end.title') }}</h2>
+            <p class="rehearse__overlay-text">{{ t('reader.end.lede') }}</p>
+            <div class="rehearse__end-acts">
               <UiButton tone="cue" icon="rewind" @click="engine.restart()">{{ t('reader.end.restart') }}</UiButton>
               <UiButton tone="dark" :to="`/app/scripts/${id}/record`">{{ t('library.setupRecording') }}</UiButton>
             </div>
@@ -294,13 +294,13 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- The transport bar's place while the script loads, so the monitor does not grow and shrink back. -->
-      <div v-if="reader.status === 'idle' || reader.status === 'loading'" class="controls transport-skel" aria-hidden="true">
-        <span class="t-main"><UiSkeleton tone="stage" h="44px" w="44px" r="50%" /><UiSkeleton tone="stage" h="48px" w="132px" r="12px" /><UiSkeleton tone="stage" h="44px" w="44px" r="50%" /></span>
-        <span class="t-extra"><UiSkeleton tone="stage" h="44px" w="44px" r="50%" /><UiSkeleton tone="stage" h="16px" w="90px" r="4px" /></span>
+      <div v-if="reader.status === 'idle' || reader.status === 'loading'" class="rehearse__controls rehearse__transport-skel" aria-hidden="true">
+        <span class="rehearse__t-main"><UiSkeleton tone="stage" h="44px" w="44px" r="50%" /><UiSkeleton tone="stage" h="48px" w="132px" r="12px" /><UiSkeleton tone="stage" h="44px" w="44px" r="50%" /></span>
+        <span class="rehearse__t-extra"><UiSkeleton tone="stage" h="44px" w="44px" r="50%" /><UiSkeleton tone="stage" h="16px" w="90px" r="4px" /></span>
       </div>
       <ReaderControls
         v-else-if="reader.status === 'ready' && reader.paragraphs.length && !link.studioIsRemote"
-        class="controls"
+        class="rehearse__controls"
         :playing="engine.playing.value"
         :counting="engine.countdown.value > 0"
         :manual="settings.mode === 'manual'"
@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
       <!-- 6:42 / 6:43: the countdown takes the whole stage below the header. -->
       <CountdownView
         v-if="engine.countdown.value"
-        class="countdown"
+        class="rehearse__countdown"
         :seconds="engine.countdown.value"
         :total="settings.countdownSec"
         :label="t('reader.startsIn')"
@@ -326,14 +326,14 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <div v-if="settingsOpen" class="scrim" aria-hidden="true" @click="closeSettings" />
-    <div v-if="linkOpen" class="scrim" aria-hidden="true" @click="closeLink" />
-    <ConnectPanel v-if="linkOpen" ref="linkPanel" class="side" :script-id="id" @close="closeLink" />
+    <div v-if="settingsOpen" class="ui-scrim ui-scrim--stage rehearse__scrim" aria-hidden="true" @click="closeSettings" />
+    <div v-if="linkOpen" class="ui-scrim ui-scrim--stage rehearse__scrim" aria-hidden="true" @click="closeLink" />
+    <ConnectPanel v-if="linkOpen" ref="linkPanel" class="rehearse__side" :script-id="id" @close="closeLink" />
     <SettingsPanel
       v-if="settingsOpen"
       ref="panel"
       v-model:view="settingsView"
-      class="side"
+      class="rehearse__side"
       :settings="settings"
       :direction="reader.script?.direction ?? 'auto'"
       :ui-direction="uiDir"
@@ -355,301 +355,3 @@ onBeforeUnmount(() => {
     />
   </div>
 </template>
-
-<style scoped>
-/* Feature 004 US4: the request popover hangs under the indicator. */
-.link-ind {
-  position: relative;
-}
-.studio-remote {
-  align-self: start;
-  margin-block-start: 24px;
-}
-.rh {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  block-size: 100dvh;
-  overflow: hidden;
-}
-.rh.docked {
-  grid-template-columns: 428px minmax(0, 1fr);
-}
-.rh.docked .side {
-  grid-column: 1;
-  grid-row: 1;
-  border-inline-end: 1px solid var(--tilw-border-subtle);
-}
-.rh.docked .main {
-  grid-column: 2;
-  grid-row: 1;
-}
-.main {
-  position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  min-inline-size: 0;
-  padding-block-end: 52px;
-}
-
-/* header (94 px with a divider) */
-.top {
-  display: grid;
-  grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto 44px;
-  align-items: center;
-  gap: 20px;
-  block-size: 94px;
-  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(34px, env(safe-area-inset-right, 0px));
-  border-block-end: 1px solid var(--tilw-stage-surface);
-}
-.round {
-  display: inline-grid;
-  place-items: center;
-  inline-size: 44px;
-  block-size: 44px;
-  padding: 0;
-  border: 0;
-  border-radius: 22px;
-  background: var(--tilw-stage-surface);
-  color: var(--tilw-stage-text);
-}
-.round:hover {
-  background: #15222a;
-}
-.settings {
-  color: var(--tilw-stage-cue);
-}
-.round:focus-visible,
-.rec:focus-visible {
-  outline: 2px solid var(--tilw-stage-cue);
-  outline-offset: 2px;
-}
-.name {
-  margin: 0;
-  overflow: hidden;
-  font: 700 24px/1.36 var(--tilw-font-ar);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mode {
-  margin: 0;
-  color: var(--tilw-stage-secondary);
-  font: 400 16px/1.36 var(--tilw-font-ar);
-  text-align: center;
-}
-.rec {
-  color: var(--tilw-stage-text);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-decoration: none;
-}
-.rec:hover {
-  text-decoration: underline;
-}
-
-.stage-body {
-  display: grid;
-  min-block-size: 0;
-  padding: 31px 64px 62px;
-}
-.surface {
-  inline-size: min(1152px, 100%);
-  justify-self: center;
-}
-/* Loading: the monitor's shape fills the stage like the real one; the transport bar's shape sits below. */
-.wait {
-  display: grid;
-  min-block-size: 0;
-}
-.transport-skel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  min-block-size: 86px;
-  padding-inline: 18px 40px;
-  border: 1px solid rgba(247, 242, 233, 0.16);
-  border-radius: 25px;
-  background: var(--tilw-stage-surface);
-}
-.transport-skel :deep(.ui-skel.ui-skel--stage) {
-  --skel-base: color-mix(in srgb, var(--tilw-stage-background) 75%, var(--tilw-stage-surface));
-}
-.t-main,
-.t-extra {
-  display: flex;
-  align-items: center;
-  gap: 17px;
-}
-@media (max-width: 760px) {
-  .t-extra {
-    display: none;
-  }
-  .transport-skel {
-    justify-content: center;
-    padding-inline: 18px;
-  }
-}
-.state {
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 20px;
-  color: var(--tilw-stage-secondary);
-  font: 400 18px/1.5 var(--tilw-font-ar);
-  text-align: center;
-}
-.state p {
-  margin: 0;
-}
-.controls {
-  inline-size: min(1036px, calc(100% - 48px));
-  margin-inline: auto;
-}
-
-.overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 16px;
-  padding: 24px;
-  background: color-mix(in srgb, #202f38 95%, transparent);
-  color: var(--tilw-stage-text);
-  text-align: center;
-}
-.overlay p {
-  max-inline-size: 520px;
-  margin: 0;
-  color: var(--tilw-stage-secondary);
-  font: 400 18px/1.5 var(--tilw-font-ar);
-}
-.end h2 {
-  margin: 0;
-  font: 700 40px/1.36 var(--tilw-font-ar);
-}
-.end-acts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 14px;
-  margin-block-start: 12px;
-}
-
-.countdown {
-  position: absolute;
-  inset: 94px 0 0;
-  z-index: 5;
-  background: var(--tilw-stage-background);
-}
-
-.scrim {
-  display: none;
-}
-
-/* Docked panel narrows the stage (6:28: 852 px stage + 428 px inspector). */
-.rh.docked .top {
-  grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto 44px;
-  padding-inline: 32px 34px;
-}
-.rh.docked .stage-body {
-  padding: 57px 22px 65px;
-}
-.rh.docked .controls {
-  inline-size: min(777px, calc(100% - 48px));
-  border-radius: 18px;
-}
-
-/* Tablet and narrow desktop: the panel floats over the stage instead of docking. */
-@media (max-width: 1100px) {
-  .rh.docked {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .rh.docked .main {
-    grid-column: 1;
-  }
-  .rh.docked .side {
-    position: fixed;
-    inset-block: 0;
-    inset-inline-start: 0;
-    z-index: 20;
-    inline-size: min(428px, 100vw);
-    box-shadow: var(--tilw-shadow-pop);
-  }
-  .scrim {
-    position: fixed;
-    inset: 0;
-    z-index: 19;
-    display: block;
-    background: rgba(10, 18, 22, 0.45);
-  }
-  .stage-body {
-    padding-inline: 24px;
-  }
-}
-
-/* Phone (6:31 / 6:33): compact header, no mode label or recording link, panel as a bottom sheet. */
-@media (max-width: 760px) {
-  .main {
-    padding-block-end: calc(32px + env(safe-area-inset-bottom, 0px));
-  }
-  .top {
-    grid-template-columns: 44px minmax(0, 1fr) auto 44px;
-    gap: 16px;
-    block-size: 73px;
-    padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
-  }
-  .mode,
-  .rec {
-    display: none;
-  }
-  .countdown {
-    inset-block-start: 73px;
-  }
-  .name {
-    font: 500 20px/1.36 var(--tilw-font-ar);
-  }
-  .stage-body,
-  .rh.docked .stage-body {
-    padding: 27px 9px 40px;
-  }
-  .controls,
-  .rh.docked .controls {
-    inline-size: calc(100% - 32px);
-  }
-  .rh.docked .side {
-    inset-block: auto 0;
-    inset-inline: 0;
-    inline-size: 100%;
-    block-size: min(700px, 88dvh);
-    border-start-start-radius: 19px;
-    border-start-end-radius: 19px;
-    overflow: hidden;
-  }
-  .overlay p {
-    font-size: 16px;
-  }
-  .end h2 {
-    font-size: 28px;
-  }
-}
-
-/* Landscape phones (6:36): give the glass the height. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .top {
-    block-size: 60px;
-  }
-  .countdown {
-    inset-block-start: 60px;
-  }
-  .stage-body {
-    padding-block: 8px 12px;
-  }
-  .main {
-    padding-block-end: 12px;
-  }
-  .surface :deep(.row) {
-    display: none;
-  }
-}
-</style>

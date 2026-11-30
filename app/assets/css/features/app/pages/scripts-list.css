@@ -1,0 +1,212 @@
+/* pages/app/scripts/index.vue — the library: header, last-opened card + list, the empty library (6:22). */
+.library {
+  padding-block: 39px 0;
+
+  & .library__head {
+    @apply flex items-center justify-between gap-16;
+    padding-block-end: 26px;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .library__title {
+    font: 700 52px/1.36 var(--tilw-font-ar);
+  }
+  & .library__head-acts {
+    @apply flex items-center;
+    gap: 40px;
+  }
+  & .library__cap {
+    @apply text-muted;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+
+    &.library__cap--full {
+      @apply text-primary;
+      font-weight: 500;
+    }
+  }
+  /* ProEndingBanner */
+  & .library__pro-end {
+    margin-block-start: 20px;
+  }
+  /* The menu trigger (UiMenu trigger-class) looks like a primary UiButton. */
+  & .library__head-acts .library__new-btn {
+    @apply inline-flex items-center justify-center rounded-control bg-solid text-on-solid px-24 type-control;
+    gap: 9px;
+    min-block-size: var(--tilw-control-h);
+    min-inline-size: 120px;
+    border: 0;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      background: color-mix(in srgb, var(--tilw-action-solid) 88%, #000);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .library__body {
+    @apply grid items-start;
+    grid-template-columns: minmax(0, 614fr) minmax(0, 504fr);
+    gap: 46px;
+    padding-block-start: 35px;
+  }
+  /* LastOpenedCard / LastOpenedSkeleton. RTL: the card sits at the start (right), the list at the end (left), as in 6:18. */
+  & .library__last {
+    order: -1;
+  }
+  & .library__list-col {
+    @apply grid;
+    gap: 18px;
+  }
+  & .library__pills-skel {
+    @apply flex gap-8;
+  }
+  & .library__list-head {
+    @apply flex items-center justify-between;
+  }
+  & .library__list-title {
+    font: 700 27px/1.36 var(--tilw-font-ar);
+  }
+  & .library__search-toggle {
+    @apply place-items-center rounded-field bg-transparent text-ink;
+    display: none;
+    inline-size: var(--tilw-hit);
+    block-size: var(--tilw-hit);
+    border: 0;
+  }
+  & .library__search {
+    @apply flex items-center gap-8 rounded-control bg-white text-muted;
+    block-size: 48px;
+    padding-inline: 16px;
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--tilw-focus-ring);
+    }
+  }
+  & .library__search-input {
+    @apply flex-1 bg-transparent text-ink;
+    min-inline-size: 0;
+    border: 0;
+    outline: none;
+    font: 400 17px/1.36 var(--tilw-font-ar);
+
+    &::placeholder {
+      @apply text-muted;
+    }
+  }
+  & .library__tools {
+    @apply flex flex-wrap items-center justify-between gap-10;
+  }
+  & .library__sort {
+    @apply flex items-center gap-6;
+  }
+  /* UiSelect */
+  & .library__sort-by {
+    inline-size: 150px;
+  }
+  & .library__sort-dir {
+    @apply grid place-items-center rounded-field text-ink;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 1px solid var(--tilw-control-edge);
+    background: var(--tilw-control-fill);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tilw-control-edge-hover);
+      background: var(--tilw-control-fill-hover);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .library__rows {
+    @apply grid gap-4;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .library__more-row {
+    @apply flex justify-center;
+    padding-block: 20px 8px;
+  }
+  & .library__none {
+    @apply text-muted type-body;
+    padding: 24px 14px;
+  }
+  /* UiBanner */
+  & .library__err {
+    margin-block-start: 32px;
+  }
+
+  /* 6:22 empty library */
+  & .library__first {
+    @apply grid justify-items-center rounded-card bg-white;
+    gap: 18px;
+    max-inline-size: 744px;
+    margin: 74px auto 0;
+    padding: 47px 32px 64px;
+    text-align: center;
+  }
+  & .library__first-title {
+    margin-block-start: 8px;
+    font: 700 36px/1.36 var(--tilw-font-ar);
+  }
+  & .library__first-lede {
+    @apply text-muted;
+    font: 400 19px/1.36 var(--tilw-font-ar);
+  }
+  & .library__first-acts {
+    @apply flex flex-wrap justify-center;
+    gap: 23px;
+    margin-block-start: 24px;
+
+    & .ui-btn {
+      min-inline-size: 168px;
+    }
+  }
+}
+
+@media (max-width: 1000px) {
+  .library .library__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+}
+/* Phone (6:20) */
+@media (max-width: 760px) {
+  .library {
+    padding-block-start: 20px;
+
+    & .library__head {
+      padding-block-end: 16px;
+      border: 0;
+    }
+    & .library__title {
+      font-size: 35px;
+    }
+    & .library__body {
+      padding-block-start: 4px;
+    }
+    & .library__search-toggle {
+      display: grid;
+    }
+    & .library__search:not(.is-open),
+    & .library__search-skel {
+      display: none;
+    }
+    & .library__list-title {
+      font-size: 24px;
+    }
+    & .library__first {
+      margin-block-start: 24px;
+      padding: 36px 20px 40px;
+    }
+    & .library__first-title {
+      font-size: 28px;
+    }
+  }
+}

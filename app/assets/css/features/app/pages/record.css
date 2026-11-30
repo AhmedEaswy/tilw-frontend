@@ -1,0 +1,269 @@
+/* pages/app/scripts/[id]/record.vue — the recording studio: setup (paper, .rec-page--setup) and the countdown
+   (stage, .rec-page--countdown); the take itself is RecordingView. Rules keep the original order; element selectors
+   are `.rec-page .rec-page__x`, so their relative weights are the scoped ones. The link-panel scrim is
+   .ui-scrim --stage (exact). */
+
+/* ---------- setup (paper) ---------- */
+.rec-page--setup {
+  @apply bg-paper text-ink;
+  min-block-size: 100dvh;
+}
+.rec-page .rec-page__mast {
+  @apply flex items-center gap-32;
+  block-size: 80px;
+  padding-inline: max(46px, env(safe-area-inset-left, 0px)) max(45px, env(safe-area-inset-right, 0px));
+  border-block-end: 1px solid var(--tilw-border-subtle);
+}
+.rec-page .rec-page__mast--stage {
+  @apply border-stage-surface text-stage-text;
+}
+.rec-page .rec-page__brand {
+  @apply flex;
+}
+/* Feature 004: Connect phone in the setup masthead; the panel opens over the page as on rehearsal (Figma L1, L2). */
+.rec-page .rec-page__link-ind {
+  @apply relative;
+  margin-inline-start: auto;
+}
+.rec-page .rec-page__link-ind + .rec-page__round {
+  margin-inline-start: 0;
+}
+/* ConnectPanel */
+.rec-page .rec-page__link-side {
+  @apply z-header;
+  position: fixed;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: min(428px, 100vw);
+  box-shadow: var(--tilw-shadow-pop);
+}
+.rec-page .rec-page__mast-title {
+  margin: 0;
+  font: 500 17px/1.36 var(--tilw-font-ar);
+}
+.rec-page .rec-page__phone-title {
+  display: none;
+}
+.rec-page .rec-page__round {
+  @apply grid place-items-center bg-quiet text-ink;
+  inline-size: 46px;
+  block-size: 46px;
+  margin-inline-start: auto;
+  border-radius: 23px;
+}
+.rec-page .rec-page__round:focus-visible,
+.rec-page .rec-page__link:focus-visible {
+  outline: 2px solid var(--tilw-focus-ring);
+  outline-offset: 2px;
+}
+.rec-page .rec-page__wrap {
+  inline-size: min(1172px, calc(100% - 64px));
+  margin-inline: auto;
+  padding-block: 29px 40px;
+}
+.rec-page .rec-page__head {
+  @apply flex items-center justify-between gap-16;
+  padding-block-end: 20px;
+  border-block-end: 1px solid var(--tilw-border-subtle);
+}
+.rec-page .rec-page__title {
+  margin: 0;
+  font: 700 37px/1.36 var(--tilw-font-ar);
+}
+.rec-page .rec-page__link {
+  @apply bg-transparent text-primary;
+  padding: 0;
+  border: 0;
+  font: 500 16px/1.36 var(--tilw-font-ar);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+  &.rec-page__link--sm {
+    font-size: 14px;
+  }
+}
+/* UiBanners */
+.rec-page .rec-page__low {
+  margin-block-start: 20px;
+}
+.rec-page .rec-page__grid {
+  @apply grid justify-between;
+  grid-template-columns: minmax(0, 451px) minmax(0, 690px);
+  gap: 31px;
+  padding-block: 30px;
+}
+.rec-page .rec-page__side {
+  @apply grid content-start;
+  gap: 22px;
+}
+.rec-page .rec-page__label {
+  @apply text-muted;
+  margin: 0 0 12px;
+  font: 500 15px/1.36 var(--tilw-font-ar);
+}
+.rec-page .rec-page__modes {
+  @apply grid gap-6;
+  grid-template-columns: 1fr 1fr;
+}
+.rec-page .rec-page__mode {
+  @apply inline-flex items-center justify-center gap-8 bg-quiet text-muted;
+  min-block-size: 51px;
+  border: 0;
+  border-radius: 15px;
+  font: 500 16px/1.36 var(--tilw-font-ar);
+  cursor: pointer;
+
+  &[aria-checked='true'] {
+    @apply bg-stage-surface text-stage-text;
+
+    & .ui-glyph {
+      @apply text-stage-cue;
+    }
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+}
+.rec-page .rec-page__devices {
+  @apply grid gap-6;
+}
+.rec-page .rec-page__devices .rec-page__label {
+  margin-block-end: 6px;
+}
+.rec-page .rec-page__ask {
+  @apply grid gap-16;
+  margin-block-start: 18px;
+}
+.rec-page .rec-page__ask-title {
+  margin: 0;
+  font: 700 27px/1.36 var(--tilw-font-ar);
+}
+.rec-page .rec-page__lede {
+  @apply text-muted;
+  margin: 0 0 8px;
+  font: 400 18px/28px var(--tilw-font-ar);
+}
+.rec-page .rec-page__preview {
+  @apply grid content-start;
+  gap: 19px;
+}
+/* Viewfinder */
+.rec-page .rec-page__vf {
+  block-size: 391px;
+}
+.rec-page .rec-page__script {
+  @apply flex items-center justify-between gap-12 bg-quiet;
+  min-block-size: 60px;
+  padding-inline: 15px 12px;
+  border-radius: 14px;
+}
+.rec-page .rec-page__script-name {
+  @apply inline-flex items-center gap-8;
+  min-inline-size: 0;
+  font: 500 17px/1.36 var(--tilw-font-ar);
+
+  /* the title, and (as before) the glyph's and skeleton's span roots */
+  & > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .ui-glyph {
+    @apply text-muted;
+  }
+}
+.rec-page .rec-page__foot {
+  @apply flex items-center justify-between gap-16;
+  padding-block-start: 28px;
+  border-block-start: 1px solid var(--tilw-border-subtle);
+}
+.rec-page .rec-page__foot-text {
+  @apply text-muted;
+  margin: 0;
+  font: 500 16px/1.36 var(--tilw-font-ar);
+}
+/* in the permission-help UiDialog */
+.rec-page__steps {
+  @apply grid gap-8 text-ink;
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+/* ---------- countdown (stage) ---------- */
+.rec-page--countdown {
+  @apply grid bg-stage;
+  grid-template-rows: 80px minmax(0, 1fr);
+  block-size: 100dvh;
+}
+
+/* Tablet: viewfinder above the controls. */
+@media (max-width: 1000px) {
+  .rec-page .rec-page__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rec-page .rec-page__preview {
+    order: -1;
+  }
+}
+
+/* Phone (6:41 / 6:40 / 6:78): title in the masthead, script first, then type, viewfinder, devices, actions. */
+@media (max-width: 760px) {
+  .rec-page .rec-page__mast {
+    @apply gap-12;
+    block-size: 64px;
+    padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
+  }
+  .rec-page--setup .rec-page__brand,
+  .rec-page--setup .rec-page__mast-title,
+  .rec-page .rec-page__head {
+    display: none;
+  }
+  .rec-page .rec-page__phone-title {
+    display: block;
+    margin: 0;
+    font: 700 22px/1.36 var(--tilw-font-ar);
+  }
+  .rec-page--countdown {
+    grid-template-rows: 64px minmax(0, 1fr);
+  }
+  .rec-page .rec-page__wrap {
+    inline-size: calc(100% - 32px);
+    padding-block: 14px 32px;
+  }
+  .rec-page .rec-page__grid {
+    @apply flex flex-col gap-16;
+    padding-block: 0 20px;
+  }
+  .rec-page .rec-page__side,
+  .rec-page .rec-page__preview {
+    display: contents;
+  }
+  .rec-page .rec-page__script { order: 1; }
+  .rec-page .rec-page__type { order: 2; }
+  .rec-page .rec-page__vf { order: 3; block-size: 230px; }
+  .rec-page .rec-page__devices { order: 4; }
+  .rec-page .rec-page__voice { order: 5; }
+  .rec-page .rec-page__ask { order: 6; margin: 0; }
+  .rec-page .rec-page__type .rec-page__label,
+  .rec-page .rec-page__devices .rec-page__label {
+    display: none;
+  }
+  .rec-page .rec-page__ask-title {
+    font-size: 24px;
+  }
+  .rec-page .rec-page__lede {
+    font-size: 16px;
+    line-height: 26px;
+  }
+  .rec-page .rec-page__foot {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+    padding-block-start: 20px;
+  }
+}

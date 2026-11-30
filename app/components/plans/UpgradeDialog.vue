@@ -29,7 +29,7 @@ watch(() => upgrade.available.value, (v) => { if (!v) upgrade.close() }, { immed
 </script>
 
 <template>
-  <UiDialog v-model:open="open" class="upgrade" :title="plan.isPro ? t('upgrade.renewTitle') : t('upgrade.title')">
+  <UiDialog v-model:open="open" class="upgrade-dialog" :title="plan.isPro ? t('upgrade.renewTitle') : t('upgrade.title')">
     <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
 
     <UiSkeleton v-if="!plan.plans.length && !error" h="420px" r="24px" />
@@ -49,12 +49,3 @@ watch(() => upgrade.available.value, (v) => { if (!v) upgrade.close() }, { immed
   <!-- After the sheet, so it opens on top of it. -->
   <PhoneDialog />
 </template>
-
-<style scoped>
-.upgrade {
-  inline-size: 1000px;
-}
-.upgrade :deep(.ui-dialog__body) {
-  padding-block: 24px 28px;
-}
-</style>

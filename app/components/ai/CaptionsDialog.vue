@@ -65,8 +65,8 @@ function save(kind: 'srt' | 'vtt') {
 
 <template>
   <UiDialog v-model:open="open" :title="phase === 'ready' ? t('ai.captions.readyTitle') : t('ai.captions.title')" :dismissible="!busy" data-testid="captions-dialog">
-    <div class="cap">
-      <p v-if="phase === 'loading'" class="muted" aria-busy="true">{{ t('ai.captions.preparing') }}</p>
+    <div class="captions-dialog">
+      <p v-if="phase === 'loading'" class="ui-note ui-note--lg" aria-busy="true">{{ t('ai.captions.preparing') }}</p>
       <AiMessage v-else-if="phase === 'missing'" :title="t('ai.captions.missing')" tone="error" />
       <AiMessage v-else-if="phase === 'refused'" :title="t('ai.speech.refusedTitle')" :text="`${refused} ${t('ai.speech.noCharge')}`" tone="error" data-testid="captions-refused" />
       <template v-else-if="phase === 'cost' && blob">
@@ -82,10 +82,10 @@ function save(kind: 'srt' | 'vtt') {
           @done="done"
           @cancel="open = false"
         />
-        <p class="muted">{{ t('ai.captions.formats') }}</p>
+        <p class="ui-note ui-note--lg">{{ t('ai.captions.formats') }}</p>
       </template>
       <template v-else-if="phase === 'ready'">
-        <p class="muted" data-testid="captions-ready">{{ t('ai.captions.readyText', { n: cues.length }) }}</p>
+        <p class="ui-note ui-note--lg" data-testid="captions-ready">{{ t('ai.captions.readyText', { n: cues.length }) }}</p>
       </template>
     </div>
     <template v-if="phase !== 'cost'" #actions>
@@ -97,15 +97,3 @@ function save(kind: 'srt' | 'vtt') {
     </template>
   </UiDialog>
 </template>
-
-<style scoped>
-.cap {
-  display: grid;
-  gap: 14px;
-}
-.muted {
-  margin: 0;
-  color: var(--tilw-text-muted);
-  font: 400 15px/1.6 var(--tilw-font-ar);
-}
-</style>

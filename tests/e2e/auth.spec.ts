@@ -38,6 +38,7 @@ test('wrong password shows a non-enumerating error and clears the field', async 
 
 test('validates the form before calling the service', async ({ page }) => {
   await page.goto('/signin')
+  await hydrated(page)
   await page.getByRole('button', { name: 'تسجيل الدخول' }).click()
   await expect(page.getByText('اكتب بريدك الإلكتروني.')).toBeVisible()
   await expect(page.getByText('اكتب كلمة المرور.')).toBeVisible()
@@ -45,6 +46,7 @@ test('validates the form before calling the service', async ({ page }) => {
 
 test('password reset round-trip through the mock outbox', async ({ page }) => {
   await page.goto('/forgot-password')
+  await hydrated(page)
   await page.getByLabel('البريد الإلكتروني').fill(SEED.email)
   await page.getByRole('button', { name: 'إرسال رابط الاستعادة' }).click()
   await expect(page).toHaveURL(/\/forgot-password\/sent$/)
@@ -52,6 +54,7 @@ test('password reset round-trip through the mock outbox', async ({ page }) => {
   const link = await outboxLink(page, 'reset')
   expect(link).toContain('/reset-password?token=')
   await page.goto(new URL(link).pathname + new URL(link).search)
+  await hydrated(page)
   await page.getByLabel('كلمة المرور الجديدة').fill('new-password-1')
   await page.getByLabel('أكد كلمة المرور').fill('new-password-1')
   await page.getByRole('button', { name: 'حفظ ودخول' }).click()
@@ -64,6 +67,7 @@ test('password reset round-trip through the mock outbox', async ({ page }) => {
 
 test('waitlist confirms the email without putting it in the URL', async ({ page }) => {
   await page.goto('/waitlist')
+  await hydrated(page)
   await page.getByLabel('البريد الإلكتروني').fill('new.person@example.com')
   await page.getByRole('button', { name: 'انضم للقائمة' }).click()
   await expect(page).toHaveURL(/\/waitlist\/confirmed$/)

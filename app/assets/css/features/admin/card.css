@@ -1,0 +1,37 @@
+/*
+ * .adm-card — a flat surface-white card on the paper page (12px, no shadow, no outer border). Same look as the kit's
+ * .ui-card.ui-card--clip (components/card.css); its field hooks are in hooks.css.
+ */
+.adm-card {
+  @apply rounded-panel bg-white;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+
+  & h2 {
+    @apply text-ink;
+    font: 700 16px/1.4 var(--tilw-font-ar);
+  }
+}
+.adm-card-pad {
+  @apply grid gap-12;
+  padding: 18px 20px;
+}
+.adm-card-title {
+  @apply text-ink;
+  font: 700 16px/1.4 var(--tilw-font-ar);
+}
+.adm-card-head {
+  @apply flex items-center gap-8;
+
+  & > :last-child:not(:first-child) {
+    margin-inline-start: auto;
+  }
+}
+
+/* two or more equal columns of groups (user tabs) */
+.adm-cols {
+  @apply grid gap-24;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  align-items: start;
+}

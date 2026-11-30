@@ -1,0 +1,130 @@
+/* EditorSkeleton — loading shape of the editor (6:19 / 6:21): EditorCanvas's box beside WritingTools', on the editor
+   page's grid. Block .editor-skeleton; __canvas, __tools (+ __session, __dur, __acts = .ui-actions --stack, __rule,
+   __h3, __list, __item). */
+/* Same columns as the editor page's grid */
+.editor-skeleton {
+  @apply grid items-start;
+  grid-template-columns: minmax(0, 831fr) minmax(260px, 298fr);
+  gap: 33px;
+
+  /* EditorCanvas box model */
+  & .editor-skeleton__canvas {
+    @apply grid rounded-panel bg-white;
+    grid-template-rows: auto 1fr auto;
+    min-block-size: 635px;
+    padding: 34px 44px 14px;
+    border: 1px solid var(--tilw-border-subtle);
+  }
+  & .editor-skeleton__title {
+    @apply flex items-center;
+    block-size: 65px;
+    padding-block-end: 18px;
+    box-sizing: content-box;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .editor-skeleton__sheet {
+    @apply grid;
+    align-content: start;
+    gap: 42px;
+    margin-block: 34px 24px;
+    padding-inline: 10px;
+  }
+  & .editor-skeleton__para {
+    @apply grid;
+    gap: 17px;
+  }
+  & .editor-skeleton__line {
+    block-size: 25px !important;
+  }
+  & .editor-skeleton__count {
+    padding: 12px 8px 4px;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  /* WritingTools box model */
+  & .editor-skeleton__tools {
+    @apply grid rounded-panel bg-quiet;
+    align-content: start;
+    padding: 9px 9px 24px;
+    border: 1px solid var(--tilw-border-subtle);
+  }
+  & .editor-skeleton__tools .ui-skel.ui-skel--paper {
+    --skel-base: var(--tilw-surface-white);
+    --skel-hi: color-mix(in srgb, var(--tilw-surface-white) 70%, var(--tilw-surface-quiet));
+  }
+  & .editor-skeleton__session {
+    @apply grid gap-16 bg-stage;
+    padding: 20px 9px 17px;
+    border-radius: 9px;
+  }
+  & .editor-skeleton__dur {
+    @apply flex items-center px-10 bg-white;
+    min-block-size: 43px;
+    border-radius: 5px;
+  }
+  & .editor-skeleton__tools .editor-skeleton__dur .ui-skel.ui-skel--paper {
+    --skel-base: var(--tilw-surface-quiet);
+  }
+  /* .ui-actions --stack */
+  & .editor-skeleton__acts {
+    padding: 17px 9px 0;
+  }
+  & .editor-skeleton__rule {
+    margin: 34px 10px 24px;
+    border: 0;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  & .editor-skeleton__h3 {
+    margin-inline: 10px;
+    margin-block-end: 18px;
+  }
+  & .editor-skeleton__list {
+    @apply grid gap-6;
+    margin: 0;
+    padding: 0 10px;
+    list-style: none;
+  }
+  & .editor-skeleton__item {
+    @apply flex items-center gap-8;
+    min-block-size: 43px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .editor-skeleton {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .editor-skeleton {
+    gap: 16px;
+
+    & .editor-skeleton__canvas {
+      min-block-size: 0;
+      padding: 22px 12px 12px;
+    }
+    & .editor-skeleton__title {
+      block-size: 46px;
+    }
+    & .editor-skeleton__title .ui-skel {
+      block-size: 31px !important;
+    }
+    & .editor-skeleton__sheet {
+      gap: 33px;
+      padding-inline: 6px;
+    }
+    & .editor-skeleton__para {
+      gap: 14px;
+    }
+    & .editor-skeleton__line {
+      block-size: 19px !important;
+    }
+    & .editor-skeleton__session,
+    & .editor-skeleton__acts,
+    & .editor-skeleton__rule {
+      display: none;
+    }
+    & .editor-skeleton__tools {
+      padding-block-start: 18px;
+    }
+  }
+}

@@ -1,0 +1,151 @@
+/* SettingsPanel — reading settings (6:28 / 6:29, phone sheet 6:33 / 6:34; more controls 6:30 / 6:35 / 6:107).
+   Block .settings-panel; __head (__title, __done), __scroll with __h3, __rule, __field rows, the wpm __range, the
+   __more button + __hint, __back, __keys. __seg (+ --tall) is a size override on the kit UiSegmented. */
+.settings-panel {
+  @apply grid bg-paper text-ink;
+  grid-template-rows: auto minmax(0, 1fr);
+  block-size: 100%;
+
+  & .settings-panel__head {
+    @apply flex items-center justify-between gap-16 bg-white;
+    block-size: 82px;
+    padding-inline: 28px;
+    border-block-end: 1px solid var(--tilw-border-subtle);
+  }
+  & .settings-panel__title {
+    margin: 0;
+    font: 700 26px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-panel__done {
+    min-inline-size: 67px;
+    padding-inline: 12px;
+  }
+  & .settings-panel__scroll {
+    @apply grid;
+    align-content: start;
+    gap: 15px;
+    padding: 24px 28px 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  & .settings-panel__h3 {
+    margin: 0;
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-panel__rule {
+    inline-size: 100%;
+    margin: 8px 0;
+    border: 0;
+    border-block-start: 1px solid var(--tilw-border-subtle);
+  }
+  & .settings-panel__seg {
+    min-block-size: 44px;
+  }
+  & .settings-panel__seg.settings-panel__seg--tall {
+    min-block-size: 50px;
+  }
+  & .settings-panel__seg button {
+    font-size: 15px;
+  }
+  & .settings-panel__field {
+    @apply flex items-center justify-between gap-16;
+    min-block-size: 48px;
+    font: 500 17px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-panel__field .ui-step {
+    grid-template-columns: 44px 59px 44px;
+  }
+  & .settings-panel__range {
+    inline-size: calc(100% - 6px);
+    block-size: 5px;
+    margin: 8px 3px;
+    border-radius: 3px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+  & .settings-panel__range::-webkit-slider-thumb {
+    @apply bg-primary;
+    -webkit-appearance: none;
+    inline-size: 22px;
+    block-size: 22px;
+    border: 0;
+    border-radius: 11px;
+  }
+  & .settings-panel__range::-moz-range-thumb {
+    @apply bg-primary;
+    inline-size: 22px;
+    block-size: 22px;
+    border: 0;
+    border-radius: 11px;
+  }
+  & .settings-panel__range:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 8px;
+  }
+  & .settings-panel__more {
+    @apply flex items-center justify-between rounded-control bg-white text-ink;
+    min-block-size: 62px;
+    padding-inline: 18px 15px;
+    border: 0;
+    font: 500 20px/1.36 var(--tilw-font-ar);
+    text-align: start;
+  }
+  & .settings-panel__more .ui-glyph {
+    @apply text-primary;
+  }
+  & .settings-panel__more:hover {
+    @apply bg-selected;
+  }
+  & .settings-panel__hint {
+    @apply text-muted;
+    margin: -4px 0 0;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-panel__back {
+    @apply text-primary;
+    justify-self: start;
+    margin-block-end: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: 500 16px/1.36 var(--tilw-font-ar);
+  }
+  & .settings-panel__back:hover {
+    text-decoration: underline;
+  }
+  & .settings-panel__keys {
+    @apply grid gap-0 text-muted;
+    margin: 0;
+    font: 500 16px/1.65 var(--tilw-font-ar);
+  }
+  & .settings-panel__keys div {
+    @apply flex gap-12;
+  }
+  & .settings-panel__keys dd {
+    margin: 0;
+  }
+  & .settings-panel__lat {
+    @apply font-lat;
+  }
+  & .settings-panel__more:focus-visible,
+  & .settings-panel__back:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .settings-panel {
+    & .settings-panel__head {
+      block-size: 81px;
+      padding-inline: 23px;
+    }
+    & .settings-panel__title {
+      font-size: 25px;
+    }
+    & .settings-panel__scroll {
+      padding-inline: 23px;
+    }
+  }
+}

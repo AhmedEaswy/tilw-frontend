@@ -1,0 +1,38 @@
+/* pages/admin/users/[id] — the name line in the header, the tabs, and the overview grid (main column + side). */
+.adm-user__title {
+  @apply flex flex-wrap items-center;
+  gap: 6px 10px;
+
+  & h1 {
+    font: 700 22px/1.35 var(--tilw-font-ar);
+  }
+}
+.adm-user__head .adm-user__spacer {
+  flex: 1;
+}
+.adm-user__tabs {
+  @apply flex-wrap;
+  justify-self: start;
+}
+.adm-user__grid {
+  @apply grid gap-24;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+}
+.adm-user__col {
+  @apply grid;
+  gap: 28px;
+}
+.adm-user__side {
+  & .adm-panel > .adm-kv > div {
+    padding-inline: 18px;
+  }
+  & .adm-panel > .adm-kv > div + div::before {
+    inset-inline: 18px;
+  }
+}
+@media (max-width: 1100px) {
+  .adm-user__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

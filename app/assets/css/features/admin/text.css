@@ -1,0 +1,35 @@
+/* Text helpers and notes: .adm-muted, .adm-ltr, .adm-mono, .adm-note (band callout, .warn / .error), .adm-empty. */
+.adm-muted {
+  @apply text-muted;
+  font: 500 12px/1.4 var(--tilw-font-ar);
+}
+.adm-ltr {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.adm-mono {
+  @apply font-mono;
+  direction: ltr;
+  text-align: start;
+  unicode-bidi: isolate;
+}
+
+.adm-note {
+  @apply rounded-field bg-band text-muted;
+  padding: 10px 14px;
+  border: 0;
+  font: 500 13px/1.6 var(--tilw-font-ar);
+
+  &.warn {
+    @apply bg-warning-bg text-warning;
+  }
+  &.error {
+    @apply text-error;
+    background: color-mix(in srgb, var(--tilw-status-error) 12%, var(--tilw-surface-white));
+  }
+}
+.adm-empty {
+  @apply text-muted type-meta;
+  padding: var(--tilw-space-32) var(--tilw-space-16);
+  text-align: center;
+}

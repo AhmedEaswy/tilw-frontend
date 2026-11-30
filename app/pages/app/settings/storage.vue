@@ -66,32 +66,32 @@ async function setMode(m: SyncMode) {
 </script>
 
 <template>
-  <div class="stor">
-    <NuxtLink to="/app/settings" class="back">{{ t('settings.backToSettings') }}</NuxtLink>
-    <h1>{{ t('storage.title') }}</h1>
-    <p class="lede">{{ t('storage.lede') }}</p>
+  <div class="storage-page">
+    <NuxtLink to="/app/settings" class="storage-page__back">{{ t('settings.backToSettings') }}</NuxtLink>
+    <h1 class="storage-page__title">{{ t('storage.title') }}</h1>
+    <p class="ui-lede storage-page__lede">{{ t('storage.lede') }}</p>
 
-    <UiBanner v-if="back === 'denied'" tone="warning" class="msg">{{ t('storage.denied') }}</UiBanner>
-    <UiBanner v-else-if="back === 'failed'" tone="error" class="msg">{{ t('storage.linkFailed') }}</UiBanner>
+    <UiBanner v-if="back === 'denied'" tone="warning" class="storage-page__msg">{{ t('storage.denied') }}</UiBanner>
+    <UiBanner v-else-if="back === 'failed'" tone="error" class="storage-page__msg">{{ t('storage.linkFailed') }}</UiBanner>
 
     <!-- Loading: the Drive card (logo, name, facts, button) beside the sync choices. -->
-    <SkeletonRegion v-if="!storage.status && (storage.loading || !storage.error)" class="grid" data-testid="storage-skeleton">
+    <SkeletonRegion v-if="!storage.status && (storage.loading || !storage.error)" class="storage-page__grid" data-testid="storage-skeleton">
       <SkeletonCard icon="56px" title="26px" title-w="40%" :lines="3" line-h="15px" :actions="1" padding="24px 27px" gap="18px" />
-      <div class="side" aria-hidden="true">
-        <section class="sync-skel">
+      <div class="storage-page__side" aria-hidden="true">
+        <section class="storage-page__sync-skel">
           <UiSkeleton h="28px" w="45%" />
           <SkeletonRows :count="3" height="72px" lead="circle" lead-size="20px" title-h="17px" />
         </section>
       </div>
     </SkeletonRegion>
-    <UiBanner v-else-if="!storage.status" tone="error" class="msg">
+    <UiBanner v-else-if="!storage.status" tone="error" class="storage-page__msg">
       {{ errorText(storage.error) }}
       <template #action><UiButton size="sm" tone="secondary" @click="storage.load().catch(() => {})">{{ t('common.retry') }}</UiButton></template>
     </UiBanner>
 
-    <div v-else class="grid">
+    <div v-else class="storage-page__grid">
       <LinkCard :status="storage.status" :busy="busy" @link="link" @unlink="unlink" />
-      <div class="side">
+      <div class="storage-page__side">
         <SyncModeControl
           :mode="storage.syncMode"
           :auto-allowed="storage.status.autoSyncAllowed"
@@ -104,53 +104,3 @@ async function setMode(m: SyncMode) {
     </div>
   </div>
 </template>
-
-<style scoped>
-.stor {
-  padding-block: 30px 48px;
-}
-.back {
-  color: var(--tilw-action-primary);
-  font: 500 16px/1.36 var(--tilw-font-ar);
-}
-h1 {
-  margin: 16px 0 0;
-  font: 700 41px/1.36 var(--tilw-font-ar);
-}
-.lede {
-  margin: 8px 0 0;
-  color: var(--tilw-text-muted);
-  font: 400 17px/1.5 var(--tilw-font-ar);
-}
-.msg {
-  margin-block-start: 22px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 22px;
-  margin-block-start: 30px;
-  align-items: start;
-}
-.side {
-  display: grid;
-  gap: 28px;
-}
-.sync-skel {
-  display: grid;
-  gap: 14px;
-}
-@media (max-width: 860px) {
-  .stor {
-    padding-block: 20px;
-  }
-  h1 {
-    font-size: 32px;
-  }
-  .grid {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    margin-block-start: 18px;
-  }
-}
-</style>
