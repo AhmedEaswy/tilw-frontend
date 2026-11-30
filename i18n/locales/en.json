@@ -14,7 +14,8 @@
     "decrease": "Decrease {label}",
     "retry": "Try again",
     "loading": "Loading…",
-    "comingSoon": "This screen is being built"
+    "comingSoon": "This screen is being built",
+    "loadMore": "Load more"
   },
   "nav": {
     "home": "Home",

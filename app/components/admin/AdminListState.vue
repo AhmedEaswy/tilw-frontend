@@ -1,24 +1,37 @@
 <script setup lang="ts">
 /**
- * Feature 006 (FR-005): the shared states under a list: first load skeleton, load error with Retry, empty, and
- * "Load more" for paged lists (with a polite status for screen readers).
+ * Feature 006 (FR-005): the shared states under an admin list, in the console's look. Which state shows is decided
+ * by UiListState; this only supplies the admin markup (skeleton band, error + Retry, empty text, "N shown" + Load more).
  */
 defineProps<{ loading: boolean; loaded: boolean; error: unknown; empty: boolean; done?: boolean; paged?: boolean; emptyText?: string; count?: number }>()
 const emit = defineEmits<{ retry: []; more: [] }>()
 const { t } = useI18n()
-const errorText = useErrorText()
 </script>
 
 <template>
-  <div v-if="!loaded && loading" class="adm-more"><UiSkeleton h="120px" /></div>
-  <div v-else-if="error" class="adm-more" role="alert">
-    <span class="adm-err">{{ errorText(error) }}</span>
-    <button type="button" class="adm-btn" @click="emit('retry')">{{ t('common.retry') }}</button>
-  </div>
-  <p v-else-if="loaded && empty" class="adm-empty">{{ emptyText ?? t('admin.list.empty') }}</p>
-  <div v-else-if="paged && loaded" class="adm-more">
-    <span v-if="count !== undefined" class="adm-muted" aria-live="polite">{{ t('admin.list.shown', { n: count }) }}</span>
-    <button v-if="!done" type="button" class="adm-btn" :disabled="loading" @click="emit('more')">{{ loading ? t('admin.list.loading') : t('admin.list.more') }}</button>
-    <span v-else class="adm-muted">{{ t('admin.list.end') }}</span>
-  </div>
+  <UiListState
+    :loading="loading" :loaded="loaded" :error="error" :empty="empty" :done="done" :paged="paged" :count="count"
+    @retry="emit('retry')" @more="emit('more')"
+  >
+    <template #skeleton><div class="adm-more"><UiSkeleton h="120px" /></div></template>
+    <template #error="{ message, retry }">
+      <div class="adm-more" role="alert">
+        <span class="adm-err">{{ message }}</span>
+        <button type="button" class="adm-btn" @click="retry">{{ t('common.retry') }}</button>
+      </div>
+    </template>
+    <template #empty><p class="adm-empty">{{ emptyText ?? t('admin.list.empty') }}</p></template>
+    <template #more="{ more, loading: busy }">
+      <div class="adm-more">
+        <span v-if="count !== undefined" class="adm-muted" aria-live="polite">{{ t('admin.list.shown', { n: count }) }}</span>
+        <button type="button" class="adm-btn" :disabled="busy" @click="more">{{ busy ? t('admin.list.loading') : t('admin.list.more') }}</button>
+      </div>
+    </template>
+    <template #end>
+      <div class="adm-more">
+        <span v-if="count !== undefined" class="adm-muted" aria-live="polite">{{ t('admin.list.shown', { n: count }) }}</span>
+        <span class="adm-muted">{{ t('admin.list.end') }}</span>
+      </div>
+    </template>
+  </UiListState>
 </template>

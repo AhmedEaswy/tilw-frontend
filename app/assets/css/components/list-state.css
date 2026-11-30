@@ -1,0 +1,13 @@
+/* UiListState — the band under a list: skeleton, error + Retry, empty text, Load more. Block .ui-list-state.
+   Areas with their own look pass slots (AdminListState renders the admin console's .adm-more band). */
+.ui-list-state {
+  @apply flex items-center justify-center gap-12 py-24;
+
+  & .ui-list-state__error {
+    @apply text-error type-meta;
+  }
+}
+.ui-list-state__empty {
+  @apply text-muted type-meta py-24;
+  text-align: center;
+}
