@@ -1,1 +1,2 @@
 /* The shared UI kit (components/ui/*). One file per pattern; add the import here. */
+@import "./btn.css";

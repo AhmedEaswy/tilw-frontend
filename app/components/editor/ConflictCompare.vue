@@ -116,10 +116,10 @@ h1 {
   gap: 22px;
   margin-block-start: 43px;
 }
-.acts :deep(.t-primary) {
+.acts :deep(.ui-btn--primary) {
   min-inline-size: 280px;
 }
-.acts :deep(.t-secondary) {
+.acts :deep(.ui-btn--secondary) {
   min-inline-size: 236px;
 }
 .back {
@@ -157,7 +157,7 @@ h1 {
   justify-content: space-between;
   margin-block-start: 140px;
 }
-.confirm .acts :deep(.t-secondary) {
+.confirm .acts :deep(.ui-btn--secondary) {
   min-inline-size: 175px;
 }
 

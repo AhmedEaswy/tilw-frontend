@@ -1,0 +1,78 @@
+/* UiButton — Figma "Action" (3:32). Block .ui-btn; tones .ui-btn--{primary|secondary|dark|cue|ghost|danger},
+   size .ui-btn--sm, .ui-btn--block, state .is-loading. */
+.ui-btn {
+  @apply relative inline-flex items-center justify-center rounded-control px-24 type-control;
+  gap: 9px;
+  min-block-size: var(--tilw-control-h);
+  min-inline-size: 120px;
+  border: 1px solid transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s, transform 0.15s, box-shadow 0.15s;
+
+  &.ui-btn--sm {
+    @apply px-16 type-label;
+    min-block-size: 40px;
+    min-inline-size: 0;
+  }
+  &.ui-btn--block {
+    inline-size: 100%;
+  }
+  &:not(:disabled):active {
+    transform: scale(0.98);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+
+  &.ui-btn--primary {
+    @apply bg-solid text-on-solid;
+    &:not(:disabled):hover { background: color-mix(in srgb, var(--tilw-action-solid) 88%, #000); }
+  }
+  &.ui-btn--secondary {
+    @apply bg-white text-ink border-subtle;
+    &:not(:disabled):hover { @apply border-strong; }
+  }
+  &.ui-btn--dark {
+    @apply bg-stage text-on-stage;
+    &:not(:disabled):hover { @apply bg-stage-surface; }
+  }
+  &.ui-btn--cue {
+    @apply bg-stage-cue text-stage;
+    &:not(:disabled):hover { background: #f7c9ac; }
+  }
+  &.ui-btn--ghost {
+    @apply bg-transparent text-primary;
+    &:not(:disabled):hover { @apply bg-quiet; }
+  }
+  /* paper text stays readable in both themes */
+  &.ui-btn--danger {
+    @apply bg-error text-paper;
+  }
+
+  &:disabled {
+    @apply bg-quiet text-muted border-transparent;
+    cursor: not-allowed;
+  }
+  &.ui-btn--secondary:disabled {
+    @apply border-subtle;
+  }
+
+  &.is-loading .ui-btn__label {
+    opacity: 0.35;
+  }
+  & .ui-btn__spinner {
+    position: absolute;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    animation: ui-btn-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes ui-btn-spin {
+  to { transform: rotate(360deg); }
+}

@@ -53,11 +53,11 @@ h1 {
   gap: 12px;
   margin-block-start: 30px;
 }
-.acts :deep(.ui-btn.t-primary),
-.acts :deep(.ui-btn.t-danger) {
+.acts :deep(.ui-btn--primary),
+.acts :deep(.ui-btn--danger) {
   min-inline-size: 282px;
 }
-.acts :deep(.ui-btn.t-secondary) {
+.acts :deep(.ui-btn--secondary) {
   min-inline-size: 175px;
 }
 

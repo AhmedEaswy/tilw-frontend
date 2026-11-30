@@ -94,10 +94,10 @@ footer {
   justify-content: space-between;
   gap: var(--tilw-space-12);
 }
-footer :deep(.ui-btn.t-primary) {
+footer :deep(.ui-btn--primary) {
   min-inline-size: 236px;
 }
-footer :deep(.ui-btn.t-secondary) {
+footer :deep(.ui-btn--secondary) {
   min-inline-size: 125px;
 }
 

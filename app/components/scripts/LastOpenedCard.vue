@@ -120,10 +120,10 @@ h2 {
   gap: 14px;
   padding: 26px 14px 10px;
 }
-.acts :deep(.t-dark) {
+.acts :deep(.ui-btn--dark) {
   background: transparent;
 }
-.acts :deep(.t-dark:hover) {
+.acts :deep(.ui-btn--dark:hover) {
   background: var(--tilw-stage-surface);
 }
 
