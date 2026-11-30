@@ -98,3 +98,20 @@ export function emphasisPieces(text: string, ranges: [number, number][] = []): {
   if (at < text.length) out.push({ text: text.slice(at), emph: false })
   return out
 }
+
+/** `emphasisPieces`, cut again around the word voice follow heard last. */
+export function markedPieces(text: string, emph: [number, number][] = [], said: [number, number] | null = null): { text: string, emph: boolean, said: boolean }[] {
+  let at = 0
+  return emphasisPieces(text, emph).flatMap((piece) => {
+    const from = at
+    at += piece.text.length
+    if (!said || said[1] <= from || said[0] >= at) return [{ ...piece, said: false }]
+    const a = Math.max(0, said[0] - from)
+    const b = Math.min(piece.text.length, said[1] - from)
+    return [
+      { text: piece.text.slice(0, a), emph: piece.emph, said: false },
+      { text: piece.text.slice(a, b), emph: piece.emph, said: true },
+      { text: piece.text.slice(b), emph: piece.emph, said: false },
+    ].filter(p => p.text)
+  })
+}

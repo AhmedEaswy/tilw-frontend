@@ -1,7 +1,8 @@
-/** Voice follow (specs/007-voice-follow), phase 1: the matcher. */
+/** Voice follow (specs/007-voice-follow): the matcher, a listening run and the heard-word mark. */
 import { describe, expect, it } from 'vitest'
-import { splitPhrases } from '~/utils/phrases'
-import { followVoice, normalizeSpoken, sameWord, scriptTokens, spokenWords, type FollowMove } from '~/utils/voiceFollow'
+import { markedPieces, splitPhrases } from '~/utils/phrases'
+import { wordRange } from '~/utils/text'
+import { createVoiceSession, followVoice, normalizeSpoken, sameWord, scriptTokens, spokenWords, type FollowMove } from '~/utils/voiceFollow'
 
 const TEXT = `كل حكاية تبدأ بسؤال صغير. قبل أن أفتح الكاميرا، كتبت على الورق سؤالاً واحداً.
 ماذا أريد أن يبقى معكم بعد هذه الحلقة؟ في البداية سأحكي لكم عن أول فيديو صورته في حياتي.
@@ -49,6 +50,38 @@ describe('words', () => {
     const text = `Hello, world... 3.5 times!\n— — —\nمرة،وبعدين content-creation. 🎬`
     const phrases = phrasesOf(text)
     expect(scriptTokens(phrases.map(p => p.text))).toHaveLength(phrases.reduce((n, p) => n + p.words, 0))
+  })
+})
+
+describe('createVoiceSession', () => {
+  it('follows the growing transcript', () => {
+    const session = createVoiceSession(script)
+    const a = session.hear('كل حكاية تبدأ', 0)
+    expect(a.cursor).toBe(3)
+    expect(session.hear('كل حكاية تبدأ بسؤال صغير', a.cursor).cursor).toBe(5)
+  })
+
+  it('forgets words said before the reader was moved by hand', () => {
+    const session = createVoiceSession(script)
+    session.hear('كل حكاية تبدأ بسؤال صغير', 0)
+    // Moved ahead with the keyboard: the old words must not pull it back.
+    expect(session.hear('كل حكاية تبدأ بسؤال صغير', 40).cursor).toBe(40)
+  })
+})
+
+describe('the heard word on the reading surface', () => {
+  it('finds a word by its number', () => {
+    expect(wordRange('قبل أن، أفتح', 2)).toEqual([8, 12])
+    expect(wordRange('قبل', 1)).toBeNull()
+  })
+
+  it('cuts it out, keeping emphasis', () => {
+    expect(markedPieces('one two three', [[4, 13]], [8, 13])).toEqual([
+      { text: 'one ', emph: false, said: false },
+      { text: 'two ', emph: true, said: false },
+      { text: 'three', emph: true, said: true },
+    ])
+    expect(markedPieces('one two')).toEqual([{ text: 'one two', emph: false, said: false }])
   })
 })
 

@@ -1,0 +1,115 @@
+/**
+ * Voice follow (specs/007-voice-follow): while a reader plays, the browser's own speech recognition moves it with the
+ * speaker and marks the last word heard. On by default; the choice is saved on this device. When recognition stops
+ * for good, the reader carries on at the set speed, so a take is never interrupted.
+ */
+import type { Ref } from 'vue'
+import type { ReadingSettings } from '~/services/types'
+import { DICTATION_LANGS, DICTATION_LANG_KEY, createRecognizer, dictationLang, joinSpeech, recognitionSupported, type DictationLang, type Recognizer } from '~/services/ai/recognition'
+import type { ReaderEngine } from './useReaderEngine'
+
+export const VOICE_FOLLOW_KEY = 'tilw:voicefollow'
+
+function read(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Private mode: the choice lasts for this visit only.
+  }
+}
+
+/** The saved switch and language, shared by the recording setup, the reading settings and the readers. */
+export function useVoicePreference() {
+  // Phones and tablets stay off until recording with recognition passes a test on them (a shared microphone can
+  // stop recognition or spoil the take).
+  const supported = import.meta.client && recognitionSupported() && !window.matchMedia('(pointer: coarse)').matches
+  const stored = useState('voice-follow', () => ({
+    on: import.meta.client ? read(VOICE_FOLLOW_KEY) !== 'off' : true,
+    lang: import.meta.client ? read(DICTATION_LANG_KEY) : null,
+  }))
+  const enabled = computed({
+    get: () => stored.value.on,
+    set: (on) => {
+      stored.value = { ...stored.value, on }
+      write(VOICE_FOLLOW_KEY, on ? 'on' : 'off')
+    },
+  })
+  /** The same saved language as dictation. */
+  function langFor(direction: 'rtl' | 'ltr'): DictationLang {
+    return dictationLang(direction, read(DICTATION_LANG_KEY) ?? stored.value.lang)
+  }
+  function setLang(lang: DictationLang) {
+    stored.value = { ...stored.value, lang }
+    write(DICTATION_LANG_KEY, lang)
+  }
+  const langsFor = (direction: 'rtl' | 'ltr') => DICTATION_LANGS.filter(l => l.startsWith('ar') === (direction === 'rtl'))
+  return { supported, enabled, stored, langFor, langsFor, setLang }
+}
+
+export function useVoiceFollow(o: { units: Ref<Phrase[][]>, direction: Ref<'rtl' | 'ltr'>, settings: Ref<ReadingSettings> }) {
+  const { t } = useI18n()
+  const { show } = useToast()
+  const preference = useVoicePreference()
+  /** Recognition stopped for good during this run. */
+  const failed = ref(false)
+  const following = computed(() => preference.supported && preference.enabled.value && !failed.value && o.settings.value.mode === 'constant')
+  /** Word position heard last, or null. */
+  const said = ref<number | null>(null)
+
+  /** Call once with the engine that was given `following`. */
+  function attach(engine: ReaderEngine) {
+    let current: Recognizer | null = null
+    const hidden = ref(false)
+
+    function stop() {
+      const r = current
+      current = null
+      r?.abort()
+    }
+
+    function start() {
+      stop()
+      const session = createVoiceSession(scriptTokens(o.units.value.flat().map(p => p.text)))
+      const mine = createRecognizer({
+        lang: preference.langFor(o.direction.value),
+        onText: (finalText, liveText) => {
+          if (current !== mine) return
+          const cursor = Math.floor(engine.progress.value)
+          const result = session.hear(joinSpeech(finalText, liveText), cursor)
+          if (result.cursor === cursor) return
+          said.value = result.cursor - 1
+          engine.followTo(result.cursor)
+        },
+        onEnd: (problem) => {
+          if (current !== mine || !problem) return
+          current = null
+          failed.value = true
+          show(t('reader.voice.stopped'), 'info', 5000)
+        },
+      })
+      current = mine
+      mine.start()
+    }
+
+    watch(() => following.value && engine.playing.value && !hidden.value, on => (on ? start() : stop()))
+    // A new run tries listening again.
+    watch(() => engine.playing.value, (playing) => {
+      if (!playing) failed.value = false
+    })
+    // Moved some other way (keyboard, tap, phone): the mark no longer says where the speaker is.
+    watch(() => engine.progress.value, (p) => {
+      if (said.value !== null && Math.floor(p) !== said.value + 1) said.value = null
+    }, { flush: 'sync' })
+    useEventListener(document, 'visibilitychange', () => (hidden.value = document.hidden))
+    onBeforeUnmount(stop)
+  }
+
+  return { following, said, attach }
+}

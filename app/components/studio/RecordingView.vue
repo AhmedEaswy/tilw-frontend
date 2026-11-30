@@ -19,6 +19,7 @@ const props = defineProps<{
   paragraphs: string[]
   units?: Phrase[][]
   holdAt?: number | null
+  saidWord?: number | null
   timeline: Timeline
   progress: number
   paragraph: number
@@ -69,6 +70,7 @@ onMounted(() => stopBtn.value?.focus())
           :paragraphs="paragraphs"
           :units="units"
           :hold-at="holdAt"
+          :said-word="saidWord"
           :timeline="timeline"
           :progress="progress"
           :paragraph="paragraph"

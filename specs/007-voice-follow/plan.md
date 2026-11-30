@@ -14,7 +14,7 @@ While a creator reads, the script follows their voice and marks the last word sa
 | Recognition | Browser only, through the existing `createRecognizer` | Free, already handles restarts and errors, has a mock |
 | Fallback | If recognition is unsupported or stops for good, scrolling continues at the set speed with a quiet notice | A take is never interrupted |
 | Language | Same choice and storage as dictation (`dictationLang`) | One setting to understand |
-| Highlight | Current phrase stays lit as today; the last said word gets a soft underline | Calm surface (constitution V), no reflow |
+| Highlight | Current phrase stays lit as today; the last said word takes the stage cue colour | Calm surface (constitution V), no reflow |
 
 Out of scope: cloud recognition, the script player, scoring, the mobile app, remembering voice follow across devices.
 
@@ -33,7 +33,7 @@ Phase 1 can start before the gate. It is pure logic.
 
 ```text
 mic → createRecognizer → heard words → follow() → engine.seek(position)
-                                                 → ReaderSurface underlines the word
+                                                 → ReaderSurface colours the word
 ```
 
 | File | Change |
@@ -41,7 +41,7 @@ mic → createRecognizer → heard words → follow() → engine.seek(position)
 | `app/utils/voiceFollow.ts` (new) | Port of the spike's `matcher.js`. Builds script tokens with the **same regex as `countWords`**, so one token is one unit of engine progress |
 | `app/composables/useVoiceFollow.ts` (new) | Switch, support check, recognizer lifecycle, last 8 heard words, fallback state |
 | `app/composables/useReaderEngine.ts` | `following` option: while true, `playing` stays true but the timer does not advance and pause marks do not hold. Reaching the last word ends the run |
-| `app/components/reader/ReaderSurface.vue` | Optional `saidWord` prop; underline that word, keeping emphasis colour |
+| `app/components/reader/ReaderSurface.vue` | Optional `saidWord` prop; colour that word with the stage cue |
 | `app/pages/app/scripts/[id]/record.vue` (setup) | The switch (on) and language in the recording settings, shown only when supported |
 | `app/components/reader/SettingsPanel.vue` | Same saved switch for rehearsal; speed is labelled as the fallback speed |
 | `app/pages/app/scripts/[id]/rehearse.vue` | Wire it: Play starts listening, Pause stops, manual steps move the cursor |
@@ -76,6 +76,6 @@ Figma has no voice-follow switch or word mark (constitution II). Record both in 
 |---|---|
 | Phone microphone conflict | The gate above |
 | Dialect or mixed-language speech matches poorly | Test real scripts; tapping a word corrects the position; switch off any time |
-| Highlight trails the voice | Phrase-level lighting leads; the underline is secondary |
+| Highlight trails the voice | Phrase-level lighting leads; the word colour is secondary |
 | Numbers written as digits but spoken as words | The matcher tolerates unmatched words; covered by a test |
 | Uncommitted work in `record.vue` and `rehearse.vue` | Commit it before Phase 2 |

@@ -8,8 +8,8 @@ import type { ReadingSettings, TextDirection } from '~/services/types'
 import { FONT_PX, FONT_STEPS, LINE_PX, LINE_STEPS } from '~/utils/reader'
 
 const props = withDefaults(
-  defineProps<{ settings: ReadingSettings; direction?: TextDirection; uiDirection: 'rtl' | 'ltr'; showDirection?: boolean }>(),
-  { direction: 'auto', showDirection: true },
+  defineProps<{ settings: ReadingSettings; direction?: TextDirection; uiDirection: 'rtl' | 'ltr'; showDirection?: boolean; voiceDirection?: 'rtl' | 'ltr' }>(),
+  { direction: 'auto', showDirection: true, voiceDirection: undefined },
 )
 const emit = defineEmits<{ update: [patch: Partial<ReadingSettings>]; direction: [d: TextDirection]; close: [] }>()
 const view = defineModel<'main' | 'more'>('view', { default: 'main' })
@@ -87,6 +87,7 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
             :aria-label="t('reader.settings.speed')"
             :style="trackStyle"
           >
+          <VoiceFollowSetting v-if="voiceDirection" :direction="voiceDirection" speed-note />
         </template>
 
         <hr>

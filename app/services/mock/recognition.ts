@@ -10,6 +10,8 @@
 import type { RecognitionLike } from '~/services/ai/recognition'
 
 export const MOCK_RECOGNITION_KEY = 'tilw:mock:recognition'
+/** A JSON list of phrases to say instead of the usual ones (voice follow tests say lines of a script). */
+export const MOCK_SAY_KEY = 'tilw:mock:recognition-say'
 export type MockRecognitionMode = 'ok' | 'unsupported' | 'denied' | 'network'
 
 export const MOCK_PHRASES: Record<'ar' | 'en', string[]> = {
@@ -28,7 +30,7 @@ export function mockRecognitionMode(kv: Pick<Storage, 'getItem'> | null): MockRe
 
 const STEP = 120
 
-export function createMockRecognition(mode: () => MockRecognitionMode) {
+export function createMockRecognition(mode: () => MockRecognitionMode, say: () => string[] | null = () => null) {
   /** Phrases are said once per page; a restart after the browser's own end hears nothing more. */
   let said = false
 
@@ -60,7 +62,7 @@ export function createMockRecognition(mode: () => MockRecognitionMode) {
       this.later(STEP, () => this.onstart?.())
       if (said) return
       said = true
-      const phrases = MOCK_PHRASES[this.lang.startsWith('ar') ? 'ar' : 'en']
+      const phrases = say() ?? MOCK_PHRASES[this.lang.startsWith('ar') ? 'ar' : 'en']
       const results: { isFinal: boolean; 0: { transcript: string } }[] = []
       let at = STEP * 2
       phrases.forEach((p, i) => {
@@ -99,7 +101,13 @@ export function createMockRecognition(mode: () => MockRecognitionMode) {
 /** Installs the scripted recognizer on `window` (or removes recognition entirely for `unsupported`). */
 export function installMockRecognition(w: Window & Record<string, unknown>, kv: Pick<Storage, 'getItem'>) {
   const mode = () => mockRecognitionMode(kv)
-  const Ctor = createMockRecognition(mode)
+  const Ctor = createMockRecognition(mode, () => {
+    try {
+      return JSON.parse(kv.getItem(MOCK_SAY_KEY) ?? 'null') as string[] | null
+    } catch {
+      return null
+    }
+  })
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
     Object.defineProperty(w, name, {
       configurable: true,

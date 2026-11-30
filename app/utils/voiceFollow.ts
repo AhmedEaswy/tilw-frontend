@@ -119,3 +119,23 @@ export function followVoice(script: string[], heard: string[], cursor: number): 
   const finished = script.slice(best.cursor).every(w => !w)
   return { cursor: finished ? script.length : best.cursor, move: best.move }
 }
+
+/**
+ * One listening run. `hear` takes everything recognised so far and where the reader is. When the reader was moved
+ * some other way (keyboard, tap, phone), the words said before the move no longer count.
+ */
+export function createVoiceSession(script: string[]) {
+  let at: number | null = null
+  let skip = 0
+  let count = 0
+  return {
+    hear(text: string, cursor: number) {
+      if (at !== null && cursor !== at) skip = count
+      const words = spokenWords(text)
+      count = words.length
+      const result = followVoice(script, words.slice(skip), cursor)
+      at = result.cursor
+      return result
+    },
+  }
+}

@@ -12,6 +12,8 @@ export interface ReaderEngineOptions {
   settings: Ref<ReadingSettings>
   /** Pause marks: where to hold still, as a word position and seconds. */
   pauses?: Ref<{ at: number, sec: number }[]>
+  /** Voice follow is listening: playback waits for `followTo` instead of the clock and pause marks. */
+  following?: Ref<boolean>
   /** Called when playback reaches the end of the script. */
   onEnd?: () => void
 }
@@ -39,6 +41,10 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
     // Keep real time on slow or throttled devices; a hidden tab restarts the clock instead (see below).
     const dt = last ? Math.min(now - last, 1000) : 0
     last = now
+    if (opts.following?.value) {
+      holdAt.value = null
+      return void (raf = requestAnimationFrame(frame))
+    }
     if (holdAt.value !== null) {
       if (now < holdUntil) return void (raf = requestAnimationFrame(frame))
       holdAt.value = null
@@ -135,6 +141,20 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
     progress.value = Math.min(Math.max(0, p), Math.max(0, timeline.value.total - 1))
   }
 
+  /** Voice follow moves the reader; reaching the last word ends the run. */
+  function followTo(p: number) {
+    holdAt.value = null
+    if (p >= timeline.value.total) {
+      progress.value = timeline.value.total
+      stop()
+      ended.value = true
+      opts.onEnd?.()
+      return
+    }
+    ended.value = false
+    progress.value = Math.max(0, p)
+  }
+
   // Switching to manual stops playback and snaps to the paragraph start.
   watch(() => opts.settings.value.mode, (m) => {
     if (m === 'manual') {
@@ -153,7 +173,7 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
     stop()
   })
 
-  return { timeline, progress, playing, countdown, ended, holdAt, paragraph, total, play, stop, toggle, next, prev, rewind, restart, goTo, seek }
+  return { timeline, progress, playing, countdown, ended, holdAt, paragraph, total, play, stop, toggle, next, prev, rewind, restart, goTo, seek, followTo }
 }
 
 export type ReaderEngine = ReturnType<typeof useReaderEngine>

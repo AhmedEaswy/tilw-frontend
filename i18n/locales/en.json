@@ -343,7 +343,14 @@
     "empty": "This script is empty. Write a paragraph in the editor to rehearse it.",
     "openEditor": "Open editor",
     "startsIn": "Rehearsal starts in",
-    "cancelCountdown": "Cancel"
+    "cancelCountdown": "Cancel",
+    "voice": {
+      "label": "Follow my voice",
+      "note": "The script moves as you speak. Your browser's speech service hears you (Google in Chrome, Apple in Safari); Tilw receives no audio and charges no credits.",
+      "speed": "If listening stops, the script moves at the speed above.",
+      "lang": "Language",
+      "stopped": "Voice follow stopped. The script now moves at your set speed."
+    }
   },
   "studio": {
     "title": "Recording studio",

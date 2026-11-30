@@ -92,7 +92,9 @@ onMounted(async () => {
 
 // ---------- prompter ----------
 const settings = computed(() => reader.settings)
-const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), pauses: computed(() => reader.pauses), settings })
+const voice = useVoiceFollow({ units: computed(() => reader.units), direction: computed(() => reader.direction), settings })
+const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), pauses: computed(() => reader.pauses), settings, following: voice.following })
+voice.attach(engine)
 const reducedMotion = usePreferredReducedMotion()
 const smooth = computed(() => reducedMotion.value !== 'reduce')
 
@@ -377,6 +379,7 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
     :paragraphs="reader.paragraphs"
     :units="reader.units"
     :hold-at="engine.holdAt.value"
+    :said-word="voice.said.value"
     :timeline="engine.timeline.value"
     :progress="engine.progress.value"
     :paragraph="engine.paragraph.value"
@@ -468,6 +471,8 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
               @update:model-value="media.selectCam"
             />
           </div>
+
+          <VoiceFollowSetting v-if="settings.mode === 'constant'" class="voice" :direction="reader.direction" />
 
           <div class="ask">
             <h2 v-if="!live" :class="{ problem }">{{ heading }}</h2>
@@ -806,7 +811,8 @@ const firstLine = computed(() => reader.paragraphs[0] ?? '')
   .type { order: 2; }
   .vf { order: 3; block-size: 230px; }
   .devices { order: 4; }
-  .ask { order: 5; margin: 0; }
+  .voice { order: 5; }
+  .ask { order: 6; margin: 0; }
   .type .label,
   .devices .label {
     display: none;

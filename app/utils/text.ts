@@ -19,9 +19,17 @@ export function copyTitle(title: string, wrap: (title: string) => string, max = 
   return wrap(cut.trimEnd()).slice(0, max)
 }
 
+const WORD = /[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu
+
 /** The words of a text, as `countWords` counts them (and so as the reader measures progress). */
 export function wordTokens(text: string): string[] {
-  return text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’-]*/gu) ?? []
+  return text.match(WORD) ?? []
+}
+
+/** Character range [start, end) of the word at `index` (as `wordTokens` numbers them), or null. */
+export function wordRange(text: string, index: number): [number, number] | null {
+  const m = [...text.matchAll(WORD)][index]
+  return m ? [m.index!, m.index! + m[0].length] : null
 }
 
 export function countWords(text: string): number {

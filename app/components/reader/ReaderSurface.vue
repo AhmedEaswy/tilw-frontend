@@ -17,6 +17,8 @@ const props = defineProps<{
   paragraphs: string[]
   /** Phrase blocks per paragraph; derived from `paragraphs` (without pauses) when not given. */
   units?: Phrase[][]
+  /** Word position voice follow heard last, or null. */
+  saidWord?: number | null
   /** Word position of the pause being held, or null. */
   holdAt?: number | null
   timeline: Timeline
@@ -45,6 +47,12 @@ const flat = computed(() => {
 })
 /** Timeline of the phrases, so the view steps from one block to the next. */
 const phraseTl = computed(() => buildTimeline(flat.value.map(p => p.words)))
+/** The heard word's characters inside phrase `i`, or null when it is in another phrase. */
+function saidIn(i: number) {
+  const p = flat.value[i]!
+  const k = (props.saidWord ?? -1) - (p.end - p.words)
+  return k >= 0 && k < p.words ? wordRange(p.text, k) : null
+}
 const current = computed(() => paragraphOfProgress(phraseTl.value, props.progress))
 const glassH = ref(0)
 /** Ease between positions only after the web font is in, so the first layout doesn't visibly slide. */
@@ -123,7 +131,7 @@ defineExpose({ measure })
             <p v-if="p.note" class="nt" :class="{ on: i === current }">
               <UiGlyph name="edit" :size="14" /><span class="nt-t" dir="auto">{{ p.note }}</span>
             </p>
-            <p class="ph" :class="{ now: i === current, past: i < current, end: p.last }" :aria-current="i === current ? 'true' : undefined"><template v-for="(piece, k) in emphasisPieces(p.text, p.emph)" :key="k"><mark v-if="piece.emph" class="em">{{ piece.text }}</mark><template v-else>{{ piece.text }}</template></template></p>
+            <p class="ph" :class="{ now: i === current, past: i < current, end: p.last }" :aria-current="i === current ? 'true' : undefined"><template v-for="(piece, k) in markedPieces(p.text, p.emph, saidIn(i))" :key="k"><mark v-if="piece.emph" class="em" :class="{ said: piece.said }">{{ piece.text }}</mark><span v-else-if="piece.said" class="said">{{ piece.text }}</span><template v-else>{{ piece.text }}</template></template></p>
             <p v-if="p.pause" class="pz" :class="{ hold: holdAt === p.end }" aria-hidden="true">
               <UiGlyph name="pause" :size="14" />{{ t('reader.pauseMark', { s: nf.format(p.pause) }) }}
             </p>
@@ -281,6 +289,10 @@ defineExpose({ measure })
 /* Emphasis keeps its size and weight, so nothing reflows: only the colour changes. */
 .column .em {
   background: none;
+  color: var(--tilw-stage-cue);
+}
+/* Voice follow: the last word heard takes the stage's primary colour; nothing reflows. */
+.column .said {
   color: var(--tilw-stage-cue);
 }
 .column .pz.hold {

@@ -17,7 +17,9 @@ const id = computed(() => String(route.params.id))
 useHead({ title: () => `${t('reader.title')} · ${reader.script?.title ?? ''} · tilwprompter` })
 
 const settings = computed(() => reader.settings)
-const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), pauses: computed(() => reader.pauses), settings })
+const voice = useVoiceFollow({ units: computed(() => reader.units), direction: computed(() => reader.direction), settings })
+const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), pauses: computed(() => reader.pauses), settings, following: voice.following })
+voice.attach(engine)
 const link = useLinkStore()
 // Feature 007: each finished run (10 s or more) is logged as practice in the background; driven from a linked phone
 // it counts as `phone`. Manual mode has no playing state, so each step is activity.
@@ -268,6 +270,7 @@ onBeforeUnmount(() => {
           :paragraphs="reader.paragraphs"
           :units="reader.units"
           :hold-at="engine.holdAt.value"
+          :said-word="voice.said.value"
           :timeline="engine.timeline.value"
           :progress="engine.progress.value"
           :paragraph="engine.paragraph.value"
@@ -334,6 +337,7 @@ onBeforeUnmount(() => {
       :settings="settings"
       :direction="reader.script?.direction ?? 'auto'"
       :ui-direction="uiDir"
+      :voice-direction="reader.direction"
       @update="updateSettings"
       @direction="setDirection"
       @close="closeSettings"
