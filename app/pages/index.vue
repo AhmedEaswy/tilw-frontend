@@ -9,6 +9,9 @@ import initFaq from "~/landing/faq";
 import initJoin from "~/landing/join";
 import { LANDING } from "~/content/landing";
 import { LOCALE_COOKIE } from "~/plugins/locale.client";
+// The h1 is IBM Plex Sans Arabic 700 (Arabic letters; Latin on the English page): preload both subsets.
+import plexAr700Arabic from "~~/node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url";
+import plexAr700Latin from "~~/node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-latin-700-normal.woff2?url";
 
 // Landing styles are a standalone file attached only here: Nuxt bundles page CSS into a shared chunk,
 // and the landing's global class names (.ph, .card, .wrap…) would otherwise leak into the app.
@@ -27,7 +30,17 @@ async function switchLocale() {
   window.location.reload();
 }
 
-useHead({ title: "tilwprompter" });
+// The hero cut-out is the desktop LCP: preload it with the same candidates as the <img>, so the browser picks one.
+const HERO_CUT_SRCSET = "/assets/hero-cut.webp 1376w, /assets/hero-cut@2x.webp 2752w";
+const HERO_CUT_SIZES = "100vw";
+useHead({
+  title: "tilwprompter",
+  link: [
+    { rel: "preload", as: "image", href: "/assets/hero-cut@2x.webp", imagesrcset: HERO_CUT_SRCSET, imagesizes: HERO_CUT_SIZES, fetchpriority: "high" },
+    { rel: "preload", as: "font", type: "font/woff2", href: plexAr700Arabic, crossorigin: "" },
+    { rel: "preload", as: "font", type: "font/woff2", href: plexAr700Latin, crossorigin: "" },
+  ],
+});
 
 // The landing page is driven by imperative scripts ported from the v4 artifact;
 // they query the DOM by id, so they run once after mount.
@@ -59,13 +72,13 @@ onMounted(async () => {
 </script>
 
 <template>
-<div>
+<div class="landing">
 <div :dir="locale === 'en' ? 'ltr' : 'rtl'" :lang="locale">
 <header class="hero" id="hero">
   <div class="nav"><div class="in">
     <a href="#hero" aria-label="tilwprompter"><span class="sig" style="--sw:clamp(140px,12vw,210px)"><img class="s1" src="/assets/logo-symbol-stage.svg" width="23" height="21" alt=""><img class="s2" src="/assets/logo-tilw-stage.svg" width="33" height="13" alt=""><img class="s3" src="/assets/logo-prompter-stage.svg" width="78" height="16" alt=""></span></a>
     <nav :aria-label="c.nav.label"><a href="#features">{{ c.nav.features }}</a><a href="#how">{{ c.nav.how }}</a></nav>
-    <div class="side"><a class="lang" href="#" :lang="other.code" style="padding-inline:8px" @click.prevent="switchLocale">{{ other.name }}</a><a class="ghost" href="/signin" style="text-decoration:none">{{ c.nav.signin }}</a></div>
+    <div class="side"><InstallAppButton button-class="ghost" /><a class="lang" href="#" :lang="other.code" style="padding-inline:8px" @click.prevent="switchLocale">{{ other.name }}</a><a class="ghost" href="/signin" style="text-decoration:none">{{ c.nav.signin }}</a></div>
   </div></div>
 
   <div class="copy">
@@ -95,25 +108,25 @@ onMounted(async () => {
           <div class="tools"><span id="tEmph">{{ c.film.emphasis }}</span><span id="tPause">{{ c.film.pause }}</span><span>{{ c.film.note }}</span></div>
         </section>
         <section class="ls rd" data-k="1" id="rd">
-          <div class="tbar"><span class="ttl">{{ c.film.rehearse }}</span><span class="chipx"><span id="rdW" class="lat" style="font-family:var(--f-lat)">120</span> {{ c.film.wpm }}</span></div>
+          <div class="tbar"><span class="ttl">{{ c.film.rehearse }}</span><span class="chipx"><span id="rdW" class="lat" style="font-family:var(--tilw-font-lat)">120</span> {{ c.film.wpm }}</span></div>
           <div class="win"><div class="cue"></div><div class="flip"><div class="col" id="col"></div></div></div>
           <span class="tag" id="rdTag">Aa +</span>
         </section>
         <section class="ls cd" data-k="3">
           <span class="cap">{{ c.film.countdown }}</span>
           <div class="ring"><svg viewBox="0 0 300 300" width="300" height="300"><circle cx="150" cy="150" r="144" fill="#223540" stroke="rgba(242,178,139,.2)" stroke-width="8"/><circle id="arc" cx="150" cy="150" r="144" fill="none" stroke="#f2b28b" stroke-width="8" stroke-dasharray="904.8" stroke-dashoffset="0" transform="rotate(-90 150 150)" style="transition:stroke-dashoffset .45s linear"/></svg><span class="num" id="cdN">3</span></div>
-          <span class="cap" style="color:var(--stage-text)">{{ c.film.lines[0] }}</span>
+          <span class="cap" style="color:var(--tilw-stage-text)">{{ c.film.lines[0] }}</span>
         </section>
         <section class="ls rc" data-k="4">
-          <div class="top"><span class="recb"><i></i><span id="rcT" style="font-family:var(--f-lat)">00:00</span> REC</span><span class="ttl" style="font-size:30px;font-weight:600">{{ c.film.scriptTitle }}</span></div>
-          <img class="por" src="/assets/portrait.png" alt="">
+          <div class="top"><span class="recb"><i></i><span id="rcT" style="font-family:var(--tilw-font-lat)">00:00</span> REC</span><span class="ttl" style="font-size:30px;font-weight:600">{{ c.film.scriptTitle }}</span></div>
+          <img class="por" src="/assets/portrait-1536w.webp" srcset="/assets/portrait-768w.webp 768w, /assets/portrait-1536w.webp 1536w" sizes="720px" width="1536" height="1024" loading="lazy" decoding="async" alt="">
           <div class="lines"><p class="cur" id="rcC">{{ c.film.lines[0] }}</p><p class="nx" id="rcN">{{ c.film.lines[1] }}</p></div>
           <div class="bot"><span class="stop"><b></b>{{ c.film.stopSave }}</span><span class="lv" id="lv"></span></div>
         </section>
         <section class="ls rv" data-k="5">
           <div class="tbar"><span class="ttl">{{ c.film.take }}</span><span class="chipx" style="background:#e9e4db;color:#955239">{{ c.film.review }}</span></div>
           <div class="player">
-            <div class="pic"><img src="/assets/portrait.png" alt=""></div>
+            <div class="pic"><img src="/assets/portrait-1536w.webp" srcset="/assets/portrait-768w.webp 768w, /assets/portrait-1536w.webp 1536w" sizes="720px" width="1536" height="1024" loading="lazy" decoding="async" alt=""></div>
             <div class="bar">
               <span class="play" id="rvPlay"></span>
               <span class="lbl">{{ c.film.playPause }}</span>
@@ -134,7 +147,7 @@ onMounted(async () => {
     
     <div class="scr glare ph" id="ph">
       <div class="hd"><span class="sig" style="--sw:190px"><img class="s1" src="/assets/logo-symbol-stage.svg" width="23" height="21" alt=""><img class="s2" src="/assets/logo-tilw-stage.svg" width="33" height="13" alt=""><img class="s3" src="/assets/logo-prompter-stage.svg" width="78" height="16" alt=""></span></div>
-      <div class="ps" data-k="0"><span class="conn"><i></i>{{ c.film.connected }}</span><div class="pcard"><span class="cur">{{ c.film.lines[0] }}</span><span class="nx">{{ c.film.lines[1] }}</span></div><div class="prow">{{ c.film.script }}<b style="font-family:var(--f-ar)">{{ c.film.scriptTitle }}</b></div></div>
+      <div class="ps" data-k="0"><span class="conn"><i></i>{{ c.film.connected }}</span><div class="pcard"><span class="cur">{{ c.film.lines[0] }}</span><span class="nx">{{ c.film.lines[1] }}</span></div><div class="prow">{{ c.film.script }}<b style="font-family:var(--lp-font-ar)">{{ c.film.scriptTitle }}</b></div></div>
       <div class="ps" data-k="1">
         <div class="pcard"><span class="cur" id="pCur">{{ c.film.lines[0] }}</span><span class="nx" id="pNx">{{ c.film.lines[1] }}</span></div>
         <div class="pctl"><svg class="sk" viewBox="0 0 24 24"><path d="M6 5v14h2V5zM10 12l10 7V5z"/></svg><span class="pb" id="pPlay"><svg viewBox="0 0 24 24" id="pIcon"><path d="M17 5 6 12l11 7z"/></svg><span id="pTx">{{ c.film.play }}</span></span><svg class="sk" viewBox="0 0 24 24"><path d="M18 5v14h-2V5zM14 12 4 19V5z"/></svg></div>
@@ -149,7 +162,7 @@ onMounted(async () => {
       <div class="ps" data-k="4"><div class="recbig"><span class="t" id="pT">00:00</span><span class="sb"><b></b></span><span>{{ c.film.tapStop }}</span></div></div>
       <div class="ps" data-k="5"><div class="saved"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#f7f2e9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>{{ c.film.saved }}</b><span>take-02.webm · 00:42</span></div></div>
     </div>
-    <img class="cut" src="/assets/hero-cut@2x.webp" alt="">
+    <img class="cut" src="/assets/hero-cut@2x.webp" :srcset="HERO_CUT_SRCSET" :sizes="HERO_CUT_SIZES" width="2752" height="1536" fetchpriority="high" alt="">
   </div>
 </header>
 
@@ -201,7 +214,7 @@ onMounted(async () => {
         <div class="vis"><span class="viewfinder"></span><div class="recv">
           <div class="tm"><i></i><span id="recT">00:00:00</span></div>
           <div class="bars" id="bars"></div>
-          <span class="mono" style="color:var(--muted);font-size:10px">1080p · 30fps</span>
+          <span class="mono" style="color:var(--tilw-text-muted);font-size:10px">1080p · 30fps</span>
         </div></div>
         <h3>{{ c.features.record.title }}</h3>
         <p>{{ c.features.record.text }}</p>

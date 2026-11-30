@@ -1,0 +1,39 @@
+/*
+ * Landing-only tokens (--lp-*). Everything the landing shares with the app reads the --tilw-* tokens directly
+ * (paper, ink, muted, primary, stage colours, fonts); these are the values the app has no token for.
+ * Themed values use light-dark(), picked by `color-scheme` on :root (tokens.css), like the app tokens.
+ */
+:root {
+  /* fixed brand / photo colours (same in both themes) */
+  --lp-photo-rust: #944d33;
+  --lp-rust-2: #B5603A;
+  --lp-paper: #f2eee7;
+  --lp-sage: #c8c3b6;
+  --lp-on-peach: #1A2E35;
+  --lp-screen: #14262d;
+
+  /* Arabic face; the English page uses the Latin one (see ltr.css) */
+  --lp-font-ar: var(--tilw-font-ar);
+
+  /* themed section colours */
+  --lp-bg-2: light-dark(#E9E4DB, #0E1C21);
+  --lp-line: light-dark(#D6D0C7, #24383F);
+  --lp-card: light-dark(#FBF8F3, #182E36);
+  --lp-card-2: light-dark(#F5F0E8, #13252B);
+  --lp-tile: light-dark(#FFFFFF, #0F2026);
+  --lp-chip: light-dark(rgba(36,57,67,.05), rgba(255,255,255,.04));
+  --lp-chip-faq: light-dark(rgba(36,57,67,.05), rgba(255,255,255,.05));
+  --lp-edge: light-dark(rgba(36,57,67,.10), rgba(255,255,255,.08));
+  --lp-edge-2: light-dark(rgba(36,57,67,.18), rgba(255,255,255,.14));
+
+  /* the desk under the remote and sync demos */
+  --lp-desk: linear-gradient(180deg, light-dark(rgba(36,57,67,0), rgba(0,0,0,0)), light-dark(rgba(36,57,67,.07), rgba(0,0,0,.25)));
+  --lp-sync-chip: light-dark(#FFFFFF, #1c2c35);
+  --lp-sync-edge: light-dark(rgba(36,57,67,.12), rgba(255,255,255,.08));
+
+  /* floating theme switch */
+  --lp-toggle-bg: light-dark(#FBF8F3, #1C2C35);
+  --lp-toggle-on: light-dark(#243943, #F2B28B);
+  --lp-toggle-on-fg: light-dark(#F7F2E9, #1A2E35);
+  --lp-toggle-edge: light-dark(rgba(36,57,67,.16), rgba(255,255,255,.16));
+}

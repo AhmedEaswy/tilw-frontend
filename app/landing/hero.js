@@ -106,16 +106,20 @@ function setSpd(w){$('spdNum').textContent=w;lanesEl.querySelectorAll('.lane').f
   lanesEl.querySelectorAll('.lane span').forEach(s=>s.style.setProperty('--d',(2400/(+s.parentElement.dataset.w)).toFixed(1)+'s'));const sel=lanesEl.querySelector('.lane.sel span');sel&&sel.style.setProperty('--d',(2400/w).toFixed(1)+'s');}
 $('spdR').oninput=e=>setSpd(+e.target.value);setSpd(120);
 $('bars').innerHTML=Array.from({length:22},(_,i)=>`<i style="animation-delay:${(i*137%900)/1000}s;animation-duration:${.6+(i*53%50)/100}s"></i>`).join('');
-let rs=754;setInterval(()=>{rs++;$('recT').textContent=[rs/3600|0,(rs/60|0)%60,rs%60].map(n=>String(n).padStart(2,'0')).join(':')},1000);
+/* the record card's clock ticks only while its card is on screen and the tab is visible (same gate as the hero film) */
+let rs=754,recIv=0,recVis=false;const recT=$('recT');
+function recClock(){const on=recVis&&!document.hidden;if(on&&!recIv)recIv=setInterval(()=>{rs++;recT.textContent=[rs/3600|0,(rs/60|0)%60,rs%60].map(n=>String(n).padStart(2,'0')).join(':')},1000);else if(!on&&recIv){clearInterval(recIv);recIv=0}}
+new IntersectionObserver(e=>{recVis=e[0].isIntersecting;recClock()}).observe(recT.closest('.card')||recT);
+document.addEventListener('visibilitychange',recClock);
 document.querySelectorAll('[data-pause]').forEach(b=>b.onclick=()=>{const c=b.closest('.card');const p=c.classList.toggle('paused');b.textContent=p?F.play:F.stop});
 
 /* ---- how it works ---- */
 const V=copy.how.views;
-const take=(n,len)=>`<div class="mtake"><span class="nm">take-${n}.webm</span><span style="color:var(--muted);font-size:13px">${len}</span></div>`;
+const take=(n,len)=>`<div class="mtake"><span class="nm">take-${n}.webm</span><span style="color:var(--tilw-text-muted);font-size:13px">${len}</span></div>`;
 const views=[
  `<div class="bar"><span>${V.scriptName}</span><span class="mono" style="font-size:11px">Editor</span></div><div class="doc">${V.doc}</div>`,
- `<div class="bar"><span>${V.settings}</span><span class="mono" style="font-size:11px">Presets</span></div><div class="presets">${['90 WPM · L','120 WPM · M','160 WPM · M'].map((d,i)=>`<div class="preset${i===1?' on':''}"><span>${V.presets[i]}</span><small>${d}</small></div>`).join('')}</div><p style="color:var(--muted);font-size:14px">${V.practice}</p>`,
- `<div class="bar"><span>${V.takes}</span><span class="mono" style="font-size:11px">Takes</span></div>${take('01','02:14')}<div class="mtake" style="border-color:var(--accent)"><span class="nm">take-02.webm</span><button type="button">${V.download}</button></div>${take('03','01:58')}`
+ `<div class="bar"><span>${V.settings}</span><span class="mono" style="font-size:11px">Presets</span></div><div class="presets">${['90 WPM · L','120 WPM · M','160 WPM · M'].map((d,i)=>`<div class="preset${i===1?' on':''}"><span>${V.presets[i]}</span><small>${d}</small></div>`).join('')}</div><p style="color:var(--tilw-text-muted);font-size:14px">${V.practice}</p>`,
+ `<div class="bar"><span>${V.takes}</span><span class="mono" style="font-size:11px">Takes</span></div>${take('01','02:14')}<div class="mtake" style="border-color:var(--tilw-action-primary)"><span class="nm">take-02.webm</span><button type="button">${V.download}</button></div>${take('03','01:58')}`
 ];
 const tabs=document.querySelectorAll('.steps [role=tab]');
 function step(i){tabs.forEach((t,j)=>t.setAttribute('aria-selected',i===j));$('mock').innerHTML=views[i];}

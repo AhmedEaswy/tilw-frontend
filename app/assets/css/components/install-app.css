@@ -1,0 +1,80 @@
+/*
+ * InstallAppButton (components/pwa/InstallAppButton.vue): "Install app" in the landing nav, plus the iPhone hint sheet.
+ * The landing passes its `.ghost` class for the button's outline look; this file adds only what a <button> needs.
+ * Plain var(--tilw-*) (no @apply), so it works from any entry.
+ */
+.pwa-install {
+  position: relative;
+  display: inline-flex;
+
+  & .pwa-install__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--tilw-space-6);
+    background: transparent;
+    font: inherit;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  & .pwa-install__icon {
+    inline-size: 16px;
+    block-size: 16px;
+    flex: none;
+  }
+
+  & .pwa-install__sheet {
+    position: fixed;
+    inset-inline: var(--tilw-space-16);
+    inset-block-end: calc(var(--tilw-space-16) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--tilw-z-top);
+    display: grid;
+    gap: var(--tilw-space-12);
+    max-inline-size: 420px;
+    margin-inline: auto;
+    padding: var(--tilw-space-20);
+    border-radius: var(--tilw-radius-card);
+    background: var(--tilw-stage-surface);
+    color: var(--tilw-stage-text);
+    box-shadow: var(--tilw-shadow-pop);
+    font: var(--tilw-type-meta);
+  }
+
+  & .pwa-install__title {
+    margin: 0;
+    font: var(--tilw-type-label);
+    font-weight: 600;
+  }
+
+  & .pwa-install__steps {
+    display: grid;
+    gap: var(--tilw-space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    & li {
+      display: flex;
+      align-items: center;
+      gap: var(--tilw-space-8);
+    }
+  }
+
+  & .pwa-install__close {
+    justify-self: end;
+    min-block-size: var(--tilw-hit);
+    padding-inline: var(--tilw-space-16);
+    border: 0;
+    border-radius: var(--tilw-radius-control);
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    font: var(--tilw-type-label);
+    cursor: pointer;
+  }
+
+  & .pwa-install__btn:focus-visible,
+  & .pwa-install__close:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+}

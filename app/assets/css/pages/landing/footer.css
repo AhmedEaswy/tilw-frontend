@@ -1,0 +1,19 @@
+/* Landing · footer (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
+.landing .jn-foot{background:#1c2c35;color:#f7f2e9;margin-top:80px;position:relative;overflow:hidden;font-family:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif;font-size:15px;line-height:1.7}
+.landing .jn-cols{padding-block:56px 24px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:40px}
+.landing .jn-brand{display:grid;gap:12px;align-content:start}
+.landing .jn-brand p{margin:0;color:#cad4d5;font-size:14.5px;line-height:26px}
+.landing .jn-sig{position:relative;display:block;width:170px;aspect-ratio:143/23.315;direction:ltr}
+.landing .jn-sig img{position:absolute;max-width:none}
+.landing .jn-sig .s1{left:.17%;top:4.29%;width:16.19%;height:91.36%}
+.landing .jn-sig .s2{left:20.46%;top:14.71%;width:23.09%;height:56.93%}
+.landing .jn-sig .s3{left:45.14%;top:21.33%;width:54.48%;height:67.05%}
+.landing .jn-fh{font-size:13px;font-weight:600;color:#cad4d5;opacity:.75;margin-bottom:6px}
+.landing .jn-foot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.landing .jn-foot a{color:#f7f2e9;text-decoration:none;opacity:.82}
+.landing .jn-foot a:hover{opacity:1;color:#f2b28b}
+.landing .jn-mark{font:700 clamp(48px,10.5vw,150px)/1 "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px rgba(242,178,139,.28);text-align:center;direction:ltr;margin-top:10px;white-space:nowrap;user-select:none}
+.landing .jn-mark b{font-weight:700;-webkit-text-stroke:1px rgba(242,178,139,.5)}
+.landing .jn-bottom{border-top:1px solid rgba(247,242,233,.1);padding-block:18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#cad4d5;font-size:13px}
+@media (max-width:900px){.landing .jn-cols{grid-template-columns:1fr 1fr}.landing .jn-brand{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.landing .jn-foot *{animation:none!important;transition:none!important}}

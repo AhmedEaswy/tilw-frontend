@@ -20,6 +20,9 @@ import { copyTitle } from '~/utils/text'
 
 const repo = { update: vi.fn() }
 vi.mock('~/services/takes', () => ({ createIdbTakesRepo: () => repo }))
+// The storage store loads the upload queue on demand (dynamic import), so it is mocked as a module.
+const uploadsMock = vi.hoisted(() => ({ store: null as unknown }))
+vi.mock('~/stores/uploads', () => ({ useUploadsStore: () => uploadsMock.store }))
 
 function stubNuxt(extra: Record<string, unknown>) {
   setActivePinia(createPinia())
@@ -139,7 +142,8 @@ describe('Drive: choosing Auto', () => {
   async function store() {
     const backfill = vi.fn(async () => 2)
     const setSyncMode = vi.fn(async () => {})
-    stubNuxt({ useServices: () => ({ storage: { setSyncMode } }), useUploadsStore: () => ({ backfill }) })
+    uploadsMock.store = { backfill }
+    stubNuxt({ useServices: () => ({ storage: { setSyncMode } }) })
     const { useStorageStore } = await import('~/stores/storage')
     const storage = useStorageStore()
     storage.status = { linked: true, syncMode: 'manual' } as never
@@ -149,6 +153,7 @@ describe('Drive: choosing Auto', () => {
   it('queues the takes already on this device at once', async () => {
     const { storage, backfill } = await store()
     await storage.setSyncMode('auto')
+    await vi.dynamicImportSettled()
     expect(backfill).toHaveBeenCalledTimes(1)
   })
 

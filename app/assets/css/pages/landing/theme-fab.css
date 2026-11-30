@@ -1,0 +1,7 @@
+/* Landing · floating theme switch (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
+.landing .theme-fab{position:fixed;z-index:100;left:calc(16px + env(safe-area-inset-left, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px));display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--lp-toggle-bg);border:1px solid var(--lp-toggle-edge);box-shadow:0 10px 30px rgba(0,0,0,.22);font-family:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif;direction:rtl}
+.landing .theme-fab button{display:flex;align-items:center;gap:6px;border:0;background:transparent;color:var(--tilw-text-muted);border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+.landing .theme-fab button svg{width:16px;height:16px}
+.landing .theme-fab button[aria-pressed="true"]{background:var(--lp-toggle-on);color:var(--lp-toggle-on-fg)}
+.landing .theme-fab button:focus-visible{outline:2px solid #F2B28B;outline-offset:2px}
+@media (max-width:480px){.landing .theme-fab button span{display:none}.landing .theme-fab button{padding:8px}}

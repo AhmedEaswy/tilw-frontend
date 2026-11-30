@@ -1385,5 +1385,15 @@
     "label": "عرض النص",
     "script": "النص",
     "recordings": "التسجيلات"
+  },
+  "pwa": {
+    "install": "ثبّت التطبيق",
+    "installLabel": "ثبّت tilwprompter على جهازك",
+    "iosTitle": "ثبّت tilwprompter على iPhone",
+    "iosStep1": "اضغط زر المشاركة في Safari",
+    "iosStep2": "اختر «إضافة إلى الشاشة الرئيسية»",
+    "close": "إغلاق",
+    "updateReady": "نسخة جديدة جاهزة. أعد تحميل الصفحة لاستخدامها.",
+    "reload": "إعادة التحميل"
   }
 }

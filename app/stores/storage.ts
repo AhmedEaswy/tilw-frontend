@@ -35,7 +35,7 @@ export const useStorageStore = defineStore('storage', () => {
   async function unlink() {
     await useServices().storage.unlink()
     // Nothing more goes to Drive: drop cached Drive tokens and stop the running and queued uploads.
-    await useUploadsStore().unlinked()
+    await (await import('~/stores/uploads')).useUploadsStore().unlinked()
     await load()
   }
 
@@ -49,7 +49,7 @@ export const useStorageStore = defineStore('storage', () => {
       throw e
     }
     // Takes already on this device go too, without waiting for the next app start.
-    if (mode === 'auto') void Promise.resolve(useUploadsStore().backfill()).catch(() => {})
+    if (mode === 'auto') void import('~/stores/uploads').then(m => m.useUploadsStore().backfill()).catch(() => {})
   }
 
   function reset() {

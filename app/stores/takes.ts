@@ -104,7 +104,8 @@ export const useTakesStore = defineStore('takes', () => {
   async function remove(id: string) {
     await useTakesRepo().remove(id)
     list.value = list.value.filter(t => t.id !== id)
-    void useUploadsStore().cancel(id)
+    // Loaded on demand: the upload queue (Drive, IndexedDB) stays out of the landing's entry graph.
+    void import('~/stores/uploads').then(m => m.useUploadsStore().cancel(id))
     void refreshEstimate()
   }
 

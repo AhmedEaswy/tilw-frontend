@@ -1,20 +1,23 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import tailwindcss from '@tailwindcss/vite'
 
+// --tilw-surface-paper (light), for the manifest and <meta name="theme-color">.
+const PAPER = '#f2eee7'
+
 // Phase 1 ships as a static site (`npm run generate`): no server runtime, data via the in-browser mock.
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
-  modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@vueuse/nuxt'],
+  modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@vueuse/nuxt', '@vite-pwa/nuxt'],
 
   // Components register by file name only (components/scripts/ScriptRow.vue → <ScriptRow>).
   // Folders organise files; they don't prefix names.
   components: [{ path: '~/components', pathPrefix: false }],
 
-  // Global: tokens, reset and the shared UI kit (assets/css/main.css). Area styles load with their layout and the
+  // Global: self-hosted fonts (assets/css/fonts.css), then tokens, reset and the shared UI kit (assets/css/main.css). Area styles load with their layout and the
   // landing styles with pages/index.vue, so they never leak into each other.
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/fonts.css', '~/assets/css/main.css'],
 
   // These are imported lazily (date picker, Drive queue, realtime), so Vite would only discover them mid-session and
   // re-optimise deps, reloading the page against stale chunks (seen as "x is not defined" errors). Pre-bundle them.
@@ -113,13 +116,12 @@ export default defineNuxtConfig({
       link: [
         // public/favicon.svg is brand/sig-symbol.svg in a square viewBox, so the mark isn't stretched in the tab.
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap',
-        },
+        // IBM Plex is self-hosted (assets/css/fonts.css); the landing preloads its h1 weight (pages/index.vue).
+        // Installable app (pwa below): manifest and the iOS home-screen icon.
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'apple-touch-icon', href: '/pwa/apple-touch-icon-180x180.png' },
       ],
+      meta: [{ name: 'theme-color', content: PAPER }],
       script: [
         {
           // Apply the saved theme before first paint (shared key with the landing page's theme switch).
@@ -129,6 +131,57 @@ export default defineNuxtConfig({
         },
       ],
     },
+  },
+
+  /**
+   * Installable app (@vite-pwa/nuxt, Workbox generateSW). The service worker is registered by plugins/pwa.client.ts
+   * after load (registerType 'prompt': an update waits until the person reloads). It precaches the hashed build
+   * (/_nuxt: JS, CSS, fonts), the i18n messages and the SPA shell; studio, admin and remote navigations fall back to
+   * the shell offline. API calls are never cached (NetworkOnly, and cross-origin API calls match no route).
+   */
+  pwa: {
+    registerType: 'prompt',
+    injectRegister: false,
+    client: { registerPlugin: false, installPrompt: false },
+    manifest: {
+      name: 'tilwprompter',
+      short_name: 'tilwprompter',
+      lang: 'ar',
+      dir: 'rtl',
+      start_url: '/app',
+      scope: '/',
+      display: 'standalone',
+      theme_color: PAPER,
+      background_color: PAPER,
+      icons: [
+        { src: '/pwa/pwa-64x64.png', sizes: '64x64', type: 'image/png' },
+        { src: '/pwa/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/pwa/pwa-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/pwa/maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+      shortcuts: [
+        { name: 'نصوصي', short_name: 'نصوصي', url: '/app/scripts', icons: [{ src: '/pwa/pwa-192x192.png', sizes: '192x192' }] },
+        { name: 'تسجيلاتي', short_name: 'تسجيلاتي', url: '/app/recordings', icons: [{ src: '/pwa/pwa-192x192.png', sizes: '192x192' }] },
+      ],
+    },
+    generateSW: {
+      globPatterns: ['_nuxt/**/*.{js,css,woff2}', '_i18n/**/*.json', '200.html', 'pwa/*.png'],
+      // The SPA shell answers studio, admin and remote navigations offline; every other page goes to the network.
+      navigateFallback: '/200.html',
+      navigateFallbackAllowlist: [/^\/app(?:\/|$)/, /^\/admin(?:\/|$)/, /^\/remote(?:\/|$)/],
+      navigateFallbackDenylist: [/^\/_api\//, /^\/api\//],
+      cleanupOutdatedCaches: true,
+      runtimeCaching: [
+        // Never cache the API (same-origin dev proxy or API paths); cross-origin API calls match no route at all.
+        { urlPattern: ({ url }) => url.pathname.startsWith('/_api/') || url.pathname.startsWith('/api/'), handler: 'NetworkOnly' },
+        {
+          urlPattern: ({ request, sameOrigin }) => sameOrigin && request.destination === 'image',
+          handler: 'CacheFirst',
+          options: { cacheName: 'tilw-images', expiration: { maxEntries: 80, maxAgeSeconds: 60 * 60 * 24 * 30 } },
+        },
+      ],
+    },
+    devOptions: { enabled: false },
   },
 
   typescript: { strict: true },

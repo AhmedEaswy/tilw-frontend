@@ -1,7 +1,19 @@
 /*
  * Landing page styles (imported by pages/index.vue only). Same layer order as main.css.
- * legacy.css is the former public/landing/landing.css, to be split per section.
+ * One file per section, in the original cascade order (the order matters: later files override earlier ones).
  */
 @layer tokens, base, components, features, pages, utilities;
 
-@import "./legacy.css" layer(pages);
+@import "./tokens.css" layer(pages);
+@import "./base.css" layer(pages);
+@import "./nav.css" layer(pages);
+@import "./hero.css" layer(pages);
+@import "./hero-film.css" layer(pages);
+@import "./features.css" layer(pages);
+@import "./how.css" layer(pages);
+@import "./theme-fab.css" layer(pages);
+@import "./plans.css" layer(pages);
+@import "./faq.css" layer(pages);
+@import "./join.css" layer(pages);
+@import "./footer.css" layer(pages);
+@import "./ltr.css" layer(pages);

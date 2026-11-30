@@ -1,0 +1,8 @@
+/* Landing · plans section (the poster itself is assets/css/components/plans-poster.css, shared with the upgrade sheet) (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
+.landing .pl-sec{background:var(--lp-bg-2);color:var(--tilw-text-ink);padding-block:96px;font-family:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif}
+.landing .pl-lat{font-family:"IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif}
+.landing .pl-head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:28px}
+.landing .pl-head h2{margin:0;font-size:clamp(34px,4.4vw,56px);font-weight:600;line-height:1.25;text-wrap:balance}
+.landing .pl-head p{margin:0;color:var(--tilw-text-muted);font-size:17px;line-height:32px}
+/* Plans poster rules live in app/assets/css/components/plans-poster.css (shared with the in-app upgrade sheet). */
+@media (max-width:900px){.landing .pl-head{grid-template-columns:1fr;gap:14px}}

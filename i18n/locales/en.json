@@ -1385,5 +1385,15 @@
     "label": "Script views",
     "script": "Script",
     "recordings": "Recordings"
+  },
+  "pwa": {
+    "install": "Install app",
+    "installLabel": "Install tilwprompter on this device",
+    "iosTitle": "Install tilwprompter on iPhone",
+    "iosStep1": "Tap the Share button in Safari",
+    "iosStep2": "Choose “Add to Home Screen”",
+    "close": "Close",
+    "updateReady": "A new version is ready. Reload the page to use it.",
+    "reload": "Reload"
   }
 }

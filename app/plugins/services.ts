@@ -6,7 +6,6 @@
  * session and sends the user to sign in, returning them to the same page afterwards (T025).
  */
 import type { Services } from '~/services/ports'
-import { createHttpServices } from '~/services/http'
 import type { MockBackend } from '~/services/mock'
 import { isPortError, type RealtimeSettings } from '~/services/types'
 
@@ -43,9 +42,11 @@ export default defineNuxtPlugin(async (nuxtApp) => {
       if (e.key === 'tilw:mock:v1' || e.key === 'tilw:mock:knobs') mock.db.reload()
     })
   }
+  // The HTTP adapter (with Drive, realtime, admin and speech) is loaded only in http mode, so a mock build and the
+  // landing's entry never carry it.
   const base: Services = mock
     ? mock.services
-    : createHttpServices({ baseUrl, realtime: (config.public.realtime as RealtimeSettings | undefined) ?? null }).services
+    : (await import('~/services/http')).createHttpServices({ baseUrl, realtime: (config.public.realtime as RealtimeSettings | undefined) ?? null }).services
 
   let redirecting = false
   /**

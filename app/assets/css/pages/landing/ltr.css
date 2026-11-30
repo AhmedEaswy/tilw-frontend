@@ -1,0 +1,27 @@
+/* Landing · English (LTR). The page is designed RTL; these mirror what physical values or animations assume (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
+:root[dir="ltr"]:has(.landing){--lp-font-ar:var(--tilw-font-lat)}
+.landing [dir="ltr"] .btn-cta svg{transform:none}
+.landing [dir="ltr"] .now .lbl small{text-align:left}
+.landing [dir="ltr"] .segs{direction:ltr}
+.landing [dir="ltr"] .segs i span{inset:0 auto 0 0}
+.landing [dir="ltr"] .copy h1{font-size:clamp(30px,3.6vw,70px)}
+.landing [dir="ltr"] .ed .ln{clip-path:inset(0 100% 0 0);font-size:52px}
+.landing [dir="ltr"] .ed .ln.in{clip-path:inset(0 0 0 0)}
+.landing [dir="ltr"] .ed .tools{right:auto;left:90px}
+.landing [dir="ltr"] .rd .col p{font-size:70px}
+.landing [dir="ltr"] .rd.big .col p{font-size:82px}
+.landing [dir="ltr"] .rd .tag{left:auto;right:90px}
+.landing [dir="ltr"] .pctl .pb svg,.landing [dir="ltr"] .pp svg{transform:scaleX(-1)}
+.landing [dir="ltr"] .lane span{direction:ltr;animation-name:slideLtr}
+@keyframes slideLtr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.landing [dir="ltr"] .prog i{transform-origin:left}
+.landing [dir="ltr"] .a-dl .prog i::after{left:auto;right:-5px}
+.landing [dir="ltr"] .rk-tiles{direction:rtl}
+.landing [dir="ltr"] .rk-tl{direction:ltr}
+.landing [dir="ltr"] .rk-tl:not(.rk-play) svg{transform:scaleX(-1)}
+.landing [dir="ltr"] .fq-pop,.landing [dir="ltr"] .fq-menu{direction:ltr}
+.landing [dir="ltr"] .fq-ans{padding:0 0 20px 46px}
+.landing [dir="ltr"] .fq-home i.fq-app::after{content:"Tilw"}
+.landing [dir="ltr"] .jn-band{background:linear-gradient(248deg,#293d49 0 49.6%,#944d33 50%)}
+.landing [dir="ltr"] .theme-fab{direction:ltr}
+@media (max-width:900px){.landing [dir="ltr"] .jn-band{background:linear-gradient(180deg,#944d33 0 45%,#293d49 45%)}}

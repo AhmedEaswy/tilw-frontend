@@ -1,0 +1,22 @@
+/* Landing · page base: reset bits, .wrap, .mono, signature, CTA button (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
+.landing *{box-sizing:border-box}
+:root:has(.landing){scroll-behavior:smooth}
+body:has(.landing){margin:0;-webkit-font-smoothing:antialiased}
+.landing h1,.landing h2,.landing h3{margin:0;text-wrap:balance;line-height:1.25}
+.landing p{margin:0}
+.landing button{font:inherit;cursor:pointer}
+.landing :focus-visible{border-radius:6px}
+.landing .wrap{max-width:1200px;margin-inline:auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.landing .mono{font-family:var(--tilw-font-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;direction:ltr;unicode-bidi:isolate}
+.landing .sig{position:relative;display:block;width:var(--sw,143px);aspect-ratio:143/23.315;direction:ltr}
+.landing .sig img{position:absolute;display:block;max-width:none}
+.landing .sig .s1{left:.17%;top:4.29%;width:16.19%;height:91.36%}
+.landing .sig .s2{left:20.46%;top:14.71%;width:23.09%;height:56.93%}
+.landing .sig .s3{left:45.14%;top:21.33%;width:54.48%;height:67.05%}
+.landing .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 22px;font-weight:600;font-size:16px;text-decoration:none;border:1px solid transparent;transition:transform .15s,background .2s}
+.landing .btn-cta{background:var(--tilw-stage-cue);color:var(--lp-on-peach);animation:ctaPulse 2.6s infinite}
+.landing .btn-cta:hover{background:#F7C9AC;transform:translateY(-2px)}
+.landing .btn-cta svg{width:18px;height:18px;transform:scaleX(-1)}
+@keyframes ctaPulse{0%{box-shadow:0 0 0 0 rgba(242,178,139,.55)}70%{box-shadow:0 0 0 14px rgba(242,178,139,0)}100%{box-shadow:0 0 0 0 rgba(242,178,139,0)}}
+
+@media (prefers-reduced-motion:reduce){:root:has(.landing){scroll-behavior:auto}.landing *,.landing *::before,.landing *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}

@@ -62,9 +62,9 @@
   --tilw-stage-rec: #9d3339;
 
   /* type */
-  --tilw-font-ar: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --tilw-font-lat: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
-  --tilw-font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --tilw-font-ar: "IBM Plex Sans Arabic", "IBM Plex Sans Arabic Fallback", "Segoe UI", Tahoma, system-ui, sans-serif;
+  --tilw-font-lat: "IBM Plex Sans", "IBM Plex Sans Fallback", "Segoe UI", system-ui, sans-serif;
+  --tilw-font-mono: "IBM Plex Mono", "IBM Plex Mono Fallback", ui-monospace, Consolas, monospace;
   --tilw-type-display: 700 72px/1.18 var(--tilw-font-ar);
   --tilw-type-page: 700 52px/1.36 var(--tilw-font-ar);
   --tilw-type-title: 700 44px/1.25 var(--tilw-font-ar);

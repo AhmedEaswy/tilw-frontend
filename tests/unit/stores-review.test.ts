@@ -9,7 +9,9 @@ const services = {
   auth: { me: vi.fn() },
   storage: { unlink: vi.fn(), status: vi.fn() },
 }
-const uploads = { start: vi.fn(), stop: vi.fn(), unlinked: vi.fn() }
+const uploads = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(), unlinked: vi.fn() }))
+// The stores load the upload queue on demand (dynamic import), so it is mocked as a module.
+vi.mock('~/stores/uploads', () => ({ useUploadsStore: () => uploads }))
 const reset = { reset: vi.fn() }
 
 beforeEach(() => {
@@ -74,12 +76,24 @@ describe('storage.unlink', () => {
 })
 
 describe('uploads plugin', () => {
-  it('starts the queue for whoever is signed in on any layout, and stops it on sign-out', async () => {
+  type Plugin = (app: { runWithContext: <T>(f: () => T) => T }) => void
+  async function load(path: string) {
     const user = ref<{ id: string } | null>({ id: 'u1' })
+    let afterEach: ((to: { path: string }) => void) | null = null
+    const off = vi.fn()
     vi.stubGlobal('defineNuxtPlugin', (fn: unknown) => fn)
     vi.stubGlobal('useAuthStore', () => ({ get user() { return user.value } }))
-    const plugin = (await import('~/plugins/uploads.client')).default as unknown as (app: { runWithContext: <T>(f: () => T) => T }) => void
+    vi.stubGlobal('window', { location: { pathname: path }, addEventListener: vi.fn() })
+    vi.stubGlobal('useRouter', () => ({ afterEach: (f: typeof afterEach) => { afterEach = f; return off } }))
+    vi.resetModules()
+    const plugin = (await import('~/plugins/uploads.client')).default as unknown as Plugin
     plugin({ runWithContext: f => f() })
+    await vi.dynamicImportSettled()
+    return { user, off, navigate: async (p: string) => { afterEach?.({ path: p }); await vi.dynamicImportSettled() } }
+  }
+
+  it('starts the queue for whoever is signed in on any layout, and stops it on sign-out', async () => {
+    const { user } = await load('/app/scripts')
     expect(uploads.start).toHaveBeenCalledWith('u1')
     user.value = null
     await nextTick()
@@ -87,5 +101,15 @@ describe('uploads plugin', () => {
     user.value = { id: 'u2' }
     await nextTick()
     expect(uploads.start).toHaveBeenLastCalledWith('u2')
+  })
+
+  it('stays unloaded on the landing and starts when the studio opens', async () => {
+    const { navigate, off } = await load('/')
+    expect(uploads.start).not.toHaveBeenCalled()
+    await navigate('/signin')
+    expect(uploads.start).not.toHaveBeenCalled()
+    await navigate('/app')
+    expect(off).toHaveBeenCalledOnce()
+    expect(uploads.start).toHaveBeenCalledWith('u1')
   })
 })
