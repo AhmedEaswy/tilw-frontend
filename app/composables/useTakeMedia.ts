@@ -2,6 +2,7 @@
  * Helpers for showing and saving takes (US7). All of this stays in the browser.
  */
 import type { TakeMeta } from '~/services/takes'
+import { localeTag } from '~/utils/format'
 
 /** First-frame poster for a video take, made once and cached on the take's metadata. */
 export function useTakePoster(meta: () => TakeMeta) {
@@ -80,6 +81,6 @@ export async function downloadTake(meta: TakeMeta, word: string): Promise<boolea
 /** "٢" in Arabic, "2" in English — the frames write take numbers with the UI's digits. */
 export function useTakeNumber() {
   const { locale } = useI18n()
-  const nf = computed(() => new Intl.NumberFormat(locale.value === 'ar' ? 'ar-u-nu-arab' : 'en'))
+  const nf = computed(() => new Intl.NumberFormat(localeTag(locale.value, { digits: 'arab' })))
   return (n: number) => nf.value.format(n)
 }

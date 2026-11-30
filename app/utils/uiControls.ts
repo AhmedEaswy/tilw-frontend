@@ -162,14 +162,3 @@ export function presetRange(preset: UiDatePreset, today: Date, min?: string | nu
   if (max && to > max) to = max
   return from <= to ? { from, to } : null
 }
-
-/** BCP 47 tag for showing dates, matching the rest of the app (Latin digits in Arabic). */
-export function dateLocaleTag(locale: string): string {
-  return locale === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB'
-}
-
-/** "12 Nov 2026" / "12 نوفمبر 2026" short date for an ISO day, or '' when it isn't one. */
-export function formatIsoDate(iso: string | null | undefined, locale: string): string {
-  const d = fromIsoDate(iso)
-  return d ? new Intl.DateTimeFormat(dateLocaleTag(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(d) : ''
-}

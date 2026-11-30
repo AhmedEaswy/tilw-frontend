@@ -43,26 +43,8 @@ export function actionAvailability(d: Pick<AdminUserDetail, 'id' | 'isAdmin' | '
 /** Typed confirmation (owner decision): the email must match, ignoring case and surrounding spaces. */
 export const confirmsEmail = (typed: string, email: string) => typed.trim().toLowerCase() === email.trim().toLowerCase()
 
-const tag = (locale: string) => (locale === 'ar' ? 'ar-u-nu-latn' : 'en')
-
-/** "$1,184" / "$412.50": US dollars from cents, Latin digits, cents only when there are any. */
-export function money(cents: number): string {
-  const whole = cents % 100 === 0
-  return `${cents < 0 ? '−' : ''}$${new Intl.NumberFormat('en', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 }).format(Math.abs(cents) / 100)}`
-}
-
-export const num = (n: number) => new Intl.NumberFormat('en').format(n)
-
-/** "24 Nov 2026, 10:41" in the admin's time zone. */
-export function dateTime(iso: string | null | undefined, locale: string): string {
-  if (!iso) return '—'
-  return new Intl.DateTimeFormat(tag(locale), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
-}
-
-export function dateOnly(iso: string | null | undefined, locale: string): string {
-  if (!iso) return '—'
-  return new Intl.DateTimeFormat(tag(locale), { day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso))
-}
+// Shared formatters (utils/format.ts) under the names the admin screens use.
+export { formatMoney as money, formatNumber as num, formatDateTime as dateTime, formatDate as dateOnly } from './format'
 
 /** Full UTC time, for the `title` on hover. */
 export const utc = (iso: string | null | undefined) => (iso ? `${new Date(iso).toISOString().replace('T', ' ').slice(0, 16)} UTC` : '')

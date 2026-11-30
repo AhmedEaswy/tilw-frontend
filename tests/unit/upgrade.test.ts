@@ -4,7 +4,8 @@ import { createMockServices } from '~/services/mock'
 import { memoryKV } from '~/services/mock/db'
 import { SEED_PASSWORD } from '~/services/mock/seed'
 import { isPortError } from '~/services/types'
-import { formatPrice, yearlySaving } from '~/utils/money'
+import { formatPrice } from '~/utils/format'
+import { yearlySaving } from '~/utils/money'
 import { normalizePhone, whatsappChatUrl } from '~/utils/phone'
 
 // US2 (T023): upgrade requests, the WhatsApp number they carry and the one-time plan notices.

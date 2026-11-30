@@ -1,3 +1,4 @@
+import { localeTag } from '~/utils/format'
 import type { ScriptSummary } from '~/services/types'
 
 /** "تعديل اليوم · نحو 3 د" (6:18 list rows). Dates use Latin digits, as in the designs. */
@@ -12,9 +13,8 @@ export function useEditedLabel() {
     const diff = Math.round((start(today) - start(d)) / 86_400_000)
     if (diff === 0) return t('library.today')
     if (diff === 1) return t('library.yesterday')
-    const tag = locale.value === 'ar' ? 'ar-u-nu-latn' : 'en'
     const sameYear = d.getFullYear() === today.getFullYear()
-    return new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) }).format(d)
+    return new Intl.DateTimeFormat(localeTag(locale.value), { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) }).format(d)
   }
 
   return (s: ScriptSummary) => {

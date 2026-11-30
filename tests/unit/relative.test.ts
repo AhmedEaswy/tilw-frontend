@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { relativeTime } from '~/utils/relative'
+import { relativeTime } from '~/utils/format'
 
 const now = Date.parse('2026-11-22T12:00:00Z')
 const ago = (ms: number) => new Date(now - ms).toISOString()

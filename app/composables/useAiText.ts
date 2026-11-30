@@ -1,3 +1,4 @@
+import { localeTag } from '~/utils/format'
 import { describeAiError, type AiErrorKind } from '~/services/ai/errors'
 
 /** Feature 005: shared wording for credits, dates and AI errors (`ai.errors.<kind>`). */
@@ -13,11 +14,11 @@ export function useAiText() {
       const d = new Date()
       return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1)).toISOString()
     })()
-    return new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(localeTag(locale.value, { regional: true }), { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(iso))
   })
 
   function dateTime(iso: string) {
-    return new Intl.DateTimeFormat(locale.value === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
+    return new Intl.DateTimeFormat(localeTag(locale.value, { regional: true }), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(iso))
   }
 
   /** Title and text for an AI error, with balance, cost and the renewal date filled in. */
