@@ -4,7 +4,8 @@
  * State lives in its own KV key and is re-read on every call, so two tabs of the same browser (the studio and the
  * "phone") act on one shared link. Presence and delivery go through the realtime hub (mock/realtime.ts). The rules
  * mirror backend/app/Support/PhoneLinks.php: single-use 5-minute codes with one answer for wrong, used and expired;
- * 5 wrong tries then rate_limited; one active remote, a second one waits 2 minutes; previews stripped when off;
+ * 5 wrong tries then rate_limited; one active remote; a second one, or a browser that typed the
+ * code, waits 2 minutes for the owner; previews stripped when off;
  * `partner_offline` when the receiver isn't connected; the 10-minute idle end; end reasons.
  */
 import type { LinkPort, LinkRelayPort } from '../ports'
@@ -330,15 +331,16 @@ export function createMockLinks(d: MockLinkDeps): { links: LinkPort; relay: Link
       }
       if (!allowed(l.userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'phone_link.allowed', value: false, usage: null })
       c.usedAt = t
-      const hasActive = !!activeRemote(l)
+      // A browser that typed the code waits for the owner even on an empty link (008: six digits can be guessed).
+      const waits = !!activeRemote(l) || (kind === 'browser' && 'code' in input)
       const remote: MockRemote = {
         id: ulid('R'), kind, name: (name ?? '').trim().slice(0, 80) || (kind === 'app' ? 'Tilw app' : 'Phone browser'),
-        status: hasActive ? 'pending' : 'active', credential: `rl_${rand(40, '0123456789abcdef')}`, lastSeenAt: iso(t),
-        createdAt: t, pendingUntil: hasActive ? t + LINK_RULES.pendingRemoteMinutes * MIN : null, endedAt: null,
+        status: waits ? 'pending' : 'active', credential: `rl_${rand(40, '0123456789abcdef')}`, lastSeenAt: iso(t),
+        createdAt: t, pendingUntil: waits ? t + LINK_RULES.pendingRemoteMinutes * MIN : null, endedAt: null,
       }
       l.remotes.push(remote)
       l.lastUsedAt = t
-      if (hasActive) {
+      if (waits) {
         const req: LinkRemote = { id: remote.id, kind: remote.kind, name: remote.name, status: remote.status, connected: false, lastSeenAt: remote.lastSeenAt }
         publish(hostChannel(l.id), { name: 'remote.requested', data: { remote: req } })
       } else {

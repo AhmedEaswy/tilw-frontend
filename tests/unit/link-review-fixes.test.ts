@@ -69,7 +69,7 @@ describe('PR #2 review fixes', () => {
     const store = memoryPairingStore()
     const remote = createLinkRemote({ relay: t.phoneTab.services.relay, realtime: t.phoneTab.services.realtime, store })
     await host.open(t.scriptId)
-    await remote.pairWithCode(host.state.code!.code)
+    await remote.start(host.state.code!.url.split('#')[1]!)
     await flush()
     const before = remote.state.state!.seq
     host.reset()
@@ -111,7 +111,7 @@ describe('PR #2 review fixes', () => {
       },
     }
     const remote = createLinkRemote({ relay: t.phoneTab.services.relay, realtime: flaky, store: memoryPairingStore() })
-    await remote.pairWithCode(host.state.code!.code)
+    await remote.start(host.state.code!.url.split('#')[1]!)
     expect(remote.state.connection).toBe('unavailable')
     fail = false
     await remote.wake()

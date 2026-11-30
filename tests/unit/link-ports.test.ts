@@ -103,7 +103,7 @@ describe('mock link: relay and channels', () => {
     t = await twoTabs()
     const link = await t.studio.services.links.start(t.scriptId)
     linkId = link.id
-    const p = await t.phone.services.relay.pair({ code: link.code.code })
+    const p = await t.phone.services.relay.pair({ secret: link.code.url.split('#')[1]! })
     phoneAuth = { kind: 'remote', credential: p.credential! }
     own = p.channels.own
   })
@@ -161,7 +161,7 @@ describe('mock link: relay and channels', () => {
   it('a second phone waits; accepting it replaces the first, whose credential stops working', async () => {
     const { studio } = await connectBoth()
     const fresh = await t.studio.services.links.newCode(linkId)
-    const second = await t.phone.services.relay.pair({ code: fresh.code }, 'Galaxy')
+    const second = await t.phone.services.relay.pair({ secret: fresh.url.split('#')[1]! }, 'Galaxy')
     expect(second.remote.status).toBe('pending')
     expect(studio.names()).toContain('remote.requested')
     const secondEvents = collect()

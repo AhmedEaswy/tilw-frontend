@@ -1,10 +1,13 @@
 /**
  * Feature 005: costs and audio checks made before any call (spec FR-009). Pure, unit-tested.
- * Costs follow backend 004: 1 credit per started 1,000 words, 1 per started minute.
+ * Costs follow backend 004: 1 credit per started 1,000 words (at least one word per
+ * 6 characters), 1 per started minute.
  */
 import { AI_RULES, type SpeechPurpose } from '../types'
 
-export const creditsForWords = (words: number): number => Math.max(1, Math.ceil(words / AI_RULES.wordsPerCredit))
+/** `characters` counts code points: long "words", or text without spaces, are billed by length (backend 008). */
+export const creditsForWords = (words: number, characters: number): number =>
+  Math.max(1, Math.ceil(Math.max(words, Math.ceil(characters / AI_RULES.charactersPerWord)) / AI_RULES.wordsPerCredit))
 export const creditsForSeconds = (seconds: number): number => Math.max(1, Math.ceil(seconds / AI_RULES.secondsPerCredit))
 
 const VIDEO_OK = ['video/webm', 'video/mp4', 'video/quicktime']

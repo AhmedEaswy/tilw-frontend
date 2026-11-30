@@ -50,7 +50,7 @@ async function setup() {
   const studio = fakeStudio(scriptId)
   host.setPlayer(studio.player)
   await host.open(scriptId)
-  await remote.pairWithCode(host.state.code!.code)
+  await remote.start(host.state.code!.url.split('#')[1]!)
   await flush()
   await remote.send('recordStart')
   await flush()

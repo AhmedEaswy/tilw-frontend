@@ -366,7 +366,7 @@ export function createMockAi(d: MockAiDeps) {
       const userId = me()
       const sc = scriptOrThrow(userId, scriptId)
       const words = countWords(sc.body)
-      const credits = creditsForWords(words)
+      const credits = creditsForWords(words, [...sc.body].length)
       const key = keyOf(s, userId)
       const b = balance(s, userId)
       const own = !!key?.usable
@@ -388,7 +388,7 @@ export function createMockAi(d: MockAiDeps) {
         if (sc.readOnly) throw new PortError('limit_reached', undefined, undefined, { key: 'scripts.max_active', value: d.limit(userId, 'scripts.max_active'), usage: null })
         const words = countWords(sc.body)
         if (!words) throw new PortError('validation', { body: 'required' })
-        const cost = creditsForWords(words)
+        const cost = creditsForWords(words, [...sc.body].length)
         const key = keyOf(s, userId)
         const own = !!key?.usable && !opts.useCredits
         let entry: MockEntry

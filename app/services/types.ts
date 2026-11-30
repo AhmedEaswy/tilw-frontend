@@ -612,6 +612,7 @@ export interface CaptionCue {
 /** Backend 004 starting values (config/tilw.php `ai`). */
 export const AI_RULES = {
   wordsPerCredit: 1000,
+  charactersPerWord: 6,
   secondsPerCredit: 60,
   audioMaxBytes: 200 * 1024 * 1024,
   audioMaxMinutes: 60,

@@ -88,8 +88,21 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
 
       <p v-else-if="status === 'starting'" class="lede" aria-busy="true">{{ t('link.status.starting') }}</p>
 
+      <!-- A phone that typed the code waits for the owner before anything is linked -->
+      <template v-else-if="status === 'waiting' && link.pendingRemote">
+        <div class="card request" role="alert">
+          <p class="who" dir="auto">{{ t('link.requestText', { name: link.pendingRemote.name }) }}</p>
+          <div class="acts">
+            <UiButton tone="secondary" size="sm" @click="link.declineRemote()">{{ t('link.decline') }}</UiButton>
+            <UiButton tone="primary" size="sm" @click="link.acceptRemote()">{{ t('link.accept') }}</UiButton>
+          </div>
+        </div>
+        <p v-if="s?.error" class="err" role="alert">{{ errorText(s.error) }}</p>
+      </template>
+
       <!-- Waiting for the phone (L1 waiting) -->
       <template v-else-if="status === 'waiting'">
+        <p v-if="s?.requestLapsed" class="err" role="alert">{{ t('link.requestLapsed') }}</p>
         <p class="lede">{{ t('link.intro') }}</p>
         <div v-if="link.code" class="qr-row">
           <QrCode :value="link.code.url" :label="t('link.qrLabel')" />
@@ -108,7 +121,7 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
           </div>
         </template>
         <div v-else class="expiry">
-          <span>{{ t('link.expired') }}</span>
+          <span>{{ link.code ? t('link.expired') : t('link.noCode') }}</span>
           <UiButton tone="primary" size="sm" @click="link.newCode()">{{ t('link.newCode') }}</UiButton>
         </div>
         <hr>
@@ -133,6 +146,8 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
             <UiButton tone="primary" size="sm" @click="link.acceptRemote()">{{ t('link.accept') }}</UiButton>
           </div>
         </div>
+        <p v-if="s?.requestLapsed" class="err" role="alert">{{ t('link.requestLapsed') }}</p>
+        <p v-if="s?.error" class="err" role="alert">{{ errorText(s.error) }}</p>
         <div v-if="roleRequest" class="card request" role="alert">
           <p class="who">{{ roleRequest.player === 'remote' ? t('link.rolesAskRead') : t('link.rolesAskBack') }}</p>
           <div class="acts">
