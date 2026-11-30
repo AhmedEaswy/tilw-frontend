@@ -27,6 +27,10 @@ export default defineNuxtPlugin({
       return
     }
     const saved = useCookie<'ar' | 'en' | null>(LOCALE_COOKIE, { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
-    if (saved.value === 'en' && i18n.locale.value !== 'en') await i18n.setLocale('en')
+    if (saved.value !== 'en' || i18n.locale.value === 'en') return
+    // Prerendered pages are Arabic: changing the language during hydration would leave their attributes (dir,
+    // aria-label…) Arabic, so switch right after it.
+    if (nuxtApp.isHydrating) nuxtApp.hook('app:suspense:resolve', () => { void i18n.setLocale('en') })
+    else await i18n.setLocale('en')
   },
 })

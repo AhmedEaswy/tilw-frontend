@@ -27,7 +27,23 @@ test('landing calls to action lead to real pages', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'دخول' }).first()).toHaveAttribute('href', '/signin')
 })
 
-test('unknown pages show the 404 screen', async ({ page }) => {
+test('landing, privacy and terms switch between Arabic and English', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('link', { name: 'English' }).first().click()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+  await expect(page.getByRole('link', { name: /Try the prompter free/ })).toBeVisible()
+  await expect(page.getByText('Do I need an account?')).toBeVisible()
+
+  await page.goto('/privacy')
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy policy' })).toBeVisible()
+  await page.goto('/terms')
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of use' })).toBeVisible()
+  await page.getByRole('button', { name: 'العربية' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'شروط الاستخدام' })).toBeVisible()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+})
+
+test('unknown pages show the 404 screen',async ({ page }) => {
   const res = await page.goto('/no-such-page')
   expect(res?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'لم نجد هذه الصفحة' })).toBeVisible()

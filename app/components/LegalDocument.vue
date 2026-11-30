@@ -1,30 +1,31 @@
 <script setup lang="ts">
 /**
  * Legal document page (Figma 6:81 privacy, 6:82 terms): header with signature and home link,
- * document switcher card, and the article. The documents are Arabic-only; in the English UI the
- * article keeps Arabic direction and a note says so.
+ * document switcher card, and the article, in the interface language (the header switches it).
  */
-import type { LegalDoc } from '~/content/legal'
+import type { LegalDocs } from '~/content/legal'
 
-const props = defineProps<{ doc: LegalDoc; current: 'privacy' | 'terms' }>()
+const props = defineProps<{ docs: LegalDocs; current: 'privacy' | 'terms' }>()
 const { t, locale } = useI18n()
 const contact = useRuntimeConfig().public.contactEmail
-useHead({ title: () => `${props.doc.title} · tilwprompter` })
+const doc = computed(() => props.docs[locale.value === 'en' ? 'en' : 'ar'])
+useHead({ title: () => `${doc.value.title} · tilwprompter` })
 </script>
 
 <template>
   <div class="legal">
     <header class="top">
       <NuxtLink to="/" :aria-label="t('nav.home')"><BrandSignature :width="143" /></NuxtLink>
-      <NuxtLink to="/" class="home">{{ t('nav.home') }}</NuxtLink>
+      <div class="actions">
+        <LocaleSwitch />
+        <NuxtLink to="/" class="home">{{ t('nav.home') }}</NuxtLink>
+      </div>
     </header>
 
     <div class="body">
-      <article dir="rtl" lang="ar">
+      <article>
         <h1>{{ doc.title }}</h1>
-        <!-- The article is Arabic in every UI language, so its own labels are Arabic too. -->
-        <p class="updated">آخر تحديث&nbsp;&nbsp;{{ doc.updated }}</p>
-        <UiBanner v-if="locale !== 'ar'" tone="info" dir="ltr" lang="en">{{ t('legal.arabicOnly') }}</UiBanner>
+        <p class="updated">{{ t('legal.updated') }}&nbsp;&nbsp;{{ doc.updated }}</p>
         <p class="intro">{{ doc.intro }}</p>
 
         <section v-for="s in doc.sections" :key="s.heading">
@@ -38,7 +39,7 @@ useHead({ title: () => `${props.doc.title} · tilwprompter` })
         </section>
 
         <footer class="contact">
-          <h2>تواصل معنا</h2>
+          <h2>{{ t('legal.contact') }}</h2>
           <p class="ltr mail">{{ contact }}</p>
         </footer>
       </article>
@@ -64,6 +65,11 @@ useHead({ title: () => `${props.doc.title} · tilwprompter` })
   justify-content: space-between;
   block-size: 80px;
   border-block-end: 1px solid var(--tilw-border-subtle);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .home {
   min-inline-size: 110px;
@@ -97,9 +103,6 @@ h1 {
 }
 .intro {
   color: var(--tilw-text-muted);
-}
-.legal :deep(.ui-banner) {
-  margin-block-end: 18px;
 }
 section,
 .contact {

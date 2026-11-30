@@ -1,5 +1,7 @@
 // Ported from the tilwprompter v4 artifact (sync script).
-export default function initSync() {
+export default function initSync(copy) {
+
+const T=copy.features.sync;
 
 const $=id=>document.getElementById(id);if(!$('sk-vis'))return;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,V=$('sk-vis'),B=$('sk-beam');
@@ -17,13 +19,13 @@ function flash(el){el.classList.remove('sk-flash');void el.offsetWidth;el.classL
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function cross(fromLap,label,apply){evt(label);await send(!fromLap);apply();}
 const steps=[
- async()=>{const el=$('sk-L1').firstChild;el.classList.add('sk-typing');await wait(700);el.textContent='وراء الكواليس ٢';el.classList.remove('sk-typing');flash($('sk-L1'));
-   await cross(true,'النص ← الهاتف',()=>{$('sk-P1').firstChild.textContent='وراء الكواليس ٢';flash($('sk-P1'))});},
+ async()=>{const el=$('sk-L1').firstChild;el.classList.add('sk-typing');await wait(700);el.textContent=T.renamed;el.classList.remove('sk-typing');flash($('sk-L1'));
+   await cross(true,T.toPhone,()=>{$('sk-P1').firstChild.textContent=T.renamed;flash($('sk-P1'))});},
  async()=>{const s=$('sk-Ps');s.classList.add('hot');s.querySelector('b').textContent='140';await wait(300);
-   await cross(false,'الهاتف ← السرعة 140',()=>{const t=$('sk-Ls');t.classList.add('hot');t.querySelector('b').textContent='140';setTimeout(()=>{t.classList.remove('hot');s.classList.remove('hot')},700)});},
+   await cross(false,T.speedFromPhone,()=>{const t=$('sk-Ls');t.classList.add('hot');t.querySelector('b').textContent='140';setTimeout(()=>{t.classList.remove('hot');s.classList.remove('hot')},700)});},
  async()=>{['L','P'].forEach(d=>$('sk-'+d+'0').classList.remove('sel'));$('sk-P2').classList.add('sel');flash($('sk-P2'));await wait(300);
-   await cross(false,'فتح نص على الهاتف',()=>{$('sk-L2').classList.add('sel');flash($('sk-L2'))});},
- async()=>{await wait(300);['L','P'].forEach(d=>{$('sk-'+d+'1').firstChild.textContent='وراء الكواليس';$('sk-'+d+'2').classList.remove('sel');$('sk-'+d+'0').classList.add('sel');$('sk-'+d+'s').querySelector('b').textContent='120'});}
+   await cross(false,T.openedOnPhone,()=>{$('sk-L2').classList.add('sel');flash($('sk-L2'))});},
+ async()=>{await wait(300);['L','P'].forEach(d=>{$('sk-'+d+'1').firstChild.textContent=T.items[1][0];$('sk-'+d+'2').classList.remove('sel');$('sk-'+d+'0').classList.add('sel');$('sk-'+d+'s').querySelector('b').textContent='120'});}
 ];
 let vis=true,k=0;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(V);
 (async function loop(){if(RM)return;for(;;){if(vis&&!document.hidden){await steps[k%steps.length]();k++;await wait(900);}else await wait(400);}})();

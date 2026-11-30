@@ -1,7 +1,7 @@
 /**
  * Legal documents, copied from the Figma frames "Privacy · complete Arabic document" (6:81) and
- * "Terms · complete Arabic document" (6:82). Arabic only for now. The contact address is not stored
- * here: pages use runtimeConfig.public.contactEmail (placeholder until launch, G16).
+ * "Terms · complete Arabic document" (6:82). The English text is a translation of the Arabic. The contact address
+ * is not stored here: pages use runtimeConfig.public.contactEmail (placeholder until launch, G16).
  */
 export type LegalBlock =
   | { type: 'p'; text: string }
@@ -19,7 +19,9 @@ export interface LegalDoc {
   sections: LegalSection[]
 }
 
-export const PRIVACY: LegalDoc = {
+export type LegalDocs = Record<'ar' | 'en', LegalDoc>
+
+const PRIVACY_AR: LegalDoc = {
   title: 'سياسة الخصوصية',
   updated: '23 نوفمبر 2026',
   intro:
@@ -139,7 +141,7 @@ export const PRIVACY: LegalDoc = {
   ],
 }
 
-export const TERMS: LegalDoc = {
+const TERMS_AR: LegalDoc = {
   title: 'شروط الاستخدام',
   updated: '23 نوفمبر 2026',
   intro:
@@ -235,3 +237,102 @@ export const TERMS: LegalDoc = {
     },
   ],
 }
+
+const p = (text: string): LegalBlock => ({ type: 'p', text })
+const ul = (...items: string[]): LegalBlock => ({ type: 'ul', items })
+const s = (heading: string, ...blocks: LegalBlock[]): LegalSection => ({ heading, blocks })
+
+const PRIVACY_EN: LegalDoc = {
+  title: 'Privacy policy',
+  updated: '23 November 2026',
+  intro:
+    'This policy explains what data Tilw Prompter (Tilw or we) collects when you use the site and the app, and how we use and protect it. We wrote it in plain language; if you have any question, contact us.',
+  sections: [
+    s('Data we collect',
+      p('We collect the least data the app needs to work:'),
+      ul(
+        'Account data: your name, email address and password. We store the password encrypted in a way that does not let us read it.',
+        'Your scripts: their titles and content, because we save them in your account so you can reach them from any device.',
+        'Session data: IP address, browser type and time of last activity, to keep you signed in and protect your account.',
+        'Waitlist: your email address, if you added it so we can tell you when sign-up opens.',
+        'Your plan: the plan you use, how long your subscription lasts, and the upgrade request number if you sent one.',
+        'Linked storage: if you link Google Drive, we keep the Google account email, a limited permission to create Tilw files there, and metadata about the takes you copy (title, length, size and date), without their content.',
+      )),
+    s('What stays on your device only',
+      p('Audio and video recordings are kept in your browser on your device and are not uploaded to our servers. The same applies to your reading position, language and appearance settings, and temporary recovery copies of scripts.'),
+      p('If you choose to link Google Drive, takes are copied from your browser straight to your own Drive and do not pass through our servers. Tilw sees only the files it creates in Drive, and Tilw never stores recordings. Copying is off until you turn it on, and you can unlink at any time from the storage settings.'),
+      p('If you clear the site data from your browser, this data is deleted, so download the recordings that matter to your device.')),
+    s('Camera and microphone',
+      p('Tilw asks for the camera or microphone only when you choose to set up recording. You can rehearse reading without granting any permission, and you can withdraw permission at any time from your browser settings.')),
+    s('How we use your data',
+      ul(
+        'Running your account, and saving and showing your scripts to you.',
+        'Sending necessary service messages, such as email confirmation and password reset.',
+        'Protecting the service from abuse and fixing faults.',
+      ),
+      p('We do not sell your data, we do not use it for advertising, and we do not read your scripts unless you ask us to in order to help with a problem.')),
+    s('Where your data is kept and who processes it',
+      p('We rely on a small number of service providers to run Tilw, and they receive only what they need for their role:'),
+      ul(
+        'Netcup: server and database hosting in Germany (Nuremberg).',
+        'Cloudflare: domain management, connection protection and carrying data between your browser and our servers.',
+        'Email delivery provider: to send service messages to your inbox.',
+      )),
+    s('Cookies',
+      p('We use only necessary cookies: one to keep you signed in, and another to protect forms from forged requests. We use no tracking or advertising cookies.')),
+    s('Retention',
+      p('We keep your account data and scripts for as long as your account exists. When you delete your account we delete its data from the database immediately, and backups that may contain it are replaced within 30 days.')),
+    s('Your rights',
+      p('At any time you may:'),
+      ul(
+        'View your data and download a copy of your scripts from the account settings.',
+        'Ask us to correct your data by writing to us.',
+        'Delete your account and its data.',
+        'Contact us with any question or request about your data.',
+      )),
+    s('Children', p('Tilw is not directed at children under 13, and we do not knowingly collect their data.')),
+    s('Changes to this policy',
+      p('We may update this policy when the service changes. We will update the date above and tell you by email before any material change.')),
+  ],
+}
+
+const TERMS_EN: LegalDoc = {
+  title: 'Terms of use',
+  updated: '23 November 2026',
+  intro:
+    'By using Tilw Prompter (Tilw or we) you agree to these terms. Read them carefully, and if you do not agree, do not use the service.',
+  sections: [
+    s('The service',
+      p('Tilw is a web teleprompter that helps you write your scripts, rehearse delivering them and record them. The service has a free plan and a paid Pro plan, and each plan’s limits and price are shown inside the app. Pro is activated after payment is confirmed, and we will tell you before any change that affects what you use.')),
+    s('Your account',
+      ul(
+        'Provide accurate information when you create your account and update it when it changes.',
+        'Keep your password secret; you are responsible for what happens through your account.',
+        'Tell us immediately if you suspect someone has accessed your account without your permission.',
+      )),
+    s('Your content',
+      p('Your scripts and recordings are yours. You grant us the right to store and process your scripts only as far as needed to run the service for you, and this right ends when you delete them or your account.'),
+      p('You are responsible for your content and for having the right to use it.')),
+    s('Acceptable use',
+      p('Do not use Tilw for:'),
+      ul(
+        'Any activity that breaks the law or violates the rights of others.',
+        'Trying to access other people’s accounts or our systems without permission.',
+        'Overloading or disrupting the service, or using it in an excessively automated way.',
+      )),
+    s('Recordings',
+      p('Recordings are kept in your browser on your device. Download what you want to keep, because recordings may be deleted when browser data is cleared, and we cannot recover them.'),
+      p('If you link Google Drive, the takes you choose are copied to your own Drive, and their files stay in your account even if you unlink or delete your Tilw account. Drive space is subject to Google’s terms.')),
+    s('Availability and disclaimer',
+      p('We work to keep the service available and reliable, but we provide it as is, with no guarantee that it will run without interruption or errors.'),
+      p('To the extent the law allows, we are not liable for any indirect loss resulting from using or being unable to use the service.')),
+    s('Account suspension',
+      p('You can delete your account at any time from the settings. We may suspend any account that breaks these terms, and we will tell you why unless the law prevents us.')),
+    s('Governing law', p('These terms are governed by the laws of the Kingdom of Saudi Arabia.')),
+    s('Changes to the terms',
+      p('We may update these terms from time to time. We will update the date above and tell you by email before any material change. Continuing to use the service after an update means you accept it.')),
+  ],
+}
+
+export const PRIVACY: LegalDocs = { ar: PRIVACY_AR, en: PRIVACY_EN }
+export const TERMS: LegalDocs = { ar: TERMS_AR, en: TERMS_EN }

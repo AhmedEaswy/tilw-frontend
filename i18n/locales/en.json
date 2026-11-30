@@ -39,8 +39,7 @@
     "terms": "Terms of use",
     "docs": "Tilw documents",
     "updated": "Last updated",
-    "contact": "Contact us",
-    "arabicOnly": "This document is currently available in Arabic."
+    "contact": "Contact us"
   },
   "auth": {
     "signIn": "Sign in",

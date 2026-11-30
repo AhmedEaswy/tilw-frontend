@@ -17,14 +17,13 @@ const props = withDefaults(defineProps<{
   /** The person's plan in upgrade mode. */
   current?: string
   busy?: boolean
-}>(), { current: 'free', busy: false })
+  /** Landing only: the copy of the AI line-break demo. */
+  ai?: { label: string; note: string; apply: string }
+}>(), { current: 'free', busy: false, ai: undefined })
 const period = defineModel<UpgradePeriod>('period', { default: 'yearly' })
 const emit = defineEmits<{ cta: [] }>()
 
-// The landing stays Arabic-only (release-1 decision); the sheet follows the interface language.
-const { t: tUi, locale: uiLocale } = useI18n()
-const lang = computed(() => (props.mode === 'landing' ? 'ar' : uiLocale.value))
-const t = (key: string, params?: Record<string, unknown>) => tUi(key, params ?? {}, { locale: lang.value })
+const { t, locale: lang } = useI18n()
 
 const free = computed(() => props.plans.find(p => p.key === 'free'))
 const pro = computed(() => props.plans.find(p => p.key === 'pro'))
@@ -103,9 +102,9 @@ const proCta = computed(() => {
       </ul>
 
       <div v-if="mode === 'landing'" id="pl-ai" class="pl-ai"><span class="pl-scan" />
-        <div class="pl-lab"><svg class="pl-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" /></svg>اقتراح توزيع الأسطر</div>
+        <div class="pl-lab"><svg class="pl-spark" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9zM19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z" /></svg>{{ ai?.label }}</div>
         <div class="pl-words" />
-        <div class="pl-note">الكلمات نفسها. راجع الاقتراح قبل تطبيقه.<button type="button" class="pl-apply" tabindex="-1">تطبيق</button></div>
+        <div class="pl-note">{{ ai?.note }}<button type="button" class="pl-apply" tabindex="-1">{{ ai?.apply }}</button></div>
       </div>
 
       <small>{{ t('plansPoster.note') }}</small>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-/** Terms · complete Arabic document (6:82). T024. */
+/** Terms · Arabic and English document (6:82). T024. */
 import { TERMS } from '~/content/legal'
 definePageMeta({ layout: false })
 </script>
 
 <template>
-  <LegalDocument :doc="TERMS" current="terms" />
+  <LegalDocument :docs="TERMS" current="terms" />
 </template>

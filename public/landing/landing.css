@@ -72,7 +72,7 @@ button{font:inherit;cursor:pointer}
   .stage{order:2}
   .note{position:static;order:3;padding:10px 16px 14px}
 }
-@media (max-width:700px){.nav nav{display:none}.nav .side .lang{display:none}.nav .in{justify-content:space-between}}
+@media (max-width:700px){.nav nav{display:none}.nav .in{justify-content:space-between}}
 
 /* ---------- film: laptop screen (1280×800) ---------- */
 .lap{width:1280px;height:800px;background:var(--stage-bg);color:var(--stage-text);font-family:var(--f-ar);line-height:1.36}
@@ -133,12 +133,18 @@ button{font:inherit;cursor:pointer}
 /* review */
 .rv{background:var(--paper-c);color:#243943}
 .rv .tbar{border-color:#ccc7bf}
-.rv .player{position:absolute;left:56px;top:140px;width:720px;height:440px;border-radius:24px;background:var(--stage-bg);overflow:hidden;direction:ltr}
-.rv .wv{position:absolute;left:60px;right:60px;top:110px;height:160px;display:flex;align-items:center;gap:4px}
-.rv .wv i{flex:1;border-radius:3px;background:var(--sage)}
-.rv .wv i.p{background:var(--cue)}
-.rv .tl{position:absolute;left:60px;right:60px;bottom:58px;height:5px;border-radius:3px;background:#cad4d5}
-.rv .tl span{position:absolute;inset:0 auto 0 0;width:0;background:var(--cue);border-radius:3px}
+.rv .player{position:absolute;left:56px;top:140px;width:720px;height:520px;display:grid;grid-template-rows:minmax(0,1fr) 104px;border-radius:22px;background:var(--stage-bg);color:var(--stage-text);overflow:hidden;direction:ltr}
+.rv .pic{min-height:0;overflow:hidden;border-radius:18px;background:#0f1a20}
+.rv .pic img{display:block;width:100%;height:100%;object-fit:cover}
+.rv .bar{display:flex;align-items:center;gap:22px;padding:0 22px}
+.rv .play{display:grid;flex:none;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--cue);color:var(--stage-bg)}
+.rv .play svg{width:30px;height:30px}
+.rv .lbl{font-size:23px;font-weight:500;white-space:nowrap}
+.rv .seek{position:relative;flex:1;height:8px;border-radius:4px;background:var(--stage-secondary)}
+.rv .seek span{position:absolute;inset:0 auto 0 0;width:0;border-radius:4px;background:var(--cue)}
+.rv .seek span::after{content:"";position:absolute;right:-11px;top:-7px;width:22px;height:22px;border-radius:50%;background:var(--cue)}
+.rv .len{flex:none;padding:6px 12px;border-radius:8px;font-family:var(--f-lat);font-size:22px;font-variant-numeric:tabular-nums}
+.rv .mini{flex:none;width:32px;height:32px;color:var(--stage-secondary)}
 .rv .side{position:absolute;right:56px;left:820px;top:150px;display:grid;gap:22px}
 .rv .side h4{margin:0;font-size:40px}
 .rv .boxes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -571,3 +577,31 @@ input[type=range]{width:100%;accent-color:var(--rust-2)}
 .jn-sec :focus-visible,.jn-foot :focus-visible{outline:2px solid #f2b28b;outline-offset:3px;border-radius:6px}
 @media (max-width:900px){.jn-band{grid-template-columns:1fr;background:linear-gradient(180deg,#944d33 0 45%,#293d49 45%)}.jn-half{padding:32px 22px}.jn-cols{grid-template-columns:1fr 1fr}.jn-brand{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.jn-sec *,.jn-foot *{animation:none!important;transition:none!important}}
+
+/* ---------- English (LTR). The page is designed RTL; these mirror what physical values or animations assume. ---------- */
+html[dir="ltr"]{--f-ar:var(--f-lat)}
+[dir="ltr"] .btn-cta svg{transform:none}
+[dir="ltr"] .now .lbl small{text-align:left}
+[dir="ltr"] .segs{direction:ltr}
+[dir="ltr"] .segs i span{inset:0 auto 0 0}
+[dir="ltr"] .copy h1{font-size:clamp(30px,3.6vw,70px)}
+[dir="ltr"] .ed .ln{clip-path:inset(0 100% 0 0);font-size:52px}
+[dir="ltr"] .ed .ln.in{clip-path:inset(0 0 0 0)}
+[dir="ltr"] .ed .tools{right:auto;left:90px}
+[dir="ltr"] .rd .col p{font-size:70px}
+[dir="ltr"] .rd.big .col p{font-size:82px}
+[dir="ltr"] .rd .tag{left:auto;right:90px}
+[dir="ltr"] .pctl .pb svg,[dir="ltr"] .pp svg{transform:scaleX(-1)}
+[dir="ltr"] .lane span{direction:ltr;animation-name:slideLtr}
+@keyframes slideLtr{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+[dir="ltr"] .prog i{transform-origin:left}
+[dir="ltr"] .a-dl .prog i::after{left:auto;right:-5px}
+[dir="ltr"] .rk-tiles{direction:rtl}
+[dir="ltr"] .rk-tl{direction:ltr}
+[dir="ltr"] .rk-tl:not(.rk-play) svg{transform:scaleX(-1)}
+[dir="ltr"] .fq-pop,[dir="ltr"] .fq-menu{direction:ltr}
+[dir="ltr"] .fq-ans{padding:0 0 20px 46px}
+[dir="ltr"] .fq-home i.fq-app::after{content:"Tilw"}
+[dir="ltr"] .jn-band{background:linear-gradient(248deg,#293d49 0 49.6%,#944d33 50%)}
+[dir="ltr"] .theme-fab{direction:ltr}
+@media (max-width:900px){[dir="ltr"] .jn-band{background:linear-gradient(180deg,#944d33 0 45%,#293d49 45%)}}
