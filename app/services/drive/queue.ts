@@ -439,6 +439,25 @@ export function createUploadQueue(deps: QueueDeps) {
 
     entries: () => mine(),
 
+    /**
+     * The device is back online: takes that failed on the network go back in line (keeping their place, oldest
+     * first) with a fresh set of tries, and the queue starts now instead of waiting for the retry timer. Other
+     * failures (Drive full, not linked, plan limit) stay failed until Retry.
+     */
+    async online() {
+      if (!userId) return
+      const open = (await mine()).filter(e => e.error === 'network' && !stopped.has(e.key))
+      for (const e of open) {
+        tries.delete(e.key)
+        if (e.state !== 'failed') continue
+        await deps.store.put({ ...e, state: 'waiting', error: null })
+        emit({ takeId: e.takeId, state: 'waiting', sent: e.offset, total: e.total, error: null })
+      }
+      clearTimeout(retryTimer)
+      if (owner) void kick()
+      else if (open.length) channel?.postMessage({ type: 'kick', userId })
+    },
+
     /** The studio is counting down or recording: let go of the network until it's done. */
     pause() {
       paused = true

@@ -174,6 +174,31 @@ describe('upload queue', () => {
     expect((await net).error).toBe('network')
   })
 
+  it('back online: takes that failed on the network upload again without Retry; other failures stay', async () => {
+    const env = await setup()
+    const base = { scriptId: 's_opening', scriptTitle: 'افتتاحية الحلقة', kind: 'audio' as const, mimeType: 'audio/webm', durationMs: 4000, sizeBytes: 10, starred: false, blob: new Blob([new Uint8Array(10)], { type: 'audio/webm' }) }
+    await env.takes.put({ ...base, id: 't2', number: 2, createdAt: '2026-11-20T11:00:00Z' })
+    const store = memoryQueueStore()
+    const q = queueFor(env, store, { maxNetworkTries: 2 })
+    await q.start(env.user.id)
+    env.m.db.setKnobs({ offline: true })
+    const failed = new Set<string>()
+    const both = new Promise<void>(r => q.onProgress(p => p.state === 'failed' && failed.add(p.takeId) && failed.size === 2 && r()))
+    await q.enqueue('t1')
+    await q.enqueue('t2')
+    await both
+    // A failure that is not the network stays failed.
+    await store.put({ key: `${env.user.id}:t9`, userId: env.user.id, takeId: 't9', remoteId: null, sessionUrl: null, offset: 0, total: 0, state: 'failed', error: 'storage_full', updatedAt: '2026-01-01T00:00:00Z' })
+
+    env.m.db.setKnobs({ offline: false })
+    const done = new Set<string>()
+    const back = new Promise<void>(r => q.onProgress(p => p.state === 'done' && done.add(p.takeId) && done.size === 2 && r()))
+    await q.online()
+    await back
+    expect([...done]).toEqual(['t1', 't2']) // oldest first
+    expect(await q.entries()).toEqual([expect.objectContaining({ takeId: 't9', state: 'failed', error: 'storage_full' })])
+  })
+
   it('ignores other accounts\' entries and stops on sign-out', async () => {
     const env = await setup()
     const store = memoryQueueStore()

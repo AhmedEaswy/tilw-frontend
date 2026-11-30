@@ -70,6 +70,8 @@ export const useUploadsStore = defineStore('uploads', () => {
   const resume = () => q()?.resume()
   /** Drive was unlinked: stop uploading and keep the entries as failed until the person links again. */
   const unlinked = () => q()?.unlinked()
+  /** The device is back online: retry takes that failed on the network. */
+  const online = () => q()?.online()
 
-  return { entries, start, stop, enqueue, retry, cancel, backfill, pause, resume, unlinked }
+  return { entries, start, stop, enqueue, retry, cancel, backfill, pause, resume, unlinked, online }
 })

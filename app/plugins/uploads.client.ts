@@ -9,4 +9,9 @@ export default defineNuxtPlugin((nuxtApp) => {
   watch(() => auth.user?.id, (id) => {
     void Promise.resolve(nuxtApp.runWithContext(() => (id ? uploads.start(id) : uploads.stop()))).catch(() => {})
   }, { immediate: true })
+  // Back online: uploads that failed on the network go again without the person tapping Retry.
+  if (typeof window !== 'undefined') window.addEventListener('online', () => {
+    if (!auth.user?.id) return
+    void Promise.resolve(nuxtApp.runWithContext(() => uploads.online())).catch(() => {})
+  })
 })
