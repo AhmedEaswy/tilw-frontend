@@ -21,8 +21,8 @@ const ADMIN = ['/admin', '/admin/users', '/admin/users/u_seed', '/admin/subscrip
 /** English runs on a sample of each area, Arabic (the default, RTL) on everything. */
 const EN = new Set(['/', '/signin', '/dev/controls', '/app/scripts', '/app/scripts/s_opening', '/app/settings', '/admin', '/admin/users'])
 
-async function prepare(page: Page, theme: Theme, locale: Locale, freeze = true) {
-  if (freeze) await page.clock.setFixedTime(NOW)
+async function prepare(page: Page, theme: Theme, locale: Locale) {
+  await page.clock.setFixedTime(NOW)
   await page.addInitScript(([t, l]) => {
     localStorage.setItem('tp-theme', t)
     document.cookie = `tilw-locale=${l}; path=/`
@@ -38,8 +38,6 @@ async function signInAs(page: Page, email: string, next: string) {
   await page.locator('form button[type="submit"]').click()
   await expect(page).toHaveURL(url => !url.pathname.startsWith('/signin'))
   await knobs(page, { latencyMs: 0 })
-  // Sign-in with a frozen clock fails in the mock (session timing), so time is frozen only after it.
-  await page.clock.setFixedTime(NOW)
 }
 
 async function shoot(page: Page, path: string, name: string) {
@@ -69,13 +67,13 @@ for (const theme of ['light', 'dark'] as const) {
     })
 
     test(`studio · ${theme} · ${locale}`, async ({ page }) => {
-      await prepare(page, theme, locale, false)
+      await prepare(page, theme, locale)
       await signInAs(page, 'layan@example.com', '/app/scripts')
       for (const p of pick(STUDIO)) await shoot(page, p, `${slug(p)}-${theme}-${locale}`)
     })
 
     test(`admin · ${theme} · ${locale}`, async ({ page }) => {
-      await prepare(page, theme, locale, false)
+      await prepare(page, theme, locale)
       await signInAs(page, 'admin@example.com', '/admin')
       for (const p of pick(ADMIN)) await shoot(page, p, `${slug(p)}-${theme}-${locale}`)
     })
