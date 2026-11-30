@@ -1,7 +1,14 @@
+/** An optional button on a toast (e.g. "Reload" on the update-ready toast). Running it also closes the toast. */
+export interface ToastAction {
+  label: string
+  run: () => void | Promise<void>
+}
+
 export interface Toast {
   id: number
   text: string
   tone: 'success' | 'error' | 'info'
+  action?: ToastAction
 }
 
 let seq = 0
@@ -13,11 +20,16 @@ export function useToast() {
   function dismiss(id: number) {
     toasts.value = toasts.value.filter(t => t.id !== id)
   }
-  function show(text: string, tone: Toast['tone'] = 'success', ms = 4000) {
+  function show(text: string, tone: Toast['tone'] = 'success', ms = 4000, action?: ToastAction) {
     const id = ++seq
-    toasts.value = [...toasts.value.slice(-2), { id, text, tone }]
+    toasts.value = [...toasts.value.slice(-2), action ? { id, text, tone, action } : { id, text, tone }]
     if (import.meta.client) setTimeout(() => dismiss(id), ms)
     return id
   }
-  return { toasts, show, dismiss }
+  /** Runs a toast's action and closes the toast. */
+  function act(toast: Toast) {
+    dismiss(toast.id)
+    void Promise.resolve(toast.action?.run()).catch(() => {})
+  }
+  return { toasts, show, dismiss, act }
 }

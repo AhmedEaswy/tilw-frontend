@@ -1,0 +1,87 @@
+/* TakeGroup — desktop (6:74): a script's newest take as a card (.ui-card --clip: radius 13px, ink, no underline
+   local), its older takes listed under it. */
+.rec-list {
+  & .rec-list__group {
+    display: grid;
+    gap: 21px;
+  }
+  & .rec-list__card {
+    border-radius: 13px;
+    color: var(--tilw-text-ink);
+    text-decoration: none;
+  }
+  & .rec-list__cover {
+    block-size: 212px;
+  }
+  & .rec-list__card-text {
+    display: grid;
+    gap: 14px;
+    padding: 21px 21px 22px;
+  }
+  & .rec-list__card-text b {
+    font: 700 26px/1.36 var(--tilw-font-ar);
+  }
+  & .rec-list__card-text small {
+    color: var(--tilw-text-muted);
+    font: 400 17px/1.36 var(--tilw-font-ar);
+    white-space: pre;
+  }
+  & .rec-list__card-wrap .rec-list__card-text,
+  & .rec-list__older-wrap .rec-list__older {
+    padding-inline-end: 64px;
+  }
+  /* The card's last row: sync status then "…", at the bottom end of the card body. The row itself lets clicks through
+     to the card link; only the status actions and the menu take them. */
+  & .rec-list__card-wrap .rec-list__card-text {
+    padding-block-end: 74px;
+    padding-inline-end: 21px; /* the "…" moved down to the last row */
+  }
+  & .rec-list__card-foot {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline: 21px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    color: var(--tilw-text-ink);
+    pointer-events: none;
+  }
+  & .rec-list__card-foot > * {
+    pointer-events: auto;
+  }
+  & .rec-list__card-foot .rec-list__card-status {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+  & .rec-list__older-wrap .rec-list__more-at.rec-list__more-at--row {
+    inset-block-start: calc(50% - var(--tilw-hit) / 2);
+  }
+  & .rec-list__card:hover .rec-list__card-text b {
+    color: var(--tilw-action-primary);
+  }
+  & .rec-list__older {
+    display: grid;
+    gap: 2px;
+    min-block-size: 76px;
+    padding: 9px 18px 10px;
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: 10px;
+    background: var(--tilw-surface-selected);
+    color: var(--tilw-text-ink);
+    text-decoration: none;
+  }
+  & .rec-list__older b {
+    font: 500 18px/27px var(--tilw-font-ar);
+    white-space: pre;
+  }
+  & .rec-list__older small {
+    color: var(--tilw-text-muted);
+    font: 500 14px/20px var(--tilw-font-ar);
+    white-space: pre;
+  }
+  & .rec-list__older:hover {
+    border-color: var(--tilw-border-strong);
+  }
+}

@@ -4,9 +4,10 @@
  * (period in the address): recordings by length and by day, practice sessions, phone links, scripts, linked drives,
  * own AI keys, and AI use by provider × who paid. Aggregates only, no per-person data. Section users (view).
  */
-import { DURATION_BUCKETS, type AdminAnalytics } from '~/services/types'
+import { DURATION_BUCKETS } from '~/services/types'
 import { dateTime, num } from '~/utils/admin'
 import { clockTime, decimal, percent, providerMark, providerName } from '~/utils/adminInsights'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
@@ -15,24 +16,9 @@ const errorText = useErrorText()
 
 const { period, sub: periodSub } = useAdminPeriod()
 
-const data = ref<AdminAnalytics | null>(null)
-const error = ref<unknown>(null)
-const loading = ref(false)
-let seq = 0
-async function load() {
-  const mine = ++seq
-  loading.value = true
-  error.value = null
-  try {
-    const a = await useServices().admin.analytics(period.value)
-    if (mine === seq) data.value = a
-  } catch (e) {
-    if (mine === seq) error.value = e
-  } finally {
-    if (mine === seq) loading.value = false
-  }
-}
-watch(period, load, { immediate: true, deep: true })
+const services = useServices()
+const analytics = useResource({ key: () => qk.admin.analytics({ period: period.value }), load: () => services.admin.analytics(period.value), staleTime: 0 })
+const { data, error, loading, reload: load } = analytics
 
 const buckets = computed(() => DURATION_BUCKETS.map(b => ({ key: b, label: t(`admin.analytics.bucket.${b}`), value: data.value?.takes.durationBuckets[b] ?? 0 })))
 const takesByDay = computed(() => (data.value?.takes.byDay ?? []).map(d => ({ label: d.date, value: d.count })))

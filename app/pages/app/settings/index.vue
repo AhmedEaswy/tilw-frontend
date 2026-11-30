@@ -2,7 +2,8 @@
 /**
  * Preferences (US8, T090): 6:65 desktop, 6:104 phone. The plan card with what Pro adds (link to the full Plan & usage
  * page), then one row per area: the signed-in account (first), storage, AI platforms, phone links, reading settings
- * (the same account-wide values rehearsal edits, G15), export, scripts from an older version; then privacy and terms,
+ * (the same account-wide values rehearsal edits, G15), install app (only when the browser can install it), export,
+ * scripts from an older version; then privacy and terms,
  * sign out, and the delete-account entry (G4). Language and appearance live in the account menu (ProfileMenu).
  */
 definePageMeta({ layout: 'app' })
@@ -103,6 +104,12 @@ onBeforeUnmount(() => reader.flushSettings())
         <span class="settings-page__text"><b class="settings-page__label">{{ t('reader.settings.title') }}</b><small class="settings-page__hint">{{ t('settings.readingHint') }}</small></span>
         <span class="settings-page__go">{{ t('settings.open') }}</span>
       </button>
+      <!-- Hidden unless this browser can install the app (and it isn't installed already). -->
+      <InstallAppButton wrap-class="settings-page__install" button-class="settings-page__row">
+        <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="download" :size="24" /></span>
+        <span class="settings-page__text"><b class="settings-page__label">{{ t('pwa.install') }}</b><small class="settings-page__hint">{{ t('pwa.settingsHint') }}</small></span>
+        <span class="settings-page__go">{{ t('pwa.installGo') }}</span>
+      </InstallAppButton>
       <NuxtLink to="/app/settings/export" class="settings-page__row">
         <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="download" :size="24" /></span>
         <span class="settings-page__text"><b class="settings-page__label">{{ t('settings.exportTitle') }}</b><small class="settings-page__hint">{{ t('settings.exportHint') }}</small></span>

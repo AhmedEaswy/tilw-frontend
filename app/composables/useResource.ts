@@ -15,6 +15,9 @@ export function useResource<T>(opts: {
   enabled?: MaybeRefOrGetter<boolean>
   /** Keep showing the previous answer while a new key loads (default true). */
   keepPrevious?: boolean
+  /** How long an answer counts as fresh (default: the client's 30 s). 0 = fetch again every time a screen mounts,
+   *  like the hand-written loaders did (a cached answer still shows while it loads). */
+  staleTime?: number
 }) {
   const qc = getQueryClient()
   const query = useQuery(
@@ -23,6 +26,7 @@ export function useResource<T>(opts: {
       queryFn: ({ signal }) => opts.load(signal),
       enabled: computed(() => toValue(opts.enabled ?? true)),
       placeholderData: opts.keepPrevious === false ? undefined : keepPreviousData,
+      ...(opts.staleTime === undefined ? {} : { staleTime: opts.staleTime }),
     },
     qc,
   )

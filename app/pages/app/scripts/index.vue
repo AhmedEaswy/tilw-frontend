@@ -4,6 +4,7 @@
  * T041–T046.
  */
 import type { ScriptSummary } from '~/services/types'
+import { useScriptLibrary } from '~/composables/useScriptLibrary'
 import type { LibraryDialog } from '~/components/scripts/LibraryDialogs.vue'
 import type { ScriptAction } from '~/components/scripts/ScriptRow.vue'
 import type { ScriptFilter, ScriptSort } from '~/stores/scripts'
@@ -14,12 +15,14 @@ const { t } = useI18n()
 useHead({ title: () => `${t('nav.scripts')} · tilwprompter` })
 
 const store = useScriptsStore()
+// The paged list (filter, sort, search, Load more) and the search box's debounce.
+const library = useScriptLibrary()
+const { search } = library
 const errorText = useErrorText()
 const plan = usePlanStore()
 // Recordings per script for the count on each row: the service's `takeCount` plus takes only on this device.
 const takes = useTakesStore()
 onMounted(() => {
-  void store.load()
   if (!takes.loaded) void takes.load().catch(() => {})
 })
 
@@ -97,14 +100,8 @@ const sortModel = computed<ScriptSort | null>({
   },
 })
 
-const search = ref(store.query)
 const searchOpen = ref(!!store.query)
 const searchInput = ref<HTMLInputElement>()
-let timer: ReturnType<typeof setTimeout> | undefined
-watch(search, (q) => {
-  clearTimeout(timer)
-  timer = setTimeout(() => store.setQuery(q), 200)
-})
 async function toggleSearch() {
   searchOpen.value = !searchOpen.value
   if (searchOpen.value) {
@@ -118,9 +115,9 @@ async function toggleSearch() {
 // Skeletons for waits after the first load; a fast answer never flashes them. A new filter or search shows row
 // skeletons only when none of the scripts already here belong to it (instead of a wrong "no scripts" line); rows that
 // do belong stay, so a row someone is about to use is never swapped out from under them.
-const reloadWaiting = useSkeletonDelay(() => store.reloading)
-const listWaiting = computed(() => reloadWaiting.value && !store.visible.length)
-const moreWaiting = useSkeletonDelay(() => store.loadingMore, 0)
+const reloadWaiting = useSkeletonDelay(() => library.reloading.value)
+const listWaiting = computed(() => reloadWaiting.value && !library.visible.value.length)
+const moreWaiting = useSkeletonDelay(() => library.fetchingMore.value, 0)
 
 const emptyText = computed(() => {
   if (store.query.trim()) return t('library.noResults', { q: store.query.trim() })
@@ -133,10 +130,10 @@ const emptyText = computed(() => {
 <template>
   <div class="library">
     <!-- The empty library (6:22) has no page header: its card carries the actions. -->
-    <header v-if="!(store.status === 'ready' && !store.hasAny)" class="library__head">
+    <header v-if="!(library.status.value === 'ready' && !library.hasAny.value)" class="library__head">
       <h1 class="library__title">{{ t('nav.scripts') }}</h1>
       <div class="library__head-acts">
-        <span v-if="activeCap && store.status === 'ready'" class="library__cap" :class="{ 'library__cap--full': activeCap.n >= activeCap.max }">{{ t('limits.activeCount', { n: activeCap.n, max: activeCap.max }) }}</span>
+        <span v-if="activeCap && library.status.value === 'ready'" class="library__cap" :class="{ 'library__cap--full': activeCap.n >= activeCap.max }">{{ t('limits.activeCount', { n: activeCap.n, max: activeCap.max }) }}</span>
         <UiMenu trigger-class="library__new-btn" :items="newItems" :label="t('library.new')" data-testid="new-menu" @select="onNew">
           <template #trigger>{{ t('library.new') }}<UiGlyph name="chevron-down" :size="16" /></template>
         </UiMenu>
@@ -147,7 +144,7 @@ const emptyText = computed(() => {
 
     <!-- Loading -->
     <!-- Loading: the same two columns as the library — the last-opened card and the list (heading, search, filters, rows). -->
-    <SkeletonRegion v-if="store.status === 'idle' || store.status === 'loading'" class="library__body" data-testid="library-skeleton">
+    <SkeletonRegion v-if="library.status.value === 'loading'" class="library__body" data-testid="library-skeleton">
       <LastOpenedSkeleton class="library__last" />
       <div class="library__list-col">
         <div class="library__list-head"><UiSkeleton h="37px" w="34%" r="8px" /></div>
@@ -161,13 +158,13 @@ const emptyText = computed(() => {
     </SkeletonRegion>
 
     <!-- Error -->
-    <UiBanner v-else-if="store.status === 'error'" tone="error" class="library__err">
-      {{ errorText(store.error) }}
-      <template #action><UiButton size="sm" tone="secondary" @click="store.load(true)">{{ t('common.retry') }}</UiButton></template>
+    <UiBanner v-else-if="library.status.value === 'error'" tone="error" class="library__err">
+      {{ errorText(library.error.value) }}
+      <template #action><UiButton size="sm" tone="secondary" @click="library.reload()">{{ t('common.retry') }}</UiButton></template>
     </UiBanner>
 
     <!-- Empty library (6:22) -->
-    <section v-else-if="!store.hasAny" class="library__first">
+    <section v-else-if="!library.hasAny.value" class="library__first">
       <img src="/brand/ta-mark.svg" alt="" width="67" height="62">
       <h2 class="library__first-title">{{ t('library.emptyTitle') }}</h2>
       <p class="library__first-lede">{{ t('library.emptyLede') }}</p>
@@ -219,9 +216,9 @@ const emptyText = computed(() => {
         <SkeletonRegion v-if="listWaiting">
           <SkeletonRows variant="plain" :count="4" height="76px" lead="square" title-h="21px" meta-h="14px" trail="menu" />
         </SkeletonRegion>
-        <ul v-else-if="store.visible.length" class="library__rows">
+        <ul v-else-if="library.visible.value.length" class="library__rows">
           <ScriptRow
-            v-for="s in store.visible"
+            v-for="s in library.visible.value"
             :key="s.id"
             :script="s"
             :current="s.id === store.lastOpened?.id && store.filter !== 'archived'"
@@ -229,15 +226,25 @@ const emptyText = computed(() => {
             @action="a => onAction(s, a)"
           />
         </ul>
-        <p v-else-if="!store.reloading" class="library__none">{{ emptyText }}</p>
-        <!-- Load more: the next rows' shape appended under the list while the page arrives. -->
-        <SkeletonRegion v-if="moreWaiting && !listWaiting" data-testid="library-more-skeleton">
-          <SkeletonRows variant="plain" :count="3" height="76px" lead="square" title-h="21px" meta-h="14px" trail="menu" />
-        </SkeletonRegion>
-        <UiBanner v-if="store.moreError && !listWaiting" tone="error" data-testid="scripts-more-error">{{ errorText(store.moreError) }}</UiBanner>
-        <div v-if="store.visible.length && store.hasMore && !listWaiting" class="library__more-row">
-          <UiButton tone="secondary" :loading="store.loadingMore" data-testid="scripts-load-more" @click="store.loadMore()">{{ t('library.loadMore') }}</UiButton>
-        </div>
+        <p v-else-if="!library.reloading.value" class="library__none">{{ emptyText }}</p>
+        <!-- The paged footer, in the library's own markup. -->
+        <UiListState v-if="!listWaiting" v-bind="library.footer.value" @more="library.more">
+          <template #more="{ more, loading }">
+            <!-- Load more: the next rows' shape appended under the list while the page arrives. -->
+            <SkeletonRegion v-if="moreWaiting" data-testid="library-more-skeleton">
+              <SkeletonRows variant="plain" :count="3" height="76px" lead="square" title-h="21px" meta-h="14px" trail="menu" />
+            </SkeletonRegion>
+            <div v-if="library.visible.value.length" class="library__more-row">
+              <UiButton tone="secondary" :loading="loading" data-testid="scripts-load-more" @click="more">{{ t('library.loadMore') }}</UiButton>
+            </div>
+          </template>
+          <template #error="{ message }">
+            <UiBanner tone="error" data-testid="scripts-more-error">{{ message }}</UiBanner>
+            <div v-if="library.visible.value.length && !library.footer.value.done" class="library__more-row">
+              <UiButton tone="secondary" data-testid="scripts-load-more" @click="library.more()">{{ t('library.loadMore') }}</UiButton>
+            </div>
+          </template>
+        </UiListState>
       </section>
     </div>
 

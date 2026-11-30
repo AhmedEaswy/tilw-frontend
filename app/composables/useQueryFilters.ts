@@ -2,14 +2,15 @@ import { readQuery, toQuery } from '~/utils/admin'
 
 /**
  * Feature 006 (FR-006): a page's filters live in its address, so a reload or a shared link restores them.
- * `filters` is reactive; changes are written back with `router.replace` (text debounced) and `onChange` runs.
+ * `filters` is reactive; changes are written back with `router.replace` at once and `onChange` runs.
  * A link to the same page with other filters (e.g. from the attention strip) updates `filters` too.
+ * Typed filters are debounced in one place only: the field (`UiSearchField`, 300 ms) updates its model once the
+ * typing stops, so nothing here waits again.
  */
-export function useQueryFilters<K extends string>(keys: readonly K[], opts: { allowed?: Partial<Record<K, readonly string[]>>; debounce?: K[]; onChange: () => void }) {
+export function useQueryFilters<K extends string>(keys: readonly K[], opts: { allowed?: Partial<Record<K, readonly string[]>>; onChange: () => void }) {
   const route = useRoute()
   const router = useRouter()
   const filters = reactive(readQuery(route.query, keys, opts.allowed)) as Partial<Record<K, string>>
-  let timer: ReturnType<typeof setTimeout> | null = null
   const snapshot = () => JSON.stringify(toQuery(filters as Record<string, string>))
   let last = snapshot()
   let syncing = false
@@ -21,12 +22,8 @@ export function useQueryFilters<K extends string>(keys: readonly K[], opts: { al
     void router.replace({ query: toQuery(filters as Record<string, string>) })
     opts.onChange()
   }
-  watch(() => ({ ...filters }), (now, before) => {
-    if (syncing) return
-    const typed = (opts.debounce ?? []).some(k => now[k] !== before?.[k])
-    if (timer) clearTimeout(timer)
-    if (typed) timer = setTimeout(apply, 250)
-    else apply()
+  watch(() => ({ ...filters }), () => {
+    if (!syncing) apply()
   })
   watch(() => route.query, (q) => {
     const next = readQuery(q, keys, opts.allowed)
@@ -41,7 +38,6 @@ export function useQueryFilters<K extends string>(keys: readonly K[], opts: { al
     void nextTick(() => (syncing = false))
     opts.onChange()
   })
-  onBeforeUnmount(() => timer && clearTimeout(timer))
 
   return filters
 }

@@ -8,8 +8,9 @@
  * Settings (read-only preferences) and Activity; each tab loads its own resource the first time it opens. Actions
  * the admin's permissions don't allow are hidden; the super admin's account is locked.
  */
-import type { AdminLimitRow, AdminSubscription, AuditEntry } from '~/services/types'
+import type { AdminLimitRow } from '~/services/types'
 import { actionAvailability, dateOnly, dateTime, money, num, utc, type ActionKey } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
@@ -41,24 +42,35 @@ const panel = computed(() => (tab.value === 'overview' ? null : PANELS[tab.value
 const d = computed(() => (user.detail?.id === id.value ? user.detail : null))
 useHead({ title: () => `${d.value?.name ?? t('admin.nav.users')} · ${t('admin.title')}` })
 
-const history = ref<AdminSubscription[]>([])
-const activity = ref<AuditEntry[]>([])
-async function loadSide() {
-  const api = useServices().admin
-  // Feature 007: only what this admin may read (money for subscriptions, audit for the activity).
-  const [h, a] = await Promise.allSettled([
-    can('money') ? api.userSubscriptions(id.value) : Promise.resolve([]),
-    can('audit') ? api.auditLog({ targetType: 'User', targetId: id.value }, null) : Promise.resolve({ items: [], nextCursor: null }),
-  ])
-  history.value = h.status === 'fulfilled' ? h.value : []
-  activity.value = a.status === 'fulfilled' ? a.value.items.slice(0, 5) : []
-}
+// Side resources, once the person is open; only what this admin may read (money for subscriptions, audit for the
+// activity). They load again whenever the person changes (every action answers the new state).
+const services = useServices()
+const RECENT = 5
+const open = computed(() => !!d.value && !user.gone)
+const historyRes = useResource({
+  key: () => qk.admin.userTab(id.value, 'subscriptions'),
+  load: () => services.admin.userSubscriptions(id.value),
+  enabled: () => open.value && can('money'),
+  keepPrevious: false,
+})
+const activityRes = useResource({
+  key: () => qk.admin.userActivity(id.value, RECENT),
+  load: () => services.admin.auditLog({ targetType: 'User', targetId: id.value }, null, RECENT),
+  enabled: () => open.value && can('audit'),
+  keepPrevious: false,
+})
+const history = computed(() => historyRes.data.value ?? [])
+const activity = computed(() => activityRes.data.value?.items ?? [])
 async function load() {
   await user.open(id.value)
-  if (!user.gone) void loadSide()
 }
 watch(id, load, { immediate: true })
-watch(() => user.detail, () => d.value && void loadSide())
+watch(() => user.detail, (now, before) => {
+  // The first answer for this person starts the queries (enabled); later answers (after an action) refresh them.
+  if (!d.value || !before || before.id !== now?.id) return
+  if (can('money')) void historyRes.reload()
+  if (can('audit')) void activityRes.reload()
+})
 
 const avail = computed(() => (d.value ? actionAvailability(d.value, auth.user?.id) : null))
 const isSuperTarget = computed(() => d.value?.adminRole === 'super')

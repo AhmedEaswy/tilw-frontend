@@ -272,6 +272,15 @@ describe('admin port · mock', () => {
     const actions = await api().auditActions()
     expect(actions.map(a => a.action)).toContain('settings.ai_key_set')
   })
+
+  it('audit limit: the latest N entries, with a cursor when there are more', async () => {
+    await api().suspend('u_layan', 'x')
+    await api().unsuspend('u_layan')
+    const all = (await api().auditLog({ targetId: 'u_layan' }, null)).items
+    const two = await api().auditLog({ targetId: 'u_layan' }, null, 2)
+    expect(two.items).toEqual(all.slice(0, 2))
+    expect(two.nextCursor).toBe(all.length > 2 ? String(all[1]!.id) : null)
+  })
 })
 
 describe('admin port · http', () => {
@@ -333,16 +342,19 @@ describe('admin port · http', () => {
       { json: { payments: [{ id: 'p' }], count: 7, totalCents: 4200, currency: 'USD', nextCursor: null } },
       { json: { entries: [{ id: 9 }], nextCursor: 9 } },
       { json: { calls: [], nextCursor: null } },
+      { json: { entries: [], nextCursor: null } },
     ])
     expect(await services.admin.subscriptions({ state: 'active' }, null)).toMatchObject({ items: [{ id: 's' }], nextCursor: 'n' })
     expect(await services.admin.payments({ from: '2026-11-01T00:00:00.000Z' }, null)).toMatchObject({ items: [{ id: 'p' }], count: 7, totalCents: 4200, nextCursor: null })
     expect(await services.admin.auditLog({ action: 'user.suspend' }, '12')).toEqual({ items: [{ id: 9 }], nextCursor: '9' })
     await services.admin.aiCalls({ status: 'failed' }, null)
+    await services.admin.auditLog({ targetType: 'User', targetId: 'u1' }, null, 5)
     expect(calls().map(c => c.url)).toEqual([
       '/api/admin/subscriptions?state=active',
       '/api/admin/payments?from=2026-11-01T00%3A00%3A00.000Z',
       '/api/admin/audit-log?action=user.suspend&cursor=12',
       '/api/admin/ai/calls?status=failed',
+      '/api/admin/audit-log?targetType=User&targetId=u1&limit=5',
     ])
   })
 

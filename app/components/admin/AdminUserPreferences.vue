@@ -1,21 +1,15 @@
 <script setup lang="ts">
 /** Feature 007 · user detail · Settings: the person's language, theme, sync mode and reading settings, read-only. */
-import type { AdminPreferences } from '~/services/types'
+import { qk } from '~/services/query/keys'
 
 const props = defineProps<{ userId: string }>()
 const { t, te } = useI18n()
 const errorText = useErrorText()
-const data = ref<AdminPreferences | null>(null)
-const error = ref<unknown>(null)
-async function load() {
-  error.value = null
-  try {
-    data.value = await useServices().admin.userPreferences(props.userId)
-  } catch (e) {
-    error.value = e
-  }
-}
-onMounted(load)
+const services = useServices()
+const prefs = useResource({ key: () => qk.admin.userTab(props.userId, 'settings'), load: () => services.admin.userPreferences(props.userId), keepPrevious: false })
+const { data, reload: load } = prefs
+// A retry shows the skeleton again until the answer, as before.
+const error = computed(() => (prefs.loading.value ? null : prefs.error.value))
 
 const KNOWN = ['mode', 'wpm', 'fontSize', 'mirror', 'lineWidth', 'countdownSec'] as const
 const reading = computed(() => {

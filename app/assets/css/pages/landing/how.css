@@ -1,31 +1,193 @@
 /* Landing · how it works + final band (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
-/* ---------- HOW / FINAL ---------- */
-.landing .how{background:var(--tilw-surface-paper);color:var(--tilw-text-ink);padding-block:96px}
-.landing .how .grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.landing .how h2{font-size:clamp(28px,3.6vw,44px)}
-.landing .how .intro{color:var(--tilw-text-muted);margin-top:12px}
-.landing .steps{list-style:none;padding:0;margin:28px 0 0;display:grid}
-.landing .steps li{border-bottom:1px solid var(--lp-line)}
-.landing .steps button{width:100%;background:none;border:0;text-align:start;color:inherit;padding:20px 0;display:grid;grid-template-columns:32px 1fr;gap:6px 12px}
-.landing .steps .n{font-family:var(--tilw-font-mono);font-size:13px;color:var(--tilw-action-primary);padding-top:4px}
-.landing .steps h3{font-size:18px;font-weight:600}
-.landing .steps p{grid-column:2;color:var(--tilw-text-muted);font-size:15px}
-.landing .steps button[aria-selected="true"] h3{color:var(--tilw-action-primary)}
-.landing .steps button[aria-selected="false"] p{display:none}
-.landing .mock{background:var(--lp-tile);border:1px solid var(--lp-line);border-radius:18px;padding:22px;min-height:340px;display:grid;gap:12px;align-content:start;box-shadow:0 20px 40px rgba(0,0,0,.06)}
-.landing .mock .bar{display:flex;justify-content:space-between;align-items:center;color:var(--tilw-text-muted);font-size:13px}
-.landing .doc p{font-size:17px;line-height:2;color:var(--tilw-text-muted)}
-.landing .doc mark{background:var(--tilw-stage-cue);color:var(--lp-on-peach);border-radius:4px;padding:0 4px}
-.landing .doc .pz{color:var(--tilw-action-primary);font-family:var(--tilw-font-mono);font-size:12px;border:1px dashed var(--tilw-action-primary);border-radius:4px;padding:0 4px}
-.landing .presets{display:grid;gap:10px}
-.landing .preset{border:1px solid var(--lp-line);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center}
-.landing .preset.on{border-color:var(--tilw-action-primary);background:var(--lp-chip)}
-.landing .preset small{color:var(--tilw-text-muted);font-family:var(--tilw-font-mono)}
-.landing .mtake{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--lp-line);border-radius:12px;padding:12px 14px}
-.landing .mtake .nm{font-family:var(--tilw-font-mono);font-size:13px;direction:ltr}
-.landing .mtake button{background:var(--tilw-text-ink);color:var(--tilw-surface-paper);border:0;border-radius:8px;padding:6px 12px;font-size:13px}
-@media (max-width:900px){.landing .how .grid{grid-template-columns:1fr}}
-.landing .final{background:linear-gradient(112deg,var(--lp-photo-rust) 0 60%,var(--tilw-stage-background) 60.05%);color:#F3EEE9;padding-block:72px}
-.landing .final .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-.landing .final h2{font-size:clamp(26px,3.4vw,40px)}
-.landing .final p{opacity:.85}
+
+.landing {
+  /* ---------- HOW / FINAL ---------- */
+
+  & .how {
+    @apply text-ink;
+    background: var(--tilw-surface-paper);
+    padding-block: 96px;
+  }
+
+  & .how .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: center;
+  }
+
+  & .how h2 {
+    font-size: clamp(28px,3.6vw,44px);
+  }
+
+  & .how .intro {
+    @apply text-muted;
+    margin-top: 12px;
+  }
+
+  & .steps {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: grid;
+  }
+
+  & .steps li {
+    border-bottom: 1px solid var(--lp-line);
+  }
+
+  & .steps button {
+    width: 100%;
+    background: none;
+    border: 0;
+    text-align: start;
+    color: inherit;
+    padding: 20px 0;
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    gap: 6px 12px;
+  }
+
+  & .steps .n {
+    @apply text-primary;
+    font-family: var(--tilw-font-mono);
+    font-size: 13px;
+    padding-top: 4px;
+  }
+
+  & .steps h3 {
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  & .steps p {
+    @apply text-muted;
+    grid-column: 2;
+    font-size: 15px;
+  }
+
+  & .steps button[aria-selected="true"] h3 {
+    @apply text-primary;
+  }
+
+  & .steps button[aria-selected="false"] p {
+    display: none;
+  }
+
+  & .mock {
+    @apply gap-12;
+    background: var(--lp-tile);
+    border: 1px solid var(--lp-line);
+    border-radius: 18px;
+    padding: 22px;
+    min-height: 340px;
+    display: grid;
+    align-content: start;
+    box-shadow: 0 20px 40px rgba(0,0,0,.06);
+  }
+
+  & .mock .bar {
+    @apply text-muted;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  & .doc p {
+    @apply text-muted;
+    font-size: 17px;
+    line-height: 2;
+  }
+
+  & .doc mark {
+    background: var(--tilw-stage-cue);
+    color: var(--lp-on-peach);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  & .doc .pz {
+    @apply text-primary;
+    font-family: var(--tilw-font-mono);
+    font-size: 12px;
+    border: 1px dashed var(--tilw-action-primary);
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+  & .presets {
+    @apply gap-10;
+    display: grid;
+  }
+
+  & .preset {
+    @apply p-14;
+    border: 1px solid var(--lp-line);
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  & .preset.on {
+    @apply border-primary;
+    background: var(--lp-chip);
+  }
+
+  & .preset small {
+    @apply text-muted font-mono;
+  }
+
+  & .mtake {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid var(--lp-line);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  & .mtake .nm {
+    font-family: var(--tilw-font-mono);
+    font-size: 13px;
+    direction: ltr;
+  }
+
+  & .mtake button {
+    @apply text-paper;
+    background: var(--tilw-text-ink);
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+
+  @media (max-width: 900px) {
+    & .how .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  & .final {
+    background: linear-gradient(112deg,var(--lp-photo-rust) 0 60%,var(--tilw-stage-background) 60.05%);
+    color: #F3EEE9;
+    padding-block: 72px;
+  }
+
+  & .final .wrap {
+    @apply gap-24;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  & .final h2 {
+    font-size: clamp(26px,3.4vw,40px);
+  }
+
+  & .final p {
+    opacity: .85;
+  }
+}

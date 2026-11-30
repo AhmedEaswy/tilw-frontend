@@ -1,9 +1,14 @@
 <script setup lang="ts">
 /** Feature 007 · user detail · Activity: every admin change to this account (the audit log filtered to them), paged. */
+import { qk } from '~/services/query/keys'
+
 const props = defineProps<{ userId: string }>()
 const { t } = useI18n()
-const list = usePagedList(cursor => useServices().admin.auditLog({ targetType: 'User', targetId: props.userId }, cursor))
-onMounted(list.reload)
+const services = useServices()
+const list = usePagedQuery({
+  key: () => qk.admin.userTab(props.userId, 'activity'),
+  fetch: cursor => services.admin.auditLog({ targetType: 'User', targetId: props.userId }, cursor),
+})
 </script>
 
 <template>
@@ -14,11 +19,7 @@ onMounted(list.reload)
     </div>
     <div class="adm-panel">
       <AuditTable v-if="list.items.value.length" :entries="list.items.value" compact />
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" :empty-text="t('admin.detail.noActivity')"
-        @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" :empty-text="t('admin.detail.noActivity')" @retry="list.reload" @more="list.more" />
     </div>
   </section>
 </template>

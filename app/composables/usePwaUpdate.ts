@@ -1,6 +1,6 @@
 /**
  * A new service worker is waiting (plugins/pwa.client.ts). `apply()` activates it and reloads the page.
- * The plugin announces it with a toast; a Reload button can call `apply()` once the toast supports actions.
+ * The plugin announces it with a toast whose Reload action calls `apply()`.
  */
 let updater: ((reload?: boolean) => Promise<void>) | null = null
 

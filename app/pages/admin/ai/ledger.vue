@@ -6,24 +6,26 @@
  */
 import type { AdminUserRow, CreditKind } from '~/services/types'
 import { dateTime, dayToIso, num, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.ledger')} · ${t('admin.title')}` })
 const KINDS: CreditKind[] = ['monthly', 'plan_change', 'grant', 'charge', 'refund', 'correction', 'own_key', 'overrun']
 
-const list = usePagedList(cursor => useServices().admin.ledger({
-  userId: filters.userId,
-  kind: filters.kind as CreditKind | undefined,
-  from: dayToIso(filters.from),
-  to: dayToIso(filters.to, true),
-}, cursor))
-const filters = useQueryFilters(['userId', 'kind', 'from', 'to'] as const, { allowed: { kind: KINDS }, onChange: () => void list.reload() })
+const services = useServices()
+const { filters, applied } = useListQuery(['userId', 'kind', 'from', 'to'] as const, { allowed: { kind: KINDS } })
+const list = usePagedQuery({
+  key: () => qk.admin.ledger(applied.value),
+  fetch: (cursor) => {
+    const f = applied.value
+    return services.admin.ledger({ userId: f.userId, kind: f.kind as CreditKind | undefined, from: dayToIso(f.from), to: dayToIso(f.to, true) }, cursor)
+  },
+})
 const range = rangeModel(filters, 'from', 'to')
 const today = toIsoDate(new Date())
 const kind = filterModel(filters, 'kind')
 const kindOptions = computed(() => withAll(t('admin.list.all'), KINDS.map(k => ({ value: k, label: t(`admin.kind.${k}`) }))))
-onMounted(() => void list.reload())
 
 const who = ref<AdminUserRow | null>(null)
 watch(who, w => (filters.userId = w?.id))
@@ -80,10 +82,7 @@ const tone = (k: CreditKind) => (k === 'grant' ? 'info' : k === 'refund' ? 'succ
           </tbody>
         </table>
       </div>
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" @retry="list.reload" @more="list.more" />
     </section>
 
     <UiDialog v-model:open="pickOpen" :title="t('admin.detail.a.credits')">

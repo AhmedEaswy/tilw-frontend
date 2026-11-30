@@ -1,7 +1,10 @@
 /*
  * Landing page styles (imported by pages/index.vue only). Same layer order as main.css.
  * One file per section, in the original cascade order (the order matters: later files override earlier ones).
+ * Each section nests its rules under `.landing { & … }` (native nesting) and uses @apply for exact token values,
+ * so this entry needs the Tailwind theme in scope (@reference adds no CSS of its own).
  */
+@reference "../../tailwind.css";
 @layer tokens, base, components, features, pages, utilities;
 
 @import "./tokens.css" layer(pages);

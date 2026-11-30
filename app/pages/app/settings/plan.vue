@@ -11,7 +11,6 @@ const { t } = useI18n()
 useHead({ title: () => `${t('plan.title')} · tilwprompter` })
 const plan = usePlanStore()
 const upgrade = useUpgrade()
-const errorText = useErrorText()
 const route = useRoute()
 const router = useRouter()
 
@@ -47,10 +46,7 @@ const rows = computed(() => {
       </div>
     </SkeletonRegion>
 
-    <UiBanner v-else-if="!plan.my" tone="error" class="plan-page__msg">
-      {{ errorText(plan.error) }}
-      <template #action><UiButton size="sm" tone="secondary" @click="plan.load()">{{ t('common.retry') }}</UiButton></template>
-    </UiBanner>
+    <UiErrorBanner v-else-if="!plan.my" class="plan-page__msg" :error="plan.error" @retry="plan.load()" />
 
     <template v-else>
       <ProEndingBanner class="plan-page__msg" />

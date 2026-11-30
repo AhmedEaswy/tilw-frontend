@@ -5,34 +5,35 @@
  * why it ended, and when it was last used. Open links can be ended from here.
  */
 import type { PhoneLink } from '~/services/types'
+import { qk } from '~/services/query/keys'
 
 const { t, locale } = useI18n()
 const errorText = useErrorText()
-const links = ref<PhoneLink[] | null>(null)
-const error = ref('')
+// Fetched again on every visit; ending a link refetches it.
+const history = useResource({ key: qk.link.history, load: () => useServices().links.list(), staleTime: 0 })
+const links = computed(() => history.data.value ?? null)
 const ending = ref<string | null>(null)
+const endLink = useAction({
+  run: (id: string) => useServices().links.end(id),
+  invalidate: [qk.link.history],
+  // The studio tab hosting it hears link.ended; this tab may be that studio too.
+  onSuccess: (_, id) => useLinkStore().link?.id === id && useLinkStore().reset(),
+})
 
-async function load() {
-  try {
-    links.value = await useServices().links.list()
-    error.value = ''
-  } catch (e) {
-    error.value = errorText(e)
-  }
-}
-onMounted(load)
+// A failed end shows its error while the list reloads; the list's own load error otherwise.
+const failure = computed(() => history.error.value ?? (history.loading.value ? endLink.error.value : null))
+const error = computed(() => (failure.value ? errorText(failure.value) : ''))
 
 async function end(l: PhoneLink) {
   ending.value = l.id
   try {
-    await useServices().links.end(l.id)
-    // The studio tab hosting it hears link.ended; this tab may be that studio too.
-    if (useLinkStore().link?.id === l.id) useLinkStore().reset()
-  } catch (e) {
-    error.value = errorText(e)
+    await endLink.run(l.id)
+  } catch {
+    // The list shows the link's real state after a failed end (it may have ended anyway).
+    ending.value = null
+    await history.reload()
   } finally {
     ending.value = null
-    await load()
   }
 }
 

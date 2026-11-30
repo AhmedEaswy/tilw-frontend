@@ -3,11 +3,12 @@
 import type { AdminTake } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
 import { formatDuration } from '~/utils/mime'
+import { qk } from '~/services/query/keys'
 
 const props = defineProps<{ userId: string }>()
 const { t, locale } = useI18n()
-const list = usePagedList(cursor => useServices().admin.userTakes(props.userId, cursor, 25))
-onMounted(list.reload)
+const services = useServices()
+const list = usePagedQuery({ key: () => qk.admin.userTab(props.userId, 'takes'), fetch: cursor => services.admin.userTakes(props.userId, cursor, 25) })
 const tone = (s: AdminTake['state']) => (s === 'backed_up' ? 'success' : s === 'uploading' ? 'info' : 'error')
 </script>
 
@@ -45,11 +46,7 @@ const tone = (s: AdminTake['state']) => (s === 'backed_up' ? 'success' : s === '
           </tbody>
         </table>
       </div>
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" :empty-text="t('admin.userTabs.takes.empty')"
-        @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" :empty-text="t('admin.userTabs.takes.empty')" @retry="list.reload" @more="list.more" />
     </div>
   </section>
 </template>

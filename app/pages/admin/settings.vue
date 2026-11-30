@@ -6,6 +6,7 @@
  */
 import { FLAG_KEY, isPortError, type AdminSettings, type AiKeyState, type FormatProvider, type SignupMode } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 import { PROVIDER_NAMES } from '~/components/brand/ProviderMark.vue'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -14,17 +15,11 @@ useHead({ title: () => `${t('admin.nav.settings')} · ${t('admin.title')}` })
 const { show } = useToast()
 const errorText = useErrorText()
 
-const data = ref<AdminSettings | null>(null)
-const error = ref<unknown>(null)
-async function load() {
-  error.value = null
-  try {
-    data.value = await useServices().admin.settings()
-  } catch (e) {
-    error.value = e
-  }
-}
-onMounted(load)
+const services = useServices()
+const settings = useResource({ key: qk.admin.settings, load: () => services.admin.settings(), staleTime: 0 })
+const { data, error, reload: load } = settings
+/** Put what a save answered in place of the settings (no reload needed). */
+const patch = (fn: (s: AdminSettings) => AdminSettings) => data.value && settings.set(fn(data.value))
 
 // ---------- sign-up mode ----------
 const nextMode = ref<SignupMode | null>(null)
@@ -43,7 +38,7 @@ async function setMode() {
   if (!m || modeBusy.value) return
   modeBusy.value = true
   try {
-    data.value = await useServices().admin.setSignupMode(m)
+    settings.set(await services.admin.setSignupMode(m))
     show(t(`admin.settings.mode.done.${m}`), 'success')
     nextMode.value = null
   } catch (e) {
@@ -76,7 +71,7 @@ async function setFormat() {
   if (!p || formatBusy.value) return
   formatBusy.value = true
   try {
-    data.value = await useServices().admin.setFormatProvider(p)
+    settings.set(await services.admin.setFormatProvider(p))
     show(t('admin.settings.format.done', formatName(p)), 'success')
     nextFormat.value = null
   } catch (e) {
@@ -110,11 +105,11 @@ async function saveKey(p: AiKeyState['provider']) {
   keyError.value = ''
   const key = keyText.value.trim()
   try {
-    const state = await useServices().admin.setAiKey(p, { key, ...(p === 'deepgram' && project.value.trim() ? { project: project.value.trim() } : {}) })
+    const state = await services.admin.setAiKey(p, { key, ...(p === 'deepgram' && project.value.trim() ? { project: project.value.trim() } : {}) })
     keyText.value = ''
     project.value = ''
     editing.value = null
-    if (data.value) data.value = { ...data.value, aiKeys: data.value.aiKeys.map(k => (k.provider === p ? state : k)) }
+    patch(d => ({ ...d, aiKeys: d.aiKeys.map(k => (k.provider === p ? state : k)) }))
     show(t('admin.settings.keys.saved', { provider: p }), 'success')
   } catch (e) {
     keyError.value = isPortError(e, 'validation') ? (e.fields?.project ? t('admin.settings.keys.projectRequired') : t('admin.settings.keys.invalid')) : errorText(e)
@@ -130,8 +125,8 @@ async function removeKey() {
   if (!p || removeBusy.value) return
   removeBusy.value = true
   try {
-    const state = await useServices().admin.removeAiKey(p)
-    if (data.value) data.value = { ...data.value, aiKeys: data.value.aiKeys.map(k => (k.provider === p ? state : k)) }
+    const state = await services.admin.removeAiKey(p)
+    patch(d => ({ ...d, aiKeys: d.aiKeys.map(k => (k.provider === p ? state : k)) }))
     show(t('admin.settings.keys.removed', { provider: p }), 'success')
     removing.value = null
   } catch (e) {
@@ -149,6 +144,9 @@ const newDesc = ref('')
 const newOn = ref(true)
 const flagError = ref('')
 const validKey = computed(() => FLAG_KEY.test(newKey.value.trim()))
+// Flag writes answer one flag; the list (and its order) comes again from the server.
+const saveFlag = useAction({ run: (x: { key: string; enabled: boolean; description?: string | null }) => services.admin.setFlag(x.key, { enabled: x.enabled, description: x.description }), invalidate: [qk.admin.settings] })
+const dropFlag = useAction({ run: (key: string) => services.admin.removeFlag(key), invalidate: [qk.admin.settings] })
 const addBusy = ref(false)
 async function addFlag() {
   if (addBusy.value) return
@@ -159,11 +157,10 @@ async function addFlag() {
   }
   addBusy.value = true
   try {
-    await useServices().admin.setFlag(newKey.value.trim(), { enabled: newOn.value, description: newDesc.value.trim() || null })
+    await saveFlag.run({ key: newKey.value.trim(), enabled: newOn.value, description: newDesc.value.trim() || null })
     newKey.value = ''
     newDesc.value = ''
     newOn.value = true
-    await load()
   } catch (e) {
     flagError.value = errorText(e, { validation: t('admin.settings.flags.keyRule') })
   } finally {
@@ -179,8 +176,7 @@ async function toggleFlag(key: string, enabled: boolean) {
   if (pendingFlags.value.has(key)) return
   pendingFlags.value = new Map([...pendingFlags.value, [key, enabled]])
   try {
-    await useServices().admin.setFlag(key, { enabled })
-    await load()
+    await saveFlag.run({ key, enabled })
   } catch (e) {
     show(errorText(e), 'error')
     await load()
@@ -198,8 +194,7 @@ async function removeFlag() {
   if (!key || removeFlagBusy.value) return
   removeFlagBusy.value = true
   try {
-    await useServices().admin.removeFlag(key)
-    await load()
+    await dropFlag.run(key)
     show(t('admin.settings.flags.removed', { key }), 'success')
     removingFlag.value = null
   } catch (e) {

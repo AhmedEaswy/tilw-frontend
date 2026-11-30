@@ -25,16 +25,17 @@ async function setup() {
 }
 
 describe('take records: pages, details', () => {
-  it('pages newest first with data and meta until hasMore is false', async () => {
+  it('pages newest first as a Page (items, nextCursor) with meta kept, until the last page', async () => {
     const { m, ids } = await setup()
     const seen: string[] = []
     let cursor: string | null = null
     let pages = 0
     do {
       const page = await m.services.remoteTakes.page({ limit: 2, cursor })
-      seen.push(...page.data.map(r => r.id))
-      expect(page.meta.hasMore).toBe(page.meta.nextCursor !== null)
-      cursor = page.meta.nextCursor
+      seen.push(...page.items.map(r => r.id))
+      expect(page.meta.hasMore).toBe(page.nextCursor !== null)
+      expect(page.meta.nextCursor).toBe(page.nextCursor)
+      cursor = page.nextCursor
       pages++
     } while (cursor)
     expect(pages).toBe(3)
@@ -54,6 +55,6 @@ describe('take records: pages, details', () => {
     expect(details.body).toBeTypeOf('string')
     expect(details.takes.map(r => r.id)).toEqual([ids[2], ids[1], ids[0]])
     const page = await m.services.scripts.page({ limit: 100 })
-    expect(page.data.find(s => s.id === script.id)?.takeCount).toBe(3)
+    expect(page.items.find(s => s.id === script.id)?.takeCount).toBe(3)
   })
 })

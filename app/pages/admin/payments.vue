@@ -3,25 +3,26 @@
  * Admin · payments (feature 006 US4, Figma D7 `311:2092`): fulfilled upgrade requests for a date range, newest first,
  * with the count and total for the whole range (not just the rows loaded).
  */
-import type { PaymentsPage } from '~/services/types'
 import { dateOnly, dayToIso, money, num, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.payments')} · ${t('admin.title')}` })
 
-const totals = ref<Pick<PaymentsPage, 'count' | 'totalCents'> | null>(null)
-// Totals come with the answer that is kept, so two quick filter changes can't show the older filter's count and total.
-const list = usePagedList(
-  cursor => useServices().admin.payments({ from: dayToIso(filters.from), to: dayToIso(filters.to, true), userId: filters.userId }, cursor),
-  (page, first) => {
-    if (first) totals.value = { count: page.count, totalCents: page.totalCents }
+const services = useServices()
+const { filters, applied } = useListQuery(['from', 'to', 'userId'] as const)
+const list = usePagedQuery({
+  key: () => qk.admin.payments(applied.value),
+  fetch: (cursor) => {
+    const { from, to, userId } = applied.value
+    return services.admin.payments({ from: dayToIso(from), to: dayToIso(to, true), userId }, cursor)
   },
-)
-const filters = useQueryFilters(['from', 'to', 'userId'] as const, { onChange: () => void list.reload() })
+})
+// Totals come with the first page of the current filters, so they never belong to an older filter.
+const totals = computed(() => list.first.value)
 const range = rangeModel(filters, 'from', 'to')
 const today = toIsoDate(new Date())
-onMounted(() => void list.reload())
 </script>
 
 <template>
@@ -64,10 +65,7 @@ onMounted(() => void list.reload())
           </tbody>
         </table>
       </div>
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" @retry="list.reload" @more="list.more" />
     </section>
   </div>
 </template>

@@ -52,7 +52,7 @@ async function submit() {
     busy.value = false
   }
 }
-const endsModel = computed<string | null>({ get: () => ends.value || null, set: v => (ends.value = v ?? '') })
+const endsModel = optionalModel(ends)
 const today = toIsoDate(new Date())
 const uid = useId()
 </script>

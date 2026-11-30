@@ -3,28 +3,20 @@
  * Feature 007 · user detail · Connections: linked storage, the own AI key (provider and last 4 only), phone links with
  * their remotes (paged), device tokens and the web session count. Never a token, key or credential.
  */
-import type { AdminConnections, AdminLink } from '~/services/types'
+import type { AdminLink } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
 import { providerMark, providerName } from '~/utils/adminInsights'
+import { qk } from '~/services/query/keys'
 
 const props = defineProps<{ userId: string }>()
 const { t, te, locale } = useI18n()
-const data = ref<AdminConnections | null>(null)
-const error = ref<unknown>(null)
 const errorText = useErrorText()
-async function load() {
-  error.value = null
-  try {
-    data.value = await useServices().admin.userConnections(props.userId)
-  } catch (e) {
-    error.value = e
-  }
-}
-const links = usePagedList(cursor => useServices().admin.userLinks(props.userId, cursor, 20))
-onMounted(() => {
-  void load()
-  void links.reload()
-})
+const services = useServices()
+const conn = useResource({ key: () => qk.admin.userTab(props.userId, 'connections'), load: () => services.admin.userConnections(props.userId), keepPrevious: false })
+const { data, reload: load } = conn
+// A retry shows the skeleton again until the answer, as before.
+const error = computed(() => (conn.loading.value ? null : conn.error.value))
+const links = usePagedQuery({ key: () => qk.admin.userTab(props.userId, 'links'), fetch: cursor => services.admin.userLinks(props.userId, cursor, 20) })
 const linkTone = (s: AdminLink['state']) => (s === 'connected' ? 'success' : s === 'waiting' ? 'info' : '')
 const reason = (r: string | null) => (!r ? '' : te(`admin.userTabs.links.reason.${r}`) ? t(`admin.userTabs.links.reason.${r}`) : r)
 </script>
@@ -124,11 +116,7 @@ const reason = (r: string | null) => (!r ? '' : te(`admin.userTabs.links.reason.
             </tbody>
           </table>
         </div>
-        <AdminListState
-          :loading="links.loading.value" :loaded="links.loaded.value" :error="links.error.value" :empty="!links.items.value.length"
-          :done="links.done.value" paged :count="links.items.value.length" :empty-text="t('admin.userTabs.links.empty')"
-          @retry="links.reload" @more="links.more"
-        />
+        <AdminListState v-bind="links.state.value" :empty-text="t('admin.userTabs.links.empty')" @retry="links.reload" @more="links.more" />
       </div>
     </section>
   </div>

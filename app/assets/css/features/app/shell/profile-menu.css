@@ -124,6 +124,10 @@
       cursor: default;
     }
   }
+  /* InstallAppButton as a menu item: its wrapper fills the row like the other items. */
+  & .profile-menu__install {
+    display: grid;
+  }
   & .profile-menu__choice {
     display: grid;
     gap: 6px;

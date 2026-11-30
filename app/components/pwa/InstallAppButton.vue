@@ -1,10 +1,13 @@
 <script setup lang="ts">
 /**
- * "Install app" for the landing nav. Chromium: shows the browser's install prompt. iPhone / iPad (no prompt): a short
- * hint sheet, Share → Add to Home Screen. Hidden when already installed or when the browser can't install.
- * Client-only (the install state exists only in the browser). Styles: assets/css/components/install-app.css.
+ * "Install app": the landing nav, the studio's account menu and the Settings list. Chromium: shows the browser's
+ * install prompt. iPhone / iPad (no prompt): a short hint sheet, Share → Add to Home Screen. Hidden when already
+ * installed or when the browser can't install. Client-only (the install state exists only in the browser).
+ * Each place restyles it: `buttonClass` / `wrapClass` add its own classes, the default slot replaces the button's
+ * content (icon + label), and `menuItem` makes the button an item of a role="menu" (roving focus).
+ * Styles: assets/css/components/install-app.css, plus the place's own file.
  */
-const props = withDefaults(defineProps<{ buttonClass?: string }>(), { buttonClass: '' })
+const props = withDefaults(defineProps<{ buttonClass?: string; wrapClass?: string; menuItem?: boolean }>(), { buttonClass: '', wrapClass: '', menuItem: false })
 const { t } = useI18n()
 const { canInstall, isStandalone, isIos, install } = usePwaInstall()
 const hint = ref(false)
@@ -18,10 +21,21 @@ async function onClick() {
 
 <template>
   <ClientOnly>
-    <span v-if="show" class="pwa-install">
-      <button type="button" class="pwa-install__btn" :class="props.buttonClass" :aria-label="t('pwa.installLabel')" :aria-expanded="isIos && !canInstall ? hint : undefined" @click="onClick">
-        <svg class="pwa-install__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
-        {{ t('pwa.install') }}
+    <span v-if="show" class="pwa-install" :class="props.wrapClass">
+      <button
+        type="button"
+        class="pwa-install__btn"
+        :class="props.buttonClass"
+        :role="props.menuItem ? 'menuitem' : undefined"
+        :tabindex="props.menuItem ? -1 : undefined"
+        :aria-label="t('pwa.installLabel')"
+        :aria-expanded="isIos && !canInstall ? hint : undefined"
+        @click="onClick"
+      >
+        <slot>
+          <svg class="pwa-install__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg>
+          {{ t('pwa.install') }}
+        </slot>
       </button>
       <div v-if="hint" class="pwa-install__sheet" role="dialog" :aria-label="t('pwa.iosTitle')" @keydown.esc="hint = false">
         <p class="pwa-install__title">{{ t('pwa.iosTitle') }}</p>

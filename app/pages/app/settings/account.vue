@@ -6,6 +6,7 @@
  * in the new inbox is opened; Resend / Cancel), and a Devices section listing phones signed in, each with Sign out.
  */
 import { isPortError, type Device, type PendingEmail } from '~/services/types'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'app' })
 const { t } = useI18n()
@@ -39,21 +40,16 @@ async function saveName() {
 
 // ---------- email change (release 2) ----------
 const { locale } = useI18n()
-const pending = ref<PendingEmail | null>(null)
+// Fetched again on every visit; a request or cancel puts its answer in the cache.
+const pendingRes = useResource({ key: qk.account.pendingEmail, load: async () => (await useServices().account.pendingEmailChange()) ?? null, staleTime: 0 })
+const pending = computed<PendingEmail | null>({ get: () => pendingRes.data.value ?? null, set: v => pendingRes.set(v) })
 const emailOpen = ref(false)
 const newEmail = ref('')
 const emailPw = ref('')
 const em = reactive<{ email?: string; password?: string; form?: string }>({})
 const savingEmail = ref(false)
-const pendingChecked = ref(false)
-onMounted(async () => {
-  void loadDevices()
-  try {
-    pending.value = await useServices().account.pendingEmailChange()
-  } catch { /* the row just doesn't show */ } finally {
-    pendingChecked.value = true
-  }
-})
+// A failed check just doesn't show the row.
+const pendingChecked = computed(() => pendingRes.loaded.value || !!pendingRes.error.value)
 async function requestEmail() {
   em.email = isEmail(normalizeEmail(newEmail.value)) ? undefined : t('auth.emailInvalid')
   em.password = emailPw.value ? undefined : t('auth.passwordRequired')
@@ -61,10 +57,11 @@ async function requestEmail() {
   if (em.email || em.password) return
   savingEmail.value = true
   try {
-    pending.value = await useServices().account.requestEmailChange({ email: newEmail.value, password: emailPw.value })
+    const sent = await useServices().account.requestEmailChange({ email: newEmail.value, password: emailPw.value })
+    pending.value = sent
     emailOpen.value = false
     newEmail.value = emailPw.value = ''
-    show(t('email.sent', { email: pending.value.email }))
+    show(t('email.sent', { email: sent.email }))
   } catch (e) {
     if (isPortError(e, 'invalid_credentials')) em.password = t('settings.wrongPassword')
     else if (isPortError(e, 'validation')) em.email = e.fields?.email === 'same' ? t('email.same') : t('auth.emailInvalid')
@@ -92,32 +89,25 @@ async function cancelEmail() {
 }
 
 // ---------- devices (release 2) ----------
-const devices = ref<Device[] | null>(null)
-const devicesError = ref('')
+const devicesRes = useResource({ key: qk.account.devices, load: () => useServices().account.listDevices(), staleTime: 0 })
+const devices = computed(() => devicesRes.data.value ?? null)
+const devicesError = computed(() => (devicesRes.error.value ? errorText(devicesRes.error.value) : ''))
 const revoking = ref<Device | null>(null)
 const revokeOpen = useDialogRef(revoking)
-const revokeBusy = ref(false)
-async function loadDevices() {
-  try {
-    devices.value = await useServices().account.listDevices()
-    devicesError.value = ''
-  } catch (e) {
-    devicesError.value = errorText(e)
-  }
-}
+const revocation = useAction({
+  run: (d: Device) => useServices().account.revokeDevice(d.id),
+  onSuccess: (_, d) => devicesRes.set((devices.value ?? []).filter(x => x.id !== d.id)),
+})
+const revokeBusy = revocation.busy
 async function revoke() {
   const d = revoking.value
   if (!d) return
-  revokeBusy.value = true
   try {
-    await useServices().account.revokeDevice(d.id)
-    devices.value = (devices.value ?? []).filter(x => x.id !== d.id)
+    await revocation.run(d)
     show(t('devices.revoked', { name: d.name }))
     revoking.value = null
   } catch (e) {
     show(errorText(e), 'error')
-  } finally {
-    revokeBusy.value = false
   }
 }
 const deviceName = (d: Device) => (d.current ? t('devices.thisBrowser') : d.name)

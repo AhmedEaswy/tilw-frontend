@@ -1,0 +1,56 @@
+/* RecordingsEmpty — the first visit (6:77). */
+.rec-list {
+  & .rec-list__first {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 32px;
+    min-block-size: 384px;
+    margin-block-start: 58px;
+    padding: 44px;
+    border-radius: 12px;
+    background: var(--tilw-stage-background);
+    color: var(--tilw-stage-text);
+  }
+  & .rec-list__first-text {
+    display: grid;
+    justify-items: start;
+    gap: 14px;
+  }
+  & .rec-list__first-text h2 {
+    margin: 0;
+    font: 700 31px/1.36 var(--tilw-font-ar);
+  }
+  & .rec-list__first-text p {
+    margin: 0 0 40px;
+    color: var(--tilw-stage-secondary);
+    font: 400 18px/1.5 var(--tilw-font-ar);
+  }
+  & .rec-list__first-text .ui-btn {
+    min-inline-size: 243px;
+  }
+  & .rec-list__first-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--tilw-stage-secondary);
+  }
+  & .rec-list__first-art .rec-list__first-mic {
+    position: absolute;
+    inset-block-start: 58%;
+    inset-inline-start: calc(50% - 82px);
+    color: var(--tilw-stage-cue);
+  }
+}
+
+@media (max-width: 760px) {
+  .rec-list {
+    & .rec-list__first {
+      grid-template-columns: 1fr;
+      padding: 28px 20px;
+    }
+    & .rec-list__first-art {
+      display: none;
+    }
+  }
+}

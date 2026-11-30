@@ -5,8 +5,9 @@
  * (edit), so without it the page explains that instead of the list. The super admin's row is locked, and an admin
  * can't change their own access.
  */
-import { ADMIN_SECTIONS, type AdminLevel, type AdminList, type AdminRow } from '~/services/types'
+import { ADMIN_SECTIONS, type AdminLevel, type AdminRow } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
@@ -17,22 +18,10 @@ const errorText = useErrorText()
 const { show } = useToast()
 const allowed = computed(() => can('admins', 'edit'))
 
-const data = ref<AdminList | null>(null)
-const error = ref<unknown>(null)
-const loading = ref(false)
-async function load() {
-  if (!allowed.value) return
-  loading.value = true
-  error.value = null
-  try {
-    data.value = await useServices().admin.admins()
-  } catch (e) {
-    error.value = e
-  } finally {
-    loading.value = false
-  }
-}
-onMounted(load)
+const services = useServices()
+// Every /admin/admins route needs admins (edit): without it the page explains that and asks for nothing.
+const admins = useResource({ key: qk.admin.admins, load: () => services.admin.admins(), enabled: allowed, staleTime: 0 })
+const { data, error, loading, reload: load } = admins
 
 const sections = computed(() => (data.value?.sections.length ? data.value.sections : [...ADMIN_SECTIONS]))
 const isSelf = (a: AdminRow) => a.id === auth.user?.id
@@ -59,7 +48,8 @@ function saved(row: AdminRow) {
 const removing = ref<AdminRow | null>(null)
 const removeOpen = useDialogRef(removing)
 const removeError = ref('')
-const removeBusy = ref(false)
+const removal = useAction({ run: (id: string) => services.admin.removeAdmin(id), invalidate: [qk.admin.admins] })
+const removeBusy = removal.busy
 function askRemove(a: AdminRow) {
   removeError.value = ''
   removing.value = a
@@ -67,16 +57,12 @@ function askRemove(a: AdminRow) {
 async function remove() {
   const a = removing.value
   if (!a) return
-  removeBusy.value = true
   try {
-    await useServices().admin.removeAdmin(a.id)
+    await removal.run(a.id)
     show(t('admin.admins.toastRemoved', { name: a.name }), 'success')
     removing.value = null
-    void load()
   } catch (e) {
     removeError.value = errorText(e, { super_admin_locked: t('admin.admins.err.locked'), conflict: t('admin.admins.err.cannotRemove') })
-  } finally {
-    removeBusy.value = false
   }
 }
 </script>

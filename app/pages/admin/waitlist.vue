@@ -5,26 +5,32 @@
  */
 import type { WaitlistEntry } from '~/services/types'
 import { dateOnly, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.waitlist')} · ${t('admin.title')}` })
-const admin = useAdminStore()
 const { show } = useToast()
 const errorText = useErrorText()
+const services = useServices()
 
-const filters = useQueryFilters(['q', 'invited'] as const, { allowed: { invited: ['true', 'false'] }, onChange: () => void reload() })
+const { filters, applied } = useListQuery(['q', 'invited'] as const, { allowed: { invited: ['true', 'false'] } })
 const q = textModel(filters, 'q')
-const reload = () => admin.load({ q: filters.q?.trim() || undefined, invited: filters.invited === undefined ? undefined : filters.invited === 'true' })
-onMounted(reload)
-const rows = computed(() => admin.waitlist ?? [])
+const query = computed(() => {
+  const { q, invited } = applied.value
+  return { q: q?.trim() || undefined, invited: invited === undefined ? undefined : invited === 'true' }
+})
+const waitlist = useResource({ key: () => qk.admin.waitlist(query.value), load: () => services.admin.waitlist(query.value), staleTime: 0 })
+const rows = computed(() => waitlist.data.value ?? [])
+const waitingCount = computed(() => rows.value.filter(w => !w.invited && !w.hasAccount).length)
 const inviting = ref(false)
 
+const invitation = useInvite()
 const busy = ref('')
 async function invite(w: WaitlistEntry) {
   busy.value = w.id
   try {
-    await admin.invite(w.email)
+    await invitation.run(w.email)
     show(t('admin.toastInvited', { email: w.email }), 'success')
   } catch (e) {
     show(errorText(e, { conflict: t('admin.alreadyMember') }), 'error')
@@ -35,12 +41,13 @@ async function invite(w: WaitlistEntry) {
 const removing = ref<WaitlistEntry | null>(null)
 const removeOpen = useDialogRef(removing)
 const removeError = ref('')
+const removal = useAction({ run: (id: string) => services.admin.removeWaitlist(id), invalidate: [qk.admin.waitlistAll] })
 async function remove() {
   const w = removing.value
   if (!w) return
   removeError.value = ''
   try {
-    await admin.removeWaitlist(w.id)
+    await removal.run(w.id)
     show(t('admin.waitlist.removed', { email: w.email }), 'success')
     removing.value = null
   } catch (e) {
@@ -56,7 +63,7 @@ const TONE = { account: 'success', invited: 'info', waiting: '' } as const
     <div class="adm-head">
       <div>
         <h1>{{ t('admin.nav.waitlist') }}</h1>
-        <p class="adm-sub">{{ t('admin.waitlist.sub', { n: rows.length, waiting: admin.waitingCount }) }}</p>
+        <p class="adm-sub">{{ t('admin.waitlist.sub', { n: rows.length, waiting: waitingCount }) }}</p>
       </div>
       <div class="adm-actions"><button type="button" class="adm-btn primary" @click="inviting = true">{{ t('admin.inviteButton') }}</button></div>
     </div>
@@ -90,7 +97,7 @@ const TONE = { account: 'success', invited: 'info', waiting: '' } as const
           </tbody>
         </table>
       </div>
-      <AdminListState :loading="admin.loading" :loaded="admin.waitlist !== null" :error="admin.error" :empty="!rows.length" :empty-text="t('admin.emptyWaitlist')" @retry="reload" />
+      <AdminListState :loading="waitlist.loading.value" :loaded="waitlist.loaded.value" :error="waitlist.error.value" :empty="!rows.length" :empty-text="t('admin.emptyWaitlist')" @retry="waitlist.reload" />
     </section>
 
     <AdminConfirmDialog

@@ -5,37 +5,41 @@
  */
 import { actionKey, dayToIso } from '~/utils/admin'
 import type { UiOption } from '~/utils/uiControls'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, te } = useI18n()
 useHead({ title: () => `${t('admin.nav.audit')} · ${t('admin.title')}` })
-const admin = useAdminStore()
+const services = useServices()
 
-const list = usePagedList(cursor => useServices().admin.auditLog({
-  adminId: filters.adminId,
-  action: filters.action,
-  targetType: filters.targetType,
-  targetId: filters.targetId,
-  after: dayToIso(filters.from),
-  before: dayToIso(filters.to, true),
-}, cursor))
-const filters = useQueryFilters(['adminId', 'action', 'targetType', 'targetId', 'from', 'to'] as const, { onChange: () => void list.reload() })
+const { filters, applied } = useListQuery(['adminId', 'action', 'targetType', 'targetId', 'from', 'to'] as const)
+const list = usePagedQuery({
+  key: () => qk.admin.audit(applied.value),
+  fetch: (cursor) => {
+    const f = applied.value
+    return services.admin.auditLog({
+      adminId: f.adminId,
+      action: f.action,
+      targetType: f.targetType,
+      targetId: f.targetId,
+      after: dayToIso(f.from),
+      before: dayToIso(f.to, true),
+    }, cursor)
+  },
+})
 const range = rangeModel(filters, 'from', 'to')
 const today = toIsoDate(new Date())
-onMounted(() => {
-  void list.reload()
-  void admin.loadActions().catch(() => {})
-})
+const actions = useAuditActions()
 const label = (a: string) => (te(`admin.audit.action.${actionKey(a)}`) ? t(`admin.audit.action.${actionKey(a)}`) : a)
 // The service's action list, grouped by target (the group shows as the hint), "label · code" so either can be typed.
-const actionOptions = computed<UiOption<string>[]>(() => [...(admin.actions ?? [])]
+const actionOptions = computed<UiOption<string>[]>(() => [...actions.list.value]
   .sort((a, b) => a.targetType.localeCompare(b.targetType))
   .map(a => ({ value: a.action, label: `${label(a.action)} · ${a.action}`, hint: a.targetType, group: a.targetType })))
 async function findAction(q: string) {
   const term = q.trim().toLocaleLowerCase()
   return actionOptions.value.filter(o => o.label.toLocaleLowerCase().includes(term) || o.hint!.toLocaleLowerCase().includes(term))
 }
-const action = computed<string | null>({ get: () => filters.action ?? null, set: v => (filters.action = v || undefined) })
+const action = pickModel(filters, 'action')
 const targetId = textModel(filters, 'targetId')
 </script>
 
@@ -55,10 +59,7 @@ const targetId = textModel(filters, 'targetId')
     </div>
     <section class="adm-card">
       <AuditTable v-if="list.items.value.length" :entries="list.items.value" />
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" :empty-text="t('admin.audit.none')" @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" :empty-text="t('admin.audit.none')" @retry="list.reload" @more="list.more" />
     </section>
   </div>
 </template>

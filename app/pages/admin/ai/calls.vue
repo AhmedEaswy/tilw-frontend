@@ -6,6 +6,7 @@
 import type { AdminAiCall, AiCapability } from '~/services/types'
 import { dateTime, dayToIso, num, utc } from '~/utils/admin'
 import { PROVIDER_NAMES } from '~/components/brand/ProviderMark.vue'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
@@ -13,17 +14,23 @@ useHead({ title: () => `${t('admin.nav.calls')} · ${t('admin.title')}` })
 const CAPS: AiCapability[] = ['format', 'transcribe', 'captions']
 const STATUSES = ['pending', 'succeeded', 'failed'] as const
 
-const list = usePagedList(cursor => useServices().admin.aiCalls({
-  status: filters.status as AdminAiCall['status'] | undefined,
-  provider: filters.provider,
-  capability: filters.capability as AiCapability | undefined,
-  userId: filters.userId,
-  from: dayToIso(filters.from),
-  to: dayToIso(filters.to, true),
-}, cursor))
-const filters = useQueryFilters(['status', 'provider', 'capability', 'userId', 'from', 'to'] as const, {
+const services = useServices()
+const { filters, applied } = useListQuery(['status', 'provider', 'capability', 'userId', 'from', 'to'] as const, {
   allowed: { status: STATUSES, capability: CAPS },
-  onChange: () => void list.reload(),
+})
+const list = usePagedQuery({
+  key: () => qk.admin.aiCalls(applied.value),
+  fetch: (cursor) => {
+    const f = applied.value
+    return services.admin.aiCalls({
+      status: f.status as AdminAiCall['status'] | undefined,
+      provider: f.provider,
+      capability: f.capability as AiCapability | undefined,
+      userId: f.userId,
+      from: dayToIso(f.from),
+      to: dayToIso(f.to, true),
+    }, cursor)
+  },
 })
 const range = rangeModel(filters, 'from', 'to')
 const today = toIsoDate(new Date())
@@ -32,7 +39,6 @@ const capability = filterModel(filters, 'capability')
 const PROVIDERS = ['anthropic', 'openai', 'minimax', 'deepseek', 'deepgram'] as const
 const providerOptions = computed(() => withAll(t('admin.list.all'), PROVIDERS.map(p => ({ value: p, label: PROVIDER_NAMES[p] }))))
 const capabilityOptions = computed(() => withAll(t('admin.list.all'), CAPS.map(c => ({ value: c, label: t(`admin.capability.${c}`) }))))
-onMounted(() => void list.reload())
 const tone = (s: string) => (s === 'failed' ? 'error' : s === 'succeeded' ? 'success' : 'warning')
 </script>
 
@@ -83,10 +89,7 @@ const tone = (s: string) => (s === 'failed' ? 'error' : s === 'succeeded' ? 'suc
           </tbody>
         </table>
       </div>
-      <AdminListState
-        :loading="list.loading.value" :loaded="list.loaded.value" :error="list.error.value" :empty="!list.items.value.length"
-        :done="list.done.value" paged :count="list.items.value.length" :empty-text="t('admin.ai.noCalls')" @retry="list.reload" @more="list.more"
-      />
+      <AdminListState v-bind="list.state.value" :empty-text="t('admin.ai.noCalls')" @retry="list.reload" @more="list.more" />
     </section>
   </div>
 </template>

@@ -6,11 +6,12 @@ import type { Services } from '../ports'
 import { createDriveUploader } from '../drive/uploader'
 import {
   PortError, isPortError, type Device, type MyPlan, type PendingEmail, type Plan, type RemoteTake, type Script,
-  type ScriptDetails, type ScriptPage, type TakePage, type ScriptSummary, type ScriptVersion, type ScriptVersionSummary, type StorageStatus, type SyncMode, type UpgradeRequest,
+  type ScriptDetails, type ScriptPage, type ScriptPageMeta, type TakePage, type ScriptSummary, type ScriptVersion, type ScriptVersionSummary, type StorageStatus, type SyncMode, type UpgradeRequest,
   type UploadToken, type User,
 } from '../types'
 import type { LinkAuth, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode, RealtimeSettings } from '../types'
 import { createHttpClient, type HttpClientOptions } from './client'
+import { fromMeta, type MetaPage } from '../paging'
 import { createHttpRealtime } from './realtime'
 import { createHttpAdmin, createHttpPractice, createHttpSettings } from './admin'
 import { createSpeech } from '../ai/speech'
@@ -68,14 +69,15 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
 
     scripts: {
       list: () => api.get<ScriptSummary[]>('/api/scripts'),
-      page: ({ limit, filter, sort, dir, q, cursor }) => {
+      // The API answers `{ data, meta }`; the port hands out the app's Page (`items`, `nextCursor`) with `meta` kept.
+      page: async ({ limit, filter, sort, dir, q, cursor }): Promise<ScriptPage> => {
         const qs = new URLSearchParams({ limit: String(limit) })
         if (filter) qs.set('filter', filter)
         if (sort) qs.set('sort', sort)
         if (dir) qs.set('dir', dir)
         if (q?.trim()) qs.set('q', q.trim())
         if (cursor) qs.set('cursor', cursor)
-        return api.get<ScriptPage>(`/api/scripts?${qs}`)
+        return fromMeta(await api.get<MetaPage<ScriptSummary, ScriptPageMeta>>(`/api/scripts?${qs}`))
       },
       search: query => api.get<string[]>(`/api/scripts/search?q=${seg(query)}`),
       get: id => api.get<ScriptDetails>(`/api/scripts/${seg(id)}`),
@@ -132,11 +134,12 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
 
     remoteTakes: {
       list: scriptId => api.get<RemoteTake[]>(`/api/takes${scriptId ? `?scriptId=${seg(scriptId)}` : ''}`),
-      page: ({ limit, cursor, scriptId }) => {
+      // The API answers `{ data, meta }`; the port hands out the app's Page (`items`, `nextCursor`) with `meta` kept.
+      page: async ({ limit, cursor, scriptId }): Promise<TakePage> => {
         const qs = new URLSearchParams({ limit: String(limit) })
         if (cursor) qs.set('cursor', cursor)
         if (scriptId) qs.set('scriptId', scriptId)
-        return api.get<TakePage>(`/api/takes?${qs}`)
+        return fromMeta(await api.get<MetaPage<RemoteTake>>(`/api/takes?${qs}`))
       },
       get: id => api.get<RemoteTake>(`/api/takes/${seg(id)}`),
       register: input => api.post<RemoteTake>('/api/takes', input),

@@ -10,6 +10,7 @@ import type { SpeechLanguage, SpeechPurpose, TranscriptionEstimate } from '~/ser
 import { declaredSeconds, clockLabel } from '~/services/ai/audio'
 import { canPay } from '~/services/ai/errors'
 import { runTranscription, type TranscribeRun, type TranscribeStep } from '~/services/ai/transcribe'
+import { qk } from '~/services/query/keys'
 
 const props = defineProps<{
   blob: Blob
@@ -42,24 +43,27 @@ watch(language, (l) => {
 })
 
 const seconds = computed(() => declaredSeconds(props.seconds))
-const estimate = ref<TranscriptionEstimate | null>(null)
-const phase = ref<'cost' | 'working' | 'error'>('cost')
+// The cost for this recording, fetched again each time the panel opens (the balance may have changed).
+const estimateInput = computed(() => ({ seconds: seconds.value, bytes: props.blob.size, mimeType: props.blob.type || 'audio/webm', purpose: props.purpose }))
+const estimateRes = useResource({
+  key: () => qk.ai.transcriptionEstimate(estimateInput.value),
+  load: async () => {
+    const e = await services.ai.transcriptionEstimate(estimateInput.value)
+    ai.setBalance(e.balance)
+    return e
+  },
+  staleTime: 0,
+  keepPrevious: false,
+})
+const estimate = computed<TranscriptionEstimate | null>(() => estimateRes.data.value ?? null)
+const running = ref(false)
 const step = ref<TranscribeStep>('permission')
-const error = ref<{ title: string; text: string } | null>(null)
+/** A failed run (the estimate's own failure is read from the resource). */
+const runError = ref<{ title: string; text: string } | null>(null)
+const estimateFailed = computed(() => !!estimateRes.error.value && !estimateRes.loading.value)
+const error = computed(() => runError.value ?? (estimateFailed.value ? errorCopy(estimateRes.error.value) : null))
+const phase = computed<'cost' | 'working' | 'error'>(() => (running.value ? 'working' : error.value ? 'error' : 'cost'))
 const live = ref('')
-
-async function loadEstimate() {
-  error.value = null
-  phase.value = 'cost'
-  try {
-    estimate.value = await services.ai.transcriptionEstimate({ seconds: seconds.value, bytes: props.blob.size, mimeType: props.blob.type || 'audio/webm', purpose: props.purpose })
-    ai.setBalance(estimate.value.balance)
-  } catch (e) {
-    error.value = errorCopy(e)
-    phase.value = 'error'
-  }
-}
-onMounted(loadEstimate)
 
 const short = computed(() => {
   const e = estimate.value
@@ -69,7 +73,7 @@ const short = computed(() => {
 
 async function go() {
   if (!estimate.value) return
-  phase.value = 'working'
+  running.value = true
   emit('busy', true)
   live.value = t('ai.speech.working')
   try {
@@ -105,9 +109,10 @@ async function go() {
     emit('busy', false)
   }
 }
+// After a good run the steps stay up while the parent takes the result; a failure swaps them for the message.
 function fail(copy: { title: string; text: string }) {
-  error.value = copy
-  phase.value = 'error'
+  running.value = false
+  runError.value = copy
   live.value = copy.title
 }
 

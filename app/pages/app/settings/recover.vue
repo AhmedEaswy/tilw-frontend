@@ -18,20 +18,20 @@ const step = ref<'consent' | 'choose' | 'confirm'>('consent')
 const found = ref<LegacyScript[]>([])
 const chosen = ref<LegacyScript | null>(null)
 const added = ref(new Set<string>())
-const busy = ref(false)
-const error = ref('')
+// Reading old scripts and adding one are both actions: one busy flag and one error line, cleared when either starts.
+const scanning = useAction({ run: () => useServices().legacy.scan() })
+const adding = useAction({ run: (s: LegacyScript) => scripts.create(s.title, s.body) })
+const busy = computed(() => scanning.busy.value || adding.busy.value)
+const last = ref<'scan' | 'add' | null>(null)
+const failure = computed(() => (last.value === 'scan' ? scanning.error.value : last.value === 'add' ? adding.error.value : null))
+const error = computed(() => (failure.value ? errorText(failure.value) : ''))
 
 async function scan() {
-  busy.value = true
-  error.value = ''
+  last.value = 'scan'
   try {
-    found.value = await useServices().legacy.scan()
+    found.value = await scanning.run(undefined)
     step.value = 'choose'
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
+  } catch { /* shown in the banner */ }
 }
 function choose(s: LegacyScript) {
   chosen.value = s
@@ -40,18 +40,13 @@ function choose(s: LegacyScript) {
 async function add() {
   const s = chosen.value
   if (!s) return
-  busy.value = true
-  error.value = ''
+  last.value = 'add'
   try {
-    const created = await scripts.create(s.title, s.body)
+    const created = await adding.run(s)
     added.value = new Set([...added.value, s.key])
     show(t('settings.legacyAdded', { title: created.title }))
     step.value = 'choose'
-  } catch (e) {
-    error.value = errorText(e)
-  } finally {
-    busy.value = false
-  }
+  } catch { /* shown in the banner */ }
 }
 </script>
 

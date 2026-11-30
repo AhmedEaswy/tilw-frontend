@@ -5,6 +5,7 @@
  * text stays unchanged), and restores it after confirming. A read-only script can view but not restore (US5 #4).
  */
 import type { ScriptVersion, ScriptVersionSummary } from '~/services/types'
+import { qk } from '~/services/query/keys'
 
 const props = defineProps<{ scriptId: string }>()
 const emit = defineEmits<{ close: [] }>()
@@ -17,26 +18,17 @@ const errorText = useErrorText()
 const { show } = useToast()
 const titleId = useId()
 
-const versions = ref<ScriptVersionSummary[] | null>(null)
-const error = ref('')
+// Fetched again each time the drawer opens (a save may have added a version since).
+const history = useResource({ key: () => qk.scripts.history(props.scriptId), load: () => useServices().scripts.listVersions(props.scriptId), staleTime: 0 })
+const versions = computed(() => history.data.value ?? null)
+const error = computed(() => (history.error.value ? errorText(history.error.value) : ''))
 const preview = ref<ScriptVersion | null>(null)
 const previewing = ref<string | null>(null)
 const confirming = ref(false)
 const restoring = ref(false)
 const panel = ref<HTMLElement>()
 
-async function load() {
-  error.value = ''
-  try {
-    versions.value = await useServices().scripts.listVersions(props.scriptId)
-  } catch (e) {
-    error.value = errorText(e)
-  }
-}
-onMounted(() => {
-  void load()
-  nextTick(() => panel.value?.focus())
-})
+onMounted(() => nextTick(() => panel.value?.focus()))
 onKeyStroke('Escape', () => (confirming.value ? (confirming.value = false) : emit('close')))
 
 async function open(v: ScriptVersionSummary) {

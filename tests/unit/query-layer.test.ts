@@ -146,6 +146,17 @@ describe('useResource and useAction', () => {
     expect(a.error.value).toBeTruthy()
   })
 
+  it('staleTime 0 loads again for the next screen that mounts, showing the cached answer meanwhile', async () => {
+    let n = 0
+    const load = async () => ++n
+    const a = run(() => useResource({ key: ['t', 'fresh'], load, staleTime: 0 }))
+    await until(() => a.loaded.value)
+    const b = run(() => useResource({ key: ['t', 'fresh'], load, staleTime: 0 }))
+    expect(b.data.value).toBe(1)
+    await until(() => b.data.value === 2)
+    expect(n).toBe(2)
+  })
+
   it('clearQueryCache drops every cached answer (account change)', async () => {
     const r = run(() => useResource({ key: ['t', 'clear'], load: async () => 'mine' }))
     await until(() => r.loaded.value)

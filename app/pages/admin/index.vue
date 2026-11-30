@@ -3,32 +3,19 @@
  * Admin · dashboard (feature 006 US1, Figma D1 `308:404`, EN D12 `316:2114`): figures for the last 7/30/90/365 days
  * or a custom from–to range (period in the address), a day-by-day sign-up chart, and attention items that open the matching filtered pages.
  */
-import type { AdminDashboard } from '~/services/types'
 import { dateTime, money, num } from '~/utils/admin'
 import { decimal } from '~/utils/adminInsights'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.dashboard')} · ${t('admin.title')}` })
 
 const { period, query: periodQuery, sub: periodSub, inPeriod } = useAdminPeriod()
-const data = ref<AdminDashboard | null>(null)
-const error = ref<unknown>(null)
-const loading = ref(false)
 const errorText = useErrorText()
-
-async function load() {
-  loading.value = true
-  error.value = null
-  try {
-    data.value = await useServices().admin.dashboard(period.value)
-  } catch (e) {
-    error.value = e
-  } finally {
-    loading.value = false
-  }
-}
-watch(period, load, { immediate: true, deep: true })
+const services = useServices()
+const dashboard = useResource({ key: () => qk.admin.dashboard({ period: period.value }), load: () => services.admin.dashboard(period.value), staleTime: 0 })
+const { data, error, reload: load } = dashboard
 
 const bytes = (n: number) => formatBytes(n, locale.value)
 

@@ -10,7 +10,6 @@ import { qk } from '~/services/query/keys'
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.users')} · ${t('admin.title')}` })
-const admin = useAdminStore()
 const STATUSES = ['active', 'suspended', 'deletion_scheduled', 'admin'] as const
 
 const services = useServices()
@@ -23,14 +22,14 @@ const list = usePagedQuery({
   },
 })
 const q = textModel(filters, 'q')
-const plan = computed<string | null>({ get: () => filters.plan ?? null, set: v => (filters.plan = v || undefined) })
+const plan = pickModel(filters, 'plan')
 const status = filterModel(filters, 'status')
 const statusOptions = computed(() => withAll(t('admin.list.all'), STATUSES.map(s => ({ value: s, label: t(`admin.status.${s}`) }))))
 
-onMounted(() => void admin.loadPlans().catch(() => {}))
+const plans = useAdminPlans()
 const tone = (s: AdminStatus) => (s === 'active' ? 'success' : s === 'suspended' ? 'error' : 'warning')
 const planName = (key: string | null) => {
-  const p = admin.plans?.find(x => x.key === key)
+  const p = plans.list.value.find(x => x.key === key)
   return p ? (locale.value === 'ar' ? p.nameAr : p.nameEn) : (key ?? '—')
 }
 </script>
@@ -46,7 +45,7 @@ const planName = (key: string | null) => {
 
     <div class="adm-filter">
       <UiSearchField v-model="q" size="sm" :placeholder="t('admin.users.search')" :label="t('admin.users.search')" />
-      <span class="adm-field"><label for="f-plan">{{ t('admin.users.plan') }}</label><AdminPlanSelect id="f-plan" v-model="plan" :plans="admin.plans ?? []" :all-label="t('admin.list.all')" /></span>
+      <span class="adm-field"><label for="f-plan">{{ t('admin.users.plan') }}</label><AdminPlanSelect id="f-plan" v-model="plan" :plans="plans.list.value" :all-label="t('admin.list.all')" /></span>
       <span class="adm-field"><label for="f-status">{{ t('admin.users.status') }}</label><UiSelect id="f-status" v-model="status" :options="statusOptions" size="sm" /></span>
       <span class="adm-grow adm-muted">{{ t('admin.users.newest') }}</span>
     </div>

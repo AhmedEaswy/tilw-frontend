@@ -3,13 +3,12 @@
 
 const open = defineModel<boolean>('open', { default: false })
 const { t } = useI18n()
-const admin = useAdminStore()
+const invite = useInvite()
 const { show } = useToast()
 const errorText = useErrorText()
 
 const email = ref('')
 const error = ref('')
-const busy = ref(false)
 
 watch(open, (v) => {
   if (v) {
@@ -25,15 +24,12 @@ async function submit() {
     error.value = t('admin.invalidEmail')
     return
   }
-  busy.value = true
   try {
-    await admin.invite(e)
+    await invite.run(e)
     show(t('admin.toastInvited', { email: e }))
     open.value = false
   } catch (err) {
     error.value = errorText(err, { validation: t('admin.invalidEmail'), conflict: t('admin.alreadyMember') })
-  } finally {
-    busy.value = false
   }
 }
 </script>
@@ -44,7 +40,7 @@ async function submit() {
       <UiField v-model="email" type="email" ltr :label="t('admin.emailLabel')" placeholder="name@example.com" autocomplete="off" :error="error" autofocus />
     </form>
     <template #actions>
-      <UiButton type="submit" form="admin-invite" :loading="busy">{{ t('admin.send') }}</UiButton>
+      <UiButton type="submit" form="admin-invite" :loading="invite.busy.value">{{ t('admin.send') }}</UiButton>
       <UiButton tone="secondary" @click="open = false">{{ t('common.cancel') }}</UiButton>
     </template>
   </UiDialog>

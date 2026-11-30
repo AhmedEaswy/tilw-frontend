@@ -84,10 +84,7 @@ async function setMode(m: SyncMode) {
         </section>
       </div>
     </SkeletonRegion>
-    <UiBanner v-else-if="!storage.status" tone="error" class="storage-page__msg">
-      {{ errorText(storage.error) }}
-      <template #action><UiButton size="sm" tone="secondary" @click="storage.load().catch(() => {})">{{ t('common.retry') }}</UiButton></template>
-    </UiBanner>
+    <UiErrorBanner v-else-if="!storage.status" class="storage-page__msg" :error="storage.error" @retry="storage.load().catch(() => {})" />
 
     <div v-else class="storage-page__grid">
       <LinkCard :status="storage.status" :busy="busy" @link="link" @unlink="unlink" />

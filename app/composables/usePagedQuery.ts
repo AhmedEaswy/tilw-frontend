@@ -49,6 +49,12 @@ export function usePagedQuery<P extends Page<unknown>, T = P['items'][number]>(o
   const error = computed<unknown>(() => query.error.value)
   const done = computed(() => loaded.value && !query.hasNextPage.value)
   const isEmpty = computed(() => loaded.value && items.value.length === 0)
+  /** A "Load more" is on its way (not a first page or a refresh). */
+  const fetchingMore = computed(() => query.isFetchingNextPage.value)
+  /** The last "Load more" failed (cleared while it is tried again); the rows already shown stay. */
+  const moreError = computed<unknown>(() =>
+    query.isFetchNextPageError.value && !query.isFetchingNextPage.value ? query.error.value : null,
+  )
 
   /** Next page (no-op while loading or at the end). */
   function more() {
@@ -84,7 +90,7 @@ export function usePagedQuery<P extends Page<unknown>, T = P['items'][number]>(o
     count: items.value.length,
   }))
 
-  return { items, pages, first, loading, loaded, error, done, isEmpty, state, more, reload, replace, remove }
+  return { items, pages, first, loading, loaded, error, done, isEmpty, fetchingMore, moreError, state, more, reload, replace, remove }
 }
 
 export type PagedQuery<T> = ReturnType<typeof usePagedQuery<Page<T>, T>>

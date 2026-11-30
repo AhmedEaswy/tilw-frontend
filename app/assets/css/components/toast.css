@@ -1,5 +1,5 @@
 /* UiToast — toast stack fed by useToast(). Block .ui-toasts (the fixed stack); block .ui-toast (one toast) with
-   tones .ui-toast--{success|error|info} and elements __txt, __close. TransitionGroup name: ui-toast. */
+   tones .ui-toast--{success|error|info} and elements __txt, __action (optional button), __close. TransitionGroup name: ui-toast. */
 .ui-toasts {
   @apply z-top grid gap-8;
   position: fixed;
@@ -26,6 +26,16 @@
   }
   &.ui-toast--success .ui-glyph { color: #7fd3a6; }
   &.ui-toast--error .ui-glyph { color: #f08a80; }
+
+  & .ui-toast__action {
+    @apply rounded-sm px-8 text-stage-cue type-label;
+    flex: none;
+    block-size: 32px;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    cursor: pointer;
+  }
 
   & .ui-toast__close {
     @apply grid place-items-center rounded-sm text-stage-secondary;

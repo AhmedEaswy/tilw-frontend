@@ -1,3 +1,4 @@
+import type { Ref } from 'vue'
 import type { UiDateRange, UiOption } from '~/utils/uiControls'
 
 /**
@@ -15,6 +16,32 @@ export function filterModel<K extends string>(filters: Filters<K>, key: K) {
     get: () => filters[key] ?? '',
     set: (v) => {
       filters[key] = v ? v : undefined
+    },
+  })
+}
+
+/**
+ * A select / autocomplete filter without an "All" option (e.g. `AdminPlanSelect`, the audit action): null in the
+ * control means the filter is not set.
+ */
+export function pickModel<K extends string>(filters: Filters<K>, key: K) {
+  return computed<string | null>({
+    get: () => filters[key] ?? null,
+    set: (v) => {
+      filters[key] = v || undefined
+    },
+  })
+}
+
+/**
+ * A form field kept as a string (`''` = empty) for a control whose model is a value or null (`UiDatePicker`,
+ * `UiSelect`), e.g. a dialog's end date: `const endsModel = optionalModel(ends)` or `optionalModel(toRef(form, 'endsAt'))`.
+ */
+export function optionalModel(source: Ref<string>) {
+  return computed<string | null>({
+    get: () => source.value || null,
+    set: (v) => {
+      source.value = v ?? ''
     },
   })
 }

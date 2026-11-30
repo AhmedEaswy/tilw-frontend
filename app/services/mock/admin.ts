@@ -1304,7 +1304,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       })
     }),
 
-    auditLog: (f, cursor) => adminRead(() => {
+    auditLog: (f, cursor, limit = 50) => adminRead(() => {
       st = read()
       const all = st.audit
         .filter(e => (!f.adminId || e.adminId === f.adminId) && (!f.action || e.action === f.action) && (!f.targetType || e.targetType === f.targetType) && (!f.targetId || e.targetId === f.targetId))
@@ -1313,8 +1313,8 @@ export function createMockAdmin(d: MockAdminDeps) {
       // The backend's cursor is the last id; the mock pages by id too.
       const start = cursor ? all.findIndex(e => e.id < Number(cursor)) : 0
       const from = start < 0 ? all.length : start
-      const items = all.slice(from, from + 50)
-      return { items, nextCursor: from + 50 < all.length ? String(items.at(-1)!.id) : null }
+      const items = all.slice(from, from + limit)
+      return { items, nextCursor: from + limit < all.length ? String(items.at(-1)!.id) : null }
     }),
     auditActions: () => adminRead(() => AUDIT_ACTIONS.map(x => ({ ...x }))),
     // ---------- feature 007 ----------

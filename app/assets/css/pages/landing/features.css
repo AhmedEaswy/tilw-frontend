@@ -1,166 +1,1327 @@
 /* Landing · features bento, remote card (rk-), sync card (sk-), takes card (split from the former legacy.css; order kept, imported by ./index.css in layer(pages)). */
-/* ---------- FEATURES ---------- */
-.landing .features{background:var(--lp-bg-2);padding-block:96px}
-.landing .sec-head{display:grid;gap:14px;justify-items:center;text-align:center;margin-bottom:48px}
-.landing .sec-head .mono{color:var(--tilw-action-primary)}
-.landing .sec-head h2{font-size:clamp(30px,4vw,48px)}
-.landing .sec-head p{color:var(--tilw-text-muted);max-width:52ch}
-.landing .bento{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;grid-template-areas:"remote speed speed" "remote emph rec" "sync mirror dl"}
-.landing .card{background:linear-gradient(180deg,var(--lp-card),var(--lp-card-2));border:1px solid var(--lp-edge);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px;overflow:hidden;position:relative;min-width:0;transition:border-color .2s}
-.landing .card:hover{border-color:rgba(242,178,139,.55)}
-.landing .card .vis{position:relative;min-height:170px;display:grid;place-items:center;margin-bottom:8px}
-.landing .card .mono{color:var(--tilw-text-muted);font-size:11px}
-.landing .card h3{font-size:19px;font-weight:600}
-.landing .card p{color:var(--tilw-text-muted);font-size:14.5px}
-.landing .a-remote{grid-area:remote}.landing .a-speed{grid-area:speed}.landing .a-emph{grid-area:emph}.landing .a-rec{grid-area:rec}.landing .a-sync{grid-area:sync}.landing .a-mirror{grid-area:mirror}.landing .a-dl{grid-area:dl}
-.landing .a-remote .vis{min-height:360px}
-@media (max-width:900px){.landing .bento{grid-template-columns:1fr 1fr;grid-template-areas:"remote remote" "speed speed" "emph rec" "sync mirror" "dl dl"}.landing .a-remote .vis{min-height:280px}}
-@media (max-width:600px){.landing .bento{grid-template-columns:1fr;grid-template-areas:"remote" "speed" "emph" "rec" "sync" "mirror" "dl"}}
-.landing .rm{position:relative;width:100%;height:100%;display:grid;place-items:center}
-.landing .rm .mon{width:78%;aspect-ratio:16/10;border:1px solid var(--lp-edge-2);border-radius:10px;background:var(--lp-screen);overflow:hidden;position:absolute;top:6%}
-.landing .rm .mon .ln{height:9px;border-radius:5px;background:rgba(255,255,255,.12);margin:14px 12%}
-.landing .rm .mon .roll{animation:roll 6s linear infinite}
-.landing .rm .mon .ln.h{background:var(--lp-rust-2)}
-@keyframes roll{to{transform:translateY(-50%)}}
-.landing .rm .phn{position:absolute;bottom:2%;width:120px;height:200px;border:5px solid #3A4A50;border-radius:24px;background:var(--lp-screen);display:grid;place-items:center}
-.landing .rm .tap{width:60px;height:60px;border-radius:18px;background:var(--lp-rust-2);display:grid;place-items:center;position:relative}
-.landing .rm .tap svg{width:22px;height:22px;fill:#fff}
-.landing .rm .tap::after{content:"";position:absolute;inset:-6px;border-radius:22px;border:2px solid var(--tilw-stage-cue);opacity:0;animation:tapring 3s infinite}
-@keyframes tapring{0%,60%{opacity:0;transform:scale(.8)}70%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
-.landing .rm .wave{position:absolute;bottom:42%;width:30px;height:30px;border:2px solid var(--tilw-stage-cue);border-color:var(--tilw-stage-cue) transparent transparent transparent;border-radius:50%;opacity:0;animation:wave 3s infinite}
-.landing .rm .wave:nth-of-type(2){animation-delay:.25s}.landing .rm .wave:nth-of-type(3){animation-delay:.5s}
-@keyframes wave{0%,62%{opacity:0;transform:translateY(0) scale(.6)}75%{opacity:1}100%{opacity:0;transform:translateY(-50px) scale(2.2)}}
-.landing .paused *{animation-play-state:paused!important}
-.landing .cardbtn{position:absolute;top:14px;inset-inline-start:14px;z-index:3;border:1px solid var(--lp-edge-2);background:var(--lp-chip);color:var(--tilw-text-ink);font-size:12px;border-radius:999px;padding:3px 10px}
-.landing .spd{width:100%;display:grid;grid-template-columns:1fr 160px;gap:20px;align-items:center}
-.landing .lanes{display:grid;gap:10px;min-width:0}
-.landing .lane{position:relative;height:34px;border-radius:8px;background:var(--lp-screen);border:1px solid var(--lp-edge);overflow:hidden}
-.landing .lane span{position:absolute;inset-block:0;display:flex;align-items:center;white-space:nowrap;font-size:14px;color:#F3EEE9;animation:slide var(--d) linear infinite;inset-inline-start:0;direction:rtl}
-.landing .lane b{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);font-family:var(--tilw-font-mono);font-size:11px;background:#0b171b;padding:1px 6px;border-radius:4px;color:var(--tilw-stage-cue);z-index:2;font-weight:500}
-.landing .lane.sel{border-color:var(--tilw-stage-cue)}
-@keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
-.landing .dial{display:grid;justify-items:center;gap:6px}
-.landing .dial .num{font-size:44px;font-weight:700;color:var(--tilw-action-primary);font-variant-numeric:tabular-nums;line-height:1}
-.landing .dial small{color:var(--tilw-text-muted);font-size:12px}
-.landing input[type=range]{width:100%;accent-color:var(--lp-rust-2)}
-@media (max-width:600px){.landing .spd{grid-template-columns:1fr}}
-.landing .emph{font-size:20px;line-height:2.1;text-align:center;font-weight:500}
-.landing .emph .w{padding:0 2px;border-radius:4px}
-.landing .emph .w.k{animation:keyw 5s infinite}
-.landing .emph .w.k2{animation-delay:1.2s}.landing .emph .w.k3{animation-delay:2.4s}
-@keyframes keyw{0%,10%{background:transparent;color:inherit}20%,80%{background:var(--tilw-stage-cue);color:var(--lp-on-peach)}90%,100%{background:transparent}}
-.landing .emph .pz{display:inline-block;color:var(--tilw-action-primary);font-family:var(--tilw-font-mono);font-size:13px;border:1px dashed var(--tilw-action-primary);border-radius:4px;padding:0 5px;margin-inline:4px;vertical-align:middle;line-height:1.6}
-.landing .recv{width:100%;display:grid;gap:16px;justify-items:center}
-.landing .recv .tm{font-family:var(--tilw-font-mono);font-size:30px;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:10px;direction:ltr}
-.landing .recv .tm i{width:12px;height:12px;border-radius:50%;background:#E5534B;animation:blink 1s infinite}
-.landing .bars{display:flex;gap:4px;align-items:center;height:56px}
-.landing .bars i{width:5px;border-radius:3px;background:var(--lp-rust-2);animation:eq 1s ease-in-out infinite alternate}
-@keyframes eq{from{height:12%}to{height:100%}}
-.landing .viewfinder{position:absolute;inset:6px;pointer-events:none}
-.landing .viewfinder::before,.landing .viewfinder::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--lp-edge-2)}
-.landing .viewfinder::before{top:0;inset-inline-start:0;border-inline-end:0;border-bottom:0}
-.landing .viewfinder::after{bottom:0;inset-inline-end:0;border-inline-start:0;border-top:0}
-.landing .sync svg{width:100%;max-width:300px;height:auto}
-.landing .sync .flow{stroke-dasharray:4 6;animation:dash 1.2s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-20}}
-.landing .sync .pulse{animation:pulse 2.4s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.4}}
-.landing .mir{display:grid;gap:4px;justify-items:center}
-.landing .mir .src{font-size:22px;font-weight:600}
-.landing .mir .gl{width:200px;height:2px;background:linear-gradient(90deg,transparent,var(--tilw-stage-cue),transparent)}
-.landing .mir .ref{font-size:22px;font-weight:600;color:var(--tilw-action-primary);animation:flip 4s ease-in-out infinite}
-@keyframes flip{0%,35%{transform:scaleX(1)}50%,85%{transform:scaleX(-1)}100%{transform:scaleX(1)}}
-.landing .takes{width:100%;display:grid;gap:8px}
-.landing .take{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;background:var(--lp-tile);border:1px solid var(--lp-edge);border-radius:10px;padding:10px 14px;font-size:14px}
-.landing .take .nm{font-family:var(--tilw-font-mono);font-size:12.5px;direction:ltr;text-align:end}
-.landing .take .st{color:var(--tilw-text-muted);font-size:13px}
-.landing .take.keep{border-color:var(--tilw-stage-cue)}
-.landing .take.keep .st{color:var(--tilw-action-primary)}
-.landing .prog{grid-column:1/-1;height:4px;background:var(--lp-edge);border-radius:3px;overflow:hidden}
-.landing .prog i{display:block;height:100%;background:var(--tilw-stage-cue);animation:fill 4s ease-in-out infinite;transform-origin:right}
-@keyframes fill{0%{transform:scaleX(0)}70%,100%{transform:scaleX(1)}}
-.landing .star{width:18px;height:18px;fill:var(--tilw-stage-cue)}.landing .star.off{fill:none;stroke:var(--tilw-text-muted)}
 
-.landing .rk-vis{position:relative;height:390px;margin:-6px -6px 8px;border-radius:14px;overflow:hidden;background:var(--lp-desk);--rk-bg:#293d49;--rk-sf:#1c2c35;--rk-tx:#f7f2e9;--rk-sec:#cad4d5;--rk-cue:#f2b28b}
-.landing .rk-mon{position:absolute;top:10px;left:10px;right:10px;border-radius:16px;padding:7px;background:linear-gradient(#2f3e46,#19272f);border:1px solid rgba(247,242,233,.15);box-shadow:0 14px 30px rgba(0,0,0,.22)}
-.landing .rk-gl{position:relative;height:150px;border-radius:11px;overflow:hidden;background:linear-gradient(#202f38,#273945);box-shadow:inset 0 3px 12px rgba(0,0,0,.3);color:var(--rk-tx)}
-.landing .rk-hud{position:absolute;top:7px;left:10px;right:10px;display:flex;justify-content:space-between;z-index:3;font-size:10.5px;color:var(--rk-sec);line-height:1.4}
-.landing .rk-w{font-family:"IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;direction:ltr;transition:color .2s}
-.landing .rk-w.hot{color:var(--rk-cue)}
-.landing .rk-state{display:inline-flex;gap:5px;align-items:center}
-.landing .rk-state i{width:6px;height:6px;border-radius:50%;background:#7c8b91}
-.landing .rk-state.run i{background:#e5534b;animation:rkBlink 1s infinite}
-@keyframes rkBlink{50%{opacity:.3}}
-.landing .rk-cue{position:absolute;left:8px;right:8px;top:56px;height:44px;border-radius:10px;background:linear-gradient(90deg,#454545,#21333d);border:1px solid rgba(247,242,233,.12);transition:box-shadow .25s}
-.landing .rk-cue.flash{box-shadow:0 0 0 2px var(--rk-cue)}
-.landing .rk-ls{position:absolute;inset:12px 0 0;transition:transform .4s cubic-bezier(.3,.7,.2,1)}
-.landing .rk-ls p{margin:0;height:44px;display:flex;align-items:center;padding:0 18px;font-size:18px;color:rgba(202,212,213,.5);white-space:nowrap;transition:color .25s}
-.landing .rk-ls p.on{color:var(--rk-tx);font-weight:500}
-.landing .rk-paused{position:absolute;inset:0;display:grid;place-items:center;background:rgba(28,44,53,.55);font-size:13px;font-weight:600;opacity:0;transition:opacity .25s;z-index:2}
-.landing .rk-paused.on{opacity:1}
-.landing .rk-beam{position:absolute;left:50%;top:172px;width:2px;height:70px;margin-left:-1px;background:linear-gradient(var(--rk-cue),rgba(242,178,139,.1))}
-.landing .rk-dot{position:absolute;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--rk-cue);box-shadow:0 0 12px var(--rk-cue);top:236px;opacity:0}
-.landing .rk-dot.go{animation:rkUp .45s ease-in forwards}
-@keyframes rkUp{0%{top:236px;opacity:1}100%{top:166px;opacity:0}}
-.landing .rk-evt{position:absolute;top:196px;left:calc(50% + 14px);font-size:11.5px;font-weight:600;line-height:1.6;background:var(--rk-sf);color:var(--rk-tx);border-radius:999px;padding:2px 10px;white-space:nowrap;opacity:0}
-.landing .rk-evt.go{animation:rkEvt 1.1s ease-out forwards}
-@keyframes rkEvt{0%{opacity:0;transform:translateY(10px)}20%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
-.landing .rk-lat{position:absolute;top:200px;right:calc(50% + 14px);font-family:"IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;font-size:11px;color:var(--tilw-text-muted);direction:ltr;white-space:nowrap;line-height:1.4}
-.landing .rk-desk{position:absolute;left:50%;bottom:-30px;width:236px;margin-left:-118px;perspective:700px}
-.landing .rk-ph{border-radius:30px;padding:6px;background:linear-gradient(150deg,#d9cfc4,#9a9188 45%,#cbc2b8);transform:rotateX(34deg);transform-origin:50% 100%;box-shadow:0 30px 40px rgba(0,0,0,.28)}
-.landing .rk-sc{border-radius:25px;background:var(--rk-bg);padding:14px 12px 40px;display:grid;gap:10px;color:var(--rk-tx)}
-.landing .rk-tiles{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:8px}
-.landing .rk-tl{position:relative;height:62px;border:0;border-radius:16px;background:var(--rk-sf);color:var(--rk-tx);display:grid;place-items:center;align-content:center;gap:2px;font:500 11px "IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif;cursor:pointer;transition:transform .12s,background .2s}
-.landing .rk-tl svg{width:18px;height:18px;fill:currentColor}
-.landing .rk-tl.rk-play{background:var(--rk-cue);color:var(--rk-bg)}
-.landing .rk-tl.down{transform:scale(.9)}
-.landing .rk-tl::after{content:"";position:absolute;inset:-4px;border-radius:19px;border:2px solid var(--rk-cue);opacity:0}
-.landing .rk-tl.ring::after{animation:rkRing .5s ease-out}
-@keyframes rkRing{from{opacity:1;transform:scale(.85)}to{opacity:0;transform:scale(1.15)}}
-.landing .rk-st{display:flex;align-items:center;justify-content:space-between;background:var(--rk-sf);border-radius:14px;padding:4px;font-size:11.5px;line-height:1.4}
-.landing .rk-st span{padding-inline:8px}
-.landing .rk-st b{font-family:"IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;font-weight:500}
-.landing .rk-st button{width:34px;height:30px;border:0;border-radius:10px;background:var(--rk-bg);color:var(--rk-tx);font:500 16px "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;cursor:pointer;transition:transform .12s}
-.landing .rk-st button.down{transform:scale(.88);background:#3a5260}
-.landing .a-remote .rk-tl:focus-visible,.landing .a-remote .rk-st button:focus-visible{outline:2px solid #f2b28b;outline-offset:2px}
-@media (prefers-reduced-motion:reduce){.landing .rk-vis *{animation:none!important;transition:none!important}}
+.landing {
+  /* ---------- FEATURES ---------- */
 
-.landing .sk-vis{position:relative;height:230px;margin:-6px -6px 8px;border-radius:14px;overflow:hidden;background:var(--lp-desk);--sk-bg:#293d49;--sk-sf:#1c2c35;--sk-tx:#f7f2e9;--sk-sec:#cad4d5;--sk-cue:#f2b28b;--sk-rust:#B5603A;font-family:"IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif}
-.landing .sk-dev{position:absolute;z-index:2}
-.landing .sk-lap{top:58px;right:8px;width:min(172px,50%)}
-.landing .sk-phn{top:46px;left:26px;width:84px}
-.landing .sk-lap .sk-bz{border-radius:10px;padding:4px;background:linear-gradient(#2f3e46,#19272f);border:1px solid rgba(247,242,233,.15);box-shadow:0 10px 20px rgba(0,0,0,.22)}
-.landing .sk-base{height:6px;margin:0 -8px;border-radius:0 0 8px 8px;background:linear-gradient(#80868c,#4c5157)}
-.landing .sk-phn .sk-bz{border-radius:16px;padding:3px;background:linear-gradient(150deg,#d9cfc4,#9a9188 45%,#cbc2b8);box-shadow:0 10px 20px rgba(0,0,0,.25)}
-.landing .sk-gl{position:relative;border-radius:7px;overflow:hidden;background:linear-gradient(#202f38,#273945);box-shadow:inset 0 2px 8px rgba(0,0,0,.3);color:var(--sk-tx);padding:6px 6px 5px;display:grid;gap:3px;align-content:start;font-size:8.5px;line-height:1.45}
-.landing .sk-phn .sk-gl{border-radius:13px;padding:12px 5px 5px;background:var(--sk-bg)}
-.landing .sk-hd{display:flex;justify-content:space-between;color:var(--sk-sec);font-size:7.5px;margin-bottom:1px}
-.landing .sk-hd i{width:5px;height:5px;border-radius:50%;background:#3d9b6f;display:inline-block;margin-inline-start:3px;vertical-align:middle}
-.landing .sk-it{display:flex;justify-content:space-between;align-items:center;gap:4px;background:var(--sk-sf);border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;transition:background .3s}
-.landing .sk-it span{overflow:hidden;text-overflow:ellipsis}
-.landing .sk-it b{font-family:"IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;font-weight:500;color:var(--sk-sec);font-size:7.5px}
-.landing .sk-it.sel{background:var(--sk-rust)}.landing .sk-it.sel b{color:var(--sk-tx)}
-.landing .sk-flash{animation:skFlash .9s ease-out}
-@keyframes skFlash{0%{box-shadow:0 0 0 0 rgba(242,178,139,.9)}100%{box-shadow:0 0 0 6px rgba(242,178,139,0)}}
-.landing .sk-typing::after{content:"";display:inline-block;width:1px;height:8px;background:var(--sk-cue);margin-inline-start:1px;vertical-align:middle;animation:skCar .6s steps(1) infinite}
-@keyframes skCar{50%{opacity:0}}
-.landing .sk-spd{display:flex;justify-content:space-between;align-items:center;border:1px solid rgba(247,242,233,.14);border-radius:5px;padding:2px 5px;margin-top:2px}
-.landing .sk-spd b{font-family:"IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;font-weight:500;transition:color .3s}
-.landing .sk-spd.hot b{color:var(--sk-cue)}
-.landing .sk-beams{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible}
-.landing .sk-beam{fill:none;stroke:#f2b28b;stroke-width:2;stroke-linecap:round;opacity:.55;transition:opacity .2s}
-.landing .sk-beam.live{opacity:1}
-.landing .sk-sig{fill:#f2b28b;filter:drop-shadow(0 0 5px #f2b28b)}
-.landing .sk-chip{position:absolute;z-index:3;top:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;font-size:11px;font-weight:500;line-height:1.6;color:var(--tilw-text-ink);background:var(--lp-sync-chip);border:1px solid var(--lp-sync-edge);border-radius:999px;padding:2px 10px;white-space:nowrap}
-.landing .sk-chip i{width:16px;height:16px;border-radius:50%;background:#293d49;color:#f7f2e9;font-size:9px;display:grid;place-items:center;font-style:normal}
-.landing .sk-evt{position:absolute;z-index:4;left:50%;top:184px;font-size:11px;font-weight:600;line-height:1.6;background:var(--sk-sf);color:var(--sk-tx);border-radius:999px;padding:2px 10px;white-space:nowrap;opacity:0;transform:translateX(-50%)}
-.landing .sk-evt.go{animation:skEvt 1.4s ease-out forwards}
-@keyframes skEvt{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-6px)}}
-.landing .sk-tag{position:absolute;bottom:6px;z-index:3;font-size:10px;color:var(--tilw-text-muted);white-space:nowrap;line-height:1.4}
-@media (prefers-reduced-motion:reduce){.landing .sk-vis *{animation:none!important;transition:none!important}}
+  & .features {
+    background: var(--lp-bg-2);
+    padding-block: 96px;
+  }
 
-.landing .a-dl .prog{overflow:visible;position:relative}
-.landing .a-dl .prog i{position:relative;width:0;transform:none;border-radius:3px;background:linear-gradient(90deg,#f2b28b,rgba(242,178,139,.55));animation:dlFill 4s ease-in-out infinite}
-.landing .a-dl .prog i::after{content:"";position:absolute;left:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#f2b28b;box-shadow:0 0 12px #f2b28b}
-@keyframes dlFill{0%{width:0}70%,100%{width:100%}}
-@media (prefers-reduced-motion:reduce){.landing .a-dl .prog i{width:100%;animation:none}}
+  & .sec-head {
+    @apply gap-14;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  & .sec-head .mono {
+    @apply text-primary;
+  }
+
+  & .sec-head h2 {
+    font-size: clamp(30px,4vw,48px);
+  }
+
+  & .sec-head p {
+    @apply text-muted;
+    max-width: 52ch;
+  }
+
+  & .bento {
+    @apply gap-14;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    grid-template-areas: "remote speed speed" "remote emph rec" "sync mirror dl";
+  }
+
+  & .card {
+    @apply gap-10;
+    background: linear-gradient(180deg,var(--lp-card),var(--lp-card-2));
+    border: 1px solid var(--lp-edge);
+    border-radius: 18px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    min-width: 0;
+    transition: border-color .2s;
+  }
+
+  & .card:hover {
+    border-color: rgba(242,178,139,.55);
+  }
+
+  & .card .vis {
+    position: relative;
+    min-height: 170px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 8px;
+  }
+
+  & .card .mono {
+    @apply text-muted;
+    font-size: 11px;
+  }
+
+  & .card h3 {
+    font-size: 19px;
+    font-weight: 600;
+  }
+
+  & .card p {
+    @apply text-muted;
+    font-size: 14.5px;
+  }
+
+  & .a-remote {
+    grid-area: remote;
+  }
+
+  & .a-speed {
+    grid-area: speed;
+  }
+
+  & .a-emph {
+    grid-area: emph;
+  }
+
+  & .a-rec {
+    grid-area: rec;
+  }
+
+  & .a-sync {
+    grid-area: sync;
+  }
+
+  & .a-mirror {
+    grid-area: mirror;
+  }
+
+  & .a-dl {
+    grid-area: dl;
+  }
+
+  & .a-remote .vis {
+    min-height: 360px;
+  }
+
+  @media (max-width: 900px) {
+    & .bento {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "remote remote" "speed speed" "emph rec" "sync mirror" "dl dl";
+    }
+    & .a-remote .vis {
+      min-height: 280px;
+    }
+  }
+
+  @media (max-width: 600px) {
+    & .bento {
+      grid-template-columns: 1fr;
+      grid-template-areas: "remote" "speed" "emph" "rec" "sync" "mirror" "dl";
+    }
+  }
+
+  & .rm {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+  }
+
+  & .rm .mon {
+    width: 78%;
+    aspect-ratio: 16/10;
+    border: 1px solid var(--lp-edge-2);
+    border-radius: 10px;
+    background: var(--lp-screen);
+    overflow: hidden;
+    position: absolute;
+    top: 6%;
+  }
+
+  & .rm .mon .ln {
+    height: 9px;
+    border-radius: 5px;
+    background: rgba(255,255,255,.12);
+    margin: 14px 12%;
+  }
+
+  & .rm .mon .roll {
+    animation: roll 6s linear infinite;
+  }
+
+  & .rm .mon .ln.h {
+    background: var(--lp-rust-2);
+  }
+
+  & .rm .phn {
+    position: absolute;
+    bottom: 2%;
+    width: 120px;
+    height: 200px;
+    border: 5px solid #3A4A50;
+    border-radius: 24px;
+    background: var(--lp-screen);
+    display: grid;
+    place-items: center;
+  }
+
+  & .rm .tap {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    background: var(--lp-rust-2);
+    display: grid;
+    place-items: center;
+    position: relative;
+  }
+
+  & .rm .tap svg {
+    width: 22px;
+    height: 22px;
+    fill: #fff;
+  }
+
+  & .rm .tap::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 22px;
+    border: 2px solid var(--tilw-stage-cue);
+    opacity: 0;
+    animation: tapring 3s infinite;
+  }
+
+  & .rm .wave {
+    position: absolute;
+    bottom: 42%;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--tilw-stage-cue);
+    border-color: var(--tilw-stage-cue) transparent transparent transparent;
+    border-radius: 50%;
+    opacity: 0;
+    animation: wave 3s infinite;
+  }
+
+  & .rm .wave:nth-of-type(2) {
+    animation-delay: .25s;
+  }
+
+  & .rm .wave:nth-of-type(3) {
+    animation-delay: .5s;
+  }
+
+  & .paused * {
+    animation-play-state: paused !important;
+  }
+
+  & .cardbtn {
+    @apply text-ink;
+    position: absolute;
+    top: 14px;
+    inset-inline-start: 14px;
+    z-index: 3;
+    border: 1px solid var(--lp-edge-2);
+    background: var(--lp-chip);
+    font-size: 12px;
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+
+  & .spd {
+    @apply gap-20;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 160px;
+    align-items: center;
+  }
+
+  & .lanes {
+    @apply gap-10;
+    display: grid;
+    min-width: 0;
+  }
+
+  & .lane {
+    position: relative;
+    height: 34px;
+    border-radius: 8px;
+    background: var(--lp-screen);
+    border: 1px solid var(--lp-edge);
+    overflow: hidden;
+  }
+
+  & .lane span {
+    position: absolute;
+    inset-block: 0;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-size: 14px;
+    color: #F3EEE9;
+    animation: slide var(--d) linear infinite;
+    inset-inline-start: 0;
+    direction: rtl;
+  }
+
+  & .lane b {
+    @apply text-stage-cue;
+    position: absolute;
+    inset-inline-end: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--tilw-font-mono);
+    font-size: 11px;
+    background: #0b171b;
+    padding: 1px 6px;
+    border-radius: 4px;
+    z-index: 2;
+    font-weight: 500;
+  }
+
+  & .lane.sel {
+    @apply border-stage-cue;
+  }
+
+  & .dial {
+    @apply gap-6;
+    display: grid;
+    justify-items: center;
+  }
+
+  & .dial .num {
+    @apply text-primary;
+    font-size: 44px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  & .dial small {
+    @apply text-muted;
+    font-size: 12px;
+  }
+
+  & input[type=range] {
+    width: 100%;
+    accent-color: var(--lp-rust-2);
+  }
+
+  @media (max-width: 600px) {
+    & .spd {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  & .emph {
+    font-size: 20px;
+    line-height: 2.1;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  & .emph .w {
+    padding: 0 2px;
+    border-radius: 4px;
+  }
+
+  & .emph .w.k {
+    animation: keyw 5s infinite;
+  }
+
+  & .emph .w.k2 {
+    animation-delay: 1.2s;
+  }
+
+  & .emph .w.k3 {
+    animation-delay: 2.4s;
+  }
+
+  & .emph .pz {
+    @apply text-primary mx-4;
+    display: inline-block;
+    font-family: var(--tilw-font-mono);
+    font-size: 13px;
+    border: 1px dashed var(--tilw-action-primary);
+    border-radius: 4px;
+    padding: 0 5px;
+    vertical-align: middle;
+    line-height: 1.6;
+  }
+
+  & .recv {
+    @apply gap-16;
+    width: 100%;
+    display: grid;
+    justify-items: center;
+  }
+
+  & .recv .tm {
+    @apply gap-10;
+    font-family: var(--tilw-font-mono);
+    font-size: 30px;
+    font-variant-numeric: tabular-nums;
+    display: flex;
+    align-items: center;
+    direction: ltr;
+  }
+
+  & .recv .tm i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #E5534B;
+    animation: blink 1s infinite;
+  }
+
+  & .bars {
+    @apply gap-4;
+    display: flex;
+    align-items: center;
+    height: 56px;
+  }
+
+  & .bars i {
+    width: 5px;
+    border-radius: 3px;
+    background: var(--lp-rust-2);
+    animation: eq 1s ease-in-out infinite alternate;
+  }
+
+  & .viewfinder {
+    position: absolute;
+    inset: 6px;
+    pointer-events: none;
+  }
+
+  & .viewfinder::before,
+  & .viewfinder::after {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--lp-edge-2);
+  }
+
+  & .viewfinder::before {
+    top: 0;
+    inset-inline-start: 0;
+    border-inline-end: 0;
+    border-bottom: 0;
+  }
+
+  & .viewfinder::after {
+    bottom: 0;
+    inset-inline-end: 0;
+    border-inline-start: 0;
+    border-top: 0;
+  }
+
+  & .sync svg {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+  }
+
+  & .sync .flow {
+    stroke-dasharray: 4 6;
+    animation: dash 1.2s linear infinite;
+  }
+
+  & .sync .pulse {
+    animation: pulse 2.4s ease-in-out infinite;
+  }
+
+  & .mir {
+    @apply gap-4;
+    display: grid;
+    justify-items: center;
+  }
+
+  & .mir .src {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  & .mir .gl {
+    width: 200px;
+    height: 2px;
+    background: linear-gradient(90deg,transparent,var(--tilw-stage-cue),transparent);
+  }
+
+  & .mir .ref {
+    @apply text-primary;
+    font-size: 22px;
+    font-weight: 600;
+    animation: flip 4s ease-in-out infinite;
+  }
+
+  & .takes {
+    @apply gap-8;
+    width: 100%;
+    display: grid;
+  }
+
+  & .take {
+    @apply gap-12;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    background: var(--lp-tile);
+    border: 1px solid var(--lp-edge);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  & .take .nm {
+    font-family: var(--tilw-font-mono);
+    font-size: 12.5px;
+    direction: ltr;
+    text-align: end;
+  }
+
+  & .take .st {
+    @apply text-muted;
+    font-size: 13px;
+  }
+
+  & .take.keep {
+    @apply border-stage-cue;
+  }
+
+  & .take.keep .st {
+    @apply text-primary;
+  }
+
+  & .prog {
+    grid-column: 1/-1;
+    height: 4px;
+    background: var(--lp-edge);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  & .prog i {
+    display: block;
+    height: 100%;
+    background: var(--tilw-stage-cue);
+    animation: fill 4s ease-in-out infinite;
+    transform-origin: right;
+  }
+
+  & .star {
+    width: 18px;
+    height: 18px;
+    fill: var(--tilw-stage-cue);
+  }
+
+  & .star.off {
+    fill: none;
+    stroke: var(--tilw-text-muted);
+  }
+
+  & .rk-vis {
+    position: relative;
+    height: 390px;
+    margin: -6px -6px 8px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--lp-desk);
+    --rk-bg: #293d49;
+    --rk-sf: #1c2c35;
+    --rk-tx: #f7f2e9;
+    --rk-sec: #cad4d5;
+    --rk-cue: #f2b28b;
+  }
+
+  & .rk-mon {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    border-radius: 16px;
+    padding: 7px;
+    background: linear-gradient(#2f3e46,#19272f);
+    border: 1px solid rgba(247,242,233,.15);
+    box-shadow: 0 14px 30px rgba(0,0,0,.22);
+  }
+
+  & .rk-gl {
+    position: relative;
+    height: 150px;
+    border-radius: 11px;
+    overflow: hidden;
+    background: linear-gradient(#202f38,#273945);
+    box-shadow: inset 0 3px 12px rgba(0,0,0,.3);
+    color: var(--rk-tx);
+  }
+
+  & .rk-hud {
+    position: absolute;
+    top: 7px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 3;
+    font-size: 10.5px;
+    color: var(--rk-sec);
+    line-height: 1.4;
+  }
+
+  & .rk-w {
+    font-family: "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    direction: ltr;
+    transition: color .2s;
+  }
+
+  & .rk-w.hot {
+    color: var(--rk-cue);
+  }
+
+  & .rk-state {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  & .rk-state i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #7c8b91;
+  }
+
+  & .rk-state.run i {
+    background: #e5534b;
+    animation: rkBlink 1s infinite;
+  }
+
+  & .rk-cue {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 56px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(90deg,#454545,#21333d);
+    border: 1px solid rgba(247,242,233,.12);
+    transition: box-shadow .25s;
+  }
+
+  & .rk-cue.flash {
+    box-shadow: 0 0 0 2px var(--rk-cue);
+  }
+
+  & .rk-ls {
+    position: absolute;
+    inset: 12px 0 0;
+    transition: transform .4s cubic-bezier(.3,.7,.2,1);
+  }
+
+  & .rk-ls p {
+    margin: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 18px;
+    font-size: 18px;
+    color: rgba(202,212,213,.5);
+    white-space: nowrap;
+    transition: color .25s;
+  }
+
+  & .rk-ls p.on {
+    color: var(--rk-tx);
+    font-weight: 500;
+  }
+
+  & .rk-paused {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: rgba(28,44,53,.55);
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity .25s;
+    z-index: 2;
+  }
+
+  & .rk-paused.on {
+    opacity: 1;
+  }
+
+  & .rk-beam {
+    position: absolute;
+    left: 50%;
+    top: 172px;
+    width: 2px;
+    height: 70px;
+    margin-left: -1px;
+    background: linear-gradient(var(--rk-cue),rgba(242,178,139,.1));
+  }
+
+  & .rk-dot {
+    position: absolute;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    border-radius: 50%;
+    background: var(--rk-cue);
+    box-shadow: 0 0 12px var(--rk-cue);
+    top: 236px;
+    opacity: 0;
+  }
+
+  & .rk-dot.go {
+    animation: rkUp .45s ease-in forwards;
+  }
+
+  & .rk-evt {
+    position: absolute;
+    top: 196px;
+    left: calc(50% + 14px);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.6;
+    background: var(--rk-sf);
+    color: var(--rk-tx);
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  & .rk-evt.go {
+    animation: rkEvt 1.1s ease-out forwards;
+  }
+
+  & .rk-lat {
+    @apply text-muted;
+    position: absolute;
+    top: 200px;
+    right: calc(50% + 14px);
+    font-family: "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    font-size: 11px;
+    direction: ltr;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+
+  & .rk-desk {
+    position: absolute;
+    left: 50%;
+    bottom: -30px;
+    width: 236px;
+    margin-left: -118px;
+    perspective: 700px;
+  }
+
+  & .rk-ph {
+    @apply p-6;
+    border-radius: 30px;
+    background: linear-gradient(150deg,#d9cfc4,#9a9188 45%,#cbc2b8);
+    transform: rotateX(34deg);
+    transform-origin: 50% 100%;
+    box-shadow: 0 30px 40px rgba(0,0,0,.28);
+  }
+
+  & .rk-sc {
+    @apply gap-10;
+    border-radius: 25px;
+    background: var(--rk-bg);
+    padding: 14px 12px 40px;
+    display: grid;
+    color: var(--rk-tx);
+  }
+
+  & .rk-tiles {
+    @apply gap-8;
+    display: grid;
+    grid-template-columns: 1fr 1.6fr 1fr;
+  }
+
+  & .rk-tl {
+    @apply gap-2;
+    position: relative;
+    height: 62px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--rk-sf);
+    color: var(--rk-tx);
+    display: grid;
+    place-items: center;
+    align-content: center;
+    font: 500 11px "IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif;
+    cursor: pointer;
+    transition: transform .12s,background .2s;
+  }
+
+  & .rk-tl svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+  }
+
+  & .rk-tl.rk-play {
+    background: var(--rk-cue);
+    color: var(--rk-bg);
+  }
+
+  & .rk-tl.down {
+    transform: scale(.9);
+  }
+
+  & .rk-tl::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 19px;
+    border: 2px solid var(--rk-cue);
+    opacity: 0;
+  }
+
+  & .rk-tl.ring::after {
+    animation: rkRing .5s ease-out;
+  }
+
+  & .rk-st {
+    @apply p-4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--rk-sf);
+    border-radius: 14px;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  & .rk-st span {
+    @apply px-8;
+  }
+
+  & .rk-st b {
+    font-family: "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    font-weight: 500;
+  }
+
+  & .rk-st button {
+    width: 34px;
+    height: 30px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--rk-bg);
+    color: var(--rk-tx);
+    font: 500 16px "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    cursor: pointer;
+    transition: transform .12s;
+  }
+
+  & .rk-st button.down {
+    transform: scale(.88);
+    background: #3a5260;
+  }
+
+  & .a-remote .rk-tl:focus-visible,
+  & .a-remote .rk-st button:focus-visible {
+    outline: 2px solid #f2b28b;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .rk-vis * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  & .sk-vis {
+    position: relative;
+    height: 230px;
+    margin: -6px -6px 8px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--lp-desk);
+    --sk-bg: #293d49;
+    --sk-sf: #1c2c35;
+    --sk-tx: #f7f2e9;
+    --sk-sec: #cad4d5;
+    --sk-cue: #f2b28b;
+    --sk-rust: #B5603A;
+    font-family: "IBM Plex Sans Arabic","IBM Plex Sans Arabic Fallback","Segoe UI",Tahoma,sans-serif;
+  }
+
+  & .sk-dev {
+    position: absolute;
+    z-index: 2;
+  }
+
+  & .sk-lap {
+    top: 58px;
+    right: 8px;
+    width: min(172px,50%);
+  }
+
+  & .sk-phn {
+    top: 46px;
+    left: 26px;
+    width: 84px;
+  }
+
+  & .sk-lap .sk-bz {
+    @apply p-4;
+    border-radius: 10px;
+    background: linear-gradient(#2f3e46,#19272f);
+    border: 1px solid rgba(247,242,233,.15);
+    box-shadow: 0 10px 20px rgba(0,0,0,.22);
+  }
+
+  & .sk-base {
+    height: 6px;
+    margin: 0 -8px;
+    border-radius: 0 0 8px 8px;
+    background: linear-gradient(#80868c,#4c5157);
+  }
+
+  & .sk-phn .sk-bz {
+    border-radius: 16px;
+    padding: 3px;
+    background: linear-gradient(150deg,#d9cfc4,#9a9188 45%,#cbc2b8);
+    box-shadow: 0 10px 20px rgba(0,0,0,.25);
+  }
+
+  & .sk-gl {
+    position: relative;
+    border-radius: 7px;
+    overflow: hidden;
+    background: linear-gradient(#202f38,#273945);
+    box-shadow: inset 0 2px 8px rgba(0,0,0,.3);
+    color: var(--sk-tx);
+    padding: 6px 6px 5px;
+    display: grid;
+    gap: 3px;
+    align-content: start;
+    font-size: 8.5px;
+    line-height: 1.45;
+  }
+
+  & .sk-phn .sk-gl {
+    border-radius: 13px;
+    padding: 12px 5px 5px;
+    background: var(--sk-bg);
+  }
+
+  & .sk-hd {
+    display: flex;
+    justify-content: space-between;
+    color: var(--sk-sec);
+    font-size: 7.5px;
+    margin-bottom: 1px;
+  }
+
+  & .sk-hd i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #3d9b6f;
+    display: inline-block;
+    margin-inline-start: 3px;
+    vertical-align: middle;
+  }
+
+  & .sk-it {
+    @apply gap-4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--sk-sf);
+    border-radius: 4px;
+    padding: 2px 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background .3s;
+  }
+
+  & .sk-it span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .sk-it b {
+    font-family: "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    font-weight: 500;
+    color: var(--sk-sec);
+    font-size: 7.5px;
+  }
+
+  & .sk-it.sel {
+    background: var(--sk-rust);
+  }
+
+  & .sk-it.sel b {
+    color: var(--sk-tx);
+  }
+
+  & .sk-flash {
+    animation: skFlash .9s ease-out;
+  }
+
+  & .sk-typing::after {
+    content: "";
+    display: inline-block;
+    width: 1px;
+    height: 8px;
+    background: var(--sk-cue);
+    margin-inline-start: 1px;
+    vertical-align: middle;
+    animation: skCar .6s steps(1) infinite;
+  }
+
+  & .sk-spd {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(247,242,233,.14);
+    border-radius: 5px;
+    padding: 2px 5px;
+    margin-top: 2px;
+  }
+
+  & .sk-spd b {
+    font-family: "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    font-weight: 500;
+    transition: color .3s;
+  }
+
+  & .sk-spd.hot b {
+    color: var(--sk-cue);
+  }
+
+  & .sk-beams {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    overflow: visible;
+  }
+
+  & .sk-beam {
+    fill: none;
+    stroke: #f2b28b;
+    stroke-width: 2;
+    stroke-linecap: round;
+    opacity: .55;
+    transition: opacity .2s;
+  }
+
+  & .sk-beam.live {
+    opacity: 1;
+  }
+
+  & .sk-sig {
+    fill: #f2b28b;
+    filter: drop-shadow(0 0 5px #f2b28b);
+  }
+
+  & .sk-chip {
+    @apply gap-6 text-ink;
+    position: absolute;
+    z-index: 3;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.6;
+    background: var(--lp-sync-chip);
+    border: 1px solid var(--lp-sync-edge);
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+  }
+
+  & .sk-chip i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #293d49;
+    color: #f7f2e9;
+    font-size: 9px;
+    display: grid;
+    place-items: center;
+    font-style: normal;
+  }
+
+  & .sk-evt {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 184px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    background: var(--sk-sf);
+    color: var(--sk-tx);
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+
+  & .sk-evt.go {
+    animation: skEvt 1.4s ease-out forwards;
+  }
+
+  & .sk-tag {
+    @apply text-muted;
+    position: absolute;
+    bottom: 6px;
+    z-index: 3;
+    font-size: 10px;
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .sk-vis * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  & .a-dl .prog {
+    overflow: visible;
+    position: relative;
+  }
+
+  & .a-dl .prog i {
+    position: relative;
+    width: 0;
+    transform: none;
+    border-radius: 3px;
+    background: linear-gradient(90deg,#f2b28b,rgba(242,178,139,.55));
+    animation: dlFill 4s ease-in-out infinite;
+  }
+
+  & .a-dl .prog i::after {
+    content: "";
+    position: absolute;
+    left: -5px;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: #f2b28b;
+    box-shadow: 0 0 12px #f2b28b;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .a-dl .prog i {
+      width: 100%;
+      animation: none;
+    }
+  }
+}
+
+@keyframes roll {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes tapring {
+  0%,60% {
+    opacity: 0;
+    transform: scale(.8);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes wave {
+  0%,62% {
+    opacity: 0;
+    transform: translateY(0) scale(.6);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px) scale(2.2);
+  }
+}
+
+@keyframes slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@keyframes keyw {
+  0%,10% {
+    background: transparent;
+    color: inherit;
+  }
+  20%,80% {
+    background: var(--tilw-stage-cue);
+    color: var(--lp-on-peach);
+  }
+  90%,100% {
+    background: transparent;
+  }
+}
+
+@keyframes eq {
+  from {
+    height: 12%;
+  }
+  to {
+    height: 100%;
+  }
+}
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: .4;
+  }
+}
+
+@keyframes flip {
+  0%,35% {
+    transform: scaleX(1);
+  }
+  50%,85% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes fill {
+  0% {
+    transform: scaleX(0);
+  }
+  70%,100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes rkBlink {
+  50% {
+    opacity: .3;
+  }
+}
+
+@keyframes rkUp {
+  0% {
+    top: 236px;
+    opacity: 1;
+  }
+  100% {
+    top: 166px;
+    opacity: 0;
+  }
+}
+
+@keyframes rkEvt {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes rkRing {
+  from {
+    opacity: 1;
+    transform: scale(.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes skFlash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242,178,139,.9);
+  }
+  100% {
+    box-shadow: 0 0 0 6px rgba(242,178,139,0);
+  }
+}
+
+@keyframes skCar {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes skEvt {
+  0% {
+    opacity: 0;
+    transform: translate(-50%,8px);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%,0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%,-6px);
+  }
+}
+
+@keyframes dlFill {
+  0% {
+    width: 0;
+  }
+  70%,100% {
+    width: 100%;
+  }
+}

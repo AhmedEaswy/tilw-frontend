@@ -22,10 +22,11 @@ describe('scripts.page', () => {
     let pages = 0
     do {
       const page = await s.scripts.page({ limit: 3, cursor })
-      seen.push(...page.data.map(x => x.id))
+      seen.push(...page.items.map(x => x.id))
       expect(page.meta.libraryCount).toBe((await s.scripts.list()).length)
       expect(page.meta.hasMore).toBe(page.meta.nextCursor !== null)
-      cursor = page.meta.nextCursor
+      expect(page.nextCursor).toBe(page.meta.nextCursor)
+      cursor = page.nextCursor
       pages++
     } while (cursor && pages < 20)
 
@@ -41,14 +42,25 @@ describe('scripts.page', () => {
     const c = await s.scripts.create({ title: 'Gamma' })
     await s.scripts.update(c.id, { archivedAt: new Date().toISOString() }, c.version)
 
-    expect((await s.scripts.page({ limit: 50, filter: 'pinned' })).data.map(x => x.id)).toContain(b.id)
-    expect((await s.scripts.page({ limit: 50, filter: 'pinned' })).data.every(x => x.pinned && !x.archivedAt)).toBe(true)
-    expect((await s.scripts.page({ limit: 50, filter: 'archived' })).data.map(x => x.id)).toContain(c.id)
-    expect((await s.scripts.page({ limit: 50 })).data.map(x => x.id)).not.toContain(c.id)
-    expect((await s.scripts.page({ limit: 50, q: 'needle' })).data.map(x => x.id)).toEqual([a.id])
-    const titles = (await s.scripts.page({ limit: 50, sort: 'title' })).data.map(x => x.title)
+    expect((await s.scripts.page({ limit: 50, filter: 'pinned' })).items.map(x => x.id)).toContain(b.id)
+    expect((await s.scripts.page({ limit: 50, filter: 'pinned' })).items.every(x => x.pinned && !x.archivedAt)).toBe(true)
+    expect((await s.scripts.page({ limit: 50, filter: 'archived' })).items.map(x => x.id)).toContain(c.id)
+    expect((await s.scripts.page({ limit: 50 })).items.map(x => x.id)).not.toContain(c.id)
+    expect((await s.scripts.page({ limit: 50, q: 'needle' })).items.map(x => x.id)).toEqual([a.id])
+    const titles = (await s.scripts.page({ limit: 50, sort: 'title' })).items.map(x => x.title)
     expect(titles).toEqual([...titles].sort((x, y) => x.localeCompare(y)))
     await expect(s.scripts.page({ limit: 0 })).rejects.toMatchObject({ code: 'validation' })
+  })
+
+  it('the first page alone carries the last-opened card, and fromMeta ends on the last page', async () => {
+    const s = await signedIn()
+    for (let i = 0; i < 3; i++) await s.scripts.create({ title: `Extra ${i}` })
+    const first = await s.scripts.page({ limit: 2 })
+    expect(first.meta).toHaveProperty('lastOpened')
+    const next = await s.scripts.page({ limit: 2, cursor: first.meta.nextCursor })
+    expect(next.meta).not.toHaveProperty('lastOpened')
+    const all = await s.scripts.page({ limit: 100 })
+    expect(all.nextCursor).toBeNull()
   })
 
   it('the HTTP adapter sends the paging parameters', async () => {
@@ -59,7 +71,8 @@ describe('scripts.page', () => {
     }) as unknown as typeof globalThis.fetch
     const { services } = createHttpServices({ baseUrl: 'http://api.test/', fetch, readCookie: () => null })
 
-    await services.scripts.page({ limit: 20, filter: 'pinned', sort: 'title', q: ' حلقة ', cursor: 'abc' })
+    const page = await services.scripts.page({ limit: 20, filter: 'pinned', sort: 'title', q: ' حلقة ', cursor: 'abc' })
+    expect(page).toMatchObject({ items: [], nextCursor: null, meta: { libraryCount: 0 } })
     await services.scripts.page({ limit: 20 })
 
     expect(urls[0]).toBe(`http://api.test/api/scripts?limit=20&filter=pinned&sort=title&q=${encodeURIComponent('حلقة')}&cursor=abc`)

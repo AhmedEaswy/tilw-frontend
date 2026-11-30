@@ -3,33 +3,29 @@
  * Admin · AI usage (feature 006 US5, Figma D8 `312:1564`): totals for a period and groups by provider, capability,
  * day (with a chart, every UTC day, zeros included) or person (top 100 by credits, linking to the person).
  */
-import type { AiUsage, UsageGroupBy } from '~/services/types'
+import type { UsageGroupBy } from '~/services/types'
 import { dayToIso, num } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t } = useI18n()
 useHead({ title: () => `${t('admin.nav.usage')} · ${t('admin.title')}` })
 const GROUPS: UsageGroupBy[] = ['provider', 'capability', 'day', 'user']
 
-const data = ref<AiUsage | null>(null)
-const error = ref<unknown>(null)
-const loading = ref(false)
-const filters = useQueryFilters(['groupBy', 'from', 'to'] as const, { allowed: { groupBy: GROUPS }, onChange: () => void load() })
+const services = useServices()
+const { filters, applied } = useListQuery(['groupBy', 'from', 'to'] as const, { allowed: { groupBy: GROUPS } })
 const range = rangeModel(filters, 'from', 'to')
 const today = toIsoDate(new Date())
 const groupBy = computed<UsageGroupBy>(() => (filters.groupBy as UsageGroupBy) ?? 'provider')
-async function load() {
-  loading.value = true
-  error.value = null
-  try {
-    data.value = await useServices().admin.aiUsage({ from: dayToIso(filters.from), to: dayToIso(filters.to, true) }, groupBy.value)
-  } catch (e) {
-    error.value = e
-  } finally {
-    loading.value = false
-  }
-}
-onMounted(load)
+const usage = useResource({
+  key: () => qk.admin.aiUsage(applied.value),
+  load: () => {
+    const { from, to, groupBy } = applied.value
+    return services.admin.aiUsage({ from: dayToIso(from), to: dayToIso(to, true) }, (groupBy as UsageGroupBy | undefined) ?? 'provider')
+  },
+  staleTime: 0,
+})
+const { data, error, loading, reload: load } = usage
 const chart = computed(() => (groupBy.value === 'day' ? (data.value?.groups ?? []).map(g => ({ label: g.key, value: g.credits })) : []))
 const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capability.${k}`) : k)
 </script>

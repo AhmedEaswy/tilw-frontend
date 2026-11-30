@@ -9,6 +9,9 @@ import LinkHistory from '~/components/link/LinkHistory.vue'
 import { linkEndText } from '~/utils/link'
 import { relativeTime } from '~/utils/format'
 import { uiGlobal } from './ui-mount'
+import { useResource } from '~/composables/useResource'
+import { useAction } from '~/composables/useAction'
+import { getQueryClient } from '~/services/query/client'
 
 const stubs = Object.fromEntries(
   ['UiButton', 'UiGlyph', 'UiSkeleton', 'SkeletonRegion', 'SkeletonRows', 'UiBanner', 'UiDialog', 'UiField', 'UiSelect', 'ProviderMark', 'AiMessage'].map(n => [n, true]),
@@ -17,10 +20,13 @@ const stubs = Object.fromEntries(
 const global = () => ({ ...uiGlobal(), stubs, mocks: { relativeTime } })
 
 function stubNuxt(extra: Record<string, unknown>) {
-  const all = { ref, computed, onMounted, useId, useI18n, relativeTime, linkEndText, ...extra }
+  const all = { ref, computed, onMounted, useId, useI18n, relativeTime, linkEndText, useResource, useAction, ...extra }
   for (const [k, v] of Object.entries(all)) vi.stubGlobal(k, v)
 }
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  getQueryClient().clear()
+})
 
 describe('own key card: a key the provider refused', () => {
   function card(checkOk: boolean) {
@@ -55,7 +61,7 @@ describe('phone link history', () => {
     ]
     stubNuxt({ useServices: () => ({ links: { list } }), useErrorText: () => String, useLinkStore: () => ({}) })
     const w = mount(LinkHistory, { global: global() })
-    await flushPromises()
+    for (let i = 0; i < 20 && !w.findAll('li').length; i++) await flushPromises()
     const [ended, waiting] = w.findAll('li').map(li => li.find('b').text())
     expect(ended).toBe('Phone link')
     expect(waiting).toBe('Waiting for a phone')

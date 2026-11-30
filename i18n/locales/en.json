@@ -1395,6 +1395,8 @@
     "iosStep2": "Choose “Add to Home Screen”",
     "close": "Close",
     "updateReady": "A new version is ready. Reload the page to use it.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "settingsHint": "Open tilwprompter like an app, from your home screen or dock.",
+    "installGo": "Install"
   }
 }

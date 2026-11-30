@@ -209,7 +209,8 @@ export interface AdminPort {
   removeFlag(key: string): Promise<void>
 
   // ---------- audit ----------
-  auditLog(filters: AuditFilters, cursor?: string | null): Promise<Page<AuditEntry>>
+  /** `limit` rows per page (backend default 50, max 100). */
+  auditLog(filters: AuditFilters, cursor?: string | null, limit?: number): Promise<Page<AuditEntry>>
   auditActions(): Promise<AuditAction[]>
 
   // ---------- feature 007: analytics, one person's insights, admins ----------

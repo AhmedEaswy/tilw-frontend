@@ -9,7 +9,8 @@ import { dayToIso, money } from '~/utils/admin'
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{ detail: AdminUserDetail }>()
 const { t, locale } = useI18n()
-const admin = useAdminStore()
+// Loaded the first time the dialog opens (not with the page), then cached.
+const plans = useAdminPlans({ enabled: false })
 const user = useAdminUserStore()
 const errorText = useErrorText()
 const { show } = useToast()
@@ -26,22 +27,23 @@ watch(open, async (v) => {
   fieldError.value = ''
   note.value = ''
   ends.value = ''
+  let list = plans.current()
   try {
-    await admin.loadPlans()
+    list = await plans.ensure()
   } catch (e) {
     error.value = errorText(e)
   }
-  planId.value = choices.value[0]?.id ?? ''
+  planId.value = list.find(p => p.key !== current.value)?.id ?? ''
 })
 const current = computed(() => props.detail.plan.key ?? 'free')
-const choices = computed(() => (admin.plans ?? []).filter(p => p.key !== current.value))
+const choices = computed(() => (plans.data.value ?? plans.current()).filter(p => p.key !== current.value))
 const chosen = computed(() => choices.value.find(p => p.id === planId.value))
 const paid = computed(() => !!chosen.value && chosen.value.key !== 'free')
 const valid = computed(() => !!chosen.value && note.value.trim().length > 0 && (!paid.value || mode.value !== 'custom' || !!ends.value))
 const name = (p: { nameAr: string; nameEn: string }) => (locale.value === 'ar' ? p.nameAr : p.nameEn)
 const priceHint = (p: AdminPlan) => (p.key === 'free' ? undefined : `${money(p.priceMonthlyCents)} / ${money(p.priceYearlyCents)}`)
-const planModel = computed<string | null>({ get: () => planId.value || null, set: v => (planId.value = v ?? '') })
-const endsModel = computed<string | null>({ get: () => ends.value || null, set: v => (ends.value = v ?? '') })
+const planModel = optionalModel(planId)
+const endsModel = optionalModel(ends)
 const today = toIsoDate(new Date())
 const uid = useId()
 

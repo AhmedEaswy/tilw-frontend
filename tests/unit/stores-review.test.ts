@@ -9,7 +9,7 @@ const services = {
   auth: { me: vi.fn() },
   storage: { unlink: vi.fn(), status: vi.fn() },
 }
-const uploads = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(), unlinked: vi.fn() }))
+const uploads = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(), unlinked: vi.fn(), cancel: vi.fn() }))
 // The stores load the upload queue on demand (dynamic import), so it is mocked as a module.
 vi.mock('~/stores/uploads', () => ({ useUploadsStore: () => uploads }))
 const reset = { reset: vi.fn() }
@@ -26,7 +26,6 @@ beforeEach(() => {
   vi.stubGlobal('usePlanStore', () => reset)
   vi.stubGlobal('useLinkStore', () => reset) // feature 004: setUser also resets the link host
   vi.stubGlobal('useAiStore', () => reset) // feature 005: and the AI store
-  vi.stubGlobal('useAdminStore', () => reset) // feature 006: and the admin console's lists
 })
 
 describe('auth.init', () => {
@@ -72,6 +71,23 @@ describe('storage.unlink', () => {
     services.storage.unlink.mockRejectedValue(new PortError('network'))
     await expect(useStorageStore().unlink()).rejects.toThrow()
     expect(uploads.unlinked).not.toHaveBeenCalled()
+  })
+})
+
+describe('takes.remove', () => {
+  it('deletes the device take and cancels its upload through the on-demand upload queue', async () => {
+    const { useTakesStore, setTakesRepo } = await import('~/stores/takes')
+    const { createMemoryTakesRepo } = await import('~/services/takes')
+    setTakesRepo(createMemoryTakesRepo())
+    vi.stubGlobal('useStorageStore', () => reset)
+    vi.stubGlobal('freeBytes', () => null)
+    const takes = useTakesStore()
+    takes.list = [{ id: 't1', scriptId: 's1' }] as never
+    await takes.remove('t1')
+    await vi.dynamicImportSettled()
+    expect(takes.list).toEqual([])
+    expect(uploads.cancel).toHaveBeenCalledWith('t1')
+    setTakesRepo(null)
   })
 })
 

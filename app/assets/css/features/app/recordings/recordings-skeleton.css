@@ -1,0 +1,19 @@
+/* RecordingsSkeleton — loading shapes (same boxes as the cards and rows). SkeletonRows marks each row with [data-skeleton-row]. */
+.rec-list {
+  & .rec-list__card-foot-skel {
+    display: flex;
+    justify-content: flex-end;
+    margin-block-start: 26px;
+  }
+  & .rec-list__older-skel [data-skeleton-row] {
+    border: 1px solid var(--tilw-border-subtle);
+    border-radius: 10px;
+    background: var(--tilw-surface-selected);
+  }
+  & .rec-list__rows-skel [data-skeleton-row] {
+    border-radius: 12px;
+  }
+  & .rec-list__feature-btn-skel {
+    margin-block-start: 24px;
+  }
+}

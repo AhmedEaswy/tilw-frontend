@@ -101,18 +101,13 @@ export interface ScriptListQuery {
   cursor?: string | null
   limit: number
 }
-/** One page of the library (GET /api/scripts?limit=…). `libraryCount` counts every script, archived ones too. */
-export interface ScriptPage {
-  data: ScriptSummary[]
-  /** `lastOpened` comes on the first page only (no cursor): the "last opened" card's script, or null. */
-  meta: CursorMeta & { libraryCount: number; lastOpened?: ScriptSummary | null }
-}
+/** The library page's meta. `libraryCount` counts every script, archived ones too; `lastOpened` comes on the first page only (no cursor): the "last opened" card's script, or null. */
+export type ScriptPageMeta = CursorMeta & { libraryCount: number; lastOpened?: ScriptSummary | null }
+/** One page of the library (GET /api/scripts?limit=…): the API's `{ data, meta }` as a Page (paging.ts `fromMeta`). */
+export type ScriptPage = Page<ScriptSummary> & { meta: ScriptPageMeta }
 
-/** One page of take records (GET /api/takes?limit=…), newest first. */
-export interface TakePage {
-  data: RemoteTake[]
-  meta: CursorMeta
-}
+/** One page of take records (GET /api/takes?limit=…), newest first: the API's `{ data, meta }` as a Page (paging.ts `fromMeta`). */
+export type TakePage = Page<RemoteTake> & { meta: CursorMeta }
 export interface TakeListQuery {
   limit: number
   cursor?: string | null

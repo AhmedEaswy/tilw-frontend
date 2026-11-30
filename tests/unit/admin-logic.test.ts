@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ref, type Ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { actionAvailability, actionKey, confirmsEmail, dayToIso, money, readQuery, toQuery } from '~/utils/admin'
-import type { AdminUserDetail, Page } from '~/services/types'
+import type { AdminUserDetail } from '~/services/types'
 
-// Feature 006: pure helpers and the paged list.
+// Feature 006: pure helpers and the filter models. (The paged list is covered in query-layer.test.ts.)
 
-vi.stubGlobal('ref', ref)
+vi.stubGlobal('computed', computed)
 
 const person = (p: Partial<AdminUserDetail>) => ({ id: 'u1', isAdmin: false, status: 'active' as const, suspension: null, deletionDueAt: null, ...p })
 
@@ -61,63 +61,34 @@ describe('helpers', () => {
   })
 })
 
-describe('usePagedList', async () => {
-  const { usePagedList } = await import('~/composables/usePagedList')
-  const page = <T>(items: T[], next: string | null): Page<T> => ({ items, nextCursor: next })
-
-  it('loads more until the last page, then stops', async () => {
-    const fetch = vi.fn(async (c: string | null) => (c ? page([3, 4], null) : page([1, 2], 'c2')))
-    const l = usePagedList(fetch)
-    await l.reload()
-    expect(l.items.value).toEqual([1, 2])
-    expect(l.done.value).toBe(false)
-    await l.more()
-    expect(l.items.value).toEqual([1, 2, 3, 4])
-    expect(l.done.value).toBe(true)
-    await l.more()
-    expect(fetch).toHaveBeenCalledTimes(2)
+describe('filter models (one bridge per control kind)', async () => {
+  const { filterModel, optionalModel, pickModel, textModel } = await import('~/composables/useFilterModels')
+  it('pickModel: null in the control is an unset filter, and back', () => {
+    const f = reactive<{ plan?: string }>({})
+    const m = pickModel(f, 'plan')
+    expect(m.value).toBeNull()
+    m.value = 'pro'
+    expect(f.plan).toBe('pro')
+    m.value = null
+    expect(f.plan).toBeUndefined()
   })
-
-  it('drops an answer that arrives after a newer reload (fast filter changes)', async () => {
-    let release!: (v: Page<string>) => void
-    const slow = new Promise<Page<string>>(r => (release = r))
-    const answers: Promise<Page<string>>[] = [slow, Promise.resolve(page(['new'], null))]
-    const l = usePagedList(() => answers.shift()!)
-    const first = l.reload()
-    await l.reload()
-    release(page(['old'], null))
-    await first
-    expect((l.items as Ref<string[]>).value).toEqual(['new'])
+  it('filterModel and textModel: the "All" option and an empty field are an unset filter', () => {
+    const f = reactive<{ state?: string; q?: string }>({ state: 'active' })
+    const s = filterModel(f, 'state')
+    const q = textModel(f, 'q')
+    expect([s.value, q.value]).toEqual(['active', ''])
+    s.value = ''
+    q.value = ''
+    expect(f).toEqual({})
   })
-
-  it('keeps the error for Retry and clears it on success', async () => {
-    let fail = true
-    const l = usePagedList(async () => {
-      if (fail) throw new Error('down')
-      return page(['x'], null)
-    })
-    await l.reload()
-    expect(l.error.value).toBeTruthy()
-    fail = false
-    await l.reload()
-    expect(l.error.value).toBeNull()
-    expect(l.loaded.value).toBe(true)
-  })
-})
-
-describe('usePagedList onPage (review: payments totals)', async () => {
-  const { usePagedList } = await import('~/composables/usePagedList')
-  it('runs only for the answer that is kept, so totals never belong to an older filter', async () => {
-    let release!: (v: Page<number> & { total: number }) => void
-    const slow = new Promise<Page<number> & { total: number }>(r => (release = r))
-    const answers = [slow, Promise.resolve({ items: [2], nextCursor: null, total: 2 })]
-    const seen: number[] = []
-    const l = usePagedList(() => answers.shift()!, (p, first) => first && seen.push(p.total))
-    const old = l.reload()
-    await l.reload()
-    release({ items: [1], nextCursor: null, total: 1 })
-    await old
-    expect(seen).toEqual([2])
+  it('optionalModel: a string field ("" = empty) as a value-or-null model', () => {
+    const ends = ref('')
+    const m = optionalModel(ends)
+    expect(m.value).toBeNull()
+    m.value = '2026-12-01'
+    expect(ends.value).toBe('2026-12-01')
+    m.value = null
+    expect(ends.value).toBe('')
   })
 })
 

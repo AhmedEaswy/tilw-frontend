@@ -13,7 +13,8 @@ export const useAuthStore = defineStore('auth', () => {
   let pending: Promise<void> | null = null
 
   function setUser(u: User | null) {
-    // Another account (or none): drop the previous account's cached scripts.
+    // Another account (or none): drop the previous account's cached scripts (and every cached query: the admin
+    // console's lists live there).
     if (u?.id !== user.value?.id) {
       clearQueryCache()
       useScriptsStore().reset()
@@ -23,8 +24,6 @@ export const useAuthStore = defineStore('auth', () => {
       useLinkStore().reset()
       // Feature 005: credits, the masked key and waiting suggestions belong to that account.
       useAiStore().reset()
-      // Feature 006: the admin console's cached lists belong to that admin.
-      useAdminStore().reset()
     }
     user.value = u
     status.value = u ? 'authed' : 'guest'

@@ -101,9 +101,9 @@ export function createHttpAdmin(api: HttpClient): AdminPort {
     setFlag: (key, input) => api.put<FeatureFlag>(`/api/admin/feature-flags/${seg(key)}`, input),
     removeFlag: key => api.del<void>(`/api/admin/feature-flags/${seg(key)}`),
 
-    auditLog: async (f, cursor) => {
+    auditLog: async (f, cursor, limit) => {
       const res = await api.get<{ entries?: AuditEntry[]; nextCursor?: string | number | null } | null>(
-        `/api/admin/audit-log${query({ ...f, cursor: cursor ? Number(cursor) : undefined })}`,
+        `/api/admin/audit-log${query({ ...f, cursor: cursor ? Number(cursor) : undefined, limit })}`,
       )
       return { items: res?.entries ?? [], nextCursor: res?.nextCursor == null ? null : String(res.nextCursor) }
     },

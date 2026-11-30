@@ -31,6 +31,7 @@ import { LEGACY_SCRIPTS, mockPhone } from './seed'
 import { createMockLinks } from './link'
 import { createMockAi } from './ai'
 import { createMockAdmin } from './admin'
+import { paginate } from '../paging'
 import { broadcastBus, createMockHub, createMockRealtime, type MockHub } from './realtime'
 
 const RESET_TTL = 60 * 60_000
@@ -494,16 +495,16 @@ ${s.body}`).includes(fq))
                 : a.updatedAt.localeCompare(b.updatedAt) || a.id.localeCompare(b.id)
             return (dir ?? (sort === 'title' ? 'asc' : 'desc')) === 'asc' ? asc : -asc
           })
-        const start = cursor ? Number(cursor) || 0 : 0
-        const slice = list.slice(start, start + limit)
+        const page = paginate(list, cursor, limit)
         return {
-          data: slice.map(s => withReadOnly(listed(s, u.id), ro)),
+          items: page.items.map(s => withReadOnly(listed(s, u.id), ro)),
+          nextCursor: page.nextCursor,
           meta: {
-            nextCursor: start + limit < list.length ? String(start + limit) : null,
-            hasMore: start + limit < list.length,
+            nextCursor: page.nextCursor,
+            hasMore: page.nextCursor !== null,
             libraryCount: all.length,
             // First page only: the most recently opened active script, for the "last opened" card.
-            ...(start === 0
+            ...(!cursor
               ? { lastOpened: (() => {
                   const s = all.filter(x => !x.archivedAt && x.lastOpenedAt).sort((a, b) => b.lastOpenedAt!.localeCompare(a.lastOpenedAt!))[0]
                   return s ? withReadOnly(listed(s, u.id), ro) : null
@@ -841,10 +842,8 @@ ${s.body}`).includes(fq))
       // Offset cursors are enough for the in-browser mock.
       page: ({ limit, cursor, scriptId }) => call((): TakePage => {
         if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new PortError('validation', { limit: 'invalid' })
-        const list = newestTakes(remoteOf(currentUser().id).filter(t => !scriptId || t.scriptId === scriptId))
-        const start = cursor ? Number(cursor) || 0 : 0
-        const more = start + limit < list.length
-        return { data: list.slice(start, start + limit), meta: { nextCursor: more ? String(start + limit) : null, hasMore: more } }
+        const page = paginate(newestTakes(remoteOf(currentUser().id).filter(t => !scriptId || t.scriptId === scriptId)), cursor, limit)
+        return { ...page, meta: { nextCursor: page.nextCursor, hasMore: page.nextCursor !== null } }
       }),
       get: id => call(() => {
         const t = remoteOf(currentUser().id).find(x => x.id === id)

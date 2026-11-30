@@ -6,40 +6,42 @@
  */
 import type { AdminLimitValue, AdminPlan, AdminPlanLimit, LimitDefinition } from '~/services/types'
 import { money } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.plans')} · ${t('admin.title')}` })
-const admin = useAdminStore()
 const { show } = useToast()
 const errorText = useErrorText()
+const services = useServices()
 
-const defs = ref<LimitDefinition[]>([])
-const error = ref<unknown>(null)
-const loaded = ref(false)
-async function load() {
-  error.value = null
-  try {
-    const [, d] = await Promise.all([admin.loadPlans(true), useServices().admin.limitDefinitions()])
-    defs.value = d
-    resetDrafts()
-    loaded.value = true
-  } catch (e) {
-    error.value = e
-  }
-}
-onMounted(load)
-const plans = computed(() => admin.plans ?? [])
+// Fetched again on every visit, as this page edits them.
+const plansRes = useAdminPlans({ staleTime: 0 })
+const defsRes = useResource({ key: qk.admin.limitDefinitions, load: () => services.admin.limitDefinitions(), staleTime: 0 })
+const plans = plansRes.list
+const defs = computed(() => defsRes.data.value ?? [])
+const loaded = computed(() => plansRes.loaded.value && defsRes.loaded.value)
+const error = computed(() => plansRes.error.value ?? defsRes.error.value)
+const load = () => Promise.all([plansRes.reload(), defsRes.reload()])
+/** Writes that change the plans refetch them (and any plan filter elsewhere) before saying so. */
+const planWrite = <In>(run: (input: In) => Promise<unknown>) => useAction({ run, invalidate: [qk.admin.plans] })
 
 // ---------- plan cards ----------
 interface Draft { nameAr: string; nameEn: string; monthly: string; yearly: string; active: boolean; sort: string }
 const drafts = reactive<Record<string, Draft>>({})
 const dollars = (c: number) => (c / 100).toFixed(2)
+const draftOf = (p: AdminPlan): Draft => ({ nameAr: p.nameAr, nameEn: p.nameEn, monthly: dollars(p.priceMonthlyCents), yearly: dollars(p.priceYearlyCents), active: p.active, sort: String(p.sort) })
+/** After a save: every card shows the plans as the server now has them (read from the cache, just refetched). */
 function resetDrafts() {
-  for (const p of plans.value) drafts[p.id] = { nameAr: p.nameAr, nameEn: p.nameEn, monthly: dollars(p.priceMonthlyCents), yearly: dollars(p.priceYearlyCents), active: p.active, sort: String(p.sort) }
+  for (const p of plansRes.current()) drafts[p.id] = draftOf(p)
 }
+// A plan's card gets its draft when the plan first shows; a save resets them all (resetDrafts) once the plans reload.
+watch(plans, (list) => {
+  for (const p of list) drafts[p.id] ??= draftOf(p)
+}, { immediate: true })
 const cents = (s: string) => Math.round(Number(s) * 100)
 const busy = ref('')
+const updatePlan = planWrite((x: { id: string; input: Parameters<typeof services.admin.updatePlan>[1] }) => services.admin.updatePlan(x.id, x.input))
 async function savePlan(p: AdminPlan) {
   const dr = drafts[p.id]!
   if (![dr.monthly, dr.yearly].every(v => v !== '' && Number(v) >= 0) || !dr.nameAr.trim() || !dr.nameEn.trim()) {
@@ -48,8 +50,7 @@ async function savePlan(p: AdminPlan) {
   }
   busy.value = p.id
   try {
-    await useServices().admin.updatePlan(p.id, { nameAr: dr.nameAr.trim(), nameEn: dr.nameEn.trim(), priceMonthlyCents: cents(dr.monthly), priceYearlyCents: cents(dr.yearly), active: p.key === 'free' ? undefined : dr.active, sort: Number(dr.sort) || 0 })
-    await admin.loadPlans(true)
+    await updatePlan.run({ id: p.id, input: { nameAr: dr.nameAr.trim(), nameEn: dr.nameEn.trim(), priceMonthlyCents: cents(dr.monthly), priceYearlyCents: cents(dr.yearly), active: p.key === 'free' ? undefined : dr.active, sort: Number(dr.sort) || 0 } })
     resetDrafts()
     show(t('admin.plans.saved', { plan: locale.value === 'ar' ? dr.nameAr : dr.nameEn }), 'success')
   } catch (e) {
@@ -82,12 +83,13 @@ const editValue = computed<AdminLimitValue | undefined>(() => {
   const n = Number(ev.int)
   return ev.int !== '' && Number.isInteger(n) && n >= 0 ? n : undefined
 })
+const setLimit = planWrite((x: { plan: string; key: string; value: AdminLimitValue }) => services.admin.setPlanLimit(x.plan, x.key, x.value))
+const unsetLimit = planWrite((x: { plan: string; key: string }) => services.admin.unsetPlanLimit(x.plan, x.key))
 async function saveCell() {
   const e = editing.value
   if (!e || editValue.value === undefined) return
   try {
-    await useServices().admin.setPlanLimit(e.plan.id, e.def.key, editValue.value)
-    await admin.loadPlans(true)
+    await setLimit.run({ plan: e.plan.id, key: e.def.key, value: editValue.value })
     editing.value = null
     show(t('admin.plans.limitSaved'), 'success')
   } catch (err) {
@@ -98,8 +100,7 @@ async function unsetCell() {
   const e = editing.value
   if (!e) return
   try {
-    await useServices().admin.unsetPlanLimit(e.plan.id, e.def.key)
-    await admin.loadPlans(true)
+    await unsetLimit.run({ plan: e.plan.id, key: e.def.key })
     editing.value = null
     show(t('admin.plans.limitDefault'), 'success')
   } catch (err) {
@@ -117,11 +118,11 @@ function show_(l: AdminPlanLimit | undefined, type: string) {
 const newPlanOpen = ref(false)
 const np = reactive({ key: '', nameAr: '', nameEn: '', monthly: '0', yearly: '0' })
 const npError = ref('')
+const addPlan = planWrite((input: Parameters<typeof services.admin.createPlan>[0]) => services.admin.createPlan(input))
 async function createPlan() {
   npError.value = ''
   try {
-    await useServices().admin.createPlan({ key: np.key.trim(), nameAr: np.nameAr.trim(), nameEn: np.nameEn.trim(), priceMonthlyCents: cents(np.monthly), priceYearlyCents: cents(np.yearly), active: false })
-    await admin.loadPlans(true)
+    await addPlan.run({ key: np.key.trim(), nameAr: np.nameAr.trim(), nameEn: np.nameEn.trim(), priceMonthlyCents: cents(np.monthly), priceYearlyCents: cents(np.yearly), active: false })
     resetDrafts()
     newPlanOpen.value = false
     Object.assign(np, { key: '', nameAr: '', nameEn: '', monthly: '0', yearly: '0' })
@@ -134,13 +135,15 @@ const nl = reactive({ key: '', type: 'int' as 'int' | 'bool' | 'list', labelAr: 
 const LIMIT_TYPES = (['int', 'bool', 'list'] as const).map(v => ({ value: v, label: v }))
 const nlType = computed<string | null>({ get: () => nl.type, set: v => (nl.type = (v ?? 'int') as typeof nl.type) })
 const nlError = ref('')
+// A new limit kind shows in every plan's row, so both the kinds and the plans reload.
+const addLimit = useAction({ run: (input: Parameters<typeof services.admin.defineLimit>[0]) => services.admin.defineLimit(input), invalidate: [qk.admin.limitDefinitions, qk.admin.plans] })
 async function createLimit() {
   nlError.value = ''
   try {
-    await useServices().admin.defineLimit({ key: nl.key.trim(), type: nl.type, labelAr: nl.labelAr.trim(), labelEn: nl.labelEn.trim(), counted: nl.counted })
+    await addLimit.run({ key: nl.key.trim(), type: nl.type, labelAr: nl.labelAr.trim(), labelEn: nl.labelEn.trim(), counted: nl.counted })
     newLimitOpen.value = false
     Object.assign(nl, { key: '', type: 'int', labelAr: '', labelEn: '', counted: false })
-    await load()
+    resetDrafts()
   } catch (e) {
     nlError.value = errorText(e, { validation: t('admin.plans.limitInvalid') })
   }

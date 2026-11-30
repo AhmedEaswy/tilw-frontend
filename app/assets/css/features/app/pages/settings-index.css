@@ -37,6 +37,10 @@
       --provider-ring: var(--tilw-surface-selected);
     }
   }
+  /* InstallAppButton as a row: its wrapper fills the grid cell like the other rows. */
+  & .settings-page__install {
+    display: grid;
+  }
   /* One slot for every row's leading mark, so the titles line up whatever the mark's width. */
   & .settings-page__lead {
     @apply grid flex-none place-items-center;

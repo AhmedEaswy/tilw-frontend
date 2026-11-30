@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { createIdbTakesRepo, type Take, type TakeMeta, type TakesRepo } from '~/services/takes'
-import { isPortError, type RemoteTake, type ScriptSummary } from '~/services/types'
+import { isPortError, type Page, type RemoteTake, type ScriptSummary } from '~/services/types'
 import { mergeTakes } from '~/utils/storage'
 
 /**
@@ -24,24 +24,12 @@ export const TAKES_PAGE_SIZE = 20
 export const useTakesStore = defineStore('takes', () => {
   const list = ref<TakeMeta[]>([])
   const loaded = ref(false)
-  /** Release 2: the service's records of takes in Drive (every device). */
+  /**
+   * Release 2: the service's records of takes in Drive (every device) known so far: the pages read, a script's details,
+   * one take's record. Which pages were read (the cursor) is the recordings list's business (useTakeList).
+   */
   const remote = ref<RemoteTake[]>([])
   const remoteLoaded = ref(false)
-  /** Paging of the service's records, newest first: the next page's cursor, and whether there is one. */
-  const remoteCursor = ref<string | null>(null)
-  const remoteHasMore = ref(false)
-  const loadingMore = ref(false)
-  /** Records read through the pages (records seen elsewhere, such as a script's details, are not part of the edge). */
-  const paged = ref<RemoteTake[]>([])
-  /**
-   * The oldest record time read through the pages so far. While more pages wait, a take older than this may still
-   * have a Drive-only record to come, so the list shows takes up to here only.
-   */
-  const remoteEdge = computed(() => {
-    let edge: string | null = null
-    for (const r of paged.value) if (!edge || r.recordedAt < edge) edge = r.recordedAt
-    return edge
-  })
   /** Device takes plus Drive-only takes, newest first. */
   const all = computed(() => mergeTakes(list.value, remote.value))
   /** Recordings per script id among the takes known here (device takes and the records read so far). */
@@ -110,45 +98,24 @@ export const useTakesStore = defineStore('takes', () => {
   }
 
   /**
-   * Release 2: read the first page of the service's take records (metadata only; this sends nothing about the device's
-   * takes); later calls refresh the newest records and keep the pages already read. Read even when Drive is unlinked, so takes that were only in Drive show as "Not reachable" (US3 #9).
+   * Release 2: one page of the service's take records, newest first (metadata only; this sends nothing about the
+   * device's takes), remembered here so every screen sees them. Read even when Drive is unlinked, so takes that were
+   * only in Drive show as "Not reachable" (US3 #9). The recordings list pages with it (useTakeList owns the cursor).
    */
-  async function loadRemote() {
+  async function remotePage(cursor: string | null = null): Promise<Page<RemoteTake>> {
     const storage = useStorageStore()
-    if (!storage.status) await storage.load().catch(() => {})
+    if (!cursor && !storage.status) await storage.load().catch(() => {})
     try {
-      const page = await useServices().remoteTakes.page({ limit: TAKES_PAGE_SIZE })
-      if (remoteLoaded.value && paged.value.length) {
-        // A refresh (an upload finished, Drive was unlinked): update the newest records and keep the pages read.
-        const fresh = new Map(page.data.map(r => [r.id, r]))
-        const known = new Set(paged.value.map(r => r.id))
-        paged.value = [...page.data.filter(r => !known.has(r.id)), ...paged.value.map(r => fresh.get(r.id) ?? r)]
-        remember(page.data)
-        return
-      }
-      paged.value = page.data
-      remote.value = page.data
-      remoteCursor.value = page.meta.hasMore ? page.meta.nextCursor : null
-      remoteHasMore.value = page.meta.hasMore && !!page.meta.nextCursor
+      const page = await useServices().remoteTakes.page({ limit: TAKES_PAGE_SIZE, cursor })
+      remember(page.items)
+      return page
     } finally {
       remoteLoaded.value = true
     }
   }
 
-  /** The next page of the service's records (the recordings list's "Load more"). */
-  async function loadMoreRemote() {
-    if (!remoteHasMore.value || !remoteCursor.value || loadingMore.value) return
-    loadingMore.value = true
-    try {
-      const page = await useServices().remoteTakes.page({ limit: TAKES_PAGE_SIZE, cursor: remoteCursor.value })
-      paged.value = [...paged.value, ...page.data]
-      remember(page.data)
-      remoteCursor.value = page.meta.hasMore ? page.meta.nextCursor : null
-      remoteHasMore.value = page.meta.hasMore && !!page.meta.nextCursor
-    } finally {
-      loadingMore.value = false
-    }
-  }
+  /** Refresh the newest records (an upload finished, Drive was unlinked, a menu opened); records already read stay. */
+  const loadRemote = () => remotePage(null).then(() => {})
 
   /** Records read elsewhere (a script's details, one take's page): add them, or refresh the ones already here. */
   function remember(records: RemoteTake[]) {
@@ -271,27 +238,16 @@ export const useTakesStore = defineStore('takes', () => {
     list.value = list.value.map(t => (t.id === id ? meta : t))
   }
 
-  /** Takes grouped by script, newest script activity first; each group newest take first. */
-  const groups = computed(() => {
-    const by = new Map<string, TakeMeta[]>()
-    for (const t of all.value) (by.get(t.scriptId) ?? by.set(t.scriptId, []).get(t.scriptId)!).push(t)
-    return [...by.values()]
-  })
-
   const forScript = (scriptId: string) => list.value.filter(t => t.scriptId === scriptId)
 
   function reset() {
     remote.value = []
-    paged.value = []
-    remoteCursor.value = null
-    remoteHasMore.value = false
     remoteLoaded.value = false
   }
 
   return {
-    list, loaded, estimate, free, lowStorage, groups, remote, remoteLoaded, all, countByScript, countFor,
-    remoteHasMore, remoteEdge, loadingMore,
+    list, loaded, estimate, free, lowStorage, remote, remoteLoaded, all, countByScript, countFor,
     load, refreshEstimate, save, remove, removeTake, unsync, setStarred, setPoster, forScript, nextNumber,
-    loadRemote, loadMoreRemote, remember, ensure, find, blobFor, markUnreachable, refreshOne, reset,
+    remotePage, loadRemote, remember, ensure, find, blobFor, markUnreachable, refreshOne, reset,
   }
 })

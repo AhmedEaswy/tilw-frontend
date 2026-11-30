@@ -4,7 +4,7 @@
  */
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { computed, ref, watch } from 'vue'
+import { computed, effectScope, ref, watch } from 'vue'
 import ar from '~~/i18n/locales/ar.json'
 import en from '~~/i18n/locales/en.json'
 import { describeAiError } from '~/services/ai/errors'
@@ -92,21 +92,33 @@ describe('library: a failed "Load more"', () => {
   it('keeps the error to show, and clears it on the next try', async () => {
     const row = (id: string) => ({ id, title: id, pinned: false, archivedAt: null })
     const page = vi.fn()
-      .mockResolvedValueOnce({ data: [row('a')], meta: { nextCursor: 'c1', hasMore: true, libraryCount: 2 } })
+      .mockResolvedValueOnce({ items: [row('a')], nextCursor: 'c1', meta: { nextCursor: 'c1', hasMore: true, libraryCount: 2 } })
       .mockRejectedValueOnce(new PortError('network'))
-      .mockResolvedValueOnce({ data: [row('b')], meta: { nextCursor: null, hasMore: false, libraryCount: 2 } })
+      .mockResolvedValueOnce({ items: [row('b')], nextCursor: null, meta: { nextCursor: null, hasMore: false, libraryCount: 2 } })
     stubNuxt({ useServices: () => ({ scripts: { page } }) })
-    const { useScriptsStore } = await import('~/stores/scripts')
-    const store = useScriptsStore()
-    await store.load()
+    const { useScriptLibrary } = await import('~/composables/useScriptLibrary')
+    const { getQueryClient } = await import('~/services/query/client')
+    const scope = effectScope()
+    const lib = scope.run(() => useScriptLibrary())!
+    const until = async (ok: () => boolean) => {
+      for (let i = 0; i < 100 && !ok(); i++) await new Promise(r => setTimeout(r, 0))
+    }
+    try {
+      await until(() => lib.status.value === 'ready')
 
-    await expect(store.loadMore()).resolves.toBeUndefined()
-    expect(store.moreError).toBeInstanceOf(PortError)
-    expect(store.hasMore).toBe(true)
+      await expect(lib.more()).resolves.toBeUndefined()
+      await until(() => !!lib.footer.value.error)
+      expect(lib.footer.value.error).toBeInstanceOf(PortError)
+      expect(lib.footer.value.done).toBe(false)
 
-    await store.loadMore()
-    expect(store.moreError).toBeNull()
-    expect(store.hasMore).toBe(false)
+      await lib.more()
+      await until(() => lib.footer.value.done)
+      expect(lib.footer.value.error).toBeNull()
+      expect(lib.footer.value.done).toBe(true)
+    } finally {
+      scope.stop()
+      getQueryClient().clear()
+    }
   })
 })
 

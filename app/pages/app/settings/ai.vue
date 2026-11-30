@@ -3,25 +3,19 @@
  * Feature 005, US2 + US4 (A6 `296:380`, states `296:532`, phone `297:504`): Settings → AI & credits. Balance,
  * this month's entries, the negative-balance banner, and the own text key.
  */
+import { qk } from '~/services/query/keys'
+
 definePageMeta({ layout: 'app' })
 const { t } = useI18n()
 useHead({ title: () => `${t('ai.credits.title')} · tilwprompter` })
 const ai = useAiStore()
 const plan = usePlanStore()
-const errorText = useErrorText()
 const { copyFor } = useAiText()
-const error = ref<unknown>(null)
-
-async function load() {
-  error.value = null
-  try {
-    await ai.loadCredits()
-  } catch (e) {
-    error.value = e
-  }
-}
+// Fetched again on every visit (staleTime 0); the store keeps the answer the cards read.
+const load = useResource({ key: qk.ai.credits, load: () => ai.loadCredits(), staleTime: 0 })
+// Retry shows the skeleton again, as the banner only stands for a finished, failed load.
+const failed = computed(() => !!load.error.value && !load.loading.value)
 onMounted(() => {
-  void load()
   if (!plan.my) void plan.load()
 })
 const negative = computed(() => (ai.credits ? copyFor('negative', { balance: ai.credits.balance }) : null))
@@ -33,10 +27,7 @@ const negative = computed(() => (ai.credits ? copyFor('negative', { balance: ai.
     <h1 class="ai-settings__title">{{ t('ai.credits.title') }}</h1>
     <p class="ui-lede ai-settings__lede">{{ t('ai.credits.lede') }}</p>
 
-    <UiBanner v-if="error && !ai.credits" tone="error">
-      {{ errorText(error) }}
-      <template #action><UiButton size="sm" tone="secondary" @click="load">{{ t('common.retry') }}</UiButton></template>
-    </UiBanner>
+    <UiErrorBanner v-if="failed && !ai.credits" :error="load.error.value" @retry="load.reload" />
     <!-- Loading: balance card beside the own-key card, then this month's entries. -->
     <SkeletonRegion v-else-if="!ai.credits" class="ai-settings__wait" data-testid="credits-skeleton">
       <div class="ai-settings__grid" aria-hidden="true">

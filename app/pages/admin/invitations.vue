@@ -5,27 +5,35 @@
  */
 import type { Invitation, InvitationState } from '~/services/types'
 import { dateOnly, utc } from '~/utils/admin'
+import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t, locale } = useI18n()
 useHead({ title: () => `${t('admin.nav.invitations')} · ${t('admin.title')}` })
-const admin = useAdminStore()
 const { show } = useToast()
 const errorText = useErrorText()
-onMounted(() => admin.load())
+const services = useServices()
 
-const query = ref('')
-const status = ref<'all' | InvitationState>('all')
-const statusModel = computed<string | null>({ get: () => status.value, set: v => (status.value = (v || 'all') as 'all' | InvitationState) })
-const statusOptions = computed(() => [{ value: 'all', label: t('admin.filterAll') }, ...STATES.map(s => ({ value: s, label: t(`admin.state.${s}`) }))])
+const invitations = useResource({ key: qk.admin.invitations, load: () => services.admin.invitations(), staleTime: 0 })
+const all = computed(() => invitations.data.value ?? [])
+const pendingCount = computed(() => all.value.filter(i => i.state === 'pending').length)
+
+// The whole list comes at once, so the search and state filter apply here, as you type (in the address too).
 const STATES: InvitationState[] = ['pending', 'expired', 'withdrawn', 'used']
+const { filters } = useListQuery(['q', 'state'] as const, { allowed: { state: STATES } })
+const query = textModel(filters, 'q')
+const statusModel = filterModel(filters, 'state')
+const statusOptions = computed(() => withAll(t('admin.filterAll'), STATES.map(s => ({ value: s, label: t(`admin.state.${s}`) }))))
 const rows = computed(() => {
-  const q = query.value.trim().toLowerCase()
-  return (admin.invitations ?? []).filter(i => (status.value === 'all' || i.state === status.value) && (!q || i.email.includes(q)))
+  const q = (filters.q ?? '').trim().toLowerCase()
+  return all.value.filter(i => (!filters.state || i.state === filters.state) && (!q || i.email.includes(q)))
 })
 const TONE: Record<InvitationState, string> = { pending: 'warning', used: 'success', expired: '', withdrawn: '' }
 const inviting = ref(false)
 
+const invite = useInvite()
+const resend = useAction({ run: (id: string) => services.admin.resend(id), invalidate: [qk.admin.invitations] })
+const withdrawal = useAction({ run: (id: string) => services.admin.withdraw(id), invalidate: [qk.admin.invitations] })
 const busy = ref('')
 async function run(i: Invitation, fn: () => Promise<unknown>, done: string) {
   busy.value = i.id
@@ -43,7 +51,7 @@ const confirmOpen = useDialogRef(confirming)
 async function withdraw() {
   const i = confirming.value
   if (!i) return
-  await run(i, () => admin.withdraw(i.id), 'admin.toastWithdrawn')
+  await run(i, () => withdrawal.run(i.id), 'admin.toastWithdrawn')
   confirming.value = null
 }
 </script>
@@ -53,7 +61,7 @@ async function withdraw() {
     <div class="adm-head">
       <div>
         <h1>{{ t('admin.nav.invitations') }}</h1>
-        <p class="adm-sub">{{ t('admin.invitations.sub', { n: admin.pendingCount }) }}</p>
+        <p class="adm-sub">{{ t('admin.invitations.sub', { n: pendingCount }) }}</p>
       </div>
       <div class="adm-actions"><button type="button" class="adm-btn primary" @click="inviting = true">{{ t('admin.inviteButton') }}</button></div>
     </div>
@@ -77,16 +85,16 @@ async function withdraw() {
               <td class="nowrap" :title="utc(i.expiresAt)">{{ i.state === 'pending' ? dateOnly(i.expiresAt, locale) : '—' }}</td>
               <td class="act">
                 <template v-if="i.state === 'pending'">
-                  <button type="button" class="adm-link" :disabled="busy === i.id" @click="run(i, () => admin.resend(i.id), 'admin.toastResent')">{{ t('admin.resend') }}</button>
+                  <button type="button" class="adm-link" :disabled="busy === i.id" @click="run(i, () => resend.run(i.id), 'admin.toastResent')">{{ t('admin.resend') }}</button>
                   <button type="button" class="adm-link danger" :disabled="busy === i.id" @click="confirming = i">{{ t('admin.withdraw') }}</button>
                 </template>
-                <button v-else-if="i.state === 'expired' || i.state === 'withdrawn'" type="button" class="adm-link" :disabled="busy === i.id" @click="run(i, () => admin.invite(i.email), 'admin.toastInvited')">{{ t('admin.inviteAgain') }}</button>
+                <button v-else-if="i.state === 'expired' || i.state === 'withdrawn'" type="button" class="adm-link" :disabled="busy === i.id" @click="run(i, () => invite.run(i.email), 'admin.toastInvited')">{{ t('admin.inviteAgain') }}</button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <AdminListState :loading="admin.loading" :loaded="admin.invitations !== null" :error="admin.error" :empty="!rows.length" :empty-text="admin.invitations?.length ? t('admin.noMatches') : t('admin.emptyInvitations')" @retry="admin.load()" />
+      <AdminListState :loading="invitations.loading.value" :loaded="invitations.loaded.value" :error="invitations.error.value" :empty="!rows.length" :empty-text="all.length ? t('admin.noMatches') : t('admin.emptyInvitations')" @retry="invitations.reload" />
     </section>
 
     <AdminConfirmDialog

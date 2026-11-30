@@ -1,0 +1,64 @@
+/* RecordingsList — the desktop grid (6:74), the phone "All recordings" list (6:103), and what every take card / row
+   shares: where it is (Storage status), the "…" actions laid over its link, the "Best" mark and the focus ring. */
+.rec-list {
+  & .rec-list__card-status,
+  & .rec-list__older-status,
+  & .rec-list__feature-status,
+  & .rec-list__row-status {
+    margin-block-start: 10px;
+    padding-inline: 4px;
+  }
+  & .rec-list__row-status {
+    margin-block: 6px 4px;
+  }
+  & .rec-list__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: 17px;
+    margin-block-start: 59px;
+    align-items: start;
+  }
+  /* "…" actions (same button as the script rows), laid over each take's link. */
+  & .rec-list__card-wrap,
+  & .rec-list__older-wrap,
+  & .rec-list__feature-wrap,
+  & .rec-list__rows li {
+    position: relative;
+  }
+  & .rec-list__more-at {
+    position: absolute;
+    color: var(--tilw-text-ink);
+  }
+  & .rec-list__more-at.rec-list__more-at--row {
+    inset-block-start: 14px;
+    inset-inline-end: 10px;
+  }
+  & .rec-list__star {
+    display: inline-block;
+    margin-inline-start: 10px;
+    padding: 0 8px;
+    border-radius: 9px;
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    font: 500 12px/18px var(--tilw-font-ar);
+    vertical-align: middle;
+  }
+  & .rec-list__card:focus-visible,
+  & .rec-list__older:focus-visible,
+  & .rec-list__row:focus-visible,
+  & .rec-list__feature:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 3px;
+  }
+  & .rec-list__all {
+    margin: 40px 0 18px;
+    font: 700 22px/1.36 var(--tilw-font-ar);
+  }
+  & .rec-list__rows {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}

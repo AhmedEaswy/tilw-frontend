@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Profile button in the studio header (6:18) with an account menu: profile, settings, appearance (System / Light /
+ * Profile button in the studio header (6:18) with an account menu: profile, settings, install app (only when the
+ * browser can install it), appearance (System / Light /
  * Dark), language (العربية / English), back to the website, sign out. Appearance and language apply at once and are
  * saved to the account (`useThemeChoice` / `useLocaleChoice`); both are `menuitemradio` groups, so ↑/↓ walk through
  * every option like any other item and Enter/Space picks one without closing the menu.
@@ -120,6 +121,10 @@ async function onSignOut() {
       <button v-if="plan.my && !plan.isPro && upgrade.available.value" type="button" class="profile-menu__item" role="menuitem" tabindex="-1" @click="openUpgrade">
         <UiGlyph name="up" :size="18" />{{ t('upgrade.cta') }}
       </button>
+      <!-- Hidden unless this browser can install the app (and it isn't installed already). -->
+      <InstallAppButton menu-item wrap-class="profile-menu__install" button-class="profile-menu__item">
+        <UiGlyph name="download" :size="18" />{{ t('pwa.install') }}
+      </InstallAppButton>
       <hr class="profile-menu__rule">
       <div class="profile-menu__choice" role="group" :aria-label="t('menu.appearance')" data-testid="menu-theme">
         <span class="profile-menu__choice-head" aria-hidden="true"><UiGlyph name="sun" :size="18" />{{ t('menu.appearance') }}</span>
