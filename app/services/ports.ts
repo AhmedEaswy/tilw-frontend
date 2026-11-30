@@ -4,7 +4,7 @@
  */
 import type {
   Device, Invitation, LegacyScript, MyPlan, PendingEmail, Plan, ReadingPosition, ReadingSettings, RemoteTake, RemoteTakeInput,
-  Script, ScriptListQuery, ScriptPage, ScriptPatch, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradePeriod, UpgradeRequest,
+  Script, ScriptDetails, ScriptListQuery, ScriptPage, TakeListQuery, TakePage, ScriptPatch, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradePeriod, UpgradeRequest,
   UploadToken, User, WaitlistEntry,
   ConnectionState, LinkAck, LinkAuth, LinkCommand, LinkEvent, LinkParty, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode,
   PresenceMember, RealtimeSettings, StudioState,
@@ -52,7 +52,8 @@ export interface ScriptsPort {
   page(query: ScriptListQuery): Promise<ScriptPage>
   /** Ids of scripts whose title or body contains the query (case- and diacritic-insensitive). */
   search(query: string): Promise<string[]>
-  get(id: string): Promise<Script>
+  /** The script with its take records (`takes`). */
+  get(id: string): Promise<ScriptDetails>
   create(input: { title: string; body?: string }): Promise<Script>
   /** Rejects with `conflict` (and the server copy) when `baseVersion` is stale. */
   update(id: string, patch: ScriptPatch, baseVersion: number): Promise<Script>
@@ -119,7 +120,12 @@ export interface StoragePort {
 
 /** Release 2 (US3): the service's records of takes backed up to Drive, from every device. */
 export interface RemoteTakesPort {
+  /** Every record, newest first (no paging). */
   list(scriptId?: string): Promise<RemoteTake[]>
+  /** One page of records, newest first (load more). */
+  page(query: TakeListQuery): Promise<TakePage>
+  /** One record (a take page opened from a link or after a reload). `not_found` when it is gone. */
+  get(id: string): Promise<RemoteTake>
   /** Idempotent on `clientId`. Checks takes.max_minutes and storage.providers. */
   register(input: RemoteTakeInput): Promise<RemoteTake>
   update(id: string, patch: Partial<Pick<RemoteTake, 'title' | 'starred' | 'providerFileId'>> & { state?: 'backed_up' | 'unreachable' }): Promise<RemoteTake>

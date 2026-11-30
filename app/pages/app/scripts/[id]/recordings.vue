@@ -8,13 +8,17 @@ const { t } = useI18n()
 const route = useRoute()
 const id = computed(() => String(route.params.id))
 const scripts = useScriptsStore()
-// The heading waits for the script's title (a skeleton line), unless it is already cached.
+// The heading waits for the script's title (a skeleton line), unless it came with the navigation (the library or
+// the editor already has the script). The script's details are read either way: they carry its take records, which the
+// recordings list (paged across every script) may not have reached.
 const titlePending = ref(!scripts.items.some(s => s.id === id.value))
+const takes = useTakesStore()
 onMounted(async () => {
-  if (scripts.items.some(s => s.id === id.value)) return
   try {
-    scripts.upsert(await useServices().scripts.get(id.value))
-  } catch { /* the heading falls back to "Recordings" */ } finally {
+    const details = await useServices().scripts.get(id.value)
+    takes.remember(details.takes ?? [])
+    scripts.upsert(details)
+  } catch { /* the heading falls back to "Recordings"; device takes still show */ } finally {
     titlePending.value = false
   }
 })

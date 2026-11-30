@@ -78,13 +78,16 @@ export const useEditorStore = defineStore('editor', () => {
     reset()
     status.value = 'loading'
     try {
-      let s = await api().get(id)
+      // The script's details carry its take records: the Recordings tab and the library count use them.
+      const { takes: records, ...details } = await api().get(id)
+      useTakesStore().remember(records ?? [])
+      let s: Script = details
       // Mark as opened (feeds "آخر نص فتحته"); this doesn't change the edited date.
       try {
         s = await api().update(id, { lastOpenedAt: new Date().toISOString() }, s.version)
       } catch { /* not important enough to block opening */ }
       adopt(s)
-      useScriptsStore().upsert(s)
+      useScriptsStore().upsert(records ? { ...s, takes: records } as Script : s)
 
       // A read-only script can't take edits; any old draft stays on the device for when it unlocks.
       const draft = s.readOnly ? null : readDraft(id)

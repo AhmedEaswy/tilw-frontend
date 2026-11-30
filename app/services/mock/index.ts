@@ -16,7 +16,7 @@ import {
   type MyPlan,
   type RemoteTake,
   type Script,
-  type ScriptPage, type ScriptSummary,
+  type ScriptDetails, type ScriptPage, type TakePage, type ScriptSummary,
   type ScriptVersion,
   type SyncMode,
   type UpgradeRequest,
@@ -234,6 +234,15 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
   function requireLinked(userId: string) {
     if (!linked(userId)) throw new PortError('storage_not_linked')
   }
+  /** Newest first, like the service (recorded time, then id). */
+  function newestTakes(list: RemoteTake[]) {
+    return [...list].sort((a, b) => b.recordedAt.localeCompare(a.recordedAt) || b.id.localeCompare(a.id))
+  }
+  /** A library row with the service's take count, as GET /api/scripts sends it. */
+  function listed(s: Script, userId: string): ScriptSummary {
+    return { ...summarize(s), takeCount: remoteOf(userId).filter(t => t.scriptId === s.id).length }
+  }
+
   function remoteOf(userId: string) {
     return db.s.remoteTakes[userId] ?? (db.s.remoteTakes[userId] = [])
   }
@@ -462,7 +471,7 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
       list: () => call(() => {
         const u = currentUser()
         const ro = readOnlyIds(u.id)
-        return userScripts(u.id).map(s => withReadOnly(summarize(s), ro))
+        return userScripts(u.id).map(s => withReadOnly(listed(s, u.id), ro))
       }),
       // The backend's paged list (ScriptController::page): offset cursors are enough for the in-browser mock.
       page: ({ limit, filter = 'all', sort = 'recent', dir, q, cursor }) => call((): ScriptPage => {
@@ -488,9 +497,19 @@ ${s.body}`).includes(fq))
         const start = cursor ? Number(cursor) || 0 : 0
         const slice = list.slice(start, start + limit)
         return {
-          data: slice.map(s => withReadOnly(summarize(s), ro)),
-          nextCursor: start + limit < list.length ? String(start + limit) : null,
-          libraryCount: all.length,
+          data: slice.map(s => withReadOnly(listed(s, u.id), ro)),
+          meta: {
+            nextCursor: start + limit < list.length ? String(start + limit) : null,
+            hasMore: start + limit < list.length,
+            libraryCount: all.length,
+            // First page only: the most recently opened active script, for the "last opened" card.
+            ...(start === 0
+              ? { lastOpened: (() => {
+                  const s = all.filter(x => !x.archivedAt && x.lastOpenedAt).sort((a, b) => b.lastOpenedAt!.localeCompare(a.lastOpenedAt!))[0]
+                  return s ? withReadOnly(listed(s, u.id), ro) : null
+                })() }
+              : {}),
+          },
         }
       }),
       search: query => call(() => {
@@ -500,7 +519,11 @@ ${s.body}`).includes(fq))
           .filter(s => foldForSearch(`${s.title}\n${s.body}`).includes(q))
           .map(s => s.id)
       }),
-      get: id => call(() => withReadOnly(findScript(id), readOnlyIds(currentUser().id))),
+      get: id => call((): ScriptDetails => {
+        const u = currentUser()
+        const s = withReadOnly(findScript(id), readOnlyIds(u.id))
+        return { ...s, takes: newestTakes(remoteOf(u.id).filter(t => t.scriptId === s.id)) }
+      }),
       create: ({ title, body = '' }) => call(() => {
         const u = currentUser()
         const t = title.trim()
@@ -814,7 +837,20 @@ ${s.body}`).includes(fq))
     },
 
     remoteTakes: {
-      list: scriptId => call(() => remoteOf(currentUser().id).filter(t => !scriptId || t.scriptId === scriptId)),
+      list: scriptId => call(() => newestTakes(remoteOf(currentUser().id).filter(t => !scriptId || t.scriptId === scriptId))),
+      // Offset cursors are enough for the in-browser mock.
+      page: ({ limit, cursor, scriptId }) => call((): TakePage => {
+        if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new PortError('validation', { limit: 'invalid' })
+        const list = newestTakes(remoteOf(currentUser().id).filter(t => !scriptId || t.scriptId === scriptId))
+        const start = cursor ? Number(cursor) || 0 : 0
+        const more = start + limit < list.length
+        return { data: list.slice(start, start + limit), meta: { nextCursor: more ? String(start + limit) : null, hasMore: more } }
+      }),
+      get: id => call(() => {
+        const t = remoteOf(currentUser().id).find(x => x.id === id)
+        if (!t) throw new PortError('not_found')
+        return t
+      }),
       register: input => call(() => {
         const u = currentUser()
         const existing = remoteOf(u.id).find(t => t.clientId === input.clientId)

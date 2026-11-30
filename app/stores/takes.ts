@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { createIdbTakesRepo, type Take, type TakeMeta, type TakesRepo } from '~/services/takes'
-import { isPortError, type RemoteTake } from '~/services/types'
+import { isPortError, type RemoteTake, type ScriptSummary } from '~/services/types'
 import { mergeTakes } from '~/utils/storage'
 
 /**
@@ -18,20 +18,52 @@ export function setTakesRepo(r: TakesRepo | null) {
   repoSingleton = r
 }
 
+/** Take records per page of the recordings list (load more). */
+export const TAKES_PAGE_SIZE = 20
+
 export const useTakesStore = defineStore('takes', () => {
   const list = ref<TakeMeta[]>([])
   const loaded = ref(false)
   /** Release 2: the service's records of takes in Drive (every device). */
   const remote = ref<RemoteTake[]>([])
   const remoteLoaded = ref(false)
+  /** Paging of the service's records, newest first: the next page's cursor, and whether there is one. */
+  const remoteCursor = ref<string | null>(null)
+  const remoteHasMore = ref(false)
+  const loadingMore = ref(false)
+  /** Records read through the pages (records seen elsewhere, such as a script's details, are not part of the edge). */
+  const paged = ref<RemoteTake[]>([])
+  /**
+   * The oldest record time read through the pages so far. While more pages wait, a take older than this may still
+   * have a Drive-only record to come, so the list shows takes up to here only.
+   */
+  const remoteEdge = computed(() => {
+    let edge: string | null = null
+    for (const r of paged.value) if (!edge || r.recordedAt < edge) edge = r.recordedAt
+    return edge
+  })
   /** Device takes plus Drive-only takes, newest first. */
   const all = computed(() => mergeTakes(list.value, remote.value))
-  /** Recordings per script id, as the library shows (and sorts by) them. */
+  /** Recordings per script id among the takes known here (device takes and the records read so far). */
   const countByScript = computed(() => {
     const m = new Map<string, number>()
     for (const x of all.value) if (x.scriptId) m.set(x.scriptId, (m.get(x.scriptId) ?? 0) + 1)
     return m
   })
+  /** Device takes that have no record on the service yet, per script. */
+  const deviceOnlyByScript = computed(() => {
+    const m = new Map<string, number>()
+    for (const x of list.value) if (x.scriptId && !x.remote?.id) m.set(x.scriptId, (m.get(x.scriptId) ?? 0) + 1)
+    return m
+  })
+  /**
+   * A library row's recordings: the service's count (`takeCount`, every device's records) plus this device's takes
+   * that never reached it. Without a service count, the takes known here.
+   */
+  function countFor(s: Pick<ScriptSummary, 'id' | 'takeCount'>) {
+    if (typeof s.takeCount !== 'number') return countByScript.value.get(s.id) ?? 0
+    return s.takeCount + (deviceOnlyByScript.value.get(s.id) ?? 0)
+  }
   const estimate = ref<{ quota?: number; usage?: number } | null>(null)
 
   const free = computed(() => freeBytes(estimate.value))
@@ -77,17 +109,77 @@ export const useTakesStore = defineStore('takes', () => {
   }
 
   /**
-   * Release 2: read the service's take records (metadata only; this sends nothing about the device's takes). Read even
-   * when Drive is unlinked, so takes that were only in Drive show as "Not reachable" (US3 #9).
+   * Release 2: read the first page of the service's take records (metadata only; this sends nothing about the device's
+   * takes); later calls refresh the newest records and keep the pages already read. Read even when Drive is unlinked, so takes that were only in Drive show as "Not reachable" (US3 #9).
    */
   async function loadRemote() {
     const storage = useStorageStore()
     if (!storage.status) await storage.load().catch(() => {})
     try {
-      remote.value = await useServices().remoteTakes.list()
+      const page = await useServices().remoteTakes.page({ limit: TAKES_PAGE_SIZE })
+      if (remoteLoaded.value && paged.value.length) {
+        // A refresh (an upload finished, Drive was unlinked): update the newest records and keep the pages read.
+        const fresh = new Map(page.data.map(r => [r.id, r]))
+        const known = new Set(paged.value.map(r => r.id))
+        paged.value = [...page.data.filter(r => !known.has(r.id)), ...paged.value.map(r => fresh.get(r.id) ?? r)]
+        remember(page.data)
+        return
+      }
+      paged.value = page.data
+      remote.value = page.data
+      remoteCursor.value = page.meta.hasMore ? page.meta.nextCursor : null
+      remoteHasMore.value = page.meta.hasMore && !!page.meta.nextCursor
     } finally {
       remoteLoaded.value = true
     }
+  }
+
+  /** The next page of the service's records (the recordings list's "Load more"). */
+  async function loadMoreRemote() {
+    if (!remoteHasMore.value || !remoteCursor.value || loadingMore.value) return
+    loadingMore.value = true
+    try {
+      const page = await useServices().remoteTakes.page({ limit: TAKES_PAGE_SIZE, cursor: remoteCursor.value })
+      paged.value = [...paged.value, ...page.data]
+      remember(page.data)
+      remoteCursor.value = page.meta.hasMore ? page.meta.nextCursor : null
+      remoteHasMore.value = page.meta.hasMore && !!page.meta.nextCursor
+    } finally {
+      loadingMore.value = false
+    }
+  }
+
+  /** Records read elsewhere (a script's details, one take's page): add them, or refresh the ones already here. */
+  function remember(records: RemoteTake[]) {
+    if (!records.length) return
+    const byId = new Map(records.map(r => [r.id, r]))
+    const kept = remote.value.map(r => byId.get(r.id) ?? r)
+    const known = new Set(kept.map(r => r.id))
+    remote.value = [...kept, ...records.filter(r => !known.has(r.id))]
+  }
+
+  /**
+   * A take page opened from a link or after a reload: the device list, then the service's record when the take is
+   * only in Drive (`r_<recordId>`). A take already known here (the list was open) needs no request.
+   */
+  async function ensure(id: string): Promise<TakeMeta | null> {
+    if (!loaded.value) await load()
+    const known = find(id)
+    if (known) {
+      // A device take in Drive whose record isn't here yet: read it in the background for its current Drive status.
+      const rid = known.remote?.id
+      if (!known.driveOnly && rid && !remote.value.some(r => r.id === rid)) {
+        void useServices().remoteTakes.get(rid).then(r => remember([r])).catch(() => {})
+      }
+      return known
+    }
+    if (!id.startsWith('r_')) return null
+    try {
+      remember([await useServices().remoteTakes.get(id.slice(2))])
+    } catch (e) {
+      if (!isPortError(e, 'not_found')) throw e
+    }
+    return find(id)
   }
 
   const find = (id: string) => all.value.find(t => t.id === id) ?? null
@@ -189,12 +281,16 @@ export const useTakesStore = defineStore('takes', () => {
 
   function reset() {
     remote.value = []
+    paged.value = []
+    remoteCursor.value = null
+    remoteHasMore.value = false
     remoteLoaded.value = false
   }
 
   return {
-    list, loaded, estimate, free, lowStorage, groups, remote, remoteLoaded, all, countByScript,
+    list, loaded, estimate, free, lowStorage, groups, remote, remoteLoaded, all, countByScript, countFor,
+    remoteHasMore, remoteEdge, loadingMore,
     load, refreshEstimate, save, remove, removeTake, unsync, setStarred, setPoster, forScript, nextNumber,
-    loadRemote, find, blobFor, markUnreachable, refreshOne, reset,
+    loadRemote, loadMoreRemote, remember, ensure, find, blobFor, markUnreachable, refreshOne, reset,
   }
 })

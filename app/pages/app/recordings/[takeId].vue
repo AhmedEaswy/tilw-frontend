@@ -41,8 +41,8 @@ async function open() {
   release()
   downloaded.value = false
   try {
-    if (!takes.loaded) await takes.load()
-    if (!takes.remoteLoaded) await takes.loadRemote().catch(() => {})
+    // Opened from a list, the take is already here; after a reload or from a link it is read (device, then service).
+    await takes.ensure(id.value)
     if (!take.value) {
       status.value = 'missing'
       return

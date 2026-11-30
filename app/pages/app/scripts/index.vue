@@ -16,12 +16,11 @@ useHead({ title: () => `${t('nav.scripts')} · tilwprompter` })
 const store = useScriptsStore()
 const errorText = useErrorText()
 const plan = usePlanStore()
-// Recordings per script (this device and Drive), for the count on each row.
+// Recordings per script for the count on each row: the service's `takeCount` plus takes only on this device.
 const takes = useTakesStore()
 onMounted(() => {
   void store.load()
   if (!takes.loaded) void takes.load().catch(() => {})
-  void takes.loadRemote().catch(() => {})
 })
 
 // Release 2 (R2-2): "14 من 20 نصاً نشطاً" next to New script when the plan caps active scripts.
@@ -226,7 +225,7 @@ const emptyText = computed(() => {
             :key="s.id"
             :script="s"
             :current="s.id === store.lastOpened?.id && store.filter !== 'archived'"
-            :takes="takes.countByScript.get(s.id) ?? 0"
+            :takes="takes.countFor(s)"
             @action="a => onAction(s, a)"
           />
         </ul>

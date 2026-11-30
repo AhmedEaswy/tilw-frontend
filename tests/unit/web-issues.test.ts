@@ -38,6 +38,7 @@ describe('editor: a title with a trailing space', () => {
     stubNuxt({
       useServices: () => ({ scripts: { get: async () => script, update } }),
       useScriptsStore: () => ({ upsert: () => {} }),
+      useTakesStore: () => ({ remember: () => {} }),
       useLimitError: () => ({ handle: () => false }),
       cleanMarks, diffEdit, shiftMarks,
       localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
@@ -88,10 +89,9 @@ describe('library: a failed "Load more"', () => {
   it('keeps the error to show, and clears it on the next try', async () => {
     const row = (id: string) => ({ id, title: id, pinned: false, archivedAt: null })
     const page = vi.fn()
-      .mockResolvedValueOnce({ data: [row('a')], nextCursor: 'c1', libraryCount: 2 })
-      .mockResolvedValueOnce({ data: [], nextCursor: null, libraryCount: 2 }) // the last-opened card
+      .mockResolvedValueOnce({ data: [row('a')], meta: { nextCursor: 'c1', hasMore: true, libraryCount: 2 } })
       .mockRejectedValueOnce(new PortError('network'))
-      .mockResolvedValueOnce({ data: [row('b')], nextCursor: null, libraryCount: 2 })
+      .mockResolvedValueOnce({ data: [row('b')], meta: { nextCursor: null, hasMore: false, libraryCount: 2 } })
     stubNuxt({ useServices: () => ({ scripts: { page } }) })
     const { useScriptsStore } = await import('~/stores/scripts')
     const store = useScriptsStore()

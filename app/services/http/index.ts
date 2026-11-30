@@ -6,7 +6,7 @@ import type { Services } from '../ports'
 import { createDriveUploader } from '../drive/uploader'
 import {
   PortError, isPortError, type Device, type MyPlan, type PendingEmail, type Plan, type RemoteTake, type Script,
-  type ScriptPage, type ScriptSummary, type ScriptVersion, type ScriptVersionSummary, type StorageStatus, type SyncMode, type UpgradeRequest,
+  type ScriptDetails, type ScriptPage, type TakePage, type ScriptSummary, type ScriptVersion, type ScriptVersionSummary, type StorageStatus, type SyncMode, type UpgradeRequest,
   type UploadToken, type User,
 } from '../types'
 import type { LinkAuth, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode, RealtimeSettings } from '../types'
@@ -78,7 +78,7 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
         return api.get<ScriptPage>(`/api/scripts?${qs}`)
       },
       search: query => api.get<string[]>(`/api/scripts/search?q=${seg(query)}`),
-      get: id => api.get<Script>(`/api/scripts/${seg(id)}`),
+      get: id => api.get<ScriptDetails>(`/api/scripts/${seg(id)}`),
       create: input => api.post<Script>('/api/scripts', input),
       // Content changes need the version they were made against; the API answers 409 + the server copy otherwise.
       update: (id, patch, baseVersion) => api.patch<Script>(`/api/scripts/${seg(id)}`, patch, { headers: { 'If-Match': String(baseVersion) } }),
@@ -132,6 +132,13 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
 
     remoteTakes: {
       list: scriptId => api.get<RemoteTake[]>(`/api/takes${scriptId ? `?scriptId=${seg(scriptId)}` : ''}`),
+      page: ({ limit, cursor, scriptId }) => {
+        const qs = new URLSearchParams({ limit: String(limit) })
+        if (cursor) qs.set('cursor', cursor)
+        if (scriptId) qs.set('scriptId', scriptId)
+        return api.get<TakePage>(`/api/takes?${qs}`)
+      },
+      get: id => api.get<RemoteTake>(`/api/takes/${seg(id)}`),
       register: input => api.post<RemoteTake>('/api/takes', input),
       update: (id, patch) => api.patch<RemoteTake>(`/api/takes/${seg(id)}`, patch),
       remove: (id, { remote }) => api.del<void>(`/api/takes/${seg(id)}${remote ? '?remote=1' : ''}`),

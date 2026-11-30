@@ -66,10 +66,13 @@ export const useScriptsStore = defineStore('scripts', () => {
         })
     if (seq !== listSeq) return // a newer filter, sort or search took over
     remember(page.data)
+    // The first page also carries the "آخر نص فتحته" card's script (it may not be on the page).
+    if (page.meta.lastOpened) remember([page.meta.lastOpened])
     const ids = page.data.map(s => s.id)
     listIds.value = first ? ids : [...listIds.value, ...ids.filter(id => !listIds.value.includes(id))]
-    nextCursor.value = page.nextCursor
-    libraryCount.value = page.libraryCount
+    // "Load more" shows only while the service says another page is there.
+    nextCursor.value = page.meta.hasMore ? page.meta.nextCursor : null
+    libraryCount.value = page.meta.libraryCount
   }
 
   /**
@@ -78,16 +81,15 @@ export const useScriptsStore = defineStore('scripts', () => {
    */
   async function takesPage(seq: number, cursor: string | null): Promise<ScriptPage> {
     let total = libraryCount.value ?? 0
+    let lastOpened: ScriptSummary | null = null
     if (!cursor) {
       const takes = useTakesStore()
-      await Promise.all([
-        takes.loaded ? null : takes.load().catch(() => {}),
-        takes.remoteLoaded ? null : takes.loadRemote().catch(() => {}),
-      ])
+      if (!takes.loaded) await takes.load().catch(() => {})
       const q = query.value.trim()
       const [every, matches] = await Promise.all([api().list(), q ? api().search(q).then(ids => new Set(ids)) : null])
       const sign = ascending.value ? 1 : -1
-      const count = (s: ScriptSummary) => takes.countByScript.get(s.id) ?? 0
+      // The service counts every device's records (`takeCount`); takes only on this device are added.
+      const count = (s: ScriptSummary) => takes.countFor(s)
       const order = every
         .filter(s => (filter.value === 'archived' ? !!s.archivedAt : !s.archivedAt && (filter.value !== 'pinned' || s.pinned)))
         .filter(s => !matches || matches.has(s.id))
@@ -95,23 +97,25 @@ export const useScriptsStore = defineStore('scripts', () => {
         .sort((a, b) => sign * (count(a) - count(b)) || b.updatedAt.localeCompare(a.updatedAt))
       total = every.length
       if (seq === listSeq) ranked = order
+      lastOpened = every
+        .filter(s => !s.archivedAt && s.lastOpenedAt)
+        .sort((a, b) => b.lastOpenedAt!.localeCompare(a.lastOpenedAt!))[0] ?? null
     }
     const start = Number(cursor ?? 0)
     const end = start + SCRIPTS_PAGE_SIZE
-    return { data: ranked.slice(start, end), nextCursor: end < ranked.length ? String(end) : null, libraryCount: total }
-  }
-
-  /** The "آخر نص فتحته" card's script: the most recently opened active one (it may not be on the first page). */
-  async function fetchLastOpened() {
-    const page = await api().page({ limit: 1, filter: 'opened', sort: 'opened' })
-    remember(page.data)
+    const more = end < ranked.length
+    return {
+      data: ranked.slice(start, end),
+      meta: { nextCursor: more ? String(end) : null, hasMore: more, libraryCount: total, ...(cursor ? {} : { lastOpened }) },
+    }
   }
 
   async function load(force = false) {
     if (status.value === 'loading' || (status.value === 'ready' && !force)) return
     status.value = 'loading'
     try {
-      await Promise.all([fetchPage(true), fetchLastOpened()])
+      // One request: the first page carries the "آخر نص فتحته" card's script in `meta.lastOpened`.
+      await fetchPage(true)
       status.value = 'ready'
       error.value = null
     } catch (e) {
@@ -197,8 +201,8 @@ export const useScriptsStore = defineStore('scripts', () => {
   )
 
   function upsert(s: Script | ScriptSummary) {
-    const summary = 'body' in s ? toSummary(s) : s
     const i = items.value.findIndex(x => x.id === s.id)
+    const summary = 'body' in s ? toSummary(s, items.value[i]?.takeCount) : s
     if (i >= 0) items.value[i] = summary
     else items.value.unshift(summary)
   }
@@ -270,7 +274,12 @@ export const useScriptsStore = defineStore('scripts', () => {
   }
 })
 
-function toSummary(s: Script): ScriptSummary {
-  const { body, marks: _m, ...rest } = s
-  return { ...rest, excerpt: firstLine(body), wordCount: countWords(body), paragraphCount: splitParagraphs(body).length }
+/** A full script as a library row. Script details' `takes` stay out of the row; their count becomes `takeCount`. */
+function toSummary(s: Script, takeCount?: number): ScriptSummary {
+  const { body, marks: _m, takes, ...rest } = s as Script & { takes?: unknown[] }
+  const count = Array.isArray(takes) ? takes.length : takeCount
+  return {
+    ...rest, excerpt: firstLine(body), wordCount: countWords(body), paragraphCount: splitParagraphs(body).length,
+    ...(typeof count === 'number' ? { takeCount: count } : {}),
+  }
 }

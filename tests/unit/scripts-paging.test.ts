@@ -23,8 +23,9 @@ describe('scripts.page', () => {
     do {
       const page = await s.scripts.page({ limit: 3, cursor })
       seen.push(...page.data.map(x => x.id))
-      expect(page.libraryCount).toBe((await s.scripts.list()).length)
-      cursor = page.nextCursor
+      expect(page.meta.libraryCount).toBe((await s.scripts.list()).length)
+      expect(page.meta.hasMore).toBe(page.meta.nextCursor !== null)
+      cursor = page.meta.nextCursor
       pages++
     } while (cursor && pages < 20)
 
@@ -54,7 +55,7 @@ describe('scripts.page', () => {
     const urls: string[] = []
     const fetch = (async (url: string) => {
       urls.push(String(url))
-      return new Response(JSON.stringify({ data: [], nextCursor: null, libraryCount: 0 }), { status: 200 })
+      return new Response(JSON.stringify({ data: [], meta: { nextCursor: null, hasMore: false, libraryCount: 0 } }), { status: 200 })
     }) as unknown as typeof globalThis.fetch
     const { services } = createHttpServices({ baseUrl: 'http://api.test/', fetch, readCookie: () => null })
 

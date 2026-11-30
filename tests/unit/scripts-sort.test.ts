@@ -11,6 +11,9 @@ const takes = {
   loaded: true,
   remoteLoaded: true,
   countByScript: new Map([['c', 2], ['b', 1]]),
+  countFor(s: { id: string }) {
+    return this.countByScript.get(s.id) ?? 0
+  },
 }
 
 beforeEach(() => {
@@ -21,7 +24,7 @@ beforeEach(() => {
   vi.stubGlobal('watch', watch)
   vi.stubGlobal('useServices', () => ({ scripts: api }))
   vi.stubGlobal('useTakesStore', () => takes)
-  api.page.mockResolvedValue({ data: [], nextCursor: null, libraryCount: 3 })
+  api.page.mockResolvedValue({ data: [], meta: { nextCursor: null, hasMore: false, libraryCount: 3 } })
   api.list.mockResolvedValue(every)
 })
 
@@ -61,5 +64,15 @@ describe('library sort', () => {
     expect(store.reversed).toBe(false)
     expect(store.ascending).toBe(true)
     expect(api.page).toHaveBeenLastCalledWith(expect.not.objectContaining({ dir: expect.anything() }))
+  })
+
+  it('opens with one request: the first page carries the last-opened card', async () => {
+    const opened = { ...script('z', '2025-12-01'), lastOpenedAt: '2026-01-05T00:00:00Z' }
+    api.page.mockResolvedValue({ data: [], meta: { nextCursor: null, hasMore: false, libraryCount: 4, lastOpened: opened } })
+    const { useScriptsStore } = await import('~/stores/scripts')
+    const store = useScriptsStore()
+    await store.load()
+    expect(api.page).toHaveBeenCalledTimes(1)
+    expect(store.lastOpened?.id).toBe('z')
   })
 })

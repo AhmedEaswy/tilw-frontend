@@ -9,12 +9,44 @@
  * when sync is on, takes backed up from another device show as "In Drive only", and a line names the storage mode.
  */
 import type { TakeMeta } from '~/services/takes'
+import { TAKES_PAGE_SIZE } from '~/stores/takes'
 
 const props = defineProps<{ scriptId?: string; title?: string; titlePending?: boolean }>()
 const { t } = useI18n()
 const takes = useTakesStore()
 const all = computed(() => (props.scriptId ? takes.all.filter(x => x.scriptId === props.scriptId) : takes.all))
-const groups = computed(() => (props.scriptId ? takes.groups.filter(g => g[0]?.scriptId === props.scriptId) : takes.groups))
+
+// ---------- load more ----------
+// The list shows a page at a time. Every script's list also waits for the service's records page by page: a take
+// older than the oldest record read so far may still have a Drive-only record to come, so it is held back until the
+// next page is read. A script's tab gets all of its records with the script, so it pages on this device only.
+const limit = ref(TAKES_PAGE_SIZE)
+watch(() => props.scriptId, () => (limit.value = TAKES_PAGE_SIZE))
+const placeable = computed(() => {
+  const edge = takes.remoteEdge
+  if (props.scriptId || !takes.remoteHasMore || !edge) return all.value
+  return all.value.filter(x => x.createdAt >= edge)
+})
+const shown = computed(() => placeable.value.slice(0, limit.value))
+/** "Load more" shows only while there is more to show. */
+const hasMore = computed(() => placeable.value.length > limit.value || (!props.scriptId && takes.remoteHasMore))
+const moreFailed = ref(false)
+async function more() {
+  moreFailed.value = false
+  limit.value += TAKES_PAGE_SIZE
+  if (props.scriptId || placeable.value.length >= limit.value || !takes.remoteHasMore) return
+  try {
+    await takes.loadMoreRemote()
+  } catch {
+    moreFailed.value = true
+  }
+}
+/** Desktop: the shown takes grouped by script, newest script activity first; each group newest take first. */
+const groups = computed(() => {
+  const by = new Map<string, TakeMeta[]>()
+  for (const x of shown.value) (by.get(x.scriptId) ?? by.set(x.scriptId, []).get(x.scriptId)!).push(x)
+  return [...by.values()]
+})
 const num = useTakeNumber()
 const phone = useMediaQuery('(max-width: 760px)')
 
@@ -32,7 +64,7 @@ function meta(take: TakeMeta, withNumber = true) {
     .filter(Boolean)
     .join('  ·  ')
 }
-const latest = computed(() => all.value[0] ?? null)
+const latest = computed(() => shown.value[0] ?? null)
 const modeLine = computed(() => {
   if (!storage.status) return null
   if (!storage.linked) return t('uploads.modeLine.none')
@@ -110,9 +142,9 @@ const modeLine = computed(() => {
       <TakeActionsMenu class="more-at on-stage" :take="latest" :open-script="!scriptId" />
       </div>
       <TakeStorageStatus class="f-status" :take="latest" actions />
-      <h2 v-if="all.length > 1" class="all">{{ t('recordings.all') }}</h2>
-      <ul v-if="all.length > 1" class="rows">
-        <li v-for="take in all.slice(1)" :key="take.id">
+      <h2 v-if="shown.length > 1" class="all">{{ t('recordings.all') }}</h2>
+      <ul v-if="shown.length > 1" class="rows">
+        <li v-for="take in shown.slice(1)" :key="take.id">
           <NuxtLink :to="`/app/recordings/${take.id}`" class="row">
             <span class="kind" :class="take.kind"><UiGlyph :name="take.kind === 'video' ? 'video' : 'mic'" :size="20" /></span>
             <span class="r-txt">
@@ -156,12 +188,23 @@ const modeLine = computed(() => {
       </section>
     </div>
 
+    <template v-if="takes.loaded && all.length">
+      <UiBanner v-if="moreFailed" tone="error" class="banner" data-testid="recordings-more-error">{{ t('recordings.loadFailed') }}</UiBanner>
+      <div v-if="hasMore" class="more-row">
+        <UiButton tone="secondary" :loading="takes.loadingMore" data-testid="recordings-load-more" @click="more()">{{ t('library.loadMore') }}</UiButton>
+      </div>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .rec-list {
   padding-block: 37px 40px;
+}
+.more-row {
+  display: flex;
+  justify-content: center;
+  padding-block: 20px 8px;
 }
 .head h1 {
   margin: 0;

@@ -71,8 +71,20 @@ export interface Script {
   readOnlyReason?: LimitKey | null
 }
 
-/** List rows omit the body; `excerpt` is the first line. */
-export type ScriptSummary = Omit<Script, 'body' | 'marks'> & { excerpt: string; wordCount: number; paragraphCount: number }
+/**
+ * List rows omit the body; `excerpt` is the first line. `takeCount` (library lists only): the service's take records
+ * for the script, which takes kept only on a device never reach.
+ */
+export type ScriptSummary = Omit<Script, 'body' | 'marks'> & { excerpt: string; wordCount: number; paragraphCount: number; takeCount?: number }
+
+/** GET /api/scripts/{id}: the script with the service's take records for it, newest first. */
+export type ScriptDetails = Script & { takes: RemoteTake[] }
+
+/** The `meta` of a cursor page: `nextCursor` goes in the next request; `hasMore` is false on the last page. */
+export interface CursorMeta {
+  nextCursor: string | null
+  hasMore: boolean
+}
 
 /** Library list filters: active scripts, pinned (active), archived, or active scripts opened at least once. */
 export type ScriptListFilter = 'all' | 'pinned' | 'archived' | 'opened'
@@ -92,8 +104,19 @@ export interface ScriptListQuery {
 /** One page of the library (GET /api/scripts?limit=…). `libraryCount` counts every script, archived ones too. */
 export interface ScriptPage {
   data: ScriptSummary[]
-  nextCursor: string | null
-  libraryCount: number
+  /** `lastOpened` comes on the first page only (no cursor): the "last opened" card's script, or null. */
+  meta: CursorMeta & { libraryCount: number; lastOpened?: ScriptSummary | null }
+}
+
+/** One page of take records (GET /api/takes?limit=…), newest first. */
+export interface TakePage {
+  data: RemoteTake[]
+  meta: CursorMeta
+}
+export interface TakeListQuery {
+  limit: number
+  cursor?: string | null
+  scriptId?: string
 }
 
 export type ScriptPatch = Partial<Pick<Script, 'title' | 'body' | 'marks' | 'direction' | 'pinned' | 'archivedAt' | 'lastOpenedAt'>>
