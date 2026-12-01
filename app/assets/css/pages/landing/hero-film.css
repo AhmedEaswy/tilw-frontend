@@ -826,7 +826,8 @@
 
   & .pcard .cur {
     display: block;
-    background: var(--lp-rust-2);
+    background: linear-gradient(90deg,#454545,#21333d);
+    border: 1px solid rgba(247,242,233,.12);
     border-radius: 10px;
     padding: 4px 12px;
   }
