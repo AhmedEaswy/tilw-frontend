@@ -9,7 +9,27 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
-  modules: ['@pinia/nuxt', '@nuxtjs/i18n', '@vueuse/nuxt', '@vite-pwa/nuxt'],
+  modules: [
+    '@pinia/nuxt',
+    '@nuxtjs/i18n',
+    '@vueuse/nuxt',
+    '@vite-pwa/nuxt',
+    // A release build must say which backend it talks to: without this, a missing env var silently ships the
+    // in-browser mock (data in localStorage). Dev, `nuxt prepare` and tests keep the 'mock' default.
+    (_options, nuxt) => {
+      if (nuxt.options.dev || nuxt.options._prepare || nuxt.options.test) return
+      const mode = process.env.NUXT_PUBLIC_SERVICES_MODE
+      if (!mode) {
+        throw new Error(
+          'NUXT_PUBLIC_SERVICES_MODE is not set. Set it to "http" for a release build, or "mock" for a demo/e2e build.',
+        )
+      }
+      const env = process.env.NUXT_PUBLIC_ENVIRONMENT
+      if (mode !== 'http' && (env === 'production' || env === 'staging')) {
+        throw new Error(`NUXT_PUBLIC_ENVIRONMENT=${env} needs NUXT_PUBLIC_SERVICES_MODE=http (got "${mode}").`)
+      }
+    },
+  ],
 
   // Components register by file name only (components/scripts/ScriptRow.vue → <ScriptRow>).
   // Folders organise files; they don't prefix names.
