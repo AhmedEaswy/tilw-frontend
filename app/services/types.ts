@@ -222,6 +222,9 @@ export interface RemoteTake {
   sizeBytes: number
   recordedAt: string
   starred: boolean
+  /** Recordings page: pinned to the top, and archived (out of the list until restored or deleted). */
+  pinned?: boolean
+  archivedAt?: string | null
   providerFileId: string | null
   state: RemoteTakeState
 }

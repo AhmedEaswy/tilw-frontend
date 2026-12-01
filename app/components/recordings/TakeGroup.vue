@@ -1,12 +1,12 @@
 <script setup lang="ts">
 /**
  * Desktop (6:74): one script's takes — a card for the newest take (its sync status and "…" at the card's bottom end),
- * then the older takes listed under it.
+ * then the older takes as a sideways strip of chips (TakeChipStrip), so every script keeps the same height.
  */
 import type { TakeMeta } from '~/services/takes'
 
 const props = defineProps<{ takes: TakeMeta[]; openScript?: boolean }>()
-const { t, num, kindLabel, meta } = useTakeLine()
+const { t, meta } = useTakeLine()
 const head = computed(() => props.takes[0]!)
 const older = computed(() => props.takes.slice(1))
 </script>
@@ -27,15 +27,6 @@ const older = computed(() => props.takes.slice(1))
       <TakeActionsMenu :take="head" :open-script="openScript" />
     </div>
     </div>
-    <template v-for="take in older" :key="take.id">
-      <div class="rec-list__older-wrap">
-      <NuxtLink :to="`/app/recordings/${take.id}`" class="rec-list__older">
-        <b>{{ take.driveOnly ? take.scriptTitle : t('recordings.take', { n: num(take.number) }) }}<template v-if="take.label">  ·  {{ take.label }}</template><span v-if="take.starred" class="rec-list__star">{{ t('recordings.best') }}</span></b>
-        <small>{{ kindLabel(take.kind) }}  ·  {{ formatDuration(take.durationMs) }}</small>
-      </NuxtLink>
-      <TakeActionsMenu class="rec-list__more-at rec-list__more-at--row" :take="take" :open-script="openScript" />
-      </div>
-      <TakeStorageStatus class="rec-list__older-status" :take="take" actions />
-    </template>
+    <TakeChipStrip v-if="older.length" :takes="older" />
   </section>
 </template>

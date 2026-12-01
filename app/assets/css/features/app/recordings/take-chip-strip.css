@@ -1,0 +1,174 @@
+/* TakeChipStrip — a script's older takes as chips in one sideways row under its card (desktop 6:74, option 4), with a
+   custom track: the thumb's size is the visible share of the row, its place how far it has scrolled.
+   .is-dragging while the row is dragged; a chip .is-bad when the take can't be reached. */
+.take-chips {
+  display: grid;
+  gap: 8px;
+  min-inline-size: 0;
+
+  & .take-chips__strip {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 6px 2px 2px; /* room for a chip's warning mark */
+    cursor: grab;
+    user-select: none;
+    /* The row fades out only at an end it can still scroll to (.can-back = toward the start, .can-more = toward the
+       end). The mask is physical, so the start edge is the left in LTR and the right in RTL. */
+    --fade-start: 0px;
+    --fade-end: 0px;
+    --fade-left: var(--fade-start);
+    --fade-right: var(--fade-end);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+
+    &.can-back {
+      --fade-start: 24px;
+    }
+    &.can-more {
+      --fade-end: 24px;
+    }
+    &:dir(rtl) {
+      --fade-left: var(--fade-end);
+      --fade-right: var(--fade-start);
+    }
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    &.is-dragging {
+      cursor: grabbing;
+    }
+    &.is-dragging .take-chips__chip {
+      pointer-events: none;
+    }
+  }
+  /* The chip from the layout mock (docs/recordings-layout-options.html): selected fill, 12px corners, no border, a
+     one-line title (long Drive-only titles end in "…") and a small meta line. */
+  & .take-chips__chip {
+    position: relative;
+    flex: 0 0 auto;
+    display: grid;
+    align-content: center;
+    gap: 0;
+    min-inline-size: 96px;
+    max-inline-size: 200px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--tilw-surface-selected);
+    color: var(--tilw-text-ink);
+    text-decoration: none;
+    -webkit-user-drag: none;
+
+    &:hover {
+      box-shadow: inset 0 0 0 1px var(--tilw-border-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+    &.is-bad {
+      box-shadow: inset 0 0 0 1px var(--tilw-status-error);
+    }
+    /* The take on screen (take review). */
+    &.is-current {
+      box-shadow: inset 0 0 0 2px var(--tilw-action-primary);
+    }
+  }
+  & .take-chips__chip b {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-inline-size: 0;
+    font: 600 13px/1.5 var(--tilw-font-ar);
+  }
+  & .take-chips__title {
+    min-inline-size: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    word-break: break-all;
+  }
+  /* The best take: a star in the cue colour after the title. */
+  & .take-chips__star {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    color: var(--tilw-action-primary);
+  }
+  & .take-chips__chip small {
+    color: var(--tilw-text-muted);
+    font: 500 12px/1.5 var(--tilw-font-ar);
+    white-space: nowrap;
+  }
+  & .take-chips__warn {
+    position: absolute;
+    inset-block-start: -5px;
+    inset-inline-end: -5px;
+    display: grid;
+    place-items: center;
+    inline-size: 16px;
+    block-size: 16px;
+    border-radius: 50%;
+    background: var(--tilw-status-error);
+    color: var(--tilw-surface-white);
+    font: 700 11px/1 var(--tilw-font-latin, sans-serif);
+  }
+
+  /* The custom scrollbar */
+  & .take-chips__bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  & .take-chips__track {
+    position: relative;
+    flex: 1;
+    block-size: 6px;
+    border-radius: 3px;
+    background: var(--tilw-surface-quiet);
+    cursor: pointer;
+    touch-action: none;
+
+    /* A taller invisible hit area. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -8px 0;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 4px;
+    }
+  }
+  & .take-chips__thumb {
+    position: absolute;
+    inset-block: 0;
+    min-inline-size: 24px;
+    border-radius: 3px;
+    background: var(--tilw-action-primary);
+    cursor: grab;
+    transition: block-size 0.15s, inset-block 0.15s;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  & .take-chips__track:hover .take-chips__thumb,
+  & .take-chips__thumb:active {
+    inset-block: -2px;
+  }
+  & .take-chips__count {
+    color: var(--tilw-text-muted);
+    font: 500 13px/1 var(--tilw-font-ar);
+    white-space: nowrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .take-chips .take-chips__thumb {
+    transition: none;
+  }
+}

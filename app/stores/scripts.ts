@@ -119,6 +119,14 @@ export const useScriptsStore = defineStore('scripts', () => {
   const setArchived = (id: string, archived: boolean) =>
     patch(id, { archivedAt: archived ? new Date().toISOString() : null })
 
+  /** Delete an archived script for good (its takes stay, without a script). */
+  async function remove(id: string) {
+    await api().remove(id)
+    items.value = items.value.filter(s => s.id !== id)
+    fresh.value = fresh.value.filter(x => x !== id)
+    void invalidateQueryCache(qk.scripts.all)
+  }
+
   function reset() {
     items.value = []
     query.value = ''
@@ -129,7 +137,7 @@ export const useScriptsStore = defineStore('scripts', () => {
 
   return {
     items, filter, sort, reversed, ascending, setSort, query, opened, fresh, lastOpened,
-    remember, create, duplicate, rename, setPinned, setArchived, upsert, reset,
+    remember, create, duplicate, rename, setPinned, setArchived, remove, upsert, reset,
   }
 })
 

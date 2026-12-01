@@ -1,6 +1,5 @@
 /* brand: one file per component, imported here.
    BrandSignature, ProviderMark and DriveMark are also rendered by the admin console, so their CSS is in
    components/ (brand-signature.css, provider-mark.css, drive-mark.css), not here. */
-@import "./provider-stack.css";
 @import "./locale-switch.css";
 @import "./screen-placeholder.css";

@@ -1,6 +1,7 @@
 /* The page frame (.adm-page) and its header row (.adm-head: title + sub on the bare page, actions at the end). */
 .adm-page {
   @apply grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   padding: var(--tilw-space-24) var(--tilw-space-32) var(--tilw-space-48);
 }

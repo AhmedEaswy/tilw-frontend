@@ -57,11 +57,12 @@ const player = useLinkPlayer(() => ({
     ready: scriptReady.value,
     blocked: recoveryOpen.value,
   }),
-  snapshot: () => readingSnapshot({ title: reader.script?.title, paragraphs: reader.paragraphs, engine, settings: settings.value }),
+  snapshot: () => readingSnapshot({ title: reader.script?.title, paragraphs: reader.paragraphs, units: reader.units, engine, settings: settings.value }),
   takeOver: paragraph => engine.goTo(paragraph),
 }))
 watch(
-  () => [engine.paragraph.value, engine.playing.value, engine.ended.value, settings.value.wpm, settings.value.fontSize, settings.value.mode, reader.script?.title, reader.paragraphs.length],
+  // The phrase index too: the phone's preview follows the phrase the stage highlights.
+  () => [engine.paragraph.value, phraseAt(reader.units, engine.progress.value)?.index, engine.playing.value, engine.ended.value, settings.value.wpm, settings.value.fontSize, settings.value.mode, reader.script?.title, reader.paragraphs.length],
   () => player.changed(),
 )
 

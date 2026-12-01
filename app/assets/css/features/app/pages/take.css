@@ -4,9 +4,35 @@
   @apply bg-paper text-ink;
   min-block-size: 100dvh;
 
+  /* TakeReview inside another page (the take page's own wrap, a script's Recordings tab): no page ground of its own. */
+  &.take-page--embedded {
+    min-block-size: 0;
+    background: none;
+  }
   & .take-page__head-links {
     @apply flex flex-wrap items-center;
     gap: 8px 20px;
+  }
+  /* The best-take star at the end of the title row: outline, filled in the accent when this take is the best. */
+  & .take-page__best {
+    @apply grid place-items-center bg-quiet text-muted;
+    inline-size: 46px;
+    block-size: 46px;
+    padding: 0;
+    border: 0;
+    border-radius: 23px;
+    cursor: pointer;
+
+    &:hover {
+      @apply text-ink;
+    }
+    &.is-on {
+      @apply bg-selected text-primary;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
   }
   & .take-page__mast {
     @apply flex items-center gap-32;
@@ -48,16 +74,6 @@
     font: 500 15px/1.36 var(--tilw-font-ar);
     white-space: pre;
   }
-  & .take-page__star {
-    @apply inline-block rounded-row bg-stage-cue text-stage;
-    margin-inline-start: 10px;
-    padding: 0 8px;
-    font: 500 12px/18px var(--tilw-font-ar);
-
-    &.take-page__star--sm {
-      margin-inline-start: 6px;
-    }
-  }
   & .take-page__link {
     @apply bg-transparent text-primary;
     padding: 0;
@@ -75,10 +91,6 @@
   }
   & .take-page__link:focus-visible,
   & .take-page__round:focus-visible,
-  & .take-page__take:focus-visible {
-    outline: 2px solid var(--tilw-focus-ring);
-    outline-offset: 2px;
-  }
   & .take-page__grid {
     @apply grid justify-between;
     grid-template-columns: minmax(0, 423px) minmax(0, 718px);
@@ -125,6 +137,15 @@
   /* .ui-lede --lg */
   & .take-page__lede {
     margin: 0 0 22px;
+    font-size: 15px;
+  }
+  /* TakeDetailsPanel's secondary actions: two columns, one when the column is too narrow for two. */
+  & .take-page__acts {
+    @apply grid gap-12;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
+  & .take-page__acts:empty {
+    display: none;
   }
   & .take-page__manage {
     @apply flex gap-24;
@@ -143,32 +164,10 @@
     margin: 0 0 6px;
     font: 500 16px/24px var(--tilw-font-ar);
   }
-  & .take-page__take-list {
-    @apply grid gap-10;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  }
-  & .take-page__take {
-    @apply grid rounded-sm bg-white text-ink;
-    min-block-size: 51px;
-    padding: 4px 14px;
-    border: 1px solid var(--tilw-border-subtle);
-    text-decoration: none;
-
-    &[aria-current='page'] {
-      @apply border-primary bg-selected;
-    }
-  }
-  & .take-page__take-name {
-    font: 500 15px/24px var(--tilw-font-ar);
-  }
-  & .take-page__take-time {
-    @apply text-muted;
-    justify-self: end;
-    font: 500 12px/17px var(--tilw-font-lat);
-  }
-  & .take-page__foot {
-    padding-block-start: 6px;
-    border-block-start: 1px solid var(--tilw-border-subtle);
+  & .take-page__takes-skel {
+    display: flex;
+    gap: 10px;
+    overflow: hidden;
   }
 
   /* Loading shapes */
@@ -185,9 +184,6 @@
   }
 }
 /* the time is dir="ltr" itself, so the rtl check is on an ancestor */
-:dir(rtl) .take-page .take-page__take-time {
-  justify-self: start;
-}
 
 @media (max-width: 1000px) {
   .take-page {
@@ -219,6 +215,10 @@
     & .take-page__head .take-page__link,
     & .take-page__links-skel {
       display: none;
+    }
+    & .take-page__best {
+      inline-size: 42px;
+      block-size: 42px;
     }
     & .take-page__player {
       block-size: 300px;

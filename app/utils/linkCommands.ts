@@ -18,6 +18,9 @@ export interface ReadingEngine {
   ended: { value: boolean }
   paragraph: { value: number }
   total: { value: number }
+  /** The step Next and Previous move by (phrase block); falls back to the paragraph. */
+  phrase?: { value: number }
+  phraseTotal?: { value: number }
   play(o?: { countdown?: boolean }): void
   stop(): void
   next(): void
@@ -49,11 +52,11 @@ export function applyReadingCommand(cmd: LinkCommand, c: ReadingContext): Answer
       if (e.playing.value) e.stop()
       return applied
     case 'next':
-      if (e.ended.value || e.paragraph.value >= e.total.value - 1) return refuse('at_end')
+      if (e.ended.value || (e.phrase ?? e.paragraph).value >= (e.phraseTotal ?? e.total).value - 1) return refuse('at_end')
       e.next()
       return applied
     case 'previous':
-      if (!e.ended.value && e.paragraph.value <= 0) return refuse('at_start')
+      if (!e.ended.value && (e.phrase ?? e.paragraph).value <= 0) return refuse('at_start')
       e.prev()
       return applied
     case 'goto': {
@@ -92,15 +95,36 @@ export function applyReadingCommand(cmd: LinkCommand, c: ReadingContext): Answer
 
 const cut = (s: string | undefined | null) => (s ? s.slice(0, LINK_RULES.previewChars) : '')
 
+type PhraseLike = { text: string; words: number }
+
+/**
+ * The phrase the studio highlights at `progress` (ReaderSurface steps phrase by phrase), and the one after it.
+ * Null when there are no phrases.
+ */
+export function phraseAt(units: readonly (readonly PhraseLike[])[], progress: number): { index: number; current: string; next: string | null } | null {
+  const flat = units.flat()
+  if (!flat.length) return null
+  let start = 0
+  let i = 0
+  for (; i < flat.length - 1; i++) {
+    if (progress < start + Math.max(1, flat[i]!.words)) break
+    start += Math.max(1, flat[i]!.words)
+  }
+  return { index: i, current: flat[i]!.text, next: flat[i + 1]?.text ?? null }
+}
+
 /** What the phone shows; previews are added here and removed by the store (and the server) when they're off. */
 export function readingSnapshot(o: {
   title: string | null | undefined
   paragraphs: readonly string[]
-  engine: Pick<ReadingEngine, 'paragraph' | 'playing'>
+  engine: Pick<ReadingEngine, 'paragraph' | 'playing'> & { progress?: { value: number } }
   settings: ReadingSettings
   recording?: StudioState['recording']
+  /** The studio's phrase blocks: when given, the preview is the highlighted phrase, as on the studio's screen. */
+  units?: readonly (readonly PhraseLike[])[]
 }): Omit<StudioState, 'seq'> {
   const i = Math.min(o.engine.paragraph.value, Math.max(0, o.paragraphs.length - 1))
+  const phrase = o.units && o.engine.progress ? phraseAt(o.units, o.engine.progress.value) : null
   return {
     scriptTitle: o.title ? o.title.slice(0, 120) : null,
     paragraph: i,
@@ -110,7 +134,9 @@ export function readingSnapshot(o: {
     wpm: o.settings.wpm,
     fontSize: o.settings.fontSize,
     recording: o.recording ?? { state: 'unavailable' },
-    preview: { current: cut(o.paragraphs[i]), next: o.paragraphs[i + 1] ? cut(o.paragraphs[i + 1]) : null },
+    preview: phrase
+      ? { current: cut(phrase.current), next: phrase.next ? cut(phrase.next) : null }
+      : { current: cut(o.paragraphs[i]), next: o.paragraphs[i + 1] ? cut(o.paragraphs[i + 1]) : null },
   }
 }
 

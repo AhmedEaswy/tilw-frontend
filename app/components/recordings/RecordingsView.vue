@@ -11,6 +11,8 @@
  * Composition only: the rows and "Load more" come from useTakeList, the states from RecordingsSkeleton /
  * RecordingsEmpty / RecordingsList, and the footer from UiListState.
  */
+import type { TakeFilter, TakeSort } from '~/stores/takes'
+
 const props = defineProps<{ scriptId?: string; title?: string; titlePending?: boolean }>()
 const { t } = useI18n()
 const takes = useTakesStore()
@@ -21,6 +23,24 @@ const storage = useStorageStore()
 const failed = ref(false)
 // SC-005: Drive-only takes from other devices appear as soon as the list opens (useTakeList reads the first page).
 onMounted(() => takes.load().catch(() => (failed.value = true)))
+
+// ---------- toolbar: search, tabs (all / pinned / archived) and sort, as on the scripts page ----------
+const filters = computed<{ value: TakeFilter; label: string }[]>(() => [
+  { value: 'all', label: t('library.filter.all') },
+  { value: 'pinned', label: t('library.filter.pinned') },
+  { value: 'archived', label: t('library.filter.archived') },
+])
+const sortOptions = computed<{ value: TakeSort; label: string }[]>(() =>
+  (['recent', 'title', 'length'] as const).map(value => ({ value, label: t(`recordings.sort.${value}`) })))
+/** Search typing settles for a moment before the list follows it. */
+const search = ref(takes.query)
+watchDebounced(search, v => (takes.query = v), { debounce: 200 })
+const noneText = computed(() => {
+  if (takes.query.trim()) return t('recordings.noResults', { q: takes.query.trim() })
+  if (takes.filter === 'pinned') return t('recordings.noPinned')
+  if (takes.filter === 'archived') return t('recordings.noArchived')
+  return t('recordings.noneHere')
+})
 
 const modeLine = computed(() => {
   if (!storage.status) return null
@@ -42,11 +62,27 @@ const modeLine = computed(() => {
     <UiBanner v-if="takes.lowStorage" tone="warning" class="rec-list__banner">{{ t('recordings.lowStorage') }}</UiBanner>
     <UiBanner v-if="failed" tone="error" class="rec-list__banner">{{ t('recordings.loadFailed') }}</UiBanner>
 
-    <RecordingsSkeleton v-if="!takes.loaded && !failed" :phone="phone" :script-id="scriptId" />
+    <RecordingsSkeleton v-if="!takes.loaded && !failed" :script-id="scriptId" />
     <RecordingsEmpty v-else-if="takes.loaded && !list.all.value.length" :script-id="scriptId" />
-    <RecordingsList v-else :takes="list.shown.value" :phone="phone" :script-id="scriptId" />
+    <template v-else>
+      <ListToolbar
+        v-model:filter="takes.filter"
+        v-model:reversed="takes.reversed"
+        v-model:search="search"
+        class="rec-list__tools"
+        :sort="takes.sort"
+        :filters="filters"
+        :sort-options="sortOptions"
+        :ascending="takes.ascending"
+        :placeholder="t('recordings.search')"
+        :filter-label="t('library.filterLabel')"
+        @update:sort="takes.setSort"
+      />
+      <RecordingsList v-if="list.shown.value.length" :takes="list.shown.value" :script-id="scriptId" />
+      <p v-else class="rec-list__none">{{ noneText }}</p>
+    </template>
 
-    <template v-if="takes.loaded && list.all.value.length">
+    <template v-if="takes.loaded && list.shown.value.length">
       <UiBanner v-if="list.moreFailed.value" tone="error" class="rec-list__banner" data-testid="recordings-more-error">{{ t('recordings.loadFailed') }}</UiBanner>
       <UiListState v-bind="list.footer.value" @more="list.more">
         <template #more="{ more, loading }">

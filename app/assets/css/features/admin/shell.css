@@ -111,6 +111,7 @@
   & .adm-shell__find {
     @apply flex items-center gap-8 px-12 rounded-field text-muted;
     inline-size: min(380px, 100%);
+    min-inline-size: 0;
     block-size: 36px;
     border: 1px solid var(--tilw-border-subtle);
     margin-inline-end: auto;

@@ -12,23 +12,35 @@ export function keepsPlayingOn(path: string): boolean {
   return path.startsWith('/app') && !/\/(record|rehearse)(\/|$)/.test(path)
 }
 
+/** Where a take opens: its own page by default; a script's Recordings tab opens it in place instead. */
+export const takePath = (id: string) => `/app/recordings/${id}`
+
 /** Where to go after a delete (pure): the take still in Drive, the script's next take, or the recordings list. */
 export function afterDeletePath(
   gone: Pick<TakeMeta, 'scriptId' | 'remote'>,
   everywhere: boolean,
   find: (id: string) => TakeMeta | null,
   forScript: (scriptId: string) => TakeMeta[],
+  link: (id: string) => string = takePath,
+  list = '/app/recordings',
 ): string {
   // Deleted from this device only: it is still in Drive, so show it there.
   const stays = !everywhere && gone.remote?.id ? find(`r_${gone.remote.id}`) : null
-  if (stays) return `/app/recordings/${stays.id}`
+  if (stays) return link(stays.id)
   const next = forScript(gone.scriptId)[0]
-  return next ? `/app/recordings/${next.id}` : '/app/recordings'
+  return next ? link(next.id) : list
 }
 
 export interface TakePlayerHandle { pause: () => void; state: () => { at: number; playing: boolean } }
 
-export function useTakePage(id: Ref<string>) {
+export interface TakePageOptions {
+  /** Where a take opens (the tries slider, and the take shown after a delete). */
+  link?: (id: string) => string
+  /** Where to go when a delete leaves no take to show. */
+  listPath?: string
+}
+
+export function useTakePage(id: Ref<string>, opts: TakePageOptions = {}) {
   const { t, locale } = useI18n()
   const takes = useTakesStore()
   const num = useTakeNumber()
@@ -40,7 +52,12 @@ export function useTakePage(id: Ref<string>) {
   const router = useRouter()
 
   const take = computed<TakeMeta | null>(() => takes.find(id.value))
-  const siblings = computed(() => (take.value && !take.value.driveOnly ? takes.forScript(take.value.scriptId) : []))
+  /** Every take of this script known here (device and Drive-only), newest first: the tries slider under the player. */
+  const siblings = computed(() => {
+    const x = take.value
+    if (!x || x.scriptId === 'none') return x ? [x] : []
+    return takes.all.filter(o => o.scriptId === x.scriptId)
+  })
   const place = computed(() => (take.value ? takePlace(take.value, uploads.entries[take.value.id]).place : 'device'))
   const canBackUp = computed(() => place.value === 'device' && storage.linked && storage.syncMode !== 'off')
   const status = ref<'loading' | 'ready' | 'missing' | 'error'>('loading')
@@ -63,6 +80,9 @@ export function useTakePage(id: Ref<string>) {
         status.value = 'missing'
         return
       }
+      // Opened from a link or a reload: read the newest records too, so the tries slider knows this script's
+      // Drive-only takes. In the background; the player doesn't wait for it.
+      if (!takes.remoteLoaded) void takes.loadRemote().catch(() => {})
       // The take is playing in the mini player: carry on here from the same spot, without reloading the file.
       const h = mini.handOff(id.value)
       start.value = h ? { at: h.at, autoplay: h.playing } : null
@@ -118,6 +138,16 @@ export function useTakePage(id: Ref<string>) {
       show(t('recordings.actionFailed'), 'error')
     }
   }
+  async function toggleArchive() {
+    if (!take.value) return
+    const on = !take.value.archivedAt
+    try {
+      await takes.setArchived(take.value.id, on)
+      show(on ? t('recordings.archivedToast') : t('recordings.restoredToast'))
+    } catch {
+      show(t('recordings.actionFailed'), 'error')
+    }
+  }
   const confirmDelete = ref(false)
   const deleting = ref(false)
 
@@ -150,7 +180,7 @@ export function useTakePage(id: Ref<string>) {
       await takes.removeTake(gone.id, everywhere)
       confirmDelete.value = false
       show(gone.driveOnly ? t('uploads.deletedDrive') : t('recordings.deleted', { n: num(gone.number) }))
-      await navigateTo(afterDeletePath(gone, everywhere, takes.find, takes.forScript), { replace: true })
+      await navigateTo(afterDeletePath(gone, everywhere, takes.find, takes.forScript, opts.link, opts.listPath), { replace: true })
     } catch {
       show(t('recordings.actionFailed'), 'error')
     } finally {
@@ -177,6 +207,6 @@ export function useTakePage(id: Ref<string>) {
 
   return {
     take, siblings, place, canBackUp, status, src, start, player, downloaded, busy, confirmDelete, deleting,
-    subtitle, endedNote, captionTitle, download, toggleStar, minimize, remove, uploads,
+    subtitle, endedNote, captionTitle, download, toggleStar, toggleArchive, minimize, remove, uploads,
   }
 }

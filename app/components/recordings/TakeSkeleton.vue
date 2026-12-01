@@ -26,7 +26,7 @@
       <div class="take-page__main">
         <UiSkeleton class="take-page__player" h="" r="14px" />
         <UiSkeleton h="16px" w="90px" r="4px" />
-        <div class="take-page__take-list"><UiSkeleton v-for="i in 3" :key="i" h="51px" r="8px" /></div>
+        <div class="take-page__takes-skel"><UiSkeleton v-for="i in 3" :key="i" h="54px" w="150px" r="12px" /></div>
       </div>
     </div>
   </SkeletonRegion>

@@ -53,9 +53,11 @@ test('reviews, downloads, stars and deletes a take', async ({ page }) => {
   await page.getByRole('button', { name: 'رجوع' }).click()
 
   await page.getByRole('button', { name: 'تمييز كأفضل محاولة' }).click()
-  await expect(page.getByText('الأفضل').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'إلغاء التمييز' })).toHaveAttribute('aria-pressed', 'true')
 
-  await page.getByRole('button', { name: 'حذف المحاولة' }).click()
+  // Delete is offered once the take is archived.
+  await page.getByRole('button', { name: 'نقل إلى الأرشيف' }).click()
+  await page.getByRole('button', { name: 'حذف المحاولة نهائياً' }).click()
   await page.getByRole('button', { name: 'حذف نهائي' }).click()
   await expect(page.getByText('حُذفت المحاولة ٢.')).toBeVisible()
   await expect(page.getByText('المحاولة ١')).toBeVisible()
@@ -72,7 +74,9 @@ test('a script’s tabs switch between the script and only its recordings', asyn
   await expect(page).toHaveURL(/\/app\/scripts\/s_opening\/recordings$/)
   await expect(tabs.getByRole('link', { name: 'التسجيلات' })).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('heading', { level: 1, name: 'افتتاحية الحلقة' })).toBeVisible()
-  await expect(page.locator('a[href^="/app/recordings/"]').first()).toBeVisible()
+  // The tab is the take review: the newest take plays here, with its details beside it.
+  await expect(page.getByRole('heading', { name: 'مراجعة المحاولة' })).toBeVisible()
+  await expect(page.getByTestId('take-star')).toBeVisible()
 
   // Another script with no takes shows its own empty state, offering to record it.
   await page.goto('/app/scripts/s_backstage/recordings')

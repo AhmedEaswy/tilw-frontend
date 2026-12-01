@@ -124,3 +124,33 @@
     }
   }
 }
+
+/* Phones: no room for the "تشغيل / إيقاف" label (the play button says it), so the seek line gets the width and the bar
+   keeps play, seek, length and mini player on one row. */
+@media (max-width: 760px) {
+  .take-player {
+    grid-template-rows: minmax(0, 1fr) 60px;
+
+    & .take-player__bar {
+      gap: 10px;
+      padding-inline: 10px;
+    }
+    & .take-player__label {
+      display: none;
+    }
+    & .take-player__play {
+      inline-size: 40px;
+      block-size: 40px;
+    }
+    & .take-player__seek {
+      min-inline-size: 0;
+    }
+    & .take-player__time,
+    & .take-player__len {
+      font-size: 13px;
+    }
+    & .take-player__len {
+      padding-inline: 4px;
+    }
+  }
+}

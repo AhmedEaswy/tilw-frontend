@@ -9,6 +9,8 @@ export type GlyphName =
   | 'mic' | 'video' | 'file' | 'download' | 'check' | 'more' | 'menu' | 'rewind' | 'pin' | 'headset'
   | 'clock' | 'stop' | 'plus' | 'down' | 'up' | 'sun' | 'keyboard' | 'mail' | 'edit' | 'copy'
   | 'archive' | 'language' | 'privacy' | 'dashboard'
+  // the best take (filled) / not the best (outline)
+  | 'star' | 'star-outline'
   // form controls (UiSelect, UiDatePicker, UiSearchField)
   | 'calendar' | 'chevron-down' | 'hash'
   // field and action icons from the sign-in frame (6:62)
@@ -19,6 +21,8 @@ export type GlyphName =
   | 'sign-out'
   // the library's sort direction
   | 'sort-asc' | 'sort-desc'
+  // AI features, whichever provider is behind them
+  | 'ai'
 
 const props = withDefaults(defineProps<{ name: GlyphName; size?: number; label?: string }>(), { size: 24 })
 

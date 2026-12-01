@@ -55,7 +55,7 @@ const { show } = useToast()
 const limitError = useLimitError()
 const busy = ref(false)
 async function onAction(s: ScriptSummary, action: ScriptAction) {
-  if (action === 'rename' || action === 'download') {
+  if (action === 'rename' || action === 'download' || action === 'delete') {
     target.value = s
     dialog.value = action
     return
@@ -93,20 +93,13 @@ const filters = computed<{ value: ScriptFilter; label: string }[]>(() => [
 
 const sortOptions = computed<{ value: ScriptSort; label: string }[]>(() =>
   (['title', 'takes', 'recent'] as const).map(value => ({ value, label: t(`library.sort.${value}`) })))
-const sortModel = computed<ScriptSort | null>({
-  get: () => store.sort,
-  set: (v) => {
-    if (v) store.setSort(v)
-  },
-})
-
 const searchOpen = ref(!!store.query)
-const searchInput = ref<HTMLInputElement>()
+const toolbar = ref<{ focus: () => void }>()
 async function toggleSearch() {
   searchOpen.value = !searchOpen.value
   if (searchOpen.value) {
     await nextTick()
-    searchInput.value?.focus()
+    toolbar.value?.focus()
   } else {
     search.value = ''
   }
@@ -149,7 +142,7 @@ const emptyText = computed(() => {
       <div class="library__list-col">
         <div class="library__list-head"><UiSkeleton h="37px" w="34%" r="8px" /></div>
         <UiSkeleton class="library__search-skel" h="48px" r="12px" />
-        <div class="library__tools">
+        <div class="list-tools-skel">
           <span class="library__pills-skel"><UiSkeleton v-for="w in ['64px', '84px', '92px']" :key="w" h="36px" :w="w" r="999px" /></span>
           <UiSkeleton h="16px" w="72px" r="4px" />
         </div>
@@ -186,31 +179,20 @@ const emptyText = computed(() => {
           </button>
         </div>
 
-        <label class="library__search" :class="{ 'is-open': searchOpen }">
-          <UiGlyph name="search" :size="18" />
-          <span class="visually-hidden">{{ t('library.search') }}</span>
-          <!-- Empty, dir="auto" resolves to LTR and drags the placeholder with it; so it only applies to typed text. -->
-          <input ref="searchInput" class="library__search-input" v-model="search" type="search" :placeholder="t('library.search')" :dir="search ? 'auto' : undefined">
-        </label>
-
-        <div class="library__tools">
-          <UiPills v-model="store.filter" :options="filters" :label="t('library.filterLabel')" />
-          <div class="library__sort">
-            <UiSelect v-model="sortModel" class="library__sort-by" :options="sortOptions" size="sm" :label="t('library.sortTitle')" data-testid="sort-by" />
-            <button
-              type="button"
-              class="library__sort-dir"
-              :aria-label="t('library.sortReverse')"
-              :title="t('library.sortReverse')"
-              :aria-pressed="store.reversed"
-              :data-dir="store.ascending ? 'asc' : 'desc'"
-              data-testid="sort-dir"
-              @click="store.reversed = !store.reversed"
-            >
-              <UiGlyph :name="store.ascending ? 'sort-asc' : 'sort-desc'" :size="18" />
-            </button>
-          </div>
-        </div>
+        <ListToolbar
+          ref="toolbar"
+          v-model:filter="store.filter"
+          v-model:reversed="store.reversed"
+          v-model:search="search"
+          v-model:open="searchOpen"
+          :sort="store.sort"
+          :filters="filters"
+          :sort-options="sortOptions"
+          :ascending="store.ascending"
+          :placeholder="t('library.search')"
+          :filter-label="t('library.filterLabel')"
+          @update:sort="store.setSort"
+        />
 
         <!-- A new filter or search with nothing to show yet: rows' shape until the new page lands. -->
         <SkeletonRegion v-if="listWaiting">

@@ -1,0 +1,64 @@
+/* ListToolbar — a list's search box, tabs and sort (the scripts library 6:18; also the recordings list). Block .list-tools;
+   the search box hides on phones unless .is-open (the page's search button). */
+.list-tools {
+  display: grid;
+  gap: 18px;
+
+  & .list-tools__search {
+    @apply flex items-center gap-8 rounded-control bg-white text-muted;
+    block-size: 48px;
+    padding-inline: 16px;
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px var(--tilw-focus-ring);
+    }
+  }
+  & .list-tools__search-input {
+    @apply flex-1 bg-transparent text-ink;
+    min-inline-size: 0;
+    border: 0;
+    outline: none;
+    font: 400 17px/1.36 var(--tilw-font-ar);
+
+    &::placeholder {
+      @apply text-muted;
+    }
+  }
+  & .list-tools__row {
+    @apply flex flex-wrap items-center justify-between gap-10;
+  }
+  & .list-tools__sort {
+    @apply flex items-center gap-6;
+  }
+  /* UiSelect */
+  & .list-tools__sort-by {
+    inline-size: 150px;
+  }
+  & .list-tools__sort-dir {
+    @apply grid place-items-center rounded-field text-ink;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 1px solid var(--tilw-control-edge);
+    background: var(--tilw-control-fill);
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tilw-control-edge-hover);
+      background: var(--tilw-control-fill-hover);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+}
+/* The toolbar's row while its list loads (pills, then the sort). */
+.list-tools-skel {
+  @apply flex flex-wrap items-center justify-between gap-10;
+}
+@media (max-width: 760px) {
+  .list-tools .list-tools__search:not(.is-open) {
+    display: none;
+  }
+}

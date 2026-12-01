@@ -60,6 +60,26 @@ test('sort and reverse, pin, and archive / restore', async ({ page }) => {
   await expect(page.getByText('لا نصوص في الأرشيف.')).toBeVisible()
 })
 
+test('an archived script can be deleted for good, after a confirm', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('button', { name: 'خيارات رسالة إلى المستمع' }).click()
+  await page.getByRole('menuitem', { name: 'نقل إلى الأرشيف' }).click()
+  await page.getByRole('tab', { name: 'المؤرشفة' }).click()
+  await page.getByRole('button', { name: 'خيارات رسالة إلى المستمع' }).click()
+  await page.getByRole('menuitem', { name: 'حذف نهائي' }).click()
+  const dialog = page.getByRole('dialog', { name: 'حذف «رسالة إلى المستمع» نهائياً؟' })
+  // Cancel keeps it.
+  await dialog.getByRole('button', { name: 'إلغاء' }).click()
+  await expect(page.getByRole('link', { name: /رسالة إلى المستمع/ })).toBeVisible()
+  await page.getByRole('button', { name: 'خيارات رسالة إلى المستمع' }).click()
+  await page.getByRole('menuitem', { name: 'حذف نهائي' }).click()
+  await page.getByTestId('script-delete-confirm').click()
+  await expect(page.getByText('حُذف النص نهائياً.')).toBeVisible()
+  await expect(page.getByText('لا نصوص في الأرشيف.')).toBeVisible()
+  await page.getByRole('tab', { name: 'الكل' }).click()
+  await expect(page.getByRole('link', { name: /رسالة إلى المستمع/ })).toHaveCount(0)
+})
+
 test('new script opens the editor; import rejects non-text files', async ({ page }) => {
   await signIn(page)
   await page.getByRole('button', { name: 'نص جديد' }).first().click()

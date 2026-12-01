@@ -46,6 +46,8 @@ export function remoteAsMeta(r: RemoteTake): TakeMeta {
     durationMs: r.durationMs,
     sizeBytes: r.sizeBytes,
     starred: r.starred,
+    pinned: !!r.pinned,
+    archivedAt: r.archivedAt ?? null,
     createdAt: r.recordedAt,
     remote: { id: r.id, state: r.state, providerFileId: r.providerFileId },
     driveOnly: true,
@@ -59,7 +61,13 @@ export function mergeTakes(device: TakeMeta[], remote: RemoteTake[]): TakeMeta[]
     const r = byClient.get(t.id)
     if (!r) return t
     byClient.delete(t.id)
-    return { ...t, remote: { id: r.id, state: r.state, providerFileId: r.providerFileId } }
+    // Pin and archive set on another device (on the record) count here too, unless this device has its own.
+    return {
+      ...t,
+      pinned: t.pinned ?? !!r.pinned,
+      archivedAt: t.archivedAt !== undefined ? t.archivedAt : (r.archivedAt ?? null),
+      remote: { id: r.id, state: r.state, providerFileId: r.providerFileId },
+    }
   })
   const onlyRemote = [...byClient.values()].filter(r => r.state !== 'uploading').map(remoteAsMeta)
   return [...merged, ...onlyRemote].sort((a, b) => b.createdAt.localeCompare(a.createdAt))

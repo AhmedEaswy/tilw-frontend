@@ -18,6 +18,10 @@ export function setTakesRepo(r: TakesRepo | null) {
   repoSingleton = r
 }
 
+export type TakeFilter = 'all' | 'pinned' | 'archived'
+/** Recordings order: newest, script title, or length. */
+export type TakeSort = 'recent' | 'title' | 'length'
+
 /** Take records per page of the recordings list (load more). */
 export const TAKES_PAGE_SIZE = 20
 
@@ -181,23 +185,46 @@ export const useTakesStore = defineStore('takes', () => {
     list.value = list.value.map(x => (x.id === id ? meta : x))
   }
 
-  async function setStarred(id: string, starred: boolean) {
+  /**
+   * Star, pin or archive a take: on this device's copy, and on the service's record (a Drive-only take has only the
+   * record; a backed-up take has both, and other devices read the record).
+   */
+  async function setFlags(id: string, flags: { starred?: boolean; pinned?: boolean; archived?: boolean }) {
     const t = find(id)
+    const local: Partial<TakeMeta> = {
+      ...(flags.starred !== undefined ? { starred: flags.starred } : {}),
+      ...(flags.pinned !== undefined ? { pinned: flags.pinned } : {}),
+      ...(flags.archived !== undefined ? { archivedAt: flags.archived ? (t?.archivedAt ?? new Date().toISOString()) : null } : {}),
+    }
     if (t?.driveOnly) {
-      const r = await useServices().remoteTakes.update(t.remote!.id, { starred })
+      const r = await useServices().remoteTakes.update(t.remote!.id, flags)
       remote.value = remote.value.map(x => (x.id === r.id ? r : x))
       return
     }
-    const meta = await useTakesRepo().update(id, { starred })
+    const meta = await useTakesRepo().update(id, local)
     list.value = list.value.map(t => (t.id === id ? meta : t))
-    // A backed-up take also has a record on the service, which other devices read.
     if (!t?.remote?.id) return
     try {
-      const r = await useServices().remoteTakes.update(t.remote.id, { starred })
+      const r = await useServices().remoteTakes.update(t.remote.id, flags)
       remote.value = remote.value.map(x => (x.id === r.id ? r : x))
     } catch (e) {
       if (!isPortError(e, 'not_found')) throw e // not_found: the record is already gone
     }
+  }
+  const setStarred = (id: string, starred: boolean) => setFlags(id, { starred })
+  const setPinned = (id: string, pinned: boolean) => setFlags(id, { pinned })
+  const setArchived = (id: string, archived: boolean) => setFlags(id, { archived })
+
+  // ---------- the recordings list's view (kept here so it survives leaving the page), as on the scripts page ----------
+  const filter = ref<TakeFilter>('all')
+  const sort = ref<TakeSort>('recent')
+  /** The sort's usual direction (newest, A to Z, longest) turned around. */
+  const reversed = ref(false)
+  const ascending = computed(() => (sort.value === 'title') !== reversed.value)
+  const query = ref('')
+  function setSort(value: TakeSort) {
+    reversed.value = false
+    sort.value = value
   }
 
   /** The take's file: from this browser, or streamed from Drive for a Drive-only take. */
@@ -243,11 +270,14 @@ export const useTakesStore = defineStore('takes', () => {
   function reset() {
     remote.value = []
     remoteLoaded.value = false
+    filter.value = 'all'
+    query.value = ''
   }
 
   return {
     list, loaded, estimate, free, lowStorage, remote, remoteLoaded, all, countByScript, countFor,
-    load, refreshEstimate, save, remove, removeTake, unsync, setStarred, setPoster, forScript, nextNumber,
+    load, refreshEstimate, save, remove, removeTake, unsync, setStarred, setPinned, setArchived, setPoster,
+    filter, sort, reversed, ascending, query, setSort, forScript, nextNumber,
     remotePage, loadRemote, remember, ensure, find, blobFor, markUnreachable, refreshOne, reset,
   }
 })

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * A script's Recordings tab: the same "Back to my scripts" row as the editor, with the Script / Recordings tabs at its
- * end, then this script's takes (RecordingsView filtered to the script).
+ * end, then the same take review as a take's own page (TakeReview): the player, its details and the script's tries as
+ * a slider. It opens the newest try; picking another sets `?take=` and swaps the player in place.
  */
 definePageMeta({ layout: 'app' })
 const { t } = useI18n()
@@ -22,7 +23,18 @@ onMounted(async () => {
     titlePending.value = false
   }
 })
+const failed = ref(false)
+onMounted(() => takes.load().catch(() => (failed.value = true)))
+
 const title = computed(() => scripts.items.find(s => s.id === id.value)?.title)
+/** The try on screen: the one in `?take=` when it belongs to this script, else the newest. */
+const mine = computed(() => takes.all.filter(x => x.scriptId === id.value))
+const takeId = computed(() => {
+  const q = typeof route.query.take === 'string' ? route.query.take : null
+  return (q && mine.value.some(x => x.id === q) ? q : mine.value[0]?.id) ?? null
+})
+const tabPath = computed(() => `/app/scripts/${id.value}/recordings`)
+const link = (takeIdToOpen: string) => `${tabPath.value}?take=${encodeURIComponent(takeIdToOpen)}`
 useHead({ title: () => `${title.value ?? t('nav.recordings')} · ${t('scriptTabs.recordings')} · tilwprompter` })
 </script>
 
@@ -35,6 +47,9 @@ useHead({ title: () => `${title.value ?? t('nav.recordings')} · ${t('scriptTabs
       </NuxtLink>
       <ScriptTabs :script-id="id" current="recordings" />
     </div>
-    <RecordingsView :script-id="id" :title="title" :title-pending="titlePending" />
+    <UiBanner v-if="failed" tone="error" class="script-takes__banner">{{ t('recordings.loadFailed') }}</UiBanner>
+    <div v-else-if="!takes.loaded || (titlePending && !takeId)" class="take-page take-page--embedded script-takes__review"><TakeSkeleton /></div>
+    <TakeReview v-else-if="takeId" class="script-takes__review" :take-id="takeId" :link="link" :list-path="tabPath" in-script />
+    <div v-else class="rec-list script-takes__review"><RecordingsEmpty :script-id="id" /></div>
   </div>
 </template>

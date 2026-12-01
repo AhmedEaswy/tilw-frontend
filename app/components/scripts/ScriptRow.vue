@@ -8,7 +8,7 @@ import type { ScriptSummary } from '~/services/types'
 import type { GlyphName } from '~/components/ui/UiGlyph.vue'
 import type { UiMenuItem } from '~/components/ui/UiMenu.vue'
 
-export type ScriptAction = 'rename' | 'duplicate' | 'download' | 'pin' | 'archive'
+export type ScriptAction = 'rename' | 'duplicate' | 'download' | 'pin' | 'archive' | 'delete'
 
 /** `takes`: how many recordings of this script are on this device or in Drive (shown when there are any). */
 const props = defineProps<{ script: ScriptSummary; current?: boolean; takes?: number }>()
@@ -17,11 +17,11 @@ const { t, locale } = useI18n()
 const label = useEditedLabel()
 const takesLabel = computed(() => (props.takes ? `${props.takes} ${unitFor(props.takes, 'recording', locale.value)}` : ''))
 
-// An archived script can only be restored (same as the old actions sheet, 6:108).
+// An archived script can only be restored, or deleted for good (asks first).
 const items = computed<UiMenuItem[]>(() => {
   const s = props.script
   const archive: UiMenuItem = { key: 'archive', label: s.archivedAt ? t('library.restore') : t('library.archive'), icon: 'archive' }
-  if (s.archivedAt) return [archive]
+  if (s.archivedAt) return [archive, { key: 'delete', label: t('library.deleteForever'), icon: 'close', tone: 'danger' }]
   return [
     { key: 'rename', label: t('library.rename'), icon: 'edit' },
     { key: 'duplicate', label: t('library.duplicate'), icon: 'copy' },

@@ -5,6 +5,7 @@
  */
 .adm-group {
   @apply grid gap-12;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   min-inline-size: 0;
 }

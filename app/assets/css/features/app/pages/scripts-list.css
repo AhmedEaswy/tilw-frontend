@@ -57,6 +57,8 @@
   }
   & .library__list-col {
     @apply grid;
+    /* Without this, a long unbroken script title widens the column past a narrow phone. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
   }
   & .library__pills-skel {
@@ -75,56 +77,9 @@
     block-size: var(--tilw-hit);
     border: 0;
   }
-  & .library__search {
-    @apply flex items-center gap-8 rounded-control bg-white text-muted;
-    block-size: 48px;
-    padding-inline: 16px;
-
-    &:focus-within {
-      box-shadow: 0 0 0 2px var(--tilw-focus-ring);
-    }
-  }
-  & .library__search-input {
-    @apply flex-1 bg-transparent text-ink;
-    min-inline-size: 0;
-    border: 0;
-    outline: none;
-    font: 400 17px/1.36 var(--tilw-font-ar);
-
-    &::placeholder {
-      @apply text-muted;
-    }
-  }
-  & .library__tools {
-    @apply flex flex-wrap items-center justify-between gap-10;
-  }
-  & .library__sort {
-    @apply flex items-center gap-6;
-  }
-  /* UiSelect */
-  & .library__sort-by {
-    inline-size: 150px;
-  }
-  & .library__sort-dir {
-    @apply grid place-items-center rounded-field text-ink;
-    inline-size: 36px;
-    block-size: 36px;
-    padding: 0;
-    border: 1px solid var(--tilw-control-edge);
-    background: var(--tilw-control-fill);
-    cursor: pointer;
-
-    &:hover {
-      border-color: var(--tilw-control-edge-hover);
-      background: var(--tilw-control-fill-hover);
-    }
-    &:focus-visible {
-      outline: 2px solid var(--tilw-focus-ring);
-      outline-offset: 2px;
-    }
-  }
   & .library__rows {
     @apply grid gap-4;
+    grid-template-columns: minmax(0, 1fr);
     margin: 0;
     padding: 0;
     list-style: none;
@@ -194,7 +149,6 @@
     & .library__search-toggle {
       display: grid;
     }
-    & .library__search:not(.is-open),
     & .library__search-skel {
       display: none;
     }

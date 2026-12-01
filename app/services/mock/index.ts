@@ -904,7 +904,8 @@ ${s.body}`).includes(fq))
         const u = currentUser()
         const t = remoteOf(u.id).find(x => x.id === id)
         if (!t) throw new PortError('not_found')
-        return db.write(() => Object.assign(t, patch))
+        const { archived, ...rest } = patch
+        return db.write(() => Object.assign(t, rest, archived === undefined ? {} : { archivedAt: archived ? (t.archivedAt ?? new Date().toISOString()) : null }))
       }),
       remove: async (id, { remote }) => {
         const fileId = await call(() => {

@@ -90,7 +90,7 @@ onBeforeUnmount(() => reader.flushSettings())
         <span class="settings-page__go">{{ t('settings.open') }}</span>
       </NuxtLink>
       <NuxtLink to="/app/settings/ai" class="settings-page__row" data-testid="settings-ai">
-        <span class="settings-page__lead"><ProviderStack :providers="['openai', 'anthropic', 'minimax', 'deepseek']" :size="28" /></span>
+        <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="ai" :size="24" /></span>
         <span class="settings-page__text"><b class="settings-page__label">{{ t('settings.aiPlatforms') }}</b><small class="settings-page__hint">{{ aiHint }}</small></span>
         <span class="settings-page__go">{{ t('settings.open') }}</span>
       </NuxtLink>

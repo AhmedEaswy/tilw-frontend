@@ -87,6 +87,9 @@
   border: 1px solid var(--tilw-stage-cue);
   font: 400 15px/1.6 var(--tilw-font-ar);
 }
-.remote-page__controls {
+/* Takes the height left under the status line. Without min-block-size: 0, the controls' own 100% minimum adds the
+   status line and offline note on top of the screen height and pushes the buttons below the fold. */
+.remote-page__connected > .remote-page__controls {
   flex: 1;
+  min-block-size: 0;
 }

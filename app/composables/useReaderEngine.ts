@@ -1,6 +1,6 @@
 /**
  * Reader engine (US5, T060): plays a script at a constant WPM on requestAnimationFrame, or steps one
- * paragraph at a time in manual mode. Exposes `progress` (words read) and the current paragraph; the
+ * phrase block (the highlighted line) at a time with Next / Previous and in manual mode. Exposes `progress` (words read) and the current paragraph; the
  * surface maps progress to a stepped scroll offset (one move per line) with `progressToY`. Optional countdown before playing.
  */
 import type { Ref } from 'vue'
@@ -9,6 +9,11 @@ import type { ReadingSettings } from '~/services/types'
 export interface ReaderEngineOptions {
   /** Word count per paragraph. */
   words: Ref<number[]>
+  /**
+   * Word count per phrase block, in reading order (the stage highlights one at a time). Next and previous step by
+   * these; without them they step by paragraph.
+   */
+  phrases?: Ref<number[]>
   settings: Ref<ReadingSettings>
   /** Pause marks: where to hold still, as a word position and seconds. */
   pauses?: Ref<{ at: number, sec: number }[]>
@@ -30,6 +35,10 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
 
   const paragraph = computed(() => paragraphOfProgress(timeline.value, progress.value))
   const total = computed(() => timeline.value.words.length)
+  /** The steps Next and Previous move by: phrase blocks when known, else paragraphs. */
+  const steps = computed(() => (opts.phrases?.value.length ? buildTimeline(opts.phrases.value) : timeline.value))
+  const phrase = computed(() => paragraphOfProgress(steps.value, progress.value))
+  const phraseTotal = computed(() => steps.value.words.length)
 
   let raf = 0
   let last = 0
@@ -113,8 +122,14 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
     ended.value = false
     progress.value = paragraphStart(timeline.value, i)
   }
+  /** Start of step `i` (a phrase block, or a paragraph without phrases). */
+  function goToStep(i: number) {
+    holdAt.value = null
+    ended.value = false
+    progress.value = paragraphStart(steps.value, i)
+  }
   const next = () => {
-    if (paragraph.value + 1 >= total.value) {
+    if (phrase.value + 1 >= phraseTotal.value) {
       // Manual mode reaches the end by stepping past the last paragraph.
       stop()
       progress.value = timeline.value.total
@@ -122,9 +137,9 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
       opts.onEnd?.()
       return
     }
-    goTo(paragraph.value + 1)
+    goToStep(phrase.value + 1)
   }
-  const prev = () => goTo(ended.value ? total.value - 1 : paragraph.value - 1)
+  const prev = () => goToStep(ended.value ? phraseTotal.value - 1 : phrase.value - 1)
   /** Back to the start of the paragraph being read (or the previous one when already at its start). */
   function rewind() {
     const start = paragraphStart(timeline.value, paragraph.value)
@@ -159,7 +174,7 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
   watch(() => opts.settings.value.mode, (m) => {
     if (m === 'manual') {
       stop()
-      if (!ended.value) goTo(paragraph.value)
+      if (!ended.value) goToStep(phrase.value)
     }
   })
 
@@ -173,7 +188,7 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
     stop()
   })
 
-  return { timeline, progress, playing, countdown, ended, holdAt, paragraph, total, play, stop, toggle, next, prev, rewind, restart, goTo, seek, followTo }
+  return { timeline, progress, playing, countdown, ended, holdAt, paragraph, total, phrase, phraseTotal, play, stop, toggle, next, prev, rewind, restart, goTo, seek, followTo }
 }
 
 export type ReaderEngine = ReturnType<typeof useReaderEngine>

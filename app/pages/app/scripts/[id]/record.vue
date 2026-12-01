@@ -78,6 +78,7 @@ const player = useLinkPlayer(() => ({
   snapshot: () => readingSnapshot({
     title: reader.script?.title,
     paragraphs: reader.paragraphs,
+    units: reader.units,
     engine,
     settings: settings.value,
     recording: recordingState({
@@ -87,7 +88,7 @@ const player = useLinkPlayer(() => ({
   }),
 }))
 watch(
-  () => [phase.value, saving.value, live.value, takeSaved.value, !!unsaved.value, engine.paragraph.value, engine.playing.value,
+  () => [phase.value, saving.value, live.value, takeSaved.value, !!unsaved.value, engine.paragraph.value, phraseAt(reader.units, engine.progress.value)?.index, engine.playing.value,
     settings.value.wpm, settings.value.fontSize, reader.script?.title, reader.paragraphs.length],
   () => player.changed(),
 )

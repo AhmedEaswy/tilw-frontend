@@ -21,6 +21,8 @@ const { t } = useI18n()
 const nf = new Intl.NumberFormat('en')
 
 const playing = computed(() => !!props.state?.playing)
+/** Manual mode has no auto-scroll: the studio refuses play and speed, so they're off and the phone says why. */
+const manual = computed(() => props.state?.mode === 'manual')
 const recording = computed(() => props.state?.recording.state ?? 'unavailable')
 const isRecording = computed(() => recording.value === 'recording' || recording.value === 'countdown')
 const sizeIdx = computed(() => (props.state ? FONT_STEPS.indexOf(props.state.fontSize) : -1))
@@ -75,49 +77,50 @@ const send = (type: CommandType, extra?: { paragraph?: number; wpm?: number }) =
       </p>
     </div>
 
+    <div class="remote-controls__controls" :aria-disabled="disabled">
+      <!-- The landing page's remote card (rk-*): previous | play | next in reading order (Next on the left in Arabic). -->
+      <div class="remote-controls__tiles">
+        <button type="button" class="remote-controls__tile" :aria-label="t('remote.commands.previous')" :disabled="disabled" @click="send('previous')">
+          <UiGlyph name="prev" :size="24" />
+          <span>{{ t('remote.short.previous') }}</span>
+        </button>
+        <button
+          type="button"
+          class="remote-controls__tile remote-controls__tile--play"
+          :aria-label="playing ? t('remote.commands.pause') : t('remote.commands.play')"
+          :disabled="disabled || manual"
+          @click="send(playing ? 'pause' : 'play')"
+        >
+          <UiGlyph :name="playing ? 'pause' : 'play'" :size="28" />
+          <span>{{ playing ? t('remote.short.pause') : t('remote.commands.play') }}</span>
+        </button>
+        <button type="button" class="remote-controls__tile" :aria-label="t('remote.commands.next')" :disabled="disabled" @click="send('next')">
+          <UiGlyph name="next" :size="24" />
+          <span>{{ t('remote.short.next') }}</span>
+        </button>
+      </div>
+    </div>
+
     <div v-if="state?.preview" class="remote-controls__preview">
       <p class="remote-controls__cur" dir="auto">{{ state.preview.current }}</p>
       <p v-if="state.preview.next" class="remote-controls__nxt" dir="auto">{{ state.preview.next }}</p>
     </div>
     <p v-else-if="state && !previews" class="remote-controls__nopreview">{{ t('remote.noPreview') }}</p>
 
-    <p class="remote-controls__result" :class="lastResult ? `remote-controls__result--${lastResult.outcome}` : undefined" aria-live="polite">
-      <UiGlyph v-if="lastResult?.outcome === 'applied'" name="check" :size="18" />
-      <span>{{ resultText }}</span>
-    </p>
-
-    <div class="remote-controls__spacer" />
-
     <div class="remote-controls__controls" :aria-disabled="disabled">
-      <div class="remote-controls__transport">
-        <button type="button" class="remote-controls__round" :aria-label="t('remote.commands.previous')" :disabled="disabled" @click="send('previous')">
-          <UiGlyph name="prev" :size="26" />
-        </button>
-        <button
-          type="button"
-          class="remote-controls__round remote-controls__round--play"
-          :aria-label="playing ? t('remote.commands.pause') : t('remote.commands.play')"
-          :disabled="disabled"
-          @click="send(playing ? 'pause' : 'play')"
-        >
-          <UiGlyph :name="playing ? 'pause' : 'play'" :size="36" />
-        </button>
-        <button type="button" class="remote-controls__round" :aria-label="t('remote.commands.next')" :disabled="disabled" @click="send('next')">
-          <UiGlyph name="next" :size="26" />
-        </button>
+      <div class="remote-controls__steppers">
+        <div class="remote-controls__stepper" role="group" :aria-label="t('remote.speed')">
+        <span class="remote-controls__stepper-label">{{ t('remote.speed') }}</span>
+        <button type="button" :aria-label="t('remote.commands.slower')" :disabled="disabled || manual" @click="send('slower')">−</button>
+        <b dir="ltr">{{ state ? nf.format(state.wpm) : '—' }}</b>
+        <button type="button" :aria-label="t('remote.commands.faster')" :disabled="disabled || manual" @click="send('faster')">+</button>
       </div>
-
-      <div class="remote-controls__steps">
-        <div class="remote-controls__step" role="group" :aria-label="t('remote.textSize')">
-          <button type="button" :aria-label="t('remote.commands.textSmaller')" :disabled="disabled || sizeIdx <= 0" @click="send('textSmaller')">−</button>
-          <span>{{ t('remote.textSize') }}</span>
-          <button type="button" :aria-label="t('remote.commands.textBigger')" :disabled="disabled || sizeIdx >= FONT_STEPS.length - 1" @click="send('textBigger')">+</button>
-        </div>
-        <div class="remote-controls__step" role="group" :aria-label="t('remote.speed')">
-          <button type="button" :aria-label="t('remote.commands.slower')" :disabled="disabled" @click="send('slower')">−</button>
-          <span dir="ltr">{{ state ? nf.format(state.wpm) : '—' }}</span>
-          <button type="button" :aria-label="t('remote.commands.faster')" :disabled="disabled" @click="send('faster')">+</button>
-        </div>
+      <div class="remote-controls__stepper" role="group" :aria-label="t('remote.textSize')">
+        <span class="remote-controls__stepper-label">{{ t('remote.textSize') }}</span>
+        <button type="button" :aria-label="t('remote.commands.textSmaller')" :disabled="disabled || sizeIdx <= 0" @click="send('textSmaller')">−</button>
+        <b dir="ltr">{{ state?.fontSize ?? '—' }}</b>
+        <button type="button" :aria-label="t('remote.commands.textBigger')" :disabled="disabled || sizeIdx >= FONT_STEPS.length - 1" @click="send('textBigger')">+</button>
+      </div>
       </div>
 
       <div class="remote-controls__extra">
@@ -141,5 +144,12 @@ const send = (type: CommandType, extra?: { paragraph?: number; wpm?: number }) =
         </button>
       </div>
     </div>
+
+    <p class="remote-controls__result" :class="lastResult ? `remote-controls__result--${lastResult.outcome}` : undefined" aria-live="polite">
+      <UiGlyph v-if="lastResult?.outcome === 'applied'" name="check" :size="18" />
+      <span>{{ resultText }}</span>
+    </p>
+
+    <p v-if="manual" class="remote-controls__nopreview" role="status">{{ t('remote.manualMode') }}</p>
   </section>
 </template>

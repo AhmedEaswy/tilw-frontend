@@ -1,27 +1,16 @@
 <script setup lang="ts">
 /**
- * The shown takes (newest first). Phone (6:103): the newest take as a feature card, then every other take in one
- * list. Desktop (6:74): takes grouped by script, a card for each script's newest take with older takes under it.
+ * The shown takes (newest first), grouped by script: a card for each script's newest take with its other takes as a
+ * strip of chips under it (TakeGroup). The same on desktop (6:74) and phones, where the cards stack in one column.
  */
 import type { TakeMeta } from '~/services/takes'
 
-const props = defineProps<{ takes: readonly TakeMeta[]; phone: boolean; scriptId?: string }>()
-const { t } = useI18n()
+const props = defineProps<{ takes: readonly TakeMeta[]; scriptId?: string }>()
 const groups = useTakeGroups(() => props.takes)
-const latest = computed(() => props.takes[0] ?? null)
-const rest = computed(() => props.takes.slice(1))
 </script>
 
 <template>
-  <template v-if="phone && latest">
-    <TakeFeatureCard :take="latest" :open-script="!scriptId" />
-    <h2 v-if="takes.length > 1" class="rec-list__all">{{ t('recordings.all') }}</h2>
-    <ul v-if="takes.length > 1" class="rec-list__rows">
-      <TakeRow v-for="take in rest" :key="take.id" :take="take" :open-script="!scriptId" />
-    </ul>
-  </template>
-
-  <div v-else class="rec-list__grid">
+  <div class="rec-list__grid">
     <TakeGroup v-for="group in groups" :key="group[0]!.scriptId" :takes="group" :open-script="!scriptId" />
   </div>
 </template>

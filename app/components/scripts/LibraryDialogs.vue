@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
  * All library dialogs in one place, driven by `mode`:
- *  new (6:23) · import (6:24) · rename (6:109) · download (6:110)
+ *  new (6:23) · import (6:24) · rename (6:109) · download (6:110) · delete (an archived script, for good)
  * A script's options (6:108) are a dropdown menu on its row (ScriptRow); rename and download open from there.
  * The parent sets `mode` (and `target` for per-script dialogs); this component does the work.
  */
 import type { ScriptSummary } from '~/services/types'
 
-export type LibraryDialog = 'new' | 'import' | 'rename' | 'download' | null
+export type LibraryDialog = 'new' | 'import' | 'rename' | 'download' | 'delete' | null
 
 const mode = defineModel<LibraryDialog>('mode', { required: true })
 const props = defineProps<{ target: ScriptSummary | null }>()
@@ -52,6 +52,7 @@ const dialogTitle = computed(() => {
     case 'import': return t('library.importTitle')
     case 'rename': return t('library.rename')
     case 'download': return t('library.downloadTitle')
+    case 'delete': return t('library.deleteForeverTitle', { title: props.target?.title ?? '' })
     default: return ''
   }
 })
@@ -114,6 +115,20 @@ async function renameScript() {
   }
 }
 
+async function deleteScript() {
+  if (!props.target || busy.value) return
+  busy.value = true
+  try {
+    await store.remove(props.target.id)
+    mode.value = null
+    show(t('library.deletedToast'))
+  } catch (e) {
+    formError.value = errorText(e)
+  } finally {
+    busy.value = false
+  }
+}
+
 async function downloadScript() {
   if (!props.target || busy.value) return
   busy.value = true
@@ -160,6 +175,8 @@ async function downloadScript() {
       <p>{{ t('library.downloadLede') }}</p>
     </template>
 
+    <p v-else-if="mode === 'delete'">{{ t('library.deleteForeverLede') }}</p>
+
     <template #actions>
       <template v-if="mode === 'new'">
         <UiButton type="submit" form="lib-new" :loading="busy">{{ t('library.openEditor') }}</UiButton>
@@ -172,6 +189,10 @@ async function downloadScript() {
       <template v-else-if="mode === 'rename'">
         <UiButton type="submit" form="lib-rename" :loading="busy">{{ t('common.save') }}</UiButton>
         <UiButton tone="secondary" @click="mode = null">{{ t('library.back') }}</UiButton>
+      </template>
+      <template v-else-if="mode === 'delete'">
+        <UiButton tone="danger" :loading="busy" data-testid="script-delete-confirm" @click="deleteScript">{{ t('library.deleteForever') }}</UiButton>
+        <UiButton tone="secondary" :disabled="busy" @click="mode = null">{{ t('common.cancel') }}</UiButton>
       </template>
       <template v-else-if="mode === 'download'">
         <UiButton :loading="busy" icon="download" @click="downloadScript">{{ t('library.downloadTxtFile') }}</UiButton>

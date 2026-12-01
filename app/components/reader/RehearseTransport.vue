@@ -22,11 +22,11 @@ const reader = useReaderStore()
     :counting="engine.countdown.value > 0"
     :manual="reader.settings.mode === 'manual'"
     :wpm="reader.settings.wpm"
-    :can-prev="engine.paragraph.value > 0 || engine.ended.value"
+    :can-prev="engine.phrase.value > 0 || engine.ended.value"
     @toggle="engine.toggle()"
     @prev="engine.prev()"
     @next="engine.next()"
-    @rewind="engine.rewind()"
+    @rewind="engine.restart()"
     @settings="$emit('settings')"
   />
 </template>

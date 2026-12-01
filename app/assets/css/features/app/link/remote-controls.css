@@ -69,57 +69,90 @@
   & .remote-controls__result--notDelivered {
     @apply text-stage-cue;
   }
-  & .remote-controls__spacer {
-    flex: 1;
-  }
   & .remote-controls__controls {
     @apply grid;
-    gap: 18px;
+    gap: 10px;
   }
   &.remote-controls--off .remote-controls__controls {
     opacity: 0.4;
   }
-  & .remote-controls__transport {
-    @apply flex items-center justify-center;
-    gap: 28px;
+  /* A single control that's off (play and speed in manual mode); when all are off the group above is dimmed. */
+  &:not(.remote-controls--off) button:disabled {
+    opacity: 0.4;
   }
-  & .remote-controls__round {
+  /* Same look as the landing page's remote card (pages/landing/features.css .rk-tiles / .rk-st). */
+  & .remote-controls__tiles {
+    @apply grid gap-10;
+    grid-template-columns: 1fr 1.6fr 1fr;
+  }
+  & .remote-controls__tile {
     @apply bg-stage-surface text-stage-text;
-    display: inline-grid;
+    display: grid;
     place-items: center;
-    inline-size: 64px;
-    block-size: 64px;
-    padding: 0;
+    align-content: center;
+    gap: 6px;
+    min-block-size: 96px;
+    padding: 8px 4px;
     border: 0;
-    border-radius: 50%;
+    border-radius: 22px;
+    font: 500 15px/1.2 var(--tilw-font-ar);
+    transition: transform 0.12s;
+
+    &:active:not(:disabled) {
+      transform: scale(0.94);
+    }
   }
-  & .remote-controls__round.remote-controls__round--play {
+  & .remote-controls__tile.remote-controls__tile--play {
     @apply bg-stage-cue text-stage-surface;
-    inline-size: 96px;
-    block-size: 96px;
+    font-weight: 600;
   }
-  & .remote-controls__steps,
-  & .remote-controls__extra {
-    @apply grid gap-12;
+  /* Speed and text size side by side: the label on top, then − value + (landing .rk-st, split in two). */
+  & .remote-controls__steppers {
+    @apply grid gap-10;
     grid-template-columns: 1fr 1fr;
   }
-  & .remote-controls__step {
-    @apply grid items-center rounded-control bg-paper text-ink;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
-    min-block-size: 48px;
-    text-align: center;
-    font: 500 15px/1.2 var(--tilw-font-ar);
+  & .remote-controls__stepper {
+    @apply grid items-center bg-stage-surface text-stage-text;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 10px 8px 8px;
+    border-radius: 18px;
+    font: 500 14px/1.4 var(--tilw-font-ar);
   }
-  & .remote-controls__step button {
-    block-size: 48px;
+  & .remote-controls__stepper-label {
+    @apply text-stage-secondary;
+    grid-column: 1 / -1;
+    padding-inline: 4px;
+    text-align: center;
+  }
+  & .remote-controls__stepper b {
+    min-inline-size: 0;
+    justify-self: center;
+    font: 500 17px/1 var(--tilw-font-latin, sans-serif);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  & .remote-controls__stepper button {
+    @apply bg-stage text-stage-text;
+    inline-size: 44px;
+    block-size: 44px;
     border: 0;
-    background: none;
-    color: inherit;
+    border-radius: 14px;
     font: 500 22px/1 var(--tilw-font-latin, sans-serif);
+    transition: transform 0.12s;
+
+    &:active:not(:disabled) {
+      transform: scale(0.9);
+    }
+  }
+  & .remote-controls__extra {
+    @apply grid gap-10;
+    grid-template-columns: 1fr 1fr;
   }
   & .remote-controls__pill {
-    @apply inline-flex items-center justify-center gap-8 rounded-control bg-stage-surface text-stage-text;
-    min-block-size: 48px;
+    @apply inline-flex items-center justify-center gap-8 bg-stage-surface text-stage-text;
+    min-block-size: 52px;
+    border-radius: 18px;
     padding: 0 12px;
     border: 0;
     font: 500 16px/1.2 var(--tilw-font-ar);

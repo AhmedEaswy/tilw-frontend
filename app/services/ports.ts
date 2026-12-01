@@ -133,7 +133,7 @@ export interface RemoteTakesPort {
   get(id: string): Promise<RemoteTake>
   /** Idempotent on `clientId`. Checks takes.max_minutes and storage.providers. */
   register(input: RemoteTakeInput): Promise<RemoteTake>
-  update(id: string, patch: Partial<Pick<RemoteTake, 'title' | 'starred' | 'providerFileId'>> & { state?: 'backed_up' | 'unreachable' }): Promise<RemoteTake>
+  update(id: string, patch: Partial<Pick<RemoteTake, 'title' | 'starred' | 'pinned' | 'providerFileId'>> & { archived?: boolean; state?: 'backed_up' | 'unreachable' }): Promise<RemoteTake>
   /** `remote: true` also deletes the Drive file. */
   remove(id: string, opts: { remote: boolean }): Promise<void>
 }

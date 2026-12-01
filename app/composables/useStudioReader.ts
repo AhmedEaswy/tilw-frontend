@@ -10,7 +10,7 @@ export function useStudioReader() {
   const settings = computed(() => reader.settings)
   const direction = computed(() => reader.direction)
   const voice = useVoiceFollow({ units: computed(() => reader.units), direction, settings })
-  const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), pauses: computed(() => reader.pauses), settings, following: voice.following })
+  const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), phrases: computed(() => reader.units.flat().map(p => p.words)), pauses: computed(() => reader.pauses), settings, following: voice.following })
   voice.attach(engine)
   const reducedMotion = usePreferredReducedMotion()
   const smooth = computed(() => reducedMotion.value !== 'reduce')

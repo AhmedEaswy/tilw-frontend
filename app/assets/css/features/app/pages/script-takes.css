@@ -16,9 +16,10 @@
   & .script-takes__back-icon {
     display: none;
   }
-  /* RecordingsView's list */
-  & .rec-list {
-    padding-block-start: 20px;
+  /* TakeReview / its skeleton / the empty state under the tabs */
+  & .script-takes__review,
+  & .script-takes__banner {
+    margin-block-start: 28px;
   }
 }
 
