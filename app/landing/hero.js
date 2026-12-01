@@ -10,6 +10,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* screen holes are cut out of hero-cut@2x.webp; the films sit underneath, a few px larger, so the bezel frames them */
 const QL=[[104,178],[506,139],[535,427],[139,489]];
 const QP=[[113,501],[256,501],[256,705],[113,705]];
+/* the unfolded phone (hero-fold@2x.webp, second slide) has its own hole; its film sits above the first cut-out */
+const QF=[[108.5,501.5],[390.5,501.5],[390.5,704.5],[108.5,704.5]];
 function homography(w,h,q){
   const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q;
   const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
@@ -19,7 +21,7 @@ function homography(w,h,q){
 }
 const stage=$('stage');
 function place(){const k=stage.clientWidth/1376;const sc=q=>q.map(([x,y])=>[x*k,y*k]);
-  $('lap').style.transform=homography(1280,800,sc(QL));$('ph').style.transform=homography(420,620,sc(QP));}
+  $('lap').style.transform=homography(1280,800,sc(QL));$('ph').style.transform=homography(420,620,sc(QP));$('fold').style.transform=homography(840,604,sc(QF));}
 new ResizeObserver(place).observe(stage);place();
 
 /* ---- film content ---- */

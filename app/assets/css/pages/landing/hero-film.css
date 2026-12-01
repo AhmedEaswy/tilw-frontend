@@ -581,6 +581,198 @@
     line-height: 1.36;
   }
 
+  /* ---------- film: unfolded phone, scripts page (840×604) ---------- */
+
+  & .fold {
+    @apply text-stage-text;
+    width: 840px;
+    height: 604px;
+    border-radius: 30px;
+    background: var(--tilw-stage-background);
+    font-family: var(--lp-font-ar);
+    line-height: 1.3;
+    padding: 34px 44px 0;
+    display: grid;
+    align-content: start;
+    gap: 22px;
+  }
+
+  /* the fold's crease */
+  & .fold::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 14px);
+    background: linear-gradient(90deg,rgba(0,0,0,0),rgba(0,0,0,.16) 45%,rgba(255,255,255,.05) 55%,rgba(255,255,255,0));
+    pointer-events: none;
+  }
+
+  & .fold small {
+    @apply text-stage-secondary;
+    font-size: 19px;
+  }
+
+  & .fbar,
+  & .fhead {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+
+  & .fbar {
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(247,242,233,.14);
+  }
+
+  & .ftabs {
+    @apply text-stage-secondary;
+    display: flex;
+    gap: 30px;
+    font-size: 21px;
+    font-weight: 500;
+  }
+
+  & .ftabs b {
+    color: var(--tilw-stage-cue);
+    font-weight: 600;
+  }
+
+  & .fhead h2 {
+    font-size: 52px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  & .fhead small {
+    flex: 1;
+  }
+
+  & .fnew {
+    background: var(--lp-rust-2);
+    border-radius: 14px;
+    padding: 12px 24px;
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  & .fgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  & .fcard {
+    background: var(--tilw-stage-surface);
+    border: 1px solid rgba(247,242,233,.14);
+    border-radius: 22px;
+    padding: 22px 24px 24px;
+    display: grid;
+    gap: 12px;
+  }
+
+  & .fcard > b {
+    font-size: 34px;
+    font-weight: 700;
+  }
+
+  & .fline {
+    border: 1px solid rgba(247,242,233,.3);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 8px;
+    font-size: 23px;
+  }
+
+  & .fprog {
+    display: flex;
+    gap: 6px;
+  }
+
+  & .fprog i {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(247,242,233,.3);
+  }
+
+  & .fprog i.on {
+    background: var(--tilw-stage-cue);
+  }
+
+  & .fgo {
+    background: var(--tilw-stage-cue);
+    color: var(--lp-on-peach);
+    border-radius: 14px;
+    padding: 13px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: 600;
+  }
+
+  & .flist {
+    display: grid;
+    gap: 12px;
+  }
+
+  & .fchips {
+    @apply text-stage-secondary;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: 20px;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  & .fchips b {
+    background: var(--tilw-stage-text);
+    color: var(--lp-on-peach);
+    border-radius: 999px;
+    padding: 7px 24px;
+    font-weight: 600;
+  }
+
+  & .frow {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(247,242,233,.14);
+    font-size: 24px;
+    font-weight: 600;
+  }
+
+  & .frow.on {
+    background: var(--tilw-stage-surface);
+    border: 1px solid rgba(247,242,233,.14);
+    border-radius: 16px;
+  }
+
+  & .frow .fnm {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .fic {
+    flex: 0 0 auto;
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    background: rgba(247,242,233,.1);
+    display: grid;
+    place-items: center;
+  }
+
+  & .fic svg {
+    width: 24px;
+    height: 24px;
+  }
+
   & .ph .hd {
     position: absolute;
     top: 40px;

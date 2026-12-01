@@ -41,6 +41,27 @@
     user-select: none;
   }
 
+  /* Second slide: the unfolded phone in both hands. Its film and cut-out sit over the first cut-out and fade in and
+     out on a timer; reduced motion ends the animation at once, which leaves the first slide showing. */
+  & .stage .foldw {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    opacity: 0;
+    pointer-events: none;
+    animation: lpFold 14s ease-in-out infinite;
+  }
+
+  & .stage .foldcut {
+    position: absolute;
+    left: 6.541%;
+    top: 62.5%;
+    width: 30.523%;
+    height: auto;
+    max-width: none;
+    user-select: none;
+  }
+
   & .scr {
     position: absolute;
     left: 0;
@@ -216,5 +237,17 @@
       order: 3;
       padding: 10px 16px 14px;
     }
+  }
+}
+
+@keyframes lpFold {
+  0%, 43% {
+    opacity: 0;
+  }
+  50%, 93% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
