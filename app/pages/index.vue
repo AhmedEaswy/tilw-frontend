@@ -163,9 +163,12 @@ onMounted(async () => {
       <div class="ps" data-k="5"><div class="saved"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="#f7f2e9" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><b>{{ c.film.saved }}</b><span>take-02.webm · 00:42</span></div></div>
     </div>
     <img class="cut" src="/assets/hero-cut@2x.webp" :srcset="HERO_CUT_SRCSET" :sizes="HERO_CUT_SIZES" width="2752" height="1536" fetchpriority="high" alt="">
-    <!-- Second hero slide: the same phone unfolded in both hands, on the scripts page. It fades in over the first on a timer (CSS only, no controls). -->
+    <!-- Second hero slide: the phone opened like a book and held at its sides by both hands, on the scripts page.
+         It fades in over the first on a timer (CSS only, no controls). The screen is one film shown twice, a half
+         per panel, because each panel sits at its own angle. -->
     <div class="foldw">
-      <div class="scr glare fold" id="fold">
+      <div v-for="h in 2" :key="h" class="scr glare foldh" :class="'h' + h" :id="'fold' + h" dir="ltr">
+       <div class="fold" :dir="locale === 'en' ? 'ltr' : 'rtl'">
         <div class="fbar"><span class="sig" style="--sw:200px"><img class="s1" src="/assets/logo-symbol-stage.svg" width="23" height="21" alt=""><img class="s2" src="/assets/logo-tilw-stage.svg" width="33" height="13" alt=""><img class="s3" src="/assets/logo-prompter-stage.svg" width="78" height="16" alt=""></span><span class="ftabs"><b>{{ t('nav.scripts') }}</b><span>{{ t('nav.recordings') }}</span><span>{{ t('nav.settings') }}</span></span></div>
         <div class="fhead"><h2>{{ t('nav.scripts') }}</h2><small>{{ t('limits.activeCount', { n: 3, max: 20 }) }}</small><span class="fnew">{{ t('library.new') }}</span></div>
         <div class="fgrid">
@@ -180,8 +183,9 @@ onMounted(async () => {
             <div v-for="(it, i) in c.features.sync.items" :key="i" class="frow" :class="{ on: i === 0 }"><span class="fic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span class="fnm">{{ it[0] }}</span><small>{{ it[1] }}</small></div>
           </div>
         </div>
+       </div>
       </div>
-      <img class="foldcut" src="/assets/hero-fold@2x.webp" srcset="/assets/hero-fold.webp 420w, /assets/hero-fold@2x.webp 840w" sizes="31vw" width="840" height="576" decoding="async" alt="">
+      <img class="foldcut" src="/assets/hero-fold@2x.webp" srcset="/assets/hero-fold.webp 440w, /assets/hero-fold@2x.webp 880w" sizes="32vw" width="880" height="580" decoding="async" alt="">
     </div>
   </div>
 </header>

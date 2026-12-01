@@ -41,8 +41,9 @@
     user-select: none;
   }
 
-  /* Second slide: the unfolded phone in both hands. Its film and cut-out sit over the first cut-out and fade in and
-     out on a timer; reduced motion ends the animation at once, which leaves the first slide showing. */
+  /* Second slide: the opened phone in both hands. Its cut-out carries a painted patch that hides the first slide's
+     hand and phone; it and its film sit over the first cut-out and fade in and out on a timer. Reduced motion ends
+     the animation at once, which leaves the first slide showing. */
   & .stage .foldw {
     position: absolute;
     inset: 0;
@@ -54,9 +55,9 @@
 
   & .stage .foldcut {
     position: absolute;
-    left: 6.541%;
-    top: 62.5%;
-    width: 30.523%;
+    left: .727%;
+    top: 62.24%;
+    width: 31.977%;
     height: auto;
     max-width: none;
     user-select: none;
