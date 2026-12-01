@@ -33,8 +33,13 @@ export interface AuthPort {
   confirmEmail(token: string): Promise<{ email: string }>
   /** One-time notice from the last sign-in (`deletion_cancelled`), cleared when read. */
   lastNotice(): 'deletion_cancelled' | null
-  /** Feature 006: public sign-up, signs in. `signup_closed` while the mode is invite-only; email taken → `validation` on `email`. */
-  signUp(input: { name: string; email: string; password: string; locale: Locale }): Promise<User>
+  /**
+   * Feature 006: public sign-up, step one. Emails a link and creates nothing yet; the same `{ email }` whether or not
+   * the address has an account. `signup_closed` while the mode is invite-only.
+   */
+  signUp(input: { name: string; email: string; password: string; locale: Locale }): Promise<{ email: string }>
+  /** Opens the emailed sign-up link: creates the account and signs in. `token_invalid`, `token_expired`, `signup_closed`. */
+  confirmSignUp(token: string): Promise<User>
 }
 
 /** Feature 006: sign-up mode and feature flags. Public (no sign-in). */

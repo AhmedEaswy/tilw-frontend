@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /**
  * Public sign-up (feature 006 US6, Figma D11 `314:100` open, `314:132` invite-only): while sign-up is open, name,
- * email and password create an account on Free and open the studio. While invite-only (the default, and the answer
- * `signup_closed`), it explains that and points to the waitlist. An email with an account shows on the email field.
+ * email and password send a confirmation link; opening it (/confirm-signup) creates the account on Free. The "check
+ * your email" answer is the same whether or not the address has an account. While invite-only (the default, and the
+ * answer `signup_closed`), it explains that and points to the waitlist.
  */
 import { isPortError } from '~/services/types'
 
@@ -12,7 +13,6 @@ useHead({ title: () => `${t('signup.title')} · tilwprompter` })
 
 const auth = useAuthStore()
 const errorText = useErrorText()
-const { show } = useToast()
 const { settings, signupOpen, load } = usePublicSettings()
 /** The service said "closed" on submit (the mode changed while the form was open). */
 const closed = ref(false)
@@ -24,6 +24,9 @@ const password = ref('')
 const agreed = ref(false)
 const errors = reactive<{ name?: string; email?: string; password?: string; agree?: string; form?: string }>({})
 const busy = ref(false)
+/** The address the link was sent to, once submitted. */
+const sentTo = ref('')
+const isMock = useRuntimeConfig().public.servicesMode === 'mock'
 
 async function submit() {
   errors.name = !name.value.trim() ? t('auth.nameRequired') : undefined
@@ -34,9 +37,9 @@ async function submit() {
   if (errors.name || errors.email || errors.password || errors.agree || busy.value) return
   busy.value = true
   try {
-    const u = await auth.signUp({ name: name.value.trim(), email: email.value.trim(), password: password.value, locale: locale.value === 'en' ? 'en' : 'ar' })
-    show(t('signup.welcome', { name: u.name }), 'success')
-    await navigateTo('/app/scripts', { replace: true })
+    const { email: to } = await auth.signUp({ name: name.value.trim(), email: email.value.trim(), password: password.value, locale: locale.value === 'en' ? 'en' : 'ar' })
+    sentTo.value = to
+    password.value = ''
   } catch (e) {
     if (isPortError(e, 'signup_closed')) {
       closed.value = true
@@ -55,6 +58,15 @@ async function submit() {
 <template>
   <div class="signup">
     <p v-if="!settings && !closed" class="signup__checking" role="status">{{ t('common.loading') }}</p>
+
+    <div v-else-if="sentTo" class="signup__closed" data-testid="signup-sent">
+      <AuthHeading icon="mail-check" :title="t('signup.sentTitle')" :lede="t('signup.sentLede', { email: sentTo })" />
+      <UiButton to="/signin" block icon-end="arrow-action">{{ t('auth.signIn') }}</UiButton>
+      <button type="button" class="signup__alt" @click="sentTo = ''">{{ t('signup.useOther') }}</button>
+      <UiBanner v-if="isMock" tone="info">
+        {{ t('auth.recovery.mockHint') }} <NuxtLink to="/__mock" class="ltr">/__mock</NuxtLink>
+      </UiBanner>
+    </div>
 
     <template v-else-if="open">
       <AuthHeading :title="t('signup.title')" :lede="t('signup.lede')" />

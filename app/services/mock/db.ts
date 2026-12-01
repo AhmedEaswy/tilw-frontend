@@ -28,7 +28,7 @@ export interface MockToken {
 export interface OutboxMail {
   id: string
   to: string
-  kind: 'reset' | 'invite' | 'waitlist' | 'email'
+  kind: 'reset' | 'invite' | 'waitlist' | 'email' | 'signup'
   link: string | null
   sentAt: number
 }
@@ -59,6 +59,8 @@ export interface MockState {
   drive: FakeDriveState
   devices: Record<string, Device[]>
   emailChange: Record<string, { email: string; token: string; expiresAt: number }>
+  /** Sign-ups waiting for their emailed link, by email (optional: older saved states lack it). */
+  signups?: Record<string, { name: string; password: string; locale: 'ar' | 'en'; token: string; expiresAt: number }>
   /** userId → scheduled deletion time. */
   deletion: Record<string, number>
 }

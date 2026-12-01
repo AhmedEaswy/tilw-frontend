@@ -259,9 +259,20 @@ describe('admin port · mock', () => {
     expect((await m.services.settings.public()).flags['studio.beta']).toBeUndefined()
 
     await m.services.auth.signOut()
-    expect(await code(m.services.auth.signUp({ name: 'N', email: 'layan@example.com', password: 'password123', locale: 'en' }))).toBe('validation')
-    const u = await m.services.auth.signUp({ name: 'Nadia', email: 'nadia@example.com', password: 'password123', locale: 'en' })
+    // An address with an account gets the same answer and no mail.
+    const mails = m.db.s.outbox.length
+    expect(await m.services.auth.signUp({ name: 'N', email: 'Layan@example.com', password: 'password123', locale: 'en' })).toEqual({ email: 'layan@example.com' })
+    expect(m.db.s.outbox.length).toBe(mails)
+    // Nothing is created or signed in until the emailed link is opened; the link works once.
+    expect(await m.services.auth.signUp({ name: 'Nadia', email: 'nadia@example.com', password: 'password123', locale: 'en' })).toEqual({ email: 'nadia@example.com' })
+    expect(await m.services.auth.me()).toBeNull()
+    const link = m.db.s.outbox.find(x => x.kind === 'signup' && x.to === 'nadia@example.com')!.link!
+    expect(link).toContain('/confirm-signup?token=')
+    const t = new URL(link).searchParams.get('token')!
+    const u = await m.services.auth.confirmSignUp(t)
+    expect(u).toMatchObject({ name: 'Nadia', email: 'nadia@example.com', locale: 'en' })
     expect((await m.services.auth.me())?.id).toBe(u.id)
+    expect(await code(m.services.auth.confirmSignUp(t))).toBe('token_invalid')
   })
 
   it('audit filters and the action list', async () => {

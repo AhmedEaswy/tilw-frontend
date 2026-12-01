@@ -60,7 +60,8 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
         return n
       },
       // Feature 006: public sign-up, a cookie route like /login (CSRF first).
-      signUp: input => api.post<User>('/register', input),
+      signUp: input => api.post<{ email: string }>('/register', input),
+      confirmSignUp: token => api.post<User>('/register/confirm', { token }),
     },
 
     waitlist: {

@@ -36,6 +36,10 @@
   & .signup__alt {
     @apply text-solid;
     justify-self: start;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     font: 500 16px/24px var(--tilw-font-ar);
     text-decoration: none;
   }

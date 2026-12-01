@@ -36,6 +36,7 @@ import { broadcastBus, createMockHub, createMockRealtime, type MockHub } from '.
 
 const RESET_TTL = 60 * 60_000
 const EMAIL_CHANGE_TTL = 24 * 60 * 60_000
+const SIGNUP_TTL = 60 * 60_000
 const REQUEST_TTL = 30 * 86_400_000
 const DELETION_GRACE = 14 * 86_400_000
 /** At most one `edit` snapshot per this much editing (backend tilw.version_min_gap_minutes). */
@@ -116,7 +117,7 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
   function checkPassword(pw: string) {
     if (pw.length < PASSWORD_MIN) throw new PortError('validation', { password: 'min' })
   }
-  function mail(to: string, kind: 'reset' | 'invite' | 'waitlist' | 'email', link: string | null) {
+  function mail(to: string, kind: 'reset' | 'invite' | 'waitlist' | 'email' | 'signup', link: string | null) {
     db.s.outbox.unshift({ id: uid('m'), to, kind, link, sentAt: Date.now() })
     db.s.outbox.splice(20)
   }
@@ -438,7 +439,7 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
         notice = null
         return n
       },
-      // Feature 006: public sign-up, only while the sign-up mode is open.
+      // Feature 006: public sign-up, only while the sign-up mode is open. Nothing is created until the link is opened.
       signUp: ({ name, email, password, locale: lang }) => call(() => {
         if (adminMock.hooks.signupMode() !== 'open') throw new PortError('signup_closed')
         const n = (name ?? '').trim()
@@ -446,9 +447,29 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
         if (!n || n.length > 120) throw new PortError('validation', { name: n ? 'max' : 'required' })
         if (!isEmail(e)) throw new PortError('validation', { email: 'invalid' })
         checkPassword(password)
-        if (db.s.users.some(u => u.email === e)) throw new PortError('validation', { email: 'taken' })
+        // The same answer for an address with an account; nothing is sent to it.
+        if (db.s.users.some(u => u.email === e)) return { email: e }
+        const t = token()
+        db.write((s) => {
+          (s.signups ??= {})[e] = { name: n, password, locale: lang === 'en' ? 'en' : 'ar', token: t, expiresAt: now() + SIGNUP_TTL }
+          mail(e, 'signup', `${origin}/confirm-signup?token=${t}`)
+        })
+        return { email: e }
+      }),
+      confirmSignUp: t => call(() => {
+        const entry = Object.entries(db.s.signups ?? {}).find(([, p]) => p.token === t)
+        if (!entry) throw new PortError('token_invalid')
+        const [e, p] = entry
+        if (db.knobs.expireTokens || p.expiresAt <= now()) throw new PortError('token_expired')
+        if (adminMock.hooks.signupMode() !== 'open') throw new PortError('signup_closed')
+        // An invitation was accepted for this address meanwhile: the link can never work.
+        if (db.s.users.some(u => u.email === e)) {
+          db.write(s => void delete s.signups![e])
+          throw new PortError('token_invalid')
+        }
         return db.write((s) => {
-          const u = { id: uid('u'), name: n, email: e, password, locale: lang === 'en' ? 'en' as const : 'ar' as const, theme: 'system' as const, reading: { ...DEFAULT_READING }, createdAt: new Date(now()).toISOString() }
+          delete s.signups![e]
+          const u = { id: uid('u'), name: p.name, email: e, password: p.password, locale: p.locale, theme: 'system' as const, reading: { ...DEFAULT_READING }, createdAt: new Date(now()).toISOString() }
           s.users.push(u)
           s.scripts[u.id] = []
           s.sessionUserId = u.id

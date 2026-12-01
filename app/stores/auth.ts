@@ -49,9 +49,14 @@ export const useAuthStore = defineStore('auth', () => {
     return pending
   }
 
-  /** Feature 006: public sign-up (only while sign-up is open). */
-  async function signUp(input: { name: string; email: string; password: string; locale: 'ar' | 'en' }) {
-    setUser(await useServices().auth.signUp(input))
+  /** Feature 006: public sign-up (only while sign-up is open). Emails a link; nobody is signed in yet. */
+  function signUp(input: { name: string; email: string; password: string; locale: 'ar' | 'en' }) {
+    return useServices().auth.signUp(input)
+  }
+
+  /** Opens the emailed sign-up link: the account is created and signed in. */
+  async function confirmSignUp(token: string) {
+    setUser(await useServices().auth.confirmSignUp(token))
     return user.value!
   }
 
@@ -72,5 +77,5 @@ export const useAuthStore = defineStore('auth', () => {
     return n
   }
 
-  return { user, status, notice, suspended, init, setUser, signIn, signUp, signOut, consumeNotice }
+  return { user, status, notice, suspended, init, setUser, signIn, signUp, confirmSignUp, signOut, consumeNotice }
 })
