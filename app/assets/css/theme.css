@@ -129,6 +129,25 @@
 @utility type-caption { font: var(--tilw-type-caption); }
 @utility type-cue { font: var(--tilw-type-cue); }
 
+/* Hover colour easing (tokens: --tilw-hover-props / --tilw-duration-hover / --tilw-ease-hover).
+   ease-colors: this element; ease-colors-deep: this element and everything inside it. */
+@utility ease-colors {
+  transition-property: var(--tilw-hover-props);
+  transition-duration: var(--tilw-duration-hover);
+  transition-timing-function: var(--tilw-ease-hover);
+}
+@utility ease-colors-deep {
+  transition-property: var(--tilw-hover-props);
+  transition-duration: var(--tilw-duration-hover);
+  transition-timing-function: var(--tilw-ease-hover);
+
+  & * {
+    transition-property: var(--tilw-hover-props);
+    transition-duration: var(--tilw-duration-hover);
+    transition-timing-function: var(--tilw-ease-hover);
+  }
+}
+
 /* Stacking: z-menu, z-dialog… (only the named layers above). */
 @utility z-* {
   z-index: --value(--z-*);

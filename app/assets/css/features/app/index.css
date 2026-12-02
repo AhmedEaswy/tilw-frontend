@@ -26,3 +26,7 @@
 /* page-level styles win over the components they arrange */
 @import "./pages/index.css" layer(pages);
 @import "./public/index.css" layer(pages);
+
+/* test: the card look for the studio cards and its hover easing (see the files) */
+@import "./card-look.css" layer(pages);
+@import "./card-motion.css" layer(base);

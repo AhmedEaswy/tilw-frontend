@@ -128,6 +128,10 @@
   --tilw-duration: 180ms;
   --tilw-duration-slow: 280ms;
   --tilw-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* hover colour changes (text, fills, borders): one easing everywhere, via the ease-colors utilities (theme.css) */
+  --tilw-duration-hover: 200ms;
+  --tilw-ease-hover: ease-in-out;
+  --tilw-hover-props: color, background-color, border-color, text-decoration-color, fill, stroke;
 
   /* elevation */
   /* admin cards and panels: a 1px lift toward the bottom end */

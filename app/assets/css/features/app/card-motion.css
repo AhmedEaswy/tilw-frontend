@@ -1,0 +1,24 @@
+/*
+ * Hover easing for the studio cards (card-look.css, test 2026-12-02) and the scripts list rows: colour changes on
+ * hover (text, links, buttons, the card's own fill) ease in and out with the shared ease-colors-deep utility
+ * (theme.css). Loaded in the base layer, so anything that sets its own transition keeps it; this only fills in where
+ * nothing did. For one element elsewhere, use `ease-colors` (class or @apply).
+ */
+:is(
+  .ui-card:not(.ui-card--stage),
+  .credits-card,
+  .credit-entries,
+  .own-key,
+  .link-card,
+  .request-panel,
+  .task-card,
+  .plan-overview__why,
+  .library__first,
+  .settings-page__row,
+  .account__device,
+  .recover-page__item,
+  .sync-mode__opt,
+  .script-row
+) {
+  @apply ease-colors-deep;
+}

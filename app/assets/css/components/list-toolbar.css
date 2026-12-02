@@ -8,7 +8,8 @@
     @apply flex items-center gap-8 rounded-control bg-white text-muted;
     block-size: 48px;
     padding-inline: 16px;
-
+    box-shadow: 1px 1px 1px 0px #4a616a38;
+    
     &:focus-within {
       box-shadow: 0 0 0 2px var(--tilw-focus-ring);
     }
@@ -29,6 +30,9 @@
   }
   & .list-tools__sort {
     @apply flex items-center gap-6;
+    /* the sort select and direction button: a lighter edge than other fields, between the strong and subtle borders;
+       hover still goes to the full edge */
+    --tilw-control-edge: color-mix(in srgb, var(--tilw-border-strong) 45%, var(--tilw-border-subtle));
   }
   /* UiSelect */
   & .list-tools__sort-by {

@@ -1,0 +1,30 @@
+/*
+ * Card look (test, 2026-12-02): the studio's white cards take the landing page's feature card treatment, a top-to-bottom
+ * fade from the card colour to a slightly deeper one, plus the admin's 1px lift (--tilw-shadow-admin-card). Kept in
+ * one file so it can be judged, tuned or dropped in one place before the admin cards follow.
+ * Not here: the editor sheet, the dark stage cards, menus, dialogs and the selected script row.
+ */
+:root {
+  /* landing: --lp-card → --lp-card-2 (about 2–3% deeper in light, about 20% in dark) */
+  /* a see-through shade over the card's own colour, so a hover colour shows through it and can fade in */
+  --tilw-card-fill: linear-gradient(180deg, transparent, light-dark(rgba(184, 156, 122, 0.06), rgba(0, 0, 0, 0.2)));
+}
+
+:is(
+  .ui-card:not(.ui-card--stage),
+  .credits-card,
+  .credit-entries,
+  .own-key,
+  .link-card,
+  .request-panel,
+  .task-card,
+  .plan-overview .plan-overview__why,
+  .library .library__first,
+  .settings-page .settings-page__row,
+  .account .account__device,
+  .recover-page .recover-page__item,
+  .sync-mode .sync-mode__opt
+) {
+  background-image: var(--tilw-card-fill);
+  box-shadow: var(--tilw-shadow-admin-card);
+}
