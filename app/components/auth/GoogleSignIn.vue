@@ -7,7 +7,7 @@ interface GoogleIdentity {
   initialize(options: { client_id: string, callback: (result: Credential) => void, nonce: string, ux_mode: 'popup', auto_select: false }): void
   renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline' | 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
 }
-type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' }
+type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' | 'signup_required' }
 
 const props = defineProps<{ invitation?: string, agreed?: boolean, signup?: boolean }>()
 const emit = defineEmits<{ authenticated: [user: User, notice: 'deletion_cancelled' | null] }>()
@@ -23,6 +23,7 @@ const copy = computed(() => locale.value === 'ar' ? {
   wrong: 'تعذر تأكيد كلمة مرور حساب تلو.', expired: 'انتهت صلاحية الربط. ابدأ المحاولة من جديد.',
   inviteOnly: 'التسجيل بالدعوة حالياً. افتح رابط دعوتك للمتابعة.',
   inviteMismatch: 'استخدم حساب Google المطابق لبريد الدعوة.',
+  signupRequired: 'ما في حساب تلو مرتبط بهوية Google هذه.',
   emailSignup: 'استخدم التسجيل بالبريد لتأكيد ملكية هذا العنوان.',
   suspended: 'هذا الحساب موقوف.',
 } : {
@@ -32,6 +33,7 @@ const copy = computed(() => locale.value === 'ar' ? {
   wrong: 'Could not confirm your Tilw password.', expired: 'The linking session expired. Start again.',
   inviteOnly: 'Registration is by invitation. Open your invitation link to continue.',
   inviteMismatch: 'Use the Google account that matches the invitation email.',
+  signupRequired: 'There is no Tilw account linked to this Google identity.',
   emailSignup: 'Register by email to verify this address.',
   suspended: 'This account is suspended.',
 })
@@ -39,6 +41,7 @@ const mount = ref<HTMLElement>()
 const initializing = ref(false)
 const busy = ref(false)
 const confirming = ref(false)
+const showSignupLink = ref(false)
 const unavailable = ref(false)
 const error = ref('')
 const password = ref('')
@@ -88,6 +91,12 @@ function finish(response: SignInResult) {
     confirming.value = true
     return
   }
+  if ('status' in response && response.status === 'signup_required') {
+    showSignupLink.value = true
+    error.value = copy.value.signupRequired
+    void render(true)
+    return
+  }
   if ('status' in response && response.status === 'email_signup_required') {
     error.value = copy.value.emailSignup
     void render(true)
@@ -108,6 +117,7 @@ async function receive(result: Credential) {
   if (!result.credential || !eligible.value || busy.value || disposed) return
   busy.value = true
   error.value = ''
+  showSignupLink.value = false
   nonce = ''
   try {
     const payload = {
@@ -211,6 +221,7 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
       <p v-if="unavailable && !error" class="google-auth__note" role="alert">{{ copy.failure }}</p>
     </template>
     <p v-if="error" class="ui-error-text" role="alert">{{ error }}</p>
+    <NuxtLink v-if="showSignupLink" class="google-auth__cancel" to="/signup">{{ $t('signup.link') }}</NuxtLink>
   </section>
 </template>
 
