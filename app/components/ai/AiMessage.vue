@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Feature 005: one AI message card (A2 messages board `294:416`): a coloured start edge, title, text and actions.
+ * One AI message card: a coloured start edge, title, text and actions (spec 005).
  * Used in the format drawer and the speech dialogs for refusals, failures and the negative balance.
  */
 withDefaults(defineProps<{ title: string; text?: string; tone?: 'warning' | 'error' | 'info' }>(), { tone: 'warning' })

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
- * Feature 006 (D9 `313:1849`): audit entries with a Details toggle showing before and after side by side (code is
- * always left-to-right, gaps G-D4). Used by the audit page and, filtered to one person, by the user detail.
+ * Audit entries with a Details toggle showing before and after side by side. The JSON is always left-to-right, or
+ * Arabic pages would reorder its brackets and keys (spec 006 gaps G-D4).
+ * Used by the audit page and, filtered to one person, by the user detail.
  */
 import type { AuditEntry } from '~/services/types'
 import { actionKey, dateTime, utc } from '~/utils/admin'

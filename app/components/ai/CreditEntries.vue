@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Feature 005 (A6 `296:380`): this month's ledger, newest first. Each line says what it was (a charge names its
+ * This month's credit ledger, newest first (spec 005 US2). Each line says what it was (a charge names its
  * capability), when, its status, and the signed amount; a refund names its charge, a grant its end date.
  */
 import type { CreditEntry } from '~/services/types'

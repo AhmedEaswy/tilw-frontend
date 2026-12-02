@@ -20,8 +20,9 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   // (Read before the `await` below: composables need the Nuxt context, which an await may drop on the server.)
   const apiBase = config.public.apiBaseUrl as string
   const baseUrl = apiBase.startsWith('/') && import.meta.server ? useRequestURL().origin + apiBase : apiBase
-  // Mock: loaded only in mock mode (feature 006 review, gaps G-D10), so an HTTP build never ships the in-browser
-  // backend in its entry chunk. During prerender there is no localStorage; the app pages render client-side anyway.
+  // Mock: loaded only in mock mode. Importing it statically put the whole in-browser backend in every build's entry
+  // chunk, http builds included (spec 006 gaps G-D10).
+  // During prerender there is no localStorage; the app pages render client-side anyway.
   let mock: MockBackend | null = null
   if (mode === 'mock') {
     const [{ createMockServices }, { memoryKV }] = await Promise.all([import('~/services/mock'), import('~/services/mock/db')])
@@ -31,7 +32,8 @@ export default defineNuxtPlugin(async (nuxtApp) => {
       locale: (): 'ar' | 'en' => ((nuxtApp.$i18n as unknown as { locale: { value: string } } | undefined)?.locale.value === 'en' ? 'en' : 'ar'),
     })
   }
-  // G-A5: in the mock, dictation hears a scripted recognizer (or none, per the /__mock knob) instead of the microphone.
+  // In the mock, dictation hears a scripted recognizer (or none, per the /__mock knob) instead of the microphone, so
+  // e2e tests can dictate without a real speech service (spec 005 gaps G-A5).
   if (mock && import.meta.client) {
     const { installMockRecognition } = await import('~/services/mock/recognition')
     installMockRecognition(window as unknown as Window & Record<string, unknown>, window.localStorage)

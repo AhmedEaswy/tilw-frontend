@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Feature 005 (A6 `296:380`): balance, this month's plan credits, grants left, renewal date. */
+/** AI credits at a glance: balance, this month's plan credits, grants left, renewal date (spec 005 US2). */
 import type { Credits } from '~/services/types'
 
 const props = defineProps<{ credits: Credits }>()

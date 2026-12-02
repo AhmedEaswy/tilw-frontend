@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Feature 005, US3 (A4 `295:428`: pick, cost, result, refused): a new script from an audio file. The file's type, size
- * and length are checked on the device before any call (US3 #4). The text is shown for review and reaches Tilw only
- * when the person saves it as a new script (spec clarification 3).
+ * New script from an audio file: pick the file, see the cost, get the text, or a refusal. The file's type, size and
+ * length are checked on the device before any call, so a bad file never costs credits (spec 005 US3 #4).
+ * The text is shown for review and reaches Tilw only when the person saves it as a new script (spec clarification 3).
  * The file comes from this device (choose or drop it) or from Google Drive (Google's Picker, useDrivePicker): a Drive
  * file is downloaded into this browser and goes through the same checks.
  */

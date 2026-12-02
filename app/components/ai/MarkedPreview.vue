@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Feature 005 (A2 preview `293:377`): a script's paragraphs with its delivery marks, read-only, in the reader's look:
+ * A script's paragraphs with its delivery marks, read-only, in the reader's look, so a format suggestion is judged
+ * as it will read (spec 005 US1):
  * emphasis in bold accent, a pause as a small chip where it falls, a note as a chip after its words with the words
  * underlined. The text direction follows the script.
  */

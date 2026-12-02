@@ -16,7 +16,7 @@ const props = defineProps<{
   hasSelection: boolean
   /** Release 2 (R2-3): marks and undo are dimmed; search, download and History stay. */
   readOnly?: boolean
-  /** Feature 005 (A1 `293:150`): the cost line under "Format for reading", or the waiting/working state. */
+  /** The cost line under "Format for reading", or the waiting/working state (spec 005 US1). */
   formatHint?: string
   formatState?: 'idle' | 'waiting' | 'working'
 }>()

@@ -36,7 +36,7 @@ const elapsed = computed(() => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 })
 
-/** US3 (T038): the take's state under the title, from what the studio reports. */
+/** The take's state under the title. It comes from what the studio reports, never guessed on the phone (spec 004 US3). */
 const recLine = computed(() => {
   switch (recording.value) {
     case 'countdown': return t('remote.rec.countdown')

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Format for reading (A2: cost `292:101`, formatting `293:260`, preview `293:377`, own key refused `294:298`, messages
- * `294:416`; phone sheet `297:461`). The History drawer layout: a side panel on desktop, a bottom sheet on phones.
+ * Format for reading: cost, formatting, preview, and refusals or failures (spec 005 US1). Uses the History drawer
+ * layout: a side panel on desktop, a bottom sheet on phones.
  *
  * The cost and how it is paid show before anything is spent (US1 #1). Formatting can take a minute; the request keeps
  * going in the store if the drawer closes, and the waiting suggestion opens again later (research R7). Apply is a
@@ -202,7 +202,7 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
       <!-- loading -->
       <div v-if="view === 'loading'" class="format-drawer__skel" aria-busy="true"><UiSkeleton h="22px" w="70%" /><UiSkeleton h="170px" r="10px" /><UiSkeleton h="48px" r="8px" /></div>
 
-      <!-- cost (A2 `292:101`) -->
+      <!-- cost: shown before anything is spent -->
       <template v-else-if="view === 'cost' && estimate">
         <p class="ui-note">{{ t('ai.format.lede') }}</p>
         <div class="ui-card format-drawer__card" data-testid="format-cost">
@@ -228,7 +228,7 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
         <NuxtLink v-if="!shortCopy" to="/app/settings/ai" class="format-drawer__link">{{ t('ai.common.creditsLink') }}</NuxtLink>
       </template>
 
-      <!-- formatting (A2 `293:260`) -->
+      <!-- formatting: waiting on the AI provider -->
       <template v-else-if="view === 'working'">
         <div class="ui-card format-drawer__card format-drawer__card--progress" aria-busy="true">
           <b class="format-drawer__big format-drawer__big--sm">{{ t('ai.format.working') }}</b>
@@ -237,7 +237,7 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
         </div>
       </template>
 
-      <!-- preview (A2 `293:377`) -->
+      <!-- preview: the suggestion with its marks, before Apply -->
       <template v-else-if="view === 'preview' && suggestion">
         <UiSegmented
           v-model="showOriginal"
@@ -255,7 +255,7 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
         <p class="ui-note format-drawer__note-strong">{{ spentLine }}</p>
       </template>
 
-      <!-- errors (A2 `294:298`, `294:416`) -->
+      <!-- errors: own key refused, failures, negative balance -->
       <template v-else-if="view === 'error' && error">
         <AiMessage :title="error.title" :text="error.text" :tone="errorTone" data-testid="format-error">
           <template #actions>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * Feature 005 (gaps G-A7): the small square microphone in the editor's footer. Pressing it starts dictation, with
+ * The small square microphone in the editor's footer. It replaced the Dictate dialogs so dictating never leaves the
+ * editor (spec 005 gaps G-A7). Pressing it starts dictation, with
  * the Record setup page's soundbar beside it showing the voice while listening; pressing again stops. The words wait gray in the
  * editor until Enter (or the check button, for phones) adds them; Esc (or the cross) throws them away.
  */

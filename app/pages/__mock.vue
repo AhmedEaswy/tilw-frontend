@@ -188,7 +188,8 @@ onBeforeUnmount(() => app.value?.stop())
 
 // ---------- feature 005: AI writing tools ----------
 const aiKnobs = reactive({ ...mock.knobs.ai.knobs() })
-// G-A5: the scripted speech recognizer (services/mock/recognition.ts) reads this on every use.
+// Mode for the fake speech recognizer (services/mock/recognition.ts), read on every use so a test can switch it to
+// "unsupported" or "denied" mid-session (spec 005 gaps G-A5).
 const recognition = ref<MockRecognitionMode>(import.meta.client ? mockRecognitionMode(localStorage) : 'ok')
 watch(recognition, (v) => {
   try {

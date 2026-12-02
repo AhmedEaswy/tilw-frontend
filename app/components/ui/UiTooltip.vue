@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /**
- * A short explanation next to a control (gaps G-A5: why Dictate is disabled). Shows on hover, on keyboard focus and on
+ * A short explanation next to a control, e.g. why Dictate is disabled in a browser without speech recognition
+ * (spec 005 gaps G-A5). Shows on hover, on keyboard focus and on
  * tap (phones have no hover); Esc, leaving, blur or a tap elsewhere hides it. The trigger gets the tooltip's id through
  * the slot (`describedby`) for `aria-describedby`, so screen readers read it with the control.
  *

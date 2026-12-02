@@ -1,6 +1,6 @@
 /**
- * Feature 005, gaps G-A5: dictation with the browser's own speech recognition (services/ai/recognition.ts). No audio
- * is recorded by Tilw and nothing is charged. The microphone prompt comes from the browser on `start()` (the person's
+ * Dictation with the browser's own speech recognition (services/ai/recognition.ts), so Tilw records no audio and
+ * charges nothing (spec 005 gaps G-A5). The microphone prompt comes from the browser on `start()` (the person's
  * Dictate action), never before.
  *
  * `cancel()` (closing the dialog, leaving the page) aborts the current run, including one still waiting on the
