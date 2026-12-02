@@ -79,7 +79,7 @@ describe('helpers', () => {
 describe('useTakeList', () => {
   it('pages the merged list 20 at a time, reading the next record page when the shown takes run out', async () => {
     records = Array.from({ length: 30 }, (_, i) => record(i + 1))
-    const { l, takes } = await list([])
+    const { l } = await list([])
     await until(() => l.hasMore.value)
     expect(l.shown.value).toHaveLength(20)
     expect(l.hasMore.value).toBe(true)
@@ -92,7 +92,7 @@ describe('useTakeList', () => {
 
   it('holds back a device take older than the records read until the next page arrives', async () => {
     records = Array.from({ length: 25 }, (_, i) => record(i + 10))
-    const { l, takes } = await list([device(1)])
+    const { l } = await list([device(1)])
     await until(() => l.hasMore.value)
     expect(l.all.value).toHaveLength(21)
     expect(l.shown.value.map(x => x.id)).not.toContain('t1')

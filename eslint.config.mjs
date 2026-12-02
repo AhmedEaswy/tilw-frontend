@@ -19,6 +19,18 @@ export default withNuxt(
       'vue/max-attributes-per-line': 'off',
       'vue/singleline-html-element-content-newline': 'off',
       'vue/multiline-html-element-content-newline': 'off',
+
+      // Warnings, not errors: each needs a by-hand rewrite across many files. Fix them as the code is touched.
+      // Compact one-line bodies (`if (x) { a(); b() }`, short arrow bodies), ~100 places.
+      '@stylistic/max-statements-per-line': 'warn',
+      // `delete record[key]` on plain maps in the mock and stores; a Map would change their stored shape.
+      '@typescript-eslint/no-dynamic-delete': 'warn',
+      // `Promise<void>` / `| void` in port and callback types.
+      '@typescript-eslint/no-invalid-void-type': 'warn',
+      // Section comments beside the page's root element; wrapping each page in one root changes its layout CSS.
+      'vue/no-multiple-template-root': 'warn',
+      // `let x = null; try { x = … } catch { … }`: the initial value documents the fallback.
+      'no-useless-assignment': 'warn',
     },
   },
 )

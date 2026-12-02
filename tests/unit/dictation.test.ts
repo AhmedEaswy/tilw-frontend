@@ -284,6 +284,7 @@ describe('live dictation with the provider', () => {
       onmessage: ((e: { data: string }) => void) | null = null
       onclose: (() => void) | null = null
       constructor(public url: string, public protocols: string[]) {
+        // eslint-disable-next-line @typescript-eslint/no-this-alias -- the test keeps a handle on the socket the code under test created
         ws = this
       }
 

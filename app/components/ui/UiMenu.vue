@@ -15,7 +15,7 @@ export interface UiMenuItem {
   tone?: 'danger'
 }
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   items: UiMenuItem[]
   /** Accessible name of an icon-only trigger (unused with the `trigger` slot). */
   label: string

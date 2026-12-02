@@ -24,7 +24,9 @@ const loaded = computed(() => plansRes.loaded.value && defsRes.loaded.value)
 const error = computed(() => plansRes.error.value ?? defsRes.error.value)
 const load = () => Promise.all([plansRes.reload(), defsRes.reload()])
 /** Writes that change the plans refetch them (and any plan filter elsewhere) before saying so. */
-const planWrite = <In>(run: (input: In) => Promise<unknown>) => useAction({ run, invalidate: [qk.admin.plans] })
+function planWrite<In>(run: (input: In) => Promise<unknown>) {
+  return useAction({ run, invalidate: [qk.admin.plans] })
+}
 
 // ---------- plan cards ----------
 interface Draft { nameAr: string; nameEn: string; monthly: string; yearly: string; active: boolean; sort: string }

@@ -129,7 +129,10 @@ const segments = computed<Seg[]>(() => {
   layers.forEach(l => (cuts.add(l.start), cuts.add(l.end)))
   pauses.forEach(p => cuts.add(p.start))
   const wait = props.pending
-  if (wait) (cuts.add(wait.start), cuts.add(wait.end))
+  if (wait) {
+    cuts.add(wait.start)
+    cuts.add(wait.end)
+  }
   const points = [...cuts].filter(x => x >= 0 && x <= text.length).sort((a, b) => a - b)
 
   const out: Seg[] = []

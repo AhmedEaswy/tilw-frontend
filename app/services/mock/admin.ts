@@ -88,8 +88,18 @@ export const allows = (level: AdminLevel | undefined, need: 'view' | 'edit') => 
 
 interface InsightPractice { id: string; userId: string; scriptId: string | null; startedAt: number; durationS: number; recorded: boolean; via: PracticeVia; createdAt: number }
 interface InsightLink {
-  id: string; userId: string; scriptId: string | null; scriptTitle: string | null; hostKind: 'web' | 'app'; hostLabel: string; player: 'host' | 'remote'
-  state: 'waiting' | 'connected' | 'ended'; startedAt: number; lastUsedAt: number; endedAt: number | null; endReason: string | null
+  id: string
+  userId: string
+  scriptId: string | null
+  scriptTitle: string | null
+  hostKind: 'web' | 'app'
+  hostLabel: string
+  player: 'host' | 'remote'
+  state: 'waiting' | 'connected' | 'ended'
+  startedAt: number
+  lastUsedAt: number
+  endedAt: number | null
+  endReason: string | null
   remotes: { id: string; kind: 'browser' | 'app'; name: string; status: AdminLink['remotes'][number]['status']; pairedAt: number; lastSeenAt: number | null; endedAt: number | null }[]
 }
 

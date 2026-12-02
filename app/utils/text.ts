@@ -66,7 +66,9 @@ export function foldForSearch(s: string): string {
   return s
     .toLowerCase()
     .normalize('NFKD')
-    .replace(/[ً-ٰٟـ̀-ͯ]/g, '')
+    // Strips Arabic marks and Latin accents one by one, so a class of lone combining marks is exactly what's wanted.
+    // eslint-disable-next-line no-misleading-character-class
+    .replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036F]/g, '')
     .replace(/[إأآٱ]/g, 'ا')
     .replace(/ى/g, 'ي')
     .replace(/ة/g, 'ه')

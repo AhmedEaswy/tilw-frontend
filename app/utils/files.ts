@@ -14,7 +14,7 @@ export async function readTextFile(file: File): Promise<{ title: string; body: s
   } catch {
     return { error: 'read' }
   }
-  const body = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n').trim()
+  const body = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim()
   if (!body) return { error: 'empty' }
   return { title: titleFromFileName(file.name), body }
 }
@@ -39,5 +39,5 @@ export function safeFileName(title: string, ext: string): string {
 }
 
 export function downloadText(title: string, body: string): string {
-  return downloadBlob(new Blob([`﻿${body}`], { type: 'text/plain;charset=utf-8' }), safeFileName(title, 'txt'))
+  return downloadBlob(new Blob([`\uFEFF${body}`], { type: 'text/plain;charset=utf-8' }), safeFileName(title, 'txt'))
 }

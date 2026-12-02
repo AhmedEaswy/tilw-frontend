@@ -93,7 +93,7 @@ const needUser = () => {
   return userId.value
 }
 const planNow = computed(() => {
-  tick.value
+  void tick.value // re-run on every tick
   const id = userId.value
   if (!id) return '—'
   const t = mock.knobs.now()

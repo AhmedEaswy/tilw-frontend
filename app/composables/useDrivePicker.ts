@@ -84,6 +84,8 @@ export function useDrivePicker() {
     if (mock) return { id: 'mock-drive-audio', name: 'Drive interview.wav', mimeType: 'audio/wav', sizeBytes: 44 + 3 * 8000 * 2 }
     if (!configured) throw new DrivePickerError('unavailable')
     const [accessToken] = await Promise.all([token(), loadPickerApi()])
+    // Google's Picker ships no types; it is only reached through these few calls.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const g = (window as unknown as { google: { picker: Record<string, any> } }).google.picker
     return await new Promise<DriveAudioDoc | null>((resolve) => {
       const view = new g.DocsView(g.ViewId.DOCS).setMimeTypes(AUDIO_TYPES.join(',')).setIncludeFolders(true).setSelectFolderEnabled(false)
@@ -94,6 +96,7 @@ export function useDrivePicker() {
         .setAppId(appId)
         .setLocale(locale.value === 'ar' ? 'ar' : 'en')
         .setOrigin(window.location.origin)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .setCallback((data: Record<string, any>) => {
           const action = data[g.Response.ACTION]
           if (action === g.Action.PICKED) {
