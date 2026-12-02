@@ -1,8 +1,12 @@
-/* AdminStat — a figure tile: label, big value, optional note. Block .adm-stat; the strip/page restyles are in stats.css. */
+/* AdminStat — a figure tile: label, big value, optional note, styled as an admin card. Block .adm-stat; the strip/page
+   restyles are in stats.css. */
 .adm-stat {
-  @apply grid gap-4 rounded-field bg-band;
+  @apply grid gap-4 rounded-field bg-white;
   padding: 14px 16px;
   border: 0;
+  /* the admin card look: card colour toning down toward the bottom end, and a 1px lift */
+  background-image: var(--tilw-admin-card-fill);
+  box-shadow: var(--tilw-shadow-admin-card);
 
   & .adm-stat__label,
   & .adm-stat__note {

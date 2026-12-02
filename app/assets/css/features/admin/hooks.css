@@ -6,8 +6,18 @@
 :root.adm-html {
   --tilw-control-fill: var(--tilw-field-fill-page);
   --tilw-control-fill-hover: var(--tilw-field-fill-page-hover);
-  --tilw-control-edge: transparent;
-  --tilw-control-edge-hover: transparent;
+  /* Fields are see-through tints of the text colour, so they take the colour of whatever they sit on (the card
+     gradient, the page, a dialog) instead of a grey of their own; a hairline edge outlines them. */
+  --tilw-field-fill: light-dark(rgba(36, 57, 67, 0.045), rgba(243, 238, 233, 0.055));
+  --tilw-field-fill-hover: light-dark(rgba(36, 57, 67, 0.08), rgba(243, 238, 233, 0.09));
+  --tilw-field-fill-page: var(--tilw-field-fill);
+  --tilw-field-fill-page-hover: var(--tilw-field-fill-hover);
+  --tilw-field-edge: light-dark(rgba(36, 57, 67, 0.14), rgba(243, 238, 233, 0.12));
+  /* neutral buttons: the same see-through tint, a step stronger than a field */
+  --tilw-button-fill: light-dark(rgba(36, 57, 67, 0.07), rgba(243, 238, 233, 0.08));
+  --tilw-button-fill-hover: light-dark(rgba(36, 57, 67, 0.12), rgba(243, 238, 233, 0.13));
+  --tilw-control-edge: var(--tilw-field-edge);
+  --tilw-control-edge-hover: light-dark(rgba(36, 57, 67, 0.24), rgba(243, 238, 233, 0.2));
   --tilw-control-edge-disabled: transparent;
   --tilw-toggle-off: var(--tilw-switch-off);
   --tilw-toggle-knob-off: var(--tilw-switch-knob-off);

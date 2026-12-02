@@ -1,11 +1,12 @@
 /*
- * .adm-card — a flat surface-white card on the paper page (12px, no shadow, no outer border). Same look as the kit's
+ * .adm-card — a surface-white card on the paper page (12px, no outer border, a 1px lift: --tilw-shadow-admin-card). Same look as the kit's
  * .ui-card.ui-card--clip (components/card.css); its field hooks are in hooks.css.
  */
 .adm-card {
   @apply rounded-panel bg-white;
   border: 0;
-  box-shadow: none;
+  box-shadow: var(--tilw-shadow-admin-card);
+  background-image: var(--tilw-admin-card-fill);
   overflow: hidden;
 
   & h2 {

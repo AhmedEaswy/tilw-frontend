@@ -6,10 +6,9 @@
   @apply grid gap-12;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
 }
-/* stat tiles straight on the bare page are flat cards; inside a card they keep their band fill (AdminStat) */
+/* stat tiles straight on the bare page take the card radius (their card look is in stat.css) */
 .adm-page > .adm-stats > .adm-stat {
   @apply rounded-panel;
-  background: var(--tilw-surface-white);
 }
 
 /* KPI strip: stats side by side in one panel with hairlines between them; the selected one (what the chart below
@@ -40,6 +39,7 @@
     border-inline-start: 1px solid var(--tilw-hairline);
     border-radius: 0;
     background: transparent;
+    box-shadow: none;
   }
   & > a:hover .adm-stat {
     @apply bg-row-hover;

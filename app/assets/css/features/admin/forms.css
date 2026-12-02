@@ -1,5 +1,5 @@
 /*
- * Fields and forms. Fields are filled wells, no border; hover deepens; focus is a 2px ring. The fill comes from the
+ * Fields and forms. Fields are light see-through wells with a hairline edge; hover deepens; focus is a 2px ring. The fill comes from the
  * kit hooks (hooks.css / .adm-panel), so a field reads right on the page, in a card and in a dialog.
  */
 .adm-input,
@@ -10,11 +10,12 @@
   background-color: var(--tilw-control-fill);
   font: 500 14px/1 var(--tilw-font-ar);
   min-inline-size: 0;
-  box-shadow: none;
-  transition: background-color 0.12s;
+  box-shadow: inset 0 0 0 1px var(--tilw-control-edge);
+  transition: background-color 0.12s, box-shadow 0.12s;
 
   &:hover:not(:disabled) {
     background-color: var(--tilw-control-fill-hover);
+    box-shadow: inset 0 0 0 1px var(--tilw-control-edge-hover);
   }
   &:focus,
   &:focus-visible {

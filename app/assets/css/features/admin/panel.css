@@ -42,6 +42,8 @@
   align-content: start;
   margin: 0;
   border: 0;
+  box-shadow: var(--tilw-shadow-admin-card);
+  background-image: var(--tilw-admin-card-fill);
   overflow: hidden;
 }
 .adm-panel > * + *,

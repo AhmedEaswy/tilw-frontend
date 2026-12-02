@@ -4,6 +4,10 @@
  */
 .adm-seg {
   @apply inline-flex gap-2 rounded-field bg-quiet;
+  /* as wide as its buttons, also when a grid or flex parent would stretch it */
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  justify-self: start;
   padding: 3px;
 
   & button,
