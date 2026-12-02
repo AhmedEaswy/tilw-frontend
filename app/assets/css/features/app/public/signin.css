@@ -1,5 +1,23 @@
 /* pages/signin.vue — sign in, existing member (6:62, phone 6:100). */
 .signin {
+  &:has(.google-auth) {
+    max-inline-size: 400px;
+    margin-inline: auto;
+  }
+
+  & .signin__account {
+    @apply flex flex-wrap items-center justify-center text-muted;
+    gap: 6px 12px;
+    margin: 18px 0 0;
+    text-align: center;
+    font: 400 15px/23px var(--tilw-font-ar);
+
+    & a {
+      @apply text-solid;
+      font-weight: 500;
+    }
+  }
+
   & .signin__forgot {
     @apply text-solid;
     font: 500 14px/22px var(--tilw-font-ar);

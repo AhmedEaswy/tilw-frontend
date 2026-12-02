@@ -5,7 +5,7 @@ import { isPortError, type User } from '~/services/types'
 interface Credential { credential?: string }
 interface GoogleIdentity {
   initialize(options: { client_id: string, callback: (result: Credential) => void, nonce: string, ux_mode: 'popup', auto_select: false }): void
-  renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
+  renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline' | 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
 }
 type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' }
 
@@ -45,6 +45,7 @@ let nonce = ''
 let nonceAt = 0
 let generation = 0
 let disposed = false
+let themeObserver: MutationObserver | undefined
 
 function identity() {
   return (window as Window & { google?: { accounts?: { id?: GoogleIdentity } } }).google?.accounts?.id
@@ -56,7 +57,7 @@ function loadScript(): Promise<GoogleIdentity> {
   if (id) return Promise.resolve(id)
   loadingScript ??= new Promise<GoogleIdentity>((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client'
+    script.src = 'https://accounts.google.com/gsi/client?hl=' + (locale.value === 'ar' ? 'ar' : 'en')
     script.async = true
     script.onload = () => {
       const sdk = identity()
@@ -135,7 +136,7 @@ async function render(renew = false) {
     el.replaceChildren()
     sdk.initialize({ client_id: clientId, callback: receive, nonce, ux_mode: 'popup', auto_select: false })
     sdk.renderButton(el, {
-      type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
+      type: 'standard', theme: document.documentElement.dataset.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
       width: String(Math.min(400, Math.floor(el.clientWidth) || 280)),
       locale: locale.value === 'ar' ? 'ar' : 'en',
     })
@@ -171,12 +172,15 @@ async function restart() {
 onMounted(() => {
   enabled.value = config.public.servicesMode === 'http' && !!clientId
     && window.location.origin === config.public.googleSignInOrigin
-  if (enabled.value) void nextTick(() => render())
+  if (!enabled.value) return
+  themeObserver = new MutationObserver(() => { if (!busy.value && !confirming.value) void render() })
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+  void nextTick(() => render())
 })
 watch([locale, eligible], () => {
   if (eligible.value && !confirming.value) void nextTick(() => render())
 })
-onBeforeUnmount(() => { disposed = true })
+onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
 </script>
 
 <template>
@@ -202,8 +206,8 @@ onBeforeUnmount(() => { disposed = true })
 </template>
 
 <style scoped>
-.google-auth { display: grid; gap: .75rem; margin-block-start: 1rem; }
-.google-auth__divider { display: flex; align-items: center; gap: .75rem; margin: 0; text-align: center; font-size: .875rem; }
+.google-auth { display: grid; gap: .75rem; margin-block-start: .875rem; }
+.google-auth__divider { display: flex; align-items: center; gap: .75rem; margin: 0; text-align: center; font-size: .875rem; line-height: 1.35; }
 .google-auth__divider::before, .google-auth__divider::after { content: ''; flex: 1; border-block-start: 1px solid currentColor; opacity: .25; }
 .google-auth__button { width: min(100%, 400px); min-width: 0; justify-self: center; }
 .google-auth__note { margin: 0; font-size: .875rem; line-height: 1.65; text-align: center; }

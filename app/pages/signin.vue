@@ -93,12 +93,12 @@ async function submit() {
         </template>
       </UiField>
       <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('auth.signIn') }}</UiButton>
-      <template #footer>
-        <span>{{ t('auth.noAccount') }}</span>
-        <NuxtLink v-if="signupOpen" to="/signup">{{ t('signup.link') }}</NuxtLink>
-        <NuxtLink v-else to="/waitlist">{{ t('auth.joinWaitlist') }}</NuxtLink>
-      </template>
     </AuthForm>
     <GoogleSignIn @authenticated="onGoogleAuthenticated" />
+    <p class="signin__account">
+      <span>{{ t('auth.noAccount') }}</span>
+      <NuxtLink v-if="signupOpen" to="/signup">{{ t('signup.link') }}</NuxtLink>
+      <NuxtLink v-else to="/waitlist">{{ t('auth.joinWaitlist') }}</NuxtLink>
+    </p>
   </div>
 </template>
