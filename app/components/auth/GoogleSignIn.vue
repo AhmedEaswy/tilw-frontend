@@ -154,8 +154,12 @@ async function render(renew = false) {
     if (!el) return
     el.replaceChildren()
     sdk.initialize({ client_id: clientId, callback: receive, nonce, ux_mode: 'popup', auto_select: false })
+    const root = document.documentElement
+    const scheme = getComputedStyle(root).colorScheme
+    const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && (scheme === 'dark'
+      || (scheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)))
     sdk.renderButton(el, {
-      type: 'standard', theme: document.documentElement.dataset.theme === 'dark' ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
+      type: 'standard', theme: dark ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
       width: String(Math.min(400, Math.floor(el.clientWidth) || 280)),
       locale: locale.value === 'ar' ? 'ar' : 'en',
     })
