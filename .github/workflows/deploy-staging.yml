@@ -37,7 +37,7 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run generate
-      - name: Publish release via SSH
+      - name: Publish web release via SSH
         shell: bash
         env:
           DEPLOY_HOST: ${{ vars.TILW_STAGING_SSH_HOST }}
@@ -57,3 +57,24 @@ jobs:
               -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
               -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh/known_hosts" \
               -- "$DEPLOY_USER@$DEPLOY_HOST" 'exec "$HOME/bin/tilw-staging-web-deploy" '"$GITHUB_SHA"
+
+      - name: Publish admin release via SSH
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ vars.TILW_STAGING_SSH_HOST }}
+          DEPLOY_USER: ${{ vars.TILW_STAGING_ADMIN_SSH_USER }}
+          DEPLOY_PORT: ${{ vars.TILW_STAGING_SSH_PORT }}
+          DEPLOY_KEY: ${{ secrets.TILW_STAGING_ADMIN_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.TILW_STAGING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          deploy_ssh="$(mktemp -d)"
+          trap 'rm -rf -- "$deploy_ssh"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$deploy_ssh/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$deploy_ssh/known_hosts"
+          tar -C .output/public -czf - . | \
+            ssh -T -p "${DEPLOY_PORT:-22}" -i "$deploy_ssh/key" \
+              -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh/known_hosts" \
+              -- "$DEPLOY_USER@$DEPLOY_HOST" 'exec "$HOME/bin/tilw-staging-admin-deploy" '"$GITHUB_SHA"
