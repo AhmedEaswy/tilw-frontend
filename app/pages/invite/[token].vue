@@ -3,7 +3,7 @@
  * Accept an invitation and create the account (G1 — no Figma frame; built from the auth frame 6:62).
  * States: checking → form | expired | invalid. Success signs in and opens the (empty) library. T030–T032.
  */
-import { isPortError } from '~/services/types'
+import { isPortError, type User } from '~/services/types'
 
 definePageMeta({ layout: 'auth' })
 const { t } = useI18n()
@@ -45,6 +45,13 @@ onMounted(async () => {
     }
   }
 })
+
+async function onGoogleAuthenticated(user: User, notice: 'deletion_cancelled' | null) {
+  auth.setUser(user)
+  auth.notice = notice
+  show(t('auth.invite.welcome', { name: user.name }))
+  await navigateTo('/app/scripts', { replace: true })
+}
 
 async function submit() {
   errors.name = !name.value.trim() ? t('auth.nameRequired') : undefined
@@ -116,6 +123,7 @@ async function submit() {
         </div>
         <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('auth.invite.submit') }}</UiButton>
       </AuthForm>
+      <GoogleSignIn :invitation="token" :agreed="agreed" @authenticated="onGoogleAuthenticated" />
     </template>
 
     <div v-else class="invite-page__dead">

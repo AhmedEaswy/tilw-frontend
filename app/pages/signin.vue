@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** Sign in · existing member (6:62, phone 6:100). T020. */
-import { isPortError, PortError } from '~/services/types'
+import { isPortError, PortError, type User } from '~/services/types'
 
 definePageMeta({ layout: 'auth' })
 const { t } = useI18n()
@@ -27,6 +27,13 @@ if (route.query.suspended === '1' || auth.suspended) {
 function nextPath() {
   const n = route.query.next
   return typeof n === 'string' && (n.startsWith('/app') || n.startsWith('/admin')) && !n.startsWith('//') ? n : '/app/scripts'
+}
+
+async function onGoogleAuthenticated(user: User, notice: 'deletion_cancelled' | null) {
+  auth.setUser(user)
+  auth.notice = notice
+  show(t('auth.welcomeBack', { name: user.name }))
+  await navigateTo(nextPath(), { replace: true })
 }
 
 function validate() {
@@ -92,5 +99,6 @@ async function submit() {
         <NuxtLink v-else to="/waitlist">{{ t('auth.joinWaitlist') }}</NuxtLink>
       </template>
     </AuthForm>
+    <GoogleSignIn @authenticated="onGoogleAuthenticated" />
   </div>
 </template>

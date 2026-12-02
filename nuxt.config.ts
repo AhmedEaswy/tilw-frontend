@@ -84,6 +84,8 @@ export default defineNuxtConfig({
        * OAuth client: a browser API key with the Picker API allowed (NUXT_PUBLIC_GOOGLE_PICKER_API_KEY) and the
        * project number (NUXT_PUBLIC_GOOGLE_APP_ID). Empty in http mode: the Drive option stays hidden.
        */
+      googleSignInClientId: '',
+      googleSignInOrigin: '',
       googlePickerApiKey: '',
       googleAppId: '',
       /**
