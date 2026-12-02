@@ -5,7 +5,7 @@ import { isPortError, type User } from '~/services/types'
 interface Credential { credential?: string }
 interface GoogleIdentity {
   initialize(options: { client_id: string, callback: (result: Credential) => void, nonce: string, ux_mode: 'popup', auto_select: false }): void
-  renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline' | 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
+  renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline' | 'outline_dark', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
 }
 type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' | 'signup_required' }
 
@@ -159,7 +159,7 @@ async function render(renew = false) {
     const dark = root.dataset.theme === 'dark' || (!root.dataset.theme && (scheme === 'dark'
       || (scheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)))
     sdk.renderButton(el, {
-      type: 'standard', theme: dark ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
+      type: 'standard', theme: dark ? 'outline_dark' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
       width: String(Math.min(400, Math.floor(el.clientWidth) || 280)),
       locale: locale.value === 'ar' ? 'ar' : 'en',
     })
