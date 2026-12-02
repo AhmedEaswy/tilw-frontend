@@ -14,7 +14,9 @@ const upgrade = useUpgrade()
 
 <template>
   <div class="plan-overview">
-    <PlanCard :my="my" @upgrade="emit('upgrade')" />
+    <PlanCard :my="my" @upgrade="emit('upgrade')">
+      <template v-if="$slots['card-actions']" #default><slot name="card-actions" /></template>
+    </PlanCard>
     <RequestPanel v-if="my.pendingRequest" :request="my.pendingRequest" />
     <section v-else-if="pro || upgrade.available.value" class="plan-overview__why">
       <h2 class="plan-overview__why-title">{{ pro ? t('plan.proIncludes') : t('plan.whyPro') }}</h2>

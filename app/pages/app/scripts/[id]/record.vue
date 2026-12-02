@@ -31,6 +31,9 @@ const { phase, countdown, saving, takeSaved, unsaved, recorder, startCountdown, 
 
 // ---------- load ----------
 onMounted(async () => {
+  // Feature 008: the recording studio reads the script itself, so a floating window ends here (its place is saved).
+  const floating = useFloatingSession().value
+  if (floating?.active.value) floating.end()
   await reader.load(id.value)
   engine.seek(0)
   // Feature 004: a phone linked to this script before a reload reconnects without a new code.

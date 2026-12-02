@@ -1,5 +1,5 @@
 /* PlanCard — the person's plan on the dark stage card. Block .plan-card; elements __kicker (+ .ui-kicker --stage),
-   __name, __period, __go (the UiButton). */
+   __name, __period, __actions (the buttons row: __go and the default slot). */
 .plan-card {
   @apply grid gap-0 rounded-panel bg-stage text-stage-text;
   align-content: start;
@@ -17,8 +17,11 @@
     margin: 10px 0 0;
     font: 400 17px/1.5 var(--tilw-font-ar);
   }
-  & .plan-card__go {
-    justify-self: start;
+  /* The buttons row: Upgrade / Renew, then any page action from the slot. */
+  & .plan-card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-block-start: 22px;
   }
 }

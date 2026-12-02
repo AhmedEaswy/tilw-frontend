@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /**
  * One row of "كل النصوص" (6:18 / 6:20): cover tile, title, edited + duration, and the "…" button that opens the
- * script's options as a dropdown menu (rename, duplicate, download, pin, archive / restore).
+ * script's options as a dropdown menu (play in the floating window, rename, duplicate, download, pin, archive / restore).
  * The selected row (last opened) gets the bordered surface.
  */
 import type { ScriptSummary } from '~/services/types'
 import type { GlyphName } from '~/components/ui/UiGlyph.vue'
 import type { UiMenuItem } from '~/components/ui/UiMenu.vue'
 
-export type ScriptAction = 'rename' | 'duplicate' | 'download' | 'pin' | 'archive' | 'delete'
+export type ScriptAction = 'float' | 'rename' | 'duplicate' | 'download' | 'pin' | 'archive' | 'delete'
 
 /** `takes`: how many recordings of this script are on this device or in Drive (shown when there are any). */
 const props = defineProps<{ script: ScriptSummary; current?: boolean; takes?: number }>()
@@ -16,6 +16,10 @@ const emit = defineEmits<{ action: [action: ScriptAction] }>()
 const { t, locale } = useI18n()
 const label = useEditedLabel()
 const takesLabel = computed(() => (props.takes ? `${props.takes} ${unitFor(props.takes, 'recording', locale.value)}` : ''))
+// Feature 008: play straight into the floating window, where the browser has one (Chrome / Edge desktop).
+const canFloat = ref(false)
+onMounted(() => (canFloat.value = floatingSupported()))
+const { floatingOn } = usePublicSettings()
 
 // An archived script can only be restored, or deleted for good (asks first).
 const items = computed<UiMenuItem[]>(() => {
@@ -23,6 +27,7 @@ const items = computed<UiMenuItem[]>(() => {
   const archive: UiMenuItem = { key: 'archive', label: s.archivedAt ? t('library.restore') : t('library.archive'), icon: 'archive' }
   if (s.archivedAt) return [archive, { key: 'delete', label: t('library.deleteForever'), icon: 'close', tone: 'danger' }]
   return [
+    ...(canFloat.value && floatingOn.value ? [{ key: 'float', label: t('library.playFloating'), icon: 'play' } as const] : []),
     { key: 'rename', label: t('library.rename'), icon: 'edit' },
     { key: 'duplicate', label: t('library.duplicate'), icon: 'copy' },
     { key: 'download', label: t('library.downloadTxt'), icon: 'download' },

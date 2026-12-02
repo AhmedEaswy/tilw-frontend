@@ -16,7 +16,17 @@ export interface ShortcutHandlers {
 
 const TYPING = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
-export function useShortcuts(handlers: ShortcutHandlers, opts: { direction: Ref<'rtl' | 'ltr'>; enabled?: Ref<boolean> }) {
+export function useShortcuts(
+  handlers: ShortcutHandlers,
+  opts: {
+    direction: Ref<'rtl' | 'ltr'>
+    enabled?: Ref<boolean>
+    /** Another window to listen to as well (feature 008: the floating prompter). */
+    alsoOn?: Ref<Window | null>
+    /** Listen on this page's window too (default). False: only on `alsoOn` (the app-wide floating session). */
+    main?: boolean
+  },
+) {
   function onKey(e: KeyboardEvent) {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return
     if (opts.enabled && !opts.enabled.value) return
@@ -55,6 +65,9 @@ export function useShortcuts(handlers: ShortcutHandlers, opts: { direction: Ref<
     e.preventDefault()
   }
 
-  onMounted(() => window.addEventListener('keydown', onKey))
-  onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  if (opts.main !== false) {
+    onMounted(() => window.addEventListener('keydown', onKey))
+    onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+  }
+  if (opts.alsoOn) useEventListener(opts.alsoOn, 'keydown', onKey)
 }

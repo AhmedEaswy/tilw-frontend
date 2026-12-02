@@ -37,7 +37,8 @@
     &::-webkit-scrollbar {
       display: none;
     }
-    &.is-dragging {
+    &.is-dragging,
+    &.is-dragging .take-chips__chip {
       cursor: grabbing;
     }
     &.is-dragging .take-chips__chip {
@@ -59,6 +60,7 @@
     background: var(--tilw-surface-selected);
     color: var(--tilw-text-ink);
     text-decoration: none;
+    cursor: pointer; /* a chip opens its take; only the gaps show the row's grab hand */
     -webkit-user-drag: none;
 
     &:hover {

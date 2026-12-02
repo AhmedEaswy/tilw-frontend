@@ -10,8 +10,8 @@
   & .settings-page__plan {
     margin-block-start: 33px;
   }
-  /* UiButton */
-  & .settings-page__full-plan {
+  /* UiButton: inside the plan card's buttons row; on its own when the plan didn't load. */
+  & .settings-page__full-plan--alone {
     margin-block-start: 14px;
   }
   & .settings-page__row:focus-visible,

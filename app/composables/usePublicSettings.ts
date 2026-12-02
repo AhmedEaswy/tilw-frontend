@@ -1,6 +1,12 @@
 import type { PublicSettings } from '~/services/types'
 
 /**
+ * Feature 008: the admin switch for the floating window (Float button, "play in floating window", and its landing
+ * card). On unless an admin turned it off, so a missing flag or unreachable settings keep the feature.
+ */
+export const FLOATING_FLAG = 'floating_window'
+
+/**
  * Feature 006 (research R14): the sign-up mode and feature flags, read once per page load from the public settings.
  * Until the answer arrives (and when it can't be reached) the mode is invite-only, so nobody is sent to a sign-up
  * that would be refused.
@@ -23,5 +29,6 @@ export function usePublicSettings() {
   onMounted(() => void load())
   const signupOpen = computed(() => state.value?.signupMode === 'open')
   const flag = (key: string) => state.value?.flags[key] === true
-  return { settings: state, signupOpen, flag, load }
+  const floatingOn = computed(() => state.value?.flags[FLOATING_FLAG] !== false)
+  return { settings: state, signupOpen, flag, floatingOn, load }
 }

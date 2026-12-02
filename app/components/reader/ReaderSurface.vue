@@ -30,6 +30,10 @@ const props = defineProps<{
   smooth: boolean
   /** Prompter inside the recording monitor (6:44): no housing or glass of its own, label only. */
   bare?: boolean
+  /** Feature 008: the floating window's monitor, filling a small window; `fontPx` comes from the window's size. */
+  compact?: boolean
+  /** Text size in px instead of the saved font size (the floating window scales it with its width). */
+  fontPx?: number
 }>()
 
 const { t } = useI18n()
@@ -62,14 +66,17 @@ function measure() {
   const col = column.value
   if (!col) return
   const ps = [...col.querySelectorAll<HTMLElement>('.reader-surface__ph')]
-  const lh = Number.parseFloat(getComputedStyle(col).lineHeight) || 0
+  // The column may live in the floating window's document: measure with that window.
+  const view = col.ownerDocument.defaultView ?? window
+  const lh = Number.parseFloat(view.getComputedStyle(col).lineHeight) || 0
   layout.value = { tops: ps.map(p => p.offsetTop), heights: ps.map(p => p.offsetHeight), lineH: lh }
   glassH.value = glass.value?.clientHeight ?? 0
 }
 
 let ro: ResizeObserver | undefined
 onMounted(() => {
-  ro = new ResizeObserver(() => measure())
+  const view = column.value?.ownerDocument.defaultView ?? window
+  ro = new view.ResizeObserver(() => measure())
   if (column.value) ro.observe(column.value)
   if (glass.value) ro.observe(glass.value)
   measure()
@@ -78,11 +85,12 @@ onMounted(() => {
     measure()
     requestAnimationFrame(() => (ready.value = true))
   }
-  if (document.fonts) document.fonts.ready.then(settle).catch(settle)
+  const fonts = column.value?.ownerDocument.fonts
+  if (fonts) fonts.ready.then(settle).catch(settle)
   else settle()
 })
 onBeforeUnmount(() => ro?.disconnect())
-watch(() => [props.paragraphs, props.units, props.settings.fontSize, props.settings.lineWidth], () => nextTick(measure), { deep: true })
+watch(() => [props.paragraphs, props.units, props.settings.fontSize, props.settings.lineWidth, props.fontPx], () => nextTick(measure), { deep: true })
 
 const y = computed(() => progressToY(phraseTl.value, layout.value, props.progress))
 /** The block being read starts a little above the middle of the glass, so what comes next stays in view. */
@@ -95,7 +103,7 @@ const bandStyle = computed(() => ({
   blockSize: `${(layout.value.heights[current.value] ?? layout.value.lineH) + bandPad.value * 2}px`,
 }))
 
-const fontPx = computed(() => FONT_PX[props.settings.fontSize])
+const fontPx = computed(() => props.fontPx ?? FONT_PX[props.settings.fontSize])
 const linePx = computed(() => LINE_PX[props.settings.lineWidth])
 
 const nf = computed(() => new Intl.NumberFormat('en'))
@@ -112,10 +120,13 @@ defineExpose({ measure })
 </script>
 
 <template>
-  <section class="reader-surface" :class="{ 'reader-surface--bare': bare }" :aria-label="t('reader.position')">
+  <section class="reader-surface" :class="{ 'reader-surface--bare': bare, 'reader-surface--compact': compact }" :aria-label="t('reader.position')">
     <div class="reader-surface__row">
       <p class="reader-surface__where" aria-live="polite">{{ t('library.paragraphOf', { n: nf.format(paragraph + 1), total: nf.format(paragraphs.length) }) }}</p>
-      <div v-if="!bare" class="reader-surface__bars" aria-hidden="true"><i v-for="(b, i) in bars" :key="i" :class="`is-${b}`" /></div>
+      <div class="reader-surface__row-end">
+        <slot name="row-end" />
+        <div v-if="!bare" class="reader-surface__bars" aria-hidden="true"><i v-for="(b, i) in bars" :key="i" :class="`is-${b}`" /></div>
+      </div>
     </div>
     <div ref="glass" class="ui-glass ui-glass--framed ui-glass--clip reader-surface__glass" :style="{ '--fs': `${fontPx}`, '--lw': `${linePx}px` }">
       <div class="reader-surface__band" :class="{ 'is-smooth': smooth && ready }" :style="bandStyle" aria-hidden="true" />

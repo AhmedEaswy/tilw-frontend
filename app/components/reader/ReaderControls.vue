@@ -3,6 +3,7 @@
  * "Reader transport" (6:26 paused, 6:27 playing, 6:31 phone): previous / play-pause / next, and on wider
  * screens rewind plus the "حجم النص" and "120 كلمة/د" shortcuts into reading settings.
  * Manual mode has nothing to play, so the play action is disabled and the pace chip is hidden.
+ * The default slot sits between the two groups (the voice follow guide while it listens).
  */
 const props = defineProps<{
   playing: boolean
@@ -36,6 +37,7 @@ const active = computed(() => props.playing || props.counting)
         <UiGlyph name="next" :size="20" />
       </button>
     </div>
+    <slot />
     <div class="reader-controls__extra">
       <button type="button" class="reader-controls__round" :aria-label="t('reader.rewind')" @click="$emit('rewind')">
         <UiGlyph name="rewind" :size="20" />

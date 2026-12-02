@@ -20,6 +20,31 @@ const uiDir = computed<'rtl' | 'ltr'>(() => (localeProperties.value.dir === 'rtl
 const session = useRehearsalSession({ scriptId: id, studio, onRecovery: () => closeSettings() })
 const { updateSettings, recoveryOpen, recoveryView } = session
 
+// ---------- feature 008: the floating window (app-wide session, see useFloatingSession) ----------
+const floating = useFloatingSession()
+const floatSupported = ref(false)
+onMounted(() => (floatSupported.value = floatingSupported()))
+const { floatingOn } = usePublicSettings()
+/** This script is reading in the floating window: the stage says so and the window's engine is the live one. */
+const floatHere = computed(() => !!floating.value?.active.value && floating.value.scriptId.value === id.value)
+/** The engine the phone remote and the page's state follow. */
+const liveEngine = computed(() => (floatHere.value ? floating.value!.engine : engine))
+async function openFloat() {
+  const s = floating.value
+  if (!s) return
+  if (floatHere.value) return s.float.win.value?.focus()
+  closeSettings()
+  const from = engine.progress.value
+  engine.stop()
+  await s.start(id.value, { from })
+}
+/** Bring back: close the window and carry on here from where it stopped. */
+function bringBack() {
+  const s = floating.value
+  if (!s) return
+  engine.seek(s.end())
+}
+
 // ---------- settings panel (docked on desktop, a sheet on phones) ----------
 const settingsOpen = ref(false)
 const settingsView = ref<'main' | 'more'>('main')
@@ -51,18 +76,18 @@ const docked = computed(() => settingsOpen.value || linkOpen.value)
 const player = useLinkPlayer(() => ({
   scriptId: id.value,
   apply: cmd => applyReadingCommand(cmd, {
-    engine,
+    engine: liveEngine.value,
     settings: settings.value,
     update: updateSettings,
     ready: scriptReady.value,
     blocked: recoveryOpen.value,
   }),
-  snapshot: () => readingSnapshot({ title: reader.script?.title, paragraphs: reader.paragraphs, units: reader.units, engine, settings: settings.value }),
-  takeOver: paragraph => engine.goTo(paragraph),
+  snapshot: () => readingSnapshot({ title: reader.script?.title, paragraphs: reader.paragraphs, units: reader.units, engine: liveEngine.value, settings: settings.value }),
+  takeOver: paragraph => liveEngine.value.goTo(paragraph),
 }))
 watch(
   // The phrase index too: the phone's preview follows the phrase the stage highlights.
-  () => [engine.paragraph.value, phraseAt(reader.units, engine.progress.value)?.index, engine.playing.value, engine.ended.value, settings.value.wpm, settings.value.fontSize, settings.value.mode, reader.script?.title, reader.paragraphs.length],
+  () => [liveEngine.value.paragraph.value, phraseAt(reader.units, liveEngine.value.progress.value)?.index, liveEngine.value.playing.value, liveEngine.value.ended.value, settings.value.wpm, settings.value.fontSize, settings.value.mode, reader.script?.title, reader.paragraphs.length],
   () => player.changed(),
 )
 
@@ -79,7 +104,7 @@ studio.useReadingKeys(
     faster: () => settings.value.mode === 'constant' && updateSettings({ wpm: clampWpm(settings.value.wpm + WPM_STEP) }),
     slower: () => settings.value.mode === 'constant' && updateSettings({ wpm: clampWpm(settings.value.wpm - WPM_STEP) }),
   },
-  computed(() => reader.status === 'ready' && !recoveryOpen.value),
+  computed(() => reader.status === 'ready' && !recoveryOpen.value && !floatHere.value),
 )
 </script>
 
@@ -104,16 +129,30 @@ studio.useReadingKeys(
           @decline="studioLink.declineRequest"
         />
         <NuxtLink :to="recordPath" class="rehearse__rec">{{ t('library.setupRecording') }}</NuxtLink>
-        <button
-          ref="settingsBtn"
-          type="button"
-          class="rehearse__round rehearse__round--settings"
-          :aria-label="t('reader.openSettings')"
-          :aria-expanded="settingsOpen"
-          @click="settingsOpen ? closeSettings() : openSettings()"
-        >
-          <UiGlyph name="settings" :size="20" />
-        </button>
+        <div class="rehearse__tools">
+          <button
+            v-if="floatSupported && floatingOn && scriptReady"
+            type="button"
+            class="rehearse__round rehearse__round--float"
+            :class="{ 'is-on': floatHere }"
+            :aria-label="t('reader.float.open')"
+            :aria-pressed="floatHere"
+            :title="t('reader.float.open')"
+            @click="openFloat"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor" stroke="none" /></svg>
+          </button>
+          <button
+            ref="settingsBtn"
+            type="button"
+            class="rehearse__round rehearse__round--settings"
+            :aria-label="t('reader.openSettings')"
+            :aria-expanded="settingsOpen"
+            @click="settingsOpen ? closeSettings() : openSettings()"
+          >
+            <UiGlyph name="settings" :size="20" />
+          </button>
+        </div>
       </header>
 
       <RehearseStage
@@ -123,10 +162,19 @@ studio.useReadingKeys(
         :remote="link.studioIsRemote"
         :editor-path="editorPath"
         :record-path="recordPath"
+        :floating="floatHere"
         @retry="session.load"
+        @bring-back="bringBack"
       />
 
-      <RehearseTransport :engine="engine" :remote="link.studioIsRemote" @settings="openSettings()" />
+      <RehearseTransport
+        v-if="!floatHere"
+        :engine="engine"
+        :remote="link.studioIsRemote"
+        :listening="voice.listening.value"
+        :heard-at="voice.heardAt.value"
+        @settings="openSettings()"
+      />
 
       <!-- 6:42 / 6:43: the countdown takes the whole stage below the header. -->
       <CountdownView

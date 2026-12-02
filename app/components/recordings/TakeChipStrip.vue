@@ -84,23 +84,30 @@ function capture(el: HTMLElement, id: number) {
 }
 
 // ---------- drag the row with the mouse ----------
+// A press only turns into a drag past this many pixels, so a click with a little hand wobble still opens the chip.
+const DRAG_START = 10
 let drag: { x: number; left: number; moved: boolean } | null = null
+const dragging = ref(false)
 let swallowClick = false
 function onDown(e: PointerEvent) {
+  // A new press starts clean: a drag that ended outside the row must not eat this click.
+  swallowClick = false
   if (e.pointerType !== 'mouse' || e.button !== 0 || !overflows.value) return
   drag = { x: e.clientX, left: strip.value!.scrollLeft, moved: false }
 }
 function onMove(e: PointerEvent) {
   if (!drag) return
   const dx = e.clientX - drag.x
-  if (!drag.moved && Math.abs(dx) < 5) return
+  if (!drag.moved && Math.abs(dx) < DRAG_START) return
   if (!drag.moved) capture(strip.value!, e.pointerId)
   drag.moved = true
+  dragging.value = true
   strip.value!.scrollLeft = drag.left - dx
 }
 function onUp() {
   swallowClick = !!drag?.moved
   drag = null
+  dragging.value = false
 }
 /** A drag that ends on a chip must not open it. */
 function onClickCapture(e: MouseEvent) {
@@ -186,7 +193,7 @@ function onTrackKey(e: KeyboardEvent) {
     <div
       ref="strip"
       class="take-chips__strip"
-      :class="{ 'is-dragging': !!drag, 'can-back': overflows && progress > 0.005, 'can-more': overflows && progress < 0.995 }"
+      :class="{ 'is-dragging': dragging,'can-back': overflows && progress > 0.005, 'can-more': overflows && progress < 0.995 }"
       @scroll.passive="measure"
       @pointerdown="onDown"
       @pointermove="onMove"

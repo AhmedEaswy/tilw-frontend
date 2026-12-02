@@ -21,6 +21,11 @@ export interface ReaderEngineOptions {
   following?: Ref<boolean>
   /** Called when playback reaches the end of the script. */
   onEnd?: () => void
+  /**
+   * The window whose frames drive playback, when not this one (feature 008: the floating window, which keeps getting
+   * frames while this tab is hidden behind other apps).
+   */
+  frames?: Ref<Window | null>
 }
 
 export function useReaderEngine(opts: ReaderEngineOptions) {
@@ -41,9 +46,25 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
   const phraseTotal = computed(() => steps.value.words.length)
 
   let raf = 0
+  /** The window `raf` was requested from. */
+  let rafWin: Window | null = null
   let last = 0
   let holdUntil = 0
   let countdownTimer: ReturnType<typeof setInterval> | undefined
+
+  function request(cb: FrameRequestCallback): number {
+    rafWin = opts.frames?.value ?? window
+    return rafWin.requestAnimationFrame(cb)
+  }
+  function cancel() {
+    // A closed window may already be gone.
+    try {
+      rafWin?.cancelAnimationFrame(raf)
+    } catch {
+      // nothing to cancel
+    }
+    rafWin = null
+  }
 
   function frame(now: number) {
     if (!playing.value) return
@@ -52,10 +73,10 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
     last = now
     if (opts.following?.value) {
       holdAt.value = null
-      return void (raf = requestAnimationFrame(frame))
+      return void (raf = request(frame))
     }
     if (holdAt.value !== null) {
-      if (now < holdUntil) return void (raf = requestAnimationFrame(frame))
+      if (now < holdUntil) return void (raf = request(frame))
       holdAt.value = null
     }
     // Crossing a pause mark: stop on it for its seconds, then carry on.
@@ -71,13 +92,13 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
       opts.onEnd?.()
       return
     }
-    raf = requestAnimationFrame(frame)
+    raf = request(frame)
   }
 
   function startLoop() {
     playing.value = true
     last = 0
-    raf = requestAnimationFrame(frame)
+    raf = request(frame)
   }
 
   function clearCountdown() {
@@ -108,7 +129,7 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
   function stop() {
     holdAt.value = null
     playing.value = false
-    cancelAnimationFrame(raf)
+    cancel()
     clearCountdown()
   }
 
@@ -177,6 +198,16 @@ export function useReaderEngine(opts: ReaderEngineOptions) {
       if (!ended.value) goToStep(phrase.value)
     }
   })
+
+  // Frames move to (or back from) the floating window: carry on there; the clocks of the two windows differ.
+  if (opts.frames) {
+    watch(opts.frames, () => {
+      if (!playing.value) return
+      cancel()
+      last = 0
+      raf = request(frame)
+    })
+  }
 
   // A hidden tab gets no frames: start timing again from the next visible frame so the text doesn't jump.
   function onVisibility() {

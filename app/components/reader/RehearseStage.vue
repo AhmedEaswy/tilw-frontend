@@ -6,8 +6,17 @@
  */
 import type { ReaderEngine } from '~/composables/useReaderEngine'
 
-defineProps<{ engine: ReaderEngine; saidWord: number | null; smooth: boolean; remote: boolean; editorPath: string; recordPath: string }>()
-defineEmits<{ retry: [] }>()
+defineProps<{
+  engine: ReaderEngine
+  saidWord: number | null
+  smooth: boolean
+  remote: boolean
+  editorPath: string
+  recordPath: string
+  /** Feature 008: the prompter is in the floating window; the stage says so instead of scrolling a second copy. */
+  floating?: boolean
+}>()
+defineEmits<{ retry: []; bringBack: [] }>()
 const { t } = useI18n()
 const reader = useReaderStore()
 const errorText = useErrorText()
@@ -24,6 +33,10 @@ const errorText = useErrorText()
       <UiButton v-else tone="cue" to="/app/scripts">{{ t('library.backToScripts') }}</UiButton>
     </div>
     <StudioRemote v-else-if="remote" class="rehearse__surface rehearse__studio-remote" />
+    <div v-else-if="floating" class="rehearse__state rehearse__floating" role="status">
+      <p class="rehearse__state-text">{{ t('reader.float.reading') }}</p>
+      <UiButton tone="cue" @click="$emit('bringBack')">{{ t('reader.float.bringBack') }}</UiButton>
+    </div>
     <ReaderSurface
       v-else
       class="rehearse__surface"

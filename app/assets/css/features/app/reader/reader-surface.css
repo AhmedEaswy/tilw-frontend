@@ -27,6 +27,9 @@
   & .reader-surface__bars {
     @apply flex items-center gap-6;
   }
+  & .reader-surface__row-end {
+    @apply flex items-center gap-12;
+  }
   & .reader-surface__bars i {
     @apply bg-stage-dim;
     inline-size: 17px;

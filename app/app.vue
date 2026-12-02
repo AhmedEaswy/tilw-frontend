@@ -16,4 +16,6 @@ useHead(() => ({ htmlAttrs: { lang: localeHead.value.htmlAttrs?.lang, dir: local
   <ClientOnly><OfflineBanner /></ClientOnly>
   <!-- Floating mini player: stays on screen across pages, like YouTube's. -->
   <ClientOnly><MiniPlayer /></ClientOnly>
+  <!-- Feature 008: the floating prompter window; keeps reading across pages. -->
+  <ClientOnly><FloatingHost /></ClientOnly>
 </template>

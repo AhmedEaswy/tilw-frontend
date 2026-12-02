@@ -5,12 +5,23 @@
 import type { Ref } from 'vue'
 import type { ShortcutHandlers } from '~/composables/useShortcuts'
 
-export function useStudioReader() {
+export function useStudioReader(o: {
+  /** Feature 008: the floating window while it is open; it drives playback, listens for keys and keeps voice follow on. */
+  floating?: Ref<Window | null>
+} = {}) {
   const reader = useReaderStore()
   const settings = computed(() => reader.settings)
   const direction = computed(() => reader.direction)
-  const voice = useVoiceFollow({ units: computed(() => reader.units), direction, settings })
-  const engine = useReaderEngine({ words: computed(() => reader.paragraphWords), phrases: computed(() => reader.units.flat().map(p => p.words)), pauses: computed(() => reader.pauses), settings, following: voice.following })
+  const shownElsewhere = computed(() => !!o.floating?.value)
+  const voice = useVoiceFollow({ units: computed(() => reader.units), direction, settings, shownElsewhere })
+  const engine = useReaderEngine({
+    words: computed(() => reader.paragraphWords),
+    phrases: computed(() => reader.units.flat().map(p => p.words)),
+    pauses: computed(() => reader.pauses),
+    settings,
+    following: voice.following,
+    frames: o.floating,
+  })
   voice.attach(engine)
   const reducedMotion = usePreferredReducedMotion()
   const smooth = computed(() => reducedMotion.value !== 'reduce')
@@ -29,7 +40,7 @@ export function useStudioReader() {
         prev: () => engine.prev(),
         ...extra,
       },
-      { direction, enabled },
+      { direction, enabled, alsoOn: o.floating },
     )
   }
 

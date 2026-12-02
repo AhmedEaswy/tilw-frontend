@@ -1,11 +1,17 @@
 <script setup lang="ts">
 /**
  * Rehearsal transport bar: its skeleton while the script loads (so the monitor does not grow and shrink back), then
- * ReaderControls once there is something to read here. Styles: pages/rehearse.css (`.rehearse__controls`, `__t-*`).
+ * ReaderControls once there is something to read here, with the voice follow guide while it listens. Styles: pages/rehearse.css (`.rehearse__controls`, `__t-*`).
  */
 import type { ReaderEngine } from '~/composables/useReaderEngine'
 
-defineProps<{ engine: ReaderEngine; remote: boolean }>()
+defineProps<{
+  engine: ReaderEngine
+  remote: boolean
+  /** Voice follow is listening, and when speech was last heard (VoiceCue). */
+  listening?: boolean
+  heardAt?: number
+}>()
 defineEmits<{ settings: [] }>()
 const reader = useReaderStore()
 </script>
@@ -28,5 +34,9 @@ const reader = useReaderStore()
     @next="engine.next()"
     @rewind="engine.restart()"
     @settings="$emit('settings')"
-  />
+  >
+    <Transition name="voice-cue">
+      <VoiceCue v-if="listening" :heard-at="heardAt ?? 0" />
+    </Transition>
+  </ReaderControls>
 </template>

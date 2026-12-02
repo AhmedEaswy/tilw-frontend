@@ -31,7 +31,21 @@ export function useRehearsalSession(opts: {
   })
 
   // ---------- load ----------
+  /** Feature 008: this script is reading in the floating window, which owns the position while it is open. */
+  const floating = useFloatingSession()
+  const floatHere = () => !!floating.value?.active.value && floating.value.scriptId.value === opts.scriptId.value
+
   async function load() {
+    const f = floating.value
+    if (f?.active.value) {
+      // Same script: attach to the window (the store already holds it); another script: the window ends first.
+      if (floatHere() && reader.script?.id === opts.scriptId.value) {
+        engine.stop()
+        engine.seek(f.engine.progress.value)
+        return
+      }
+      f.end()
+    }
     await reader.load(opts.scriptId.value)
     engine.stop()
     engine.seek(positionToProgress(engine.timeline.value, reader.script?.lastPosition))
@@ -61,7 +75,7 @@ export function useRehearsalSession(opts: {
   // ---------- position saving (every 5 s while playing, on pause, after stepping) ----------
   const position = computed(() => progressToPosition(engine.timeline.value, engine.progress.value))
   function savePosition() {
-    if (reader.status !== 'ready' || !reader.paragraphs.length) return
+    if (reader.status !== 'ready' || !reader.paragraphs.length || floatHere()) return
     void reader.savePosition(position.value)
   }
   useIntervalFn(() => {

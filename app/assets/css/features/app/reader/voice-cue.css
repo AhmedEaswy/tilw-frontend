@@ -1,0 +1,120 @@
+/* VoiceCue — the voice follow guide in the reading transport (ReaderControls' slot). Block .voice-cue; __mic (a ring
+   that pulses before the first words, live bars while speech is heard), __text. States .is-start / .is-hearing /
+   .is-quiet. On phones the bar has no room, so the guide floats just above it. */
+.reader-controls {
+  position: relative;
+}
+
+.voice-cue {
+  @apply flex items-center gap-10 text-stage-text;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  padding-block: 6px;
+  padding-inline: 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--tilw-stage-cue) 35%, transparent);
+  border-radius: var(--tilw-radius-pill);
+  background: color-mix(in srgb, var(--tilw-stage-cue) 10%, var(--tilw-stage-surface));
+  transition: border-color var(--tilw-duration) var(--tilw-ease), background var(--tilw-duration) var(--tilw-ease);
+
+  & .voice-cue__mic {
+    @apply relative grid place-items-center text-stage;
+    flex: none;
+    inline-size: 30px;
+    block-size: 30px;
+    border-radius: 50%;
+    background: var(--tilw-stage-cue);
+  }
+  & .voice-cue__text {
+    overflow: hidden;
+    font: 500 14px/1.4 var(--tilw-font-ar);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* before the first words: the mic calls for attention */
+  &.is-start .voice-cue__mic::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--tilw-stage-cue);
+    border-radius: 50%;
+    animation: voice-cue-ring 1.6s ease-out infinite;
+  }
+
+  /* speech heard: live level bars */
+  & .voice-cue__bars {
+    @apply flex items-center;
+    gap: 2px;
+    block-size: 14px;
+  }
+  & .voice-cue__bars i {
+    inline-size: 3px;
+    block-size: 100%;
+    border-radius: 2px;
+    background: currentColor;
+    animation: voice-cue-bar .7s ease-in-out infinite alternate;
+  }
+  & .voice-cue__bars i:nth-child(2) { animation-delay: -.35s; }
+  & .voice-cue__bars i:nth-child(3) { animation-delay: -.15s; }
+  & .voice-cue__bars i:nth-child(4) { animation-delay: -.5s; }
+
+  /* quiet: the text waits for the speaker */
+  &.is-quiet {
+    @apply text-stage-secondary;
+    border-color: rgba(247, 242, 233, 0.16);
+    background: var(--tilw-stage-panel);
+  }
+  &.is-quiet .voice-cue__mic {
+    animation: voice-cue-wait 2s ease-in-out infinite;
+  }
+}
+
+:lang(en) .voice-cue .voice-cue__text,
+[dir="ltr"] .voice-cue .voice-cue__text {
+  font-family: var(--tilw-font-lat);
+}
+
+@keyframes voice-cue-ring {
+  from { opacity: 0.9; transform: scale(0.85); }
+  to { opacity: 0; transform: scale(1.45); }
+}
+@keyframes voice-cue-bar {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+@keyframes voice-cue-wait {
+  50% { opacity: 0.55; }
+}
+
+.voice-cue-enter-active,
+.voice-cue-leave-active {
+  transition: opacity var(--tilw-duration) var(--tilw-ease), transform var(--tilw-duration) var(--tilw-ease);
+}
+.voice-cue-enter-from,
+.voice-cue-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/* Phone: the bar holds only previous / play / next, so the guide sits just above it, centred. */
+@media (max-width: 760px) {
+  .reader-controls .voice-cue {
+    position: absolute;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-start: 50%;
+    max-inline-size: calc(100% - 24px);
+    translate: -50% 0;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.24);
+  }
+  [dir="rtl"] .reader-controls .voice-cue {
+    translate: 50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-cue *,
+  .voice-cue *::after,
+  .voice-cue::after {
+    animation: none !important;
+  }
+}

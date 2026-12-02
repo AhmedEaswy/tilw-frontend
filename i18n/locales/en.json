@@ -207,7 +207,8 @@
     "deleteForever": "Delete forever",
     "deleteForeverTitle": "Delete “{title}” forever?",
     "deleteForeverLede": "The script and all its earlier versions are deleted and can’t be brought back. Its recordings stay in your recordings list.",
-    "deletedToast": "Script deleted for good."
+    "deletedToast": "Script deleted for good.",
+    "playFloating": "Play in floating window"
   },
   "editor": {
     "bodyLabel": "Script text",
@@ -353,7 +354,35 @@
       "note": "The script moves as you speak. Your browser's speech service hears you (Google in Chrome, Apple in Safari); Tilw receives no audio and charges no credits.",
       "speed": "If listening stops, the script moves at the speed above.",
       "lang": "Language",
-      "stopped": "Voice follow stopped. The script now moves at your set speed."
+      "stopped": "Voice follow stopped. The script now moves at your set speed.",
+      "cue": {
+        "start": "Start talking, the script follows you",
+        "hearing": "Following your voice",
+        "quiet": "Keep talking to move on"
+      }
+    },
+    "float": {
+      "open": "Float over other apps",
+      "failed": "Couldn't open the floating window. Try again.",
+      "reading": "Reading in the floating window",
+      "bringBack": "Bring back",
+      "slower": "Slower",
+      "faster": "Faster",
+      "share": {
+        "visible": "Visible when sharing",
+        "tip": "Others see this window if you share your entire screen or record it. Share a window or a tab instead. The Tilw desktop app, coming later, will hide it from shares and recordings."
+      },
+      "style": {
+        "title": "Window style",
+        "monitor": "Mini monitor",
+        "strip": "Cue strip"
+      },
+      "loading": "Loading the script…",
+      "menu": {
+        "more": "More",
+        "mirror": "Mirror",
+        "voice": "Follow my voice"
+      }
     }
   },
   "studio": {

@@ -774,6 +774,11 @@
     fill: currentColor;
   }
 
+  /* Arabic reads right to left: next and back point the other way */
+  & [dir="rtl"] .rk-tl:not(.rk-play) svg {
+    transform: scaleX(-1);
+  }
+
   & .rk-tl.rk-play {
     background: var(--rk-cue);
     color: var(--rk-bg);
@@ -1099,6 +1104,438 @@
 
   @media (prefers-reduced-motion: reduce) {
     & .sk-vis * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* ---------- floating window card (fw-, feature 008): a recording sweeps the screen and leaves the window out ---------- */
+
+  & .fw-vis {
+    position: relative;
+    height: 230px;
+    margin: -6px -6px 8px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--lp-desk);
+    --fw-tx: #f7f2e9;
+    --fw-sec: #cad4d5;
+    --fw-cue: #f2b28b;
+    --fw-ok: #3d9b6f;
+    --fw-rec: #e5534b;
+  }
+
+  & .fw-chip {
+    @apply gap-6 text-ink;
+    position: absolute;
+    z-index: 9;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.6;
+    background: var(--lp-sync-chip);
+    border: 1px solid var(--lp-sync-edge);
+    border-radius: 999px;
+    padding-block: 2px;
+    padding-inline: 4px 10px;
+    white-space: nowrap;
+  }
+
+  & .fw-ic {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #293d49;
+    color: var(--fw-tx);
+    display: grid;
+    place-items: center;
+    transition: background .3s;
+  }
+
+  & .fw-ic > span {
+    grid-area: 1 / 1;
+    display: grid;
+  }
+
+  & .fw-ic svg {
+    width: 10px;
+    height: 10px;
+  }
+
+  & .fw-ic .fw-off,
+  & .fw-chip.ok .fw-pip {
+    display: none;
+  }
+
+  & .fw-chip.ok .fw-off {
+    display: grid;
+  }
+
+  & .fw-chip.ok .fw-ic {
+    background: var(--fw-ok);
+  }
+
+  & .fw-tx {
+    transition: opacity .16s;
+  }
+
+  & .fw-mon {
+    position: absolute;
+    z-index: 2;
+    top: 42px;
+    inset-inline: 8%;
+    padding: 4px;
+    border-radius: 10px;
+    background: linear-gradient(#2f3e46,#19272f);
+    border: 1px solid rgba(247,242,233,.15);
+    box-shadow: 0 10px 20px rgba(0,0,0,.22);
+  }
+
+  & .fw-cam {
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 50%;
+    background: #5d6e76;
+  }
+
+  & .fw-scr {
+    position: relative;
+    height: 132px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #0f191e;
+  }
+
+  & .fw-neck {
+    position: absolute;
+    z-index: 1;
+    top: 182px;
+    left: 44%;
+    width: 12%;
+    height: 10px;
+    background: linear-gradient(#5a6168,#3e444a);
+  }
+
+  & .fw-foot {
+    position: absolute;
+    z-index: 1;
+    top: 192px;
+    left: 35%;
+    width: 30%;
+    height: 4px;
+    border-radius: 3px;
+    background: linear-gradient(#80868c,#4c5157);
+  }
+
+  /* the video call under the window */
+  & .fw-call {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 4px;
+    padding: 5px;
+    background: #0f191e;
+  }
+
+  & .fw-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    min-height: 0;
+  }
+
+  & .fw-tile {
+    position: relative;
+    border-radius: 5px;
+    background: linear-gradient(160deg,#2c4652,#1d2f37);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+
+  & .fw-tile.t2 {
+    background: linear-gradient(160deg,#4b3d39,#292524);
+  }
+
+  & .fw-tile i {
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #8fa9b2;
+  }
+
+  & .fw-tile.t2 i {
+    background: #d39a7c;
+  }
+
+  & .fw-tile b {
+    position: absolute;
+    bottom: 3px;
+    inset-inline-start: 3px;
+    width: 30%;
+    height: 3px;
+    border-radius: 2px;
+    background: rgba(247,242,233,.35);
+  }
+
+  & .fw-tb {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  & .fw-tb span {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #2a3a42;
+  }
+
+  & .fw-tb .end {
+    width: 18px;
+    border-radius: 6px;
+    background: #c94a43;
+  }
+
+  /* the floating window in its cue strip style, sized in em; every text box is set here so no card text rule reaches it */
+  & .fw-fl {
+    position: absolute;
+    z-index: 5;
+    top: 4%;
+    left: 13%;
+    width: 74%;
+    height: 5.6em;
+    font-size: 7px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    gap: .9em;
+    padding-block: .5em .7em;
+    padding-inline: 1.2em .7em;
+    border-radius: .8em;
+    overflow: hidden;
+    background: #1c2c35;
+    border: 1px solid rgba(247,242,233,.2);
+    box-shadow: 0 8px 16px rgba(0,0,0,.45);
+    color: var(--fw-tx);
+  }
+
+  & .fw-cue {
+    flex: none;
+    align-self: flex-start;
+    width: .3em;
+    height: 1.9em;
+    margin-top: .5em;
+    border-radius: .2em;
+    background: var(--fw-cue);
+  }
+
+  & .fw-lines {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  & .fw-pair {
+    display: grid;
+    gap: .25em;
+    transition: opacity .18s, transform .18s;
+  }
+
+  & .fw-pair.out {
+    opacity: 0;
+    transform: translateY(-.5em);
+  }
+
+  & .fw-pair.in {
+    opacity: 0;
+    transform: translateY(.5em);
+    transition: none;
+  }
+
+  & .fw-now,
+  & .fw-next {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  & .fw-now {
+    font-size: 1.55em;
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  & .fw-next {
+    font-size: 1.05em;
+    line-height: 1.35;
+    color: var(--fw-sec);
+    opacity: .55;
+  }
+
+  & .fw-ctl {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: .45em;
+  }
+
+  & .fw-play {
+    width: 2.6em;
+    height: 2.6em;
+    border-radius: 50%;
+    background: var(--fw-cue);
+    color: #1c2c35;
+    display: grid;
+    place-items: center;
+  }
+
+  & .fw-play svg {
+    width: 1.3em;
+    height: 1.3em;
+  }
+
+  & .fw-pill {
+    height: 1.9em;
+    padding: 0 .7em;
+    border-radius: 999px;
+    border: 1px solid rgba(202,212,213,.18);
+    background: #22343e;
+    display: grid;
+    place-items: center;
+    font: 500 .85em/1 "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+  }
+
+  & .fw-btn {
+    width: 2em;
+    height: 2em;
+    border-radius: .5em;
+    display: grid;
+    place-items: center;
+    color: var(--fw-sec);
+  }
+
+  & .fw-btn svg {
+    width: 1.2em;
+    height: 1.2em;
+  }
+
+  & .fw-btn.ok {
+    color: #9be6bf;
+    background: rgba(61,155,111,.3);
+  }
+
+  & .fw-prog {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: .3em;
+    background: #2a3d48;
+  }
+
+  & .fw-prog i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--fw-cue);
+    transition: width .6s linear;
+  }
+
+  /* what the recording holds: the call, a REC mark, and an empty place where the window is */
+  & .fw-capl {
+    position: absolute;
+    inset: 0;
+    z-index: 7;
+    clip-path: inset(0 0 0 100%);
+    transition: opacity .5s;
+  }
+
+  & .fw-capl::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1.5px var(--fw-rec);
+    pointer-events: none;
+  }
+
+  & .fw-rec {
+    position: absolute;
+    z-index: 6;
+    top: 4px;
+    inset-inline-start: 5px;
+    font: 600 6.5px/1.7 "IBM Plex Sans","IBM Plex Sans Fallback","Segoe UI",sans-serif;
+    color: #fff;
+    background: var(--fw-rec);
+    border-radius: 3px;
+    padding: 0 4px;
+  }
+
+  & .fw-ghost {
+    position: absolute;
+    z-index: 4;
+    top: 4%;
+    left: 13%;
+    width: 74%;
+    height: 30%;
+    border: 1px dashed rgba(242,178,139,.8);
+    border-radius: 5px;
+    background: rgba(242,178,139,.07);
+    display: grid;
+    place-items: center;
+    color: var(--fw-cue);
+    font-size: 7px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  & .fw-scan {
+    position: absolute;
+    z-index: 8;
+    top: 0;
+    bottom: 0;
+    left: 100%;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--fw-rec);
+    box-shadow: 0 0 10px 2px rgba(229,83,75,.7);
+    opacity: 0;
+    transition: opacity .25s;
+  }
+
+  & .fw-evt {
+    position: absolute;
+    z-index: 9;
+    left: 50%;
+    top: 202px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.6;
+    background: #1c2c35;
+    color: var(--fw-tx);
+    border-radius: 999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(-50%);
+  }
+
+  & .fw-evt.go {
+    animation: skEvt 1.6s ease-out forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .fw-vis * {
       animation: none !important;
       transition: none !important;
     }

@@ -65,8 +65,13 @@ onBeforeUnmount(() => reader.flushSettings())
       <SkeletonRegion v-if="!plan.my && (plan.loading || !plan.error)" data-testid="settings-plan-skeleton">
         <PlanOverviewSkeleton />
       </SkeletonRegion>
-      <PlanOverview v-else-if="plan.my" :my="plan.my" @upgrade="upgrade.open()" />
-      <UiButton tone="secondary" to="/app/settings/plan" class="settings-page__full-plan" data-testid="settings-full-plan">{{ t('settings.viewFullPlan') }}</UiButton>
+      <PlanOverview v-else-if="plan.my" :my="plan.my" @upgrade="upgrade.open()">
+        <template #card-actions>
+          <UiButton tone="secondary" to="/app/settings/plan" class="settings-page__full-plan" data-testid="settings-full-plan">{{ t('settings.viewFullPlan') }}</UiButton>
+        </template>
+      </PlanOverview>
+      <!-- The plan didn't load: keep the way to the full page. -->
+      <UiButton v-else tone="secondary" to="/app/settings/plan" class="settings-page__full-plan settings-page__full-plan--alone" data-testid="settings-full-plan">{{ t('settings.viewFullPlan') }}</UiButton>
     </section>
 
     <div class="settings-page__rows">

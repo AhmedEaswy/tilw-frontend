@@ -660,6 +660,13 @@
         "removeTitle": "Remove the stored {provider} key?",
         "removeText": "The environment key (if any) is used again."
       },
+      "features": {
+        "title": "Features",
+        "floating": "Floating window",
+        "floatingExplain": "The Floating window button in Rehearse and the scripts list, and its card on the home page. When off, the button is hidden and the card goes back to \"One account, every device\".",
+        "on": "Floating window turned on.",
+        "off": "Floating window turned off."
+      },
       "flags": {
         "title": "Feature flags",
         "explain": "The web and phone apps read them from the public settings.",

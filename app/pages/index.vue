@@ -4,6 +4,7 @@ import initHero from '~/landing/hero'
 import initTheme from '~/landing/theme'
 import initRemote from '~/landing/remote'
 import initSync from '~/landing/sync'
+import initFloating from '~/landing/floating'
 import initPlans from '~/landing/plans'
 import initFaq from '~/landing/faq'
 import initJoin from '~/landing/join'
@@ -54,7 +55,7 @@ const period = ref<'monthly' | 'yearly'>('yearly')
 const getPro = () => navigateTo('/app/settings/plan?upgrade=1')
 // Feature 006 (owner decision): while sign-up is open, the join section offers "Create account" instead of the
 // waitlist form. The prerendered page shows the waitlist (invite-only default) and swaps after the settings load.
-const { signupOpen } = usePublicSettings()
+const { signupOpen, floatingOn } = usePublicSettings()
 
 onMounted(async () => {
   // The prerendered HTML is Arabic; a saved English choice applies just after hydration, so wait for it.
@@ -65,9 +66,12 @@ onMounted(async () => {
   initTheme()
   initRemote(copy)
   initSync(copy)
+  initFloating(copy)
   initPlans(copy)
   initFaq(copy)
-  initJoin(copy, { join: (email: string) => services.waitlist.join({ email }) })
+  const join = initJoin(copy, { join: (email: string) => services.waitlist.join({ email }) })
+  // The settings can arrive after the band is drawn: redraw the beam onto whichever button is now shown.
+  watch(signupOpen, () => nextTick(() => join?.layout()))
 })
 </script>
 
@@ -85,7 +89,7 @@ onMounted(async () => {
           <h1>{{ c.hero.title1 }}<br><em>{{ c.hero.title2 }}</em></h1>
           <p class="lede">{{ c.hero.lede }}</p>
           <div class="acts">
-            <a class="btn btn-cta" href="/waitlist">{{ c.hero.cta }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+            <a class="btn btn-cta" :href="signupOpen ? '/signup' : '/waitlist'">{{ c.hero.cta }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
             <a class="lnk" href="#features">{{ c.hero.all }}</a>
           </div>
           <div class="now" aria-live="polite">
@@ -242,7 +246,29 @@ onMounted(async () => {
               <h3>{{ c.features.record.title }}</h3>
               <p>{{ c.features.record.text }}</p>
             </article>
-            <article class="card a-sync">
+            <!-- Feature 008: the floating window card, shown while the admin switch is on (else the sync card below). -->
+            <article v-show="floatingOn" class="card a-sync">
+              <div id="fw-vis" class="fw-vis" aria-hidden="true">
+                <span id="fw-chip" class="fw-chip"><i class="fw-ic"><span class="fw-pip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" /><rect x="12" y="11" width="6" height="5" rx="1" fill="currentColor" /></svg></span><span class="fw-off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg></span></i><span id="fw-tx" class="fw-tx">{{ c.features.floating.chip }}</span></span>
+                <div class="fw-mon"><span class="fw-cam" /><div id="fw-scr" class="fw-scr">
+                  <div class="fw-call"><div class="fw-tiles"><div class="fw-tile"><i /><b /></div><div class="fw-tile t2"><i /><b /></div></div><div class="fw-tb"><span /><span /><span /><span class="end" /></div></div>
+                  <!-- the window in its "cue strip" style (design B in the app): under the camera, the line to say and the next one -->
+                  <div id="fw-fl" class="fw-fl">
+                    <span class="fw-cue" />
+                    <div class="fw-lines"><div id="fw-pair" class="fw-pair"><span id="fw-now" class="fw-now">{{ c.film.lines[0] }}</span><span id="fw-next" class="fw-next">{{ c.film.lines[1] }}</span></div></div>
+                    <div class="fw-ctl"><i class="fw-play"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg></i><span class="fw-pill">120</span><i class="fw-btn ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2" /></svg></i><i class="fw-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg></i></div>
+                    <span class="fw-prog"><i id="fw-prog" /></span>
+                  </div>
+                  <div id="fw-cap" class="fw-capl"><div class="fw-call"><div class="fw-tiles"><div class="fw-tile"><i /><b /></div><div class="fw-tile t2"><i /><b /></div></div><div class="fw-tb"><span /><span /><span /><span class="end" /></div></div><span class="fw-rec">● REC</span><div class="fw-ghost">{{ c.features.floating.ghost }}</div></div>
+                  <span id="fw-scan" class="fw-scan" />
+                </div></div>
+                <span class="fw-neck" /><span class="fw-foot" />
+                <span id="fw-ev" class="fw-evt" />
+              </div>
+              <h3>{{ c.features.floating.title }}</h3>
+              <p>{{ c.features.floating.text }}</p>
+            </article>
+            <article v-show="!floatingOn" class="card a-sync">
               <div id="sk-vis" class="sk-vis">
                 <svg class="sk-beams" aria-hidden="true"><path id="sk-beam" class="sk-beam" /></svg>
                 <span class="sk-chip"><i>{{ c.features.sync.mark }}</i>{{ c.features.sync.chip }}</span>
@@ -293,7 +319,7 @@ onMounted(async () => {
           <h2 class="fq-h2">{{ c.faq.title }}</h2>
           <p class="fq-lede">{{ c.faq.lede }}</p>
           <a class="fq-btn" href="/app">{{ c.faq.open }}</a>
-          <p class="fq-meta">{{ c.faq.meta }}</p>
+          <p class="fq-meta">{{ signupOpen ? c.faq.metaOpen : c.faq.meta }}</p>
         </div>
         <div>
           <h3 class="fq-h3">{{ c.faq.install }}</h3>
@@ -311,8 +337,15 @@ onMounted(async () => {
           <svg id="jn-beam" class="jn-beam" aria-hidden="true"><path id="jn-path" /></svg>
           <div class="jn-half jn-copy"><span class="jn-chip"><i />{{ signupOpen ? c.join.open : c.join.invite }}</span><h2>{{ c.join.title }}<span id="jn-dot" class="jn-dot">.</span></h2><p v-if="signupOpen">{{ c.join.openText }}</p><p v-else>{{ c.join.inviteText }}</p></div>
           <div class="jn-half">
-            <div v-if="signupOpen" class="jn-card jn-open" data-testid="join-open" style="display:grid;gap:14px;justify-items:start"><a class="jn-go" href="/signup" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none">{{ c.join.create }}</a><a href="/signin" style="color:inherit">{{ c.join.haveAccount }}</a></div>
-            <div v-show="!signupOpen" id="jn-card" class="jn-card">
+            <!-- Sign-up open: the invite form is gone; a register card takes its place and the beam lands on its button. -->
+            <div v-if="signupOpen" class="jn-card jn-reg" data-testid="join-open">
+              <ul class="jn-perks">
+                <li v-for="(p, i) in c.join.perks" :key="i"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>{{ p }}</li>
+              </ul>
+              <a id="jn-create" class="jn-go jn-create" href="/signup">{{ c.join.create }}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+              <div class="jn-reg-foot"><span class="jn-ready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{{ c.join.ready }}</span><a class="jn-signin" href="/signin">{{ c.join.haveAccount }}</a></div>
+            </div>
+            <div v-else id="jn-card" class="jn-card">
               <form id="jn-form" class="jn-form" novalidate><label for="jn-email">{{ c.join.email }}</label><input id="jn-email" type="email" placeholder="name@example.com" autocomplete="email"><button id="jn-go" class="jn-go" type="submit">{{ c.join.request }}</button><span id="jn-err" class="jn-err" aria-live="polite" /></form>
               <p class="jn-done" role="status"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>{{ c.join.done }}</p>
             </div>

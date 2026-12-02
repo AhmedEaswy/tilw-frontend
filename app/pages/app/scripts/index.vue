@@ -55,6 +55,11 @@ const { show } = useToast()
 const limitError = useLimitError()
 const busy = ref(false)
 async function onAction(s: ScriptSummary, action: ScriptAction) {
+  // Feature 008: still inside the menu's click, which the browser needs to open the window.
+  if (action === 'float') {
+    void useFloatingSession().value?.start(s.id, { play: true })
+    return
+  }
   if (action === 'rename' || action === 'download' || action === 'delete') {
     target.value = s
     dialog.value = action

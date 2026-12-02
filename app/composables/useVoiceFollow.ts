@@ -53,7 +53,13 @@ export function useVoicePreference() {
   return { supported, enabled, stored, langFor, langsFor, setLang }
 }
 
-export function useVoiceFollow(o: { units: Ref<Phrase[][]>; direction: Ref<'rtl' | 'ltr'>; settings: Ref<ReadingSettings> }) {
+export function useVoiceFollow(o: {
+  units: Ref<Phrase[][]>
+  direction: Ref<'rtl' | 'ltr'>
+  settings: Ref<ReadingSettings>
+  /** The reader is also shown in another window (feature 008, floating): a hidden tab keeps listening while it is open. */
+  shownElsewhere?: Ref<boolean>
+}) {
   const { t } = useI18n()
   const { show } = useToast()
   const preference = useVoicePreference()
@@ -62,15 +68,21 @@ export function useVoiceFollow(o: { units: Ref<Phrase[][]>; direction: Ref<'rtl'
   const following = computed(() => preference.supported && preference.enabled.value && !failed.value && o.settings.value.mode === 'constant')
   /** Word position heard last, or null. */
   const said = ref<number | null>(null)
+  /** Recognition is running for this reader now (the voice cue in the transport shows while it is). */
+  const listening = ref(false)
+  /** When speech was last heard (Date.now()), matched or not; 0 before any in this listening run. */
+  const heardAt = ref(0)
 
   /** Call once with the engine that was given `following`. */
   function attach(engine: ReaderEngine) {
     let current: Recognizer | null = null
-    const hidden = ref(false)
+    const tabHidden = ref(false)
+    const hidden = computed(() => tabHidden.value && !o.shownElsewhere?.value)
 
     function stop() {
       const r = current
       current = null
+      listening.value = false
       r?.abort()
     }
 
@@ -81,6 +93,7 @@ export function useVoiceFollow(o: { units: Ref<Phrase[][]>; direction: Ref<'rtl'
         lang: preference.langFor(o.direction.value),
         onText: (finalText, liveText) => {
           if (current !== mine) return
+          if (finalText || liveText) heardAt.value = Date.now()
           const cursor = Math.floor(engine.progress.value)
           const result = session.hear(joinSpeech(finalText, liveText), cursor)
           if (result.cursor === cursor) return
@@ -90,11 +103,14 @@ export function useVoiceFollow(o: { units: Ref<Phrase[][]>; direction: Ref<'rtl'
         onEnd: (problem) => {
           if (current !== mine || !problem) return
           current = null
+          listening.value = false
           failed.value = true
           show(t('reader.voice.stopped'), 'info', 5000)
         },
       })
       current = mine
+      heardAt.value = 0
+      listening.value = true
       mine.start()
     }
 
@@ -107,9 +123,9 @@ export function useVoiceFollow(o: { units: Ref<Phrase[][]>; direction: Ref<'rtl'
     watch(() => engine.progress.value, (p) => {
       if (said.value !== null && Math.floor(p) !== said.value + 1) said.value = null
     }, { flush: 'sync' })
-    useEventListener(document, 'visibilitychange', () => (hidden.value = document.hidden))
+    useEventListener(document, 'visibilitychange', () => (tabHidden.value = document.hidden))
     onBeforeUnmount(stop)
   }
 
-  return { following, said, attach }
+  return { following, said, listening, heardAt, attach }
 }

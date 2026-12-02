@@ -27,6 +27,10 @@ const periodText = computed(() => {
     <p class="ui-kicker ui-kicker--stage plan-card__kicker">{{ t('plan.yourPlan') }}</p>
     <p class="plan-card__name">{{ pro ? t('plan.proName') : t('plan.freeName') }}</p>
     <p class="plan-card__period">{{ periodText }}</p>
-    <UiButton v-if="upgrade.available.value" tone="cue" class="plan-card__go" @click="emit('upgrade')">{{ pro ? t('upgrade.renew') : t('upgrade.cta') }}</UiButton>
+    <div v-if="upgrade.available.value || $slots.default" class="plan-card__actions">
+      <UiButton v-if="upgrade.available.value" tone="cue" class="plan-card__go" @click="emit('upgrade')">{{ pro ? t('upgrade.renew') : t('upgrade.cta') }}</UiButton>
+      <!-- Extra actions from the page, e.g. the settings page's link to the full plan. -->
+      <slot />
+    </div>
   </section>
 </template>

@@ -172,20 +172,33 @@ async function addFlag() {
  * out of order; afterwards it shows what the server has again (so a failed save flips back).
  */
 const pendingFlags = ref<Map<string, boolean>>(new Map())
-async function toggleFlag(key: string, enabled: boolean) {
-  if (pendingFlags.value.has(key)) return
+/** Saves one flag; true when the server took it. */
+async function toggleFlag(key: string, enabled: boolean): Promise<boolean> {
+  if (pendingFlags.value.has(key)) return false
   pendingFlags.value = new Map([...pendingFlags.value, [key, enabled]])
   try {
     await saveFlag.run({ key, enabled })
+    return true
   } catch (e) {
     show(errorText(e), 'error')
     await load()
+    return false
   } finally {
     const next = new Map(pendingFlags.value)
     next.delete(key)
     pendingFlags.value = next
   }
 }
+
+// ---------- features (named switches kept as flags) ----------
+/** Feature 008: on unless an admin turned it off (no flag yet = on), like the apps read it. */
+const floatingSwitch = computed(() => pendingFlags.value.get(FLOATING_FLAG) ?? data.value?.flags.find(f => f.key === FLOATING_FLAG)?.enabled ?? true)
+async function setFloating(on: boolean) {
+  if (await toggleFlag(FLOATING_FLAG, on)) show(t(`admin.settings.features.${on ? 'on' : 'off'}`), 'success')
+}
+/** Named switches have their own row above; the list shows the rest. */
+const otherFlags = computed(() => data.value?.flags.filter(f => f.key !== FLOATING_FLAG) ?? [])
+
 const removingFlag = ref<string | null>(null)
 const removeFlagOpen = useDialogRef(removingFlag)
 const removeFlagBusy = ref(false)
@@ -223,6 +236,15 @@ async function removeFlag() {
         </div>
         <div class="adm-panel">
           <UiToggle v-model="openSignup" class="adm-line adm-settings__mode" :label="t('admin.settings.mode.toggle')" :description="t('admin.settings.mode.explain')" :busy="modeBusy" data-testid="signup-toggle" />
+        </div>
+      </section>
+
+      <section class="adm-group" aria-labelledby="features-h">
+        <div class="adm-ghead">
+          <h2 id="features-h">{{ t('admin.settings.features.title') }}</h2>
+        </div>
+        <div class="adm-panel">
+          <UiToggle :model-value="floatingSwitch" class="adm-line" :label="t('admin.settings.features.floating')" :description="t('admin.settings.features.floatingExplain')" :busy="pendingFlags.has(FLOATING_FLAG)" data-testid="floating-toggle" @update:model-value="setFloating($event)" />
         </div>
       </section>
 
@@ -284,8 +306,8 @@ async function removeFlag() {
           <span class="adm-gsub">{{ t('admin.settings.flags.explain') }}</span>
         </div>
         <div class="adm-panel">
-          <ul v-if="data.flags.length" class="adm-list" :aria-label="t('admin.settings.flags.title')">
-            <li v-for="f in data.flags" :key="f.key" class="adm-line">
+          <ul v-if="otherFlags.length" class="adm-list" :aria-label="t('admin.settings.flags.title')">
+            <li v-for="f in otherFlags" :key="f.key" class="adm-line">
               <span class="adm-lab"><b class="adm-ltr">{{ f.key }}</b><small v-if="f.description">{{ f.description }}</small></span>
               <span class="adm-ctl">
                 <span class="adm-meta">{{ t('admin.settings.flags.changed') }} <span :title="utc(f.updatedAt)">{{ dateTime(f.updatedAt, locale) }}</span></span>

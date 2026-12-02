@@ -210,6 +210,110 @@
     display: flex;
   }
 
+  /* Register card (sign-up open): perks, a full-width "Create account" button, then time-to-start and sign-in. */
+  & .jn-reg {
+    display: grid;
+    gap: 22px;
+  }
+
+  & .jn-perks {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & .jn-perks li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 24px;
+    color: #f7f2e9;
+  }
+
+  & .jn-perks i {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: #f2b28b;
+    background: rgba(242,178,139,.14);
+    border: 1px solid rgba(242,178,139,.35);
+  }
+
+  & .jn-perks i svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  & .jn-create {
+    justify-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    font-size: 17px;
+  }
+
+  & .jn-create svg {
+    width: 20px;
+    height: 20px;
+    transition: transform .2s;
+  }
+
+  & .jn-create:hover svg {
+    transform: translateX(4px);
+  }
+
+  & [dir="rtl"] .jn-create svg {
+    transform: scaleX(-1);
+  }
+
+  & [dir="rtl"] .jn-create:hover svg {
+    transform: scaleX(-1) translateX(4px);
+  }
+
+  & .jn-reg-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(247,242,233,.12);
+    font-size: 14px;
+  }
+
+  & .jn-ready {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #c9d3d8;
+  }
+
+  & .jn-ready svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  & .jn-signin {
+    color: #f7f2e9;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(242,178,139,.6);
+    text-underline-offset: 4px;
+  }
+
+  & .jn-signin:hover {
+    color: #f2b28b;
+  }
+
   & .jn-sec :focus-visible,
   & .jn-foot :focus-visible {
     outline: 2px solid #f2b28b;

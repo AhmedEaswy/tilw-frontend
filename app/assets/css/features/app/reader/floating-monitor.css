@@ -1,0 +1,434 @@
+/* FloatingMonitor — feature 008: the prompter in the floating window (Document Picture-in-Picture). Block
+   .floating-monitor (.is-monitor / .is-strip, .is-menu): __main (the compact ReaderSurface __surface and
+   FloatingTransport, or FloatingStrip), the FloatingSettingsMenu popover __menu, the __share chip in the position row
+   with its __note, and the __overlay (countdown __count, loading / empty / end text, __again). The window's own document gets
+   .floating-body on <body>. Text size and side padding come from the window's width (--float-pad, ReaderSurface --fs). */
+.floating-body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--tilw-stage-surface);
+  color: var(--tilw-stage-text);
+}
+.floating-body .floating-mount {
+  block-size: 100vh;
+}
+
+.floating-monitor {
+  @apply relative flex;
+  block-size: 100%;
+  background: var(--tilw-stage-surface);
+  font-family: var(--tilw-font-ar);
+
+  & .floating-monitor__main {
+    @apply relative flex flex-col;
+    flex: 1;
+    min-inline-size: 0;
+  }
+  & .floating-monitor__surface {
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  & .floating-monitor__share {
+    @apply inline-flex items-center gap-4 text-stage-secondary;
+    block-size: 24px;
+    padding-inline: 8px;
+    border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 18%, var(--tilw-stage-surface));
+    border-radius: var(--tilw-radius-pill);
+    background: var(--tilw-stage-surface);
+    font: 500 11px/1 var(--tilw-font-ar);
+    cursor: pointer;
+
+    &:hover,
+    &[aria-expanded="true"] {
+      @apply text-stage-cue;
+      border-color: var(--tilw-stage-cue);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
+  & .floating-monitor__note {
+    @apply z-local flex items-start gap-8 text-stage-text;
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline: 10px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--tilw-stage-cue);
+    border-radius: var(--tilw-radius-panel);
+    background: var(--tilw-stage-raised);
+    box-shadow: var(--tilw-shadow-pop);
+    font: 500 13px/1.5 var(--tilw-font-ar);
+  }
+  & .floating-monitor__note-close {
+    @apply inline-grid place-items-center text-stage-secondary;
+    flex: none;
+    inline-size: 28px;
+    block-size: 28px;
+    margin: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tilw-radius-sm);
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      @apply text-stage-text;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+    }
+  }
+
+  & .floating-monitor__overlay {
+    @apply z-local flex flex-col items-center justify-center gap-12;
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--tilw-stage-panel) 88%, transparent);
+    text-align: center;
+  }
+  & .floating-monitor__count {
+    @apply text-stage-cue;
+    font: 700 56px/1 var(--tilw-font-lat);
+  }
+  & .floating-monitor__overlay-text {
+    @apply text-stage-secondary;
+    margin: 0;
+    padding-inline: 16px;
+    font: 500 15px/1.5 var(--tilw-font-ar);
+  }
+  & .floating-monitor__again {
+    @apply inline-flex items-center gap-6;
+    block-size: 36px;
+    padding-inline: 14px;
+    border: 0;
+    border-radius: var(--tilw-radius-pill);
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-surface);
+    font: 500 14px/1 var(--tilw-font-ar);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-text);
+      outline-offset: 2px;
+    }
+  }
+}
+
+/* ReaderSurface --compact: the housing fills the window, smaller row and glass; the text size is set by the window. */
+.reader-surface.reader-surface--compact {
+  padding: 0 8px 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+
+  & .reader-surface__row {
+    block-size: 34px;
+    padding-inline: 14px;
+  }
+  & .reader-surface__where {
+    font: 500 13px/1 var(--tilw-font-ar);
+  }
+  & .reader-surface__bars i {
+    inline-size: 12px;
+  }
+  & .reader-surface__bars i.is-now {
+    inline-size: 24px;
+  }
+  & .reader-surface__glass {
+    border-radius: 14px;
+  }
+  & .reader-surface__band {
+    inset-inline: 12px;
+    border-radius: 10px;
+  }
+  & .reader-surface__column {
+    inline-size: calc(100% - var(--float-pad, 26px) * 2);
+    font-size: calc(var(--fs) * 1px);
+  }
+  /* Pause and note chips sit between blocks: keep them small in a small window. */
+  & .reader-surface__column .reader-surface__pz,
+  & .reader-surface__column .reader-surface__nt {
+    margin-block-end: 0.5em;
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+/* FloatingTransport — the actions bar: three zones, play stays centred. */
+.floating-transport {
+  @apply grid items-center gap-8;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  flex: none;
+  block-size: 56px;
+  padding-inline: 14px;
+
+  & .floating-transport__zone {
+    @apply flex items-center gap-4;
+    min-inline-size: 0;
+  }
+  & .floating-transport__zone--main {
+    gap: 10px;
+  }
+  & .floating-transport__zone--end {
+    @apply justify-end;
+    gap: 6px;
+  }
+  & .floating-transport__btn,
+  & .floating-transport__play,
+  & .floating-transport__pill-btn {
+    @apply inline-grid place-items-center text-stage-secondary;
+    flex: none;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
+  & .floating-transport__btn {
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+
+    &:hover:not(:disabled) {
+      @apply text-stage-text;
+      background: var(--tilw-stage-raised);
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.4;
+    }
+  }
+  & .floating-transport__gear.is-on {
+    @apply text-stage-cue;
+    background: var(--tilw-stage-raised);
+  }
+  & .floating-transport__play {
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: var(--tilw-radius-pill);
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-surface);
+
+    &:hover {
+      background: color-mix(in srgb, var(--tilw-stage-cue) 85%, var(--tilw-stage-text));
+    }
+  }
+  & .floating-transport__time {
+    @apply text-stage-secondary;
+    overflow: hidden;
+    font: 500 12px/1 var(--tilw-font-mono);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .floating-transport__pill {
+    @apply inline-flex items-center;
+    block-size: 32px;
+    border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 18%, var(--tilw-stage-surface));
+    border-radius: var(--tilw-radius-pill);
+    background: var(--tilw-stage-panel);
+  }
+  & .floating-transport__pill-btn {
+    inline-size: 30px;
+    block-size: 30px;
+    border-radius: var(--tilw-radius-pill);
+    font: 500 15px/1 var(--tilw-font-lat);
+
+    &:hover {
+      @apply text-stage-text;
+      background: var(--tilw-stage-raised);
+    }
+  }
+  & .floating-transport__wpm {
+    @apply text-stage-text;
+    min-inline-size: 30px;
+    font: 500 12px/1 var(--tilw-font-mono);
+    text-align: center;
+  }
+}
+
+/* A very narrow window: the time gives way first. */
+@media (max-width: 400px) {
+  .floating-transport .floating-transport__time {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floating-monitor * {
+    transition: none;
+  }
+}
+
+/* FloatingStrip — design B "Cue strip": cue mark, the two lines, the controls at the end, a progress line. Controls fade
+   (.is-quiet) while reading and come back on hover or focus. */
+.floating-strip {
+  @apply relative flex items-stretch gap-12;
+  flex: 1;
+  min-block-size: 0;
+  padding-block: 10px 13px;
+  padding-inline: 18px 10px;
+  background: var(--tilw-stage-surface);
+
+  & .floating-strip__cue {
+    flex: none;
+    align-self: flex-start;
+    inline-size: 4px;
+    block-size: 1.4em;
+    margin-block-start: 6px;
+    border-radius: 2px;
+    background: var(--tilw-stage-cue);
+  }
+  & .floating-strip__lines {
+    @apply flex flex-col justify-center;
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+  & .floating-strip__lines.is-mirrored {
+    transform: scaleX(-1);
+  }
+  & .floating-strip__pair {
+    @apply flex flex-col gap-2;
+  }
+  & .floating-strip__now {
+    @apply text-stage-text;
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font: 500 30px/1.35 var(--tilw-font-ar);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  & .floating-strip__lines[dir="ltr"] .floating-strip__now,
+  & .floating-strip__lines[dir="ltr"] .floating-strip__next {
+    font-family: var(--tilw-font-lat);
+  }
+  & .floating-strip__count {
+    @apply text-stage-cue;
+    font-family: var(--tilw-font-lat);
+    font-weight: 700;
+  }
+  & .floating-strip__next {
+    @apply text-stage-secondary;
+    margin: 0;
+    overflow: hidden;
+    font: 400 20px/1.35 var(--tilw-font-ar);
+    opacity: 0.55;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  & .floating-strip__controls {
+    @apply flex items-center gap-4;
+    flex: none;
+    transition: opacity var(--tilw-duration-slow) var(--tilw-ease);
+  }
+  &.is-quiet .floating-strip__controls {
+    opacity: 0.15;
+  }
+  & .floating-strip__share.is-on {
+    @apply text-stage-cue;
+    background: var(--tilw-stage-raised);
+  }
+  & .floating-strip__note {
+    inset-block-start: 6px;
+  }
+  & .floating-strip__progress {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 3px;
+    background: var(--tilw-stage-raised);
+  }
+  & .floating-strip__progress i {
+    display: block;
+    block-size: 100%;
+    background: var(--tilw-stage-cue);
+    transition: inline-size var(--tilw-duration-slow) linear;
+  }
+}
+/* The strip's controls reuse the monitor's buttons. */
+.floating-strip .floating-transport__btn,
+.floating-strip .floating-transport__play,
+.floating-strip .floating-transport__pill-btn {
+  @apply inline-grid place-items-center text-stage-secondary;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.floating-strip .floating-transport__btn {
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: 10px;
+}
+.floating-strip .floating-transport__btn:hover,
+.floating-strip .floating-transport__pill-btn:hover {
+  @apply text-stage-text;
+  background: var(--tilw-stage-raised);
+}
+.floating-strip .floating-transport__gear.is-on {
+  @apply text-stage-cue;
+  background: var(--tilw-stage-raised);
+}
+.floating-strip .floating-transport__play {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--tilw-radius-pill);
+  background: var(--tilw-stage-cue);
+  color: var(--tilw-stage-surface);
+}
+.floating-strip .floating-transport__pill {
+  @apply inline-flex items-center;
+  block-size: 32px;
+  border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 18%, var(--tilw-stage-surface));
+  border-radius: var(--tilw-radius-pill);
+  background: var(--tilw-stage-panel);
+}
+.floating-strip .floating-transport__pill-btn {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--tilw-radius-pill);
+  font: 500 15px/1 var(--tilw-font-lat);
+}
+.floating-strip .floating-transport__wpm {
+  @apply text-stage-text;
+  min-inline-size: 30px;
+  font: 500 12px/1 var(--tilw-font-mono);
+  text-align: center;
+}
+.floating-strip :is(.floating-transport__btn, .floating-transport__play, .floating-transport__pill-btn):focus-visible {
+  outline: 2px solid var(--tilw-stage-cue);
+  outline-offset: 2px;
+}
+/* A narrow strip: speed gives way to the text. */
+@media (max-width: 560px) {
+  .floating-strip .floating-transport__pill {
+    display: none;
+  }
+}
+.floating-strip-line-enter-active,
+.floating-strip-line-leave-active {
+  transition: opacity var(--tilw-duration) var(--tilw-ease), transform var(--tilw-duration) var(--tilw-ease);
+}
+.floating-strip-line-enter-from {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.floating-strip-line-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-strip-line-enter-active,
+  .floating-strip-line-leave-active {
+    transition: none;
+  }
+}
