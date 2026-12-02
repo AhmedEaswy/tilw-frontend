@@ -8,8 +8,9 @@
     @apply flex items-center gap-8 rounded-control bg-white text-muted;
     block-size: 48px;
     padding-inline: 16px;
-    box-shadow: 1px 1px 1px 0px #4a616a38;
-    
+    /* the card lift shared with the admin (tokens.css), themed light and dark */
+    box-shadow: var(--tilw-shadow-admin-card);
+
     &:focus-within {
       box-shadow: 0 0 0 2px var(--tilw-focus-ring);
     }

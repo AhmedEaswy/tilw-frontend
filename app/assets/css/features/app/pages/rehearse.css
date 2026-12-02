@@ -42,7 +42,8 @@
   @apply grid items-center gap-20;
   grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto auto;
   block-size: 94px;
-  padding-inline: max(32px, env(safe-area-inset-left, 0px)) max(34px, env(safe-area-inset-right, 0px));
+  /* contents in a container as wide as the prompter below (1152px), centred; the bottom line stays full width */
+  padding-inline: max(64px, env(safe-area-inset-left, 0px), calc((100% - 1152px) / 2)) max(64px, env(safe-area-inset-right, 0px), calc((100% - 1152px) / 2));
   border-block-end: 1px solid var(--tilw-stage-surface);
 }
 .rehearse .rehearse__round {
@@ -185,7 +186,7 @@
 /* Docked panel narrows the stage (6:28: 852 px stage + 428 px inspector). */
 .rehearse.is-docked .rehearse__top {
   grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto auto;
-  padding-inline: 32px 34px;
+  padding-inline: max(22px, calc((100% - 1152px) / 2));
 }
 .rehearse.is-docked .rehearse__stage-body {
   padding: 57px 22px 65px;
@@ -216,6 +217,10 @@
   }
   .rehearse .rehearse__stage-body {
     padding-inline: 24px;
+  }
+  .rehearse .rehearse__top,
+  .rehearse.is-docked .rehearse__top {
+    padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px));
   }
 }
 

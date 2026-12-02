@@ -37,7 +37,8 @@
   & .take-page__mast {
     @apply flex items-center gap-32;
     block-size: 80px;
-    padding-inline: max(46px, env(safe-area-inset-left, 0px)) max(45px, env(safe-area-inset-right, 0px));
+    /* contents in a container as wide as the page below (.take-page__wrap), centred; the bottom line stays full width */
+    padding-inline: max(32px, env(safe-area-inset-left, 0px), calc((100% - 1172px) / 2)) max(32px, env(safe-area-inset-right, 0px), calc((100% - 1172px) / 2));
     border-block-end: 1px solid var(--tilw-border-subtle);
   }
   & .take-page__brand {
