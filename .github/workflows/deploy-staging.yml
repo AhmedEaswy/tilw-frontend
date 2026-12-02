@@ -1,0 +1,59 @@
+name: Deploy Web to Tilw staging
+
+on:
+  push:
+    branches: [staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tilw-staging-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.TILW_STAGING_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Build web and admin
+        env:
+          NUXT_PUBLIC_SERVICES_MODE: http
+          NUXT_PUBLIC_ENVIRONMENT: staging
+          NUXT_PUBLIC_API_BASE_URL: ${{ vars.TILW_STAGING_API_URL }}
+          NUXT_PUBLIC_REALTIME_HOST: ${{ vars.TILW_STAGING_REALTIME_HOST }}
+          NUXT_PUBLIC_REALTIME_KEY: ${{ vars.TILW_STAGING_REALTIME_KEY }}
+          NUXT_PUBLIC_REALTIME_PORT: '443'
+          NUXT_PUBLIC_REALTIME_SCHEME: https
+        run: |
+          npm ci --no-audit --no-fund
+          npm run generate
+      - name: Publish release via SSH
+        shell: bash
+        env:
+          DEPLOY_HOST: ${{ vars.TILW_STAGING_SSH_HOST }}
+          DEPLOY_USER: ${{ vars.TILW_STAGING_SSH_USER }}
+          DEPLOY_PORT: ${{ vars.TILW_STAGING_SSH_PORT }}
+          DEPLOY_KEY: ${{ secrets.TILW_STAGING_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.TILW_STAGING_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          umask 077
+          deploy_ssh="$(mktemp -d)"
+          trap 'rm -rf -- "$deploy_ssh"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$deploy_ssh/key"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$deploy_ssh/known_hosts"
+          tar -C .output/public -czf - . | \
+            ssh -T -p "${DEPLOY_PORT:-22}" -i "$deploy_ssh/key" \
+              -o BatchMode=yes -o IdentitiesOnly=yes -o ConnectTimeout=15 \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$deploy_ssh/known_hosts" \
+              -- "$DEPLOY_USER@$DEPLOY_HOST" 'exec "$HOME/bin/tilw-staging-web-deploy" '"$GITHUB_SHA"
