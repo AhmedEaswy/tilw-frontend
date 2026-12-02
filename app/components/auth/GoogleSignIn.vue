@@ -7,7 +7,7 @@ interface GoogleIdentity {
   initialize(options: { client_id: string, callback: (result: Credential) => void, nonce: string, ux_mode: 'popup', auto_select: false }): void
   renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline' | 'outline_dark', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
 }
-type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' | 'signup_required' }
+type SignInResult = (User & { notice?: string }) | { status: 'confirm_signup', ticket: string } | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' | 'signup_required' }
 
 const props = defineProps<{ invitation?: string, agreed?: boolean, signup?: boolean }>()
 const emit = defineEmits<{ authenticated: [user: User, notice: 'deletion_cancelled' | null] }>()
@@ -23,7 +23,7 @@ const copy = computed(() => locale.value === 'ar' ? {
   wrong: 'تعذر تأكيد كلمة مرور حساب تلو.', expired: 'انتهت صلاحية الربط. ابدأ المحاولة من جديد.',
   inviteOnly: 'التسجيل بالدعوة حالياً. افتح رابط دعوتك للمتابعة.',
   inviteMismatch: 'استخدم حساب Google المطابق لبريد الدعوة.',
-  signupRequired: 'ما في حساب تلو مرتبط بهوية Google هذه.',
+  signupPrompt: 'هذا الحساب جديد على تلو. وافق على الشروط لإنشاء حسابك والمتابعة.',
   emailSignup: 'استخدم التسجيل بالبريد لتأكيد ملكية هذا العنوان.',
   suspended: 'هذا الحساب موقوف.',
 } : {
@@ -33,7 +33,7 @@ const copy = computed(() => locale.value === 'ar' ? {
   wrong: 'Could not confirm your Tilw password.', expired: 'The linking session expired. Start again.',
   inviteOnly: 'Registration is by invitation. Open your invitation link to continue.',
   inviteMismatch: 'Use the Google account that matches the invitation email.',
-  signupRequired: 'There is no Tilw account linked to this Google identity.',
+  signupPrompt: 'New to Tilw? Accept the terms to create your account and continue.',
   emailSignup: 'Register by email to verify this address.',
   suspended: 'This account is suspended.',
 })
@@ -41,7 +41,11 @@ const mount = ref<HTMLElement>()
 const initializing = ref(false)
 const busy = ref(false)
 const confirming = ref(false)
-const showSignupLink = ref(false)
+const signupTicket = ref('')
+const confirmingSignup = computed(() => !!signupTicket.value)
+const signupAgreed = ref(false)
+const pendingConfirmation = computed(() => confirming.value || confirmingSignup.value)
+const googleLocale = computed(() => locale.value === 'ar' ? 'ar' : 'en')
 const unavailable = ref(false)
 const error = ref('')
 const password = ref('')
@@ -56,24 +60,36 @@ function identity() {
   return (window as Window & { google?: { accounts?: { id?: GoogleIdentity } } }).google?.accounts?.id
 }
 let loadingScript: Promise<GoogleIdentity> | undefined
+let loadingLocale: string | undefined
 
-function loadScript(): Promise<GoogleIdentity> {
-  const id = identity()
-  if (id) return Promise.resolve(id)
-  loadingScript ??= new Promise<GoogleIdentity>((resolve, reject) => {
+async function loadScript(language: 'ar' | 'en'): Promise<GoogleIdentity> {
+  if (loadingScript) {
+    if (loadingLocale === language) return loadingScript
+    await loadingScript.catch(() => {})
+    return loadScript(language)
+  }
+
+  const previous = document.querySelector<HTMLScriptElement>('script[data-tilw-google-sdk]')
+  const sdk = identity()
+  if (previous?.dataset.tilwGoogleSdk === language && sdk) return sdk
+  previous?.remove()
+
+  loadingLocale = language
+  loadingScript = new Promise<GoogleIdentity>((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = 'https://accounts.google.com/gsi/client?hl=' + (locale.value === 'ar' ? 'ar' : 'en')
+    script.dataset.tilwGoogleSdk = language
+    script.src = 'https://accounts.google.com/gsi/client?hl=' + language
     script.async = true
     script.onload = () => {
-      const sdk = identity()
-      if (sdk) resolve(sdk)
+      const id = identity()
+      if (id) resolve(id)
       else { script.remove(); reject(new Error('Google Sign-In unavailable')) }
     }
     script.onerror = () => { script.remove(); reject(new Error('Google Sign-In unavailable')) }
     document.head.append(script)
-  }).catch((e: unknown) => {
+  }).finally(() => {
     loadingScript = undefined
-    throw e
+    loadingLocale = undefined
   })
   return loadingScript
 }
@@ -91,9 +107,14 @@ function finish(response: SignInResult) {
     confirming.value = true
     return
   }
+  if ('status' in response && response.status === 'confirm_signup') {
+    signupTicket.value = response.ticket
+    signupAgreed.value = false
+    void nextTick(() => signupHeading.value?.focus())
+    return
+  }
   if ('status' in response && response.status === 'signup_required') {
-    showSignupLink.value = true
-    error.value = copy.value.signupRequired
+    error.value = copy.value.failure
     void render(true)
     return
   }
@@ -104,6 +125,8 @@ function finish(response: SignInResult) {
   }
   if ('status' in response && response.status === 'challenge_expired') {
     confirming.value = false
+    signupTicket.value = ''
+    signupAgreed.value = false
     password.value = ''
     error.value = copy.value.expired
     void render(true)
@@ -117,13 +140,13 @@ async function receive(result: Credential) {
   if (!result.credential || !eligible.value || busy.value || disposed) return
   busy.value = true
   error.value = ''
-  showSignupLink.value = false
   nonce = ''
   try {
     const payload = {
       credential: result.credential,
       ...(props.invitation ? { invitation: props.invitation } : {}),
       ...(props.signup ? { signup: true } : {}),
+      ...(!props.signup && !props.invitation ? { continue_signup: true } : {}),
       ...((props.invitation || props.signup) ? { agreed: props.agreed === true } : {}),
       locale: locale.value === 'ar' ? 'ar' : 'en',
     }
@@ -137,18 +160,19 @@ async function receive(result: Credential) {
 }
 
 async function render(renew = false) {
-  if (!import.meta.client || !enabled.value || confirming.value) return
+  if (!import.meta.client || !enabled.value || pendingConfirmation.value) return
   const mine = ++generation
   initializing.value = true
   unavailable.value = false
   try {
-    const sdk = await loadScript()
+    const language = googleLocale.value
+    const sdk = await loadScript(language)
     if (disposed || mine !== generation) return
     if (renew || !nonce || Date.now() - nonceAt > 8 * 60 * 1000) {
       nonce = (await api.post<{ nonce: string }>('/auth/google/challenge')).nonce
       nonceAt = Date.now()
     }
-    if (disposed || mine !== generation || confirming.value) return
+    if (disposed || mine !== generation || pendingConfirmation.value) return
     await nextTick()
     const el = mount.value
     if (!el) return
@@ -161,7 +185,7 @@ async function render(renew = false) {
     sdk.renderButton(el, {
       type: 'standard', theme: dark ? 'outline_dark' : 'outline', size: 'large', text: 'continue_with', shape: 'rectangular',
       width: String(Math.min(400, Math.floor(el.clientWidth) || 280)),
-      locale: locale.value === 'ar' ? 'ar' : 'en',
+      locale: language,
     })
   } catch {
     if (mine === generation && !disposed) unavailable.value = true
@@ -184,10 +208,32 @@ async function confirmLink() {
   }
 }
 
+const signupHeading = ref<HTMLElement>()
+
+async function confirmSignup() {
+  if (!signupAgreed.value || busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    finish(await api.post<SignInResult>('/auth/google/confirm', { agreed: true, ticket: signupTicket.value }))
+  } catch (e) {
+    error.value = describe(e)
+    if (isPortError(e, 'signup_closed') || isPortError(e, 'invalid_credentials')) {
+      signupTicket.value = ''
+      signupAgreed.value = false
+      void nextTick(() => render(true))
+    }
+  } finally {
+    busy.value = false
+  }
+}
+
 async function restart() {
   error.value = ''
   password.value = ''
   confirming.value = false
+  signupTicket.value = ''
+  signupAgreed.value = false
   await nextTick()
   await render(true)
 }
@@ -196,12 +242,12 @@ onMounted(() => {
   enabled.value = config.public.servicesMode === 'http' && !!clientId
     && window.location.origin === config.public.googleSignInOrigin
   if (!enabled.value) return
-  themeObserver = new MutationObserver(() => { if (!busy.value && !confirming.value) void render() })
+  themeObserver = new MutationObserver(() => { if (!busy.value && !pendingConfirmation.value) void render() })
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   void nextTick(() => render())
 })
-watch(locale, () => {
-  if (!confirming.value) void nextTick(() => render())
+watch(googleLocale, () => {
+  if (!pendingConfirmation.value && !busy.value) void nextTick(() => render())
 })
 onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
 </script>
@@ -217,6 +263,20 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
         <button type="button" class="google-auth__cancel" :disabled="busy" @click="restart">{{ copy.cancel }}</button>
       </form>
     </template>
+    <template v-else-if="confirmingSignup">
+      <p ref="signupHeading" tabindex="-1" class="google-auth__note">{{ copy.signupPrompt }}</p>
+      <form class="google-auth__form" @submit.prevent="confirmSignup">
+        <label class="google-auth__agree">
+          <input v-model="signupAgreed" type="checkbox" :disabled="busy">
+          <i18n-t keypath="auth.invite.agree" tag="span" scope="global">
+            <template #terms><NuxtLink to="/terms" target="_blank">{{ $t('legal.terms') }}</NuxtLink></template>
+            <template #privacy><NuxtLink to="/privacy" target="_blank">{{ $t('legal.privacy') }}</NuxtLink></template>
+          </i18n-t>
+        </label>
+        <UiButton type="submit" block :loading="busy" :disabled="!signupAgreed">{{ $t('signup.submit') }}</UiButton>
+        <button type="button" class="google-auth__cancel" :disabled="busy" @click="restart">{{ copy.cancel }}</button>
+      </form>
+    </template>
     <template v-else>
       <div ref="mount" class="google-auth__button" :inert="busy || !eligible" :class="{ 'is-disabled': !eligible }" />
       <p v-if="!eligible" class="google-auth__note">{{ copy.consent }}</p>
@@ -225,7 +285,6 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
       <p v-if="unavailable && !error" class="google-auth__note" role="alert">{{ copy.failure }}</p>
     </template>
     <p v-if="error" class="ui-error-text" role="alert">{{ error }}</p>
-    <NuxtLink v-if="showSignupLink" class="google-auth__cancel" to="/signup">{{ $t('signup.link') }}</NuxtLink>
   </section>
 </template>
 
@@ -237,5 +296,8 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
 .google-auth__button.is-disabled { opacity: .64; }
 .google-auth__note { margin: 0; font-size: .875rem; line-height: 1.65; text-align: center; }
 .google-auth__form { display: grid; gap: .75rem; }
+.google-auth__agree { display: flex; align-items: flex-start; gap: .625rem; font-size: .875rem; line-height: 1.65; }
+.google-auth__agree input { flex: none; inline-size: 1rem; block-size: 1rem; margin: .2em 0 0; }
+.google-auth__agree a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
 .google-auth__cancel { justify-self: center; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: .375rem; }
 </style>
