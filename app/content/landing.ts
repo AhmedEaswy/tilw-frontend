@@ -1,6 +1,6 @@
 /**
  * Landing page copy in both interface languages. The Arabic text is the v4 artifact's; pages/index.vue renders it and
- * hands the same object to the app/landing/*.js scripts, so no visible string lives in markup or scripts.
+ * hands the same object to the app/landing/*.ts scripts, so no visible string lives in markup or scripts.
  * Strings in `faq.devices` and `how.views` are inserted as HTML by those scripts.
  */
 const ar = {
