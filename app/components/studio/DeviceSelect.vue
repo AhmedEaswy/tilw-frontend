@@ -18,7 +18,7 @@ const current = computed(() => {
   <div class="device-select">
     <label :for="id" class="device-select__name"><UiGlyph :name="icon" :size="18" />{{ label }}</label>
     <span class="device-select__current" aria-hidden="true"><span class="device-select__text">{{ current }}</span><UiGlyph name="down" :size="15" /></span>
-    <select :id="id" class="device-select__select" v-model="model" :disabled="devices.length < 2">
+    <select :id="id" v-model="model" class="device-select__select" :disabled="devices.length < 2">
       <option v-for="(d, i) in devices" :key="d.deviceId || i" :value="d.deviceId">{{ d.label || `${fallback} ${i + 1}` }}</option>
     </select>
   </div>

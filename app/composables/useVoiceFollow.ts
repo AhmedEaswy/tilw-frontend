@@ -53,7 +53,7 @@ export function useVoicePreference() {
   return { supported, enabled, stored, langFor, langsFor, setLang }
 }
 
-export function useVoiceFollow(o: { units: Ref<Phrase[][]>, direction: Ref<'rtl' | 'ltr'>, settings: Ref<ReadingSettings> }) {
+export function useVoiceFollow(o: { units: Ref<Phrase[][]>; direction: Ref<'rtl' | 'ltr'>; settings: Ref<ReadingSettings> }) {
   const { t } = useI18n()
   const { show } = useToast()
   const preference = useVoicePreference()

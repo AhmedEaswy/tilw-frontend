@@ -6,15 +6,6 @@ const PAPER = '#f2eee7'
 
 // Phase 1 ships as a static site (`npm run generate`): no server runtime, data via the in-browser mock.
 export default defineNuxtConfig({
-  compatibilityDate: '2025-07-15',
-  devtools: { enabled: true },
-
-  // Lint and code style in one tool (`npm run lint`); the stylistic rules match the existing code.
-  eslint: {
-    config: {
-      stylistic: { indent: 2, quotes: 'single', semi: false },
-    },
-  },
 
   modules: [
     '@pinia/nuxt',
@@ -42,20 +33,39 @@ export default defineNuxtConfig({
   // Components register by file name only (components/scripts/ScriptRow.vue → <ScriptRow>).
   // Folders organise files; they don't prefix names.
   components: [{ path: '~/components', pathPrefix: false }],
+  devtools: { enabled: true },
+
+  app: {
+    head: {
+      // The SPA shell (200.html) for client-rendered routes (/app/**) ships before any page sets its own head, so it
+      // needs a language and a title of its own (WCAG html-has-lang, document-title). app.vue and pages override both.
+      htmlAttrs: { lang: 'ar', dir: 'rtl' },
+      title: 'tilwprompter',
+      charset: 'utf-8',
+      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
+      link: [
+        // public/favicon.svg is brand/sig-symbol.svg in a square viewBox, so the mark isn't stretched in the tab.
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        // IBM Plex is self-hosted (assets/css/fonts.css); the landing preloads its h1 weight (pages/index.vue).
+        // Installable app (pwa below): manifest and the iOS home-screen icon.
+        { rel: 'manifest', href: '/manifest.webmanifest' },
+        { rel: 'apple-touch-icon', href: '/pwa/apple-touch-icon-180x180.png' },
+      ],
+      meta: [{ name: 'theme-color', content: PAPER }],
+      script: [
+        {
+          // Apply the saved theme before first paint (shared key with the landing page's theme switch).
+          innerHTML:
+            'try{var t=localStorage.getItem(\'tp-theme\');if(t===\'light\'||t===\'dark\')document.documentElement.setAttribute(\'data-theme\',t)}catch(e){}',
+          tagPosition: 'head',
+        },
+      ],
+    },
+  },
 
   // Global: self-hosted fonts (assets/css/fonts.css), then tokens, reset and the shared UI kit (assets/css/main.css). Area styles load with their layout and the
   // landing styles with pages/index.vue, so they never leak into each other.
   css: ['~/assets/css/fonts.css', '~/assets/css/main.css'],
-
-  // These are imported lazily (date picker, Drive queue, realtime), so Vite would only discover them mid-session and
-  // re-optimise deps, reloading the page against stale chunks (seen as "x is not defined" errors). Pre-bundle them.
-  vite: {
-    // Tailwind v4: token-only theme (assets/css/theme.css), used through @apply in the CSS files.
-    plugins: [tailwindcss()],
-    optimizeDeps: {
-      include: ['flatpickr', 'flatpickr/dist/l10n/ar.js', 'idb-keyval', 'pusher-js'],
-    },
-  },
 
   runtimeConfig: {
     public: {
@@ -106,7 +116,7 @@ export default defineNuxtConfig({
     '/confirm-email': { ssr: false },
     // Feature 004: the public phone remote. Its pairing secret is in the hash; it runs only in the browser.
     '/remote': { ssr: false },
-  },
+  }, compatibilityDate: '2025-07-15',
 
   nitro: {
     preset: 'static',
@@ -122,6 +132,25 @@ export default defineNuxtConfig({
     },
   },
 
+  // These are imported lazily (date picker, Drive queue, realtime), so Vite would only discover them mid-session and
+  // re-optimise deps, reloading the page against stale chunks (seen as "x is not defined" errors). Pre-bundle them.
+  vite: {
+    // Tailwind v4: token-only theme (assets/css/theme.css), used through @apply in the CSS files.
+    plugins: [tailwindcss()],
+    optimizeDeps: {
+      include: ['flatpickr', 'flatpickr/dist/l10n/ar.js', 'idb-keyval', 'pusher-js'],
+    },
+  },
+
+  typescript: { strict: true },
+
+  // Lint and code style in one tool (`npm run lint`); the stylistic rules match the existing code.
+  eslint: {
+    config: {
+      stylistic: { indent: 2, quotes: 'single', semi: false },
+    },
+  },
+
   i18n: {
     strategy: 'no_prefix',
     defaultLocale: 'ar',
@@ -131,34 +160,6 @@ export default defineNuxtConfig({
     ],
     // Arabic is the default for everyone; English only when the user picks it (plugins/locale.client.ts).
     detectBrowserLanguage: false,
-  },
-
-  app: {
-    head: {
-      // The SPA shell (200.html) for client-rendered routes (/app/**) ships before any page sets its own head, so it
-      // needs a language and a title of its own (WCAG html-has-lang, document-title). app.vue and pages override both.
-      htmlAttrs: { lang: 'ar', dir: 'rtl' },
-      title: 'tilwprompter',
-      charset: 'utf-8',
-      viewport: 'width=device-width, initial-scale=1, viewport-fit=cover',
-      link: [
-        // public/favicon.svg is brand/sig-symbol.svg in a square viewBox, so the mark isn't stretched in the tab.
-        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        // IBM Plex is self-hosted (assets/css/fonts.css); the landing preloads its h1 weight (pages/index.vue).
-        // Installable app (pwa below): manifest and the iOS home-screen icon.
-        { rel: 'manifest', href: '/manifest.webmanifest' },
-        { rel: 'apple-touch-icon', href: '/pwa/apple-touch-icon-180x180.png' },
-      ],
-      meta: [{ name: 'theme-color', content: PAPER }],
-      script: [
-        {
-          // Apply the saved theme before first paint (shared key with the landing page's theme switch).
-          innerHTML:
-            "try{var t=localStorage.getItem('tp-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}",
-          tagPosition: 'head',
-        },
-      ],
-    },
   },
 
   /**
@@ -211,6 +212,4 @@ export default defineNuxtConfig({
     },
     devOptions: { enabled: false },
   },
-
-  typescript: { strict: true },
 })

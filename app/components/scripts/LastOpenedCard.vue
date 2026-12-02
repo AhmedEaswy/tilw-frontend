@@ -19,7 +19,7 @@ const fmt = (n: number) => new Intl.NumberFormat(localeTag(locale.value, { digit
     <img class="lo-card__photo" src="/media/glass.jpg" alt="" loading="lazy">
     <div class="lo-card__head">
       <p class="ui-kicker ui-kicker--stage lo-card__kicker"><span class="lo-card__cue" aria-hidden="true" />{{ t('library.lastOpened') }}</p>
-      <h2 class="lo-card__title" :id="`lo-${script.id}`" dir="auto">{{ script.title }}</h2>
+      <h2 :id="`lo-${script.id}`" class="lo-card__title" dir="auto">{{ script.title }}</h2>
     </div>
     <div class="lo-card__monitor">
       <p class="lo-card__line" dir="auto">{{ script.excerpt }}</p>

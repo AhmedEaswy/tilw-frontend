@@ -49,8 +49,7 @@ export default function initSync(copy: LandingCopy) {
         signal.setAttribute('cy', String(point.y))
         if (k < 1) {
           requestAnimationFrame(frame)
-        }
-        else {
+        } else {
           signal.remove()
           beam.classList.remove('live')
           resolve()
@@ -149,8 +148,7 @@ export default function initSync(copy: LandingCopy) {
         await steps[step % steps.length]!()
         step++
         await wait(900)
-      }
-      else {
+      } else {
         await wait(400)
       }
     }

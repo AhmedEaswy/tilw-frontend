@@ -287,7 +287,7 @@ describe('US2: a dropped signal (T030)', () => {
     expect(t.remote.state.state?.paragraph).toBe(2)
   })
 
-  it("disables the phone's controls while its own connection is unavailable", async () => {
+  it('disables the phone\'s controls while its own connection is unavailable', async () => {
     await paired()
     t.phoneTab.hub.setOffline(true)
     await flush()

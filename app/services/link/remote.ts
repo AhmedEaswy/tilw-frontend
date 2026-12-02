@@ -271,8 +271,10 @@ export function createLinkRemote(deps: RemoteDeps) {
     try {
       await adopt(await deps.relay.pair(input, deps.deviceName))
     } catch (e) {
-      const err: PairError = isPortError(e, 'rate_limited') ? 'tooMany'
-        : isPortError(e, 'limit_reached') ? 'limit'
+      const err: PairError = isPortError(e, 'rate_limited')
+        ? 'tooMany'
+        : isPortError(e, 'limit_reached')
+          ? 'limit'
           : isPortError(e, 'network') ? 'network' : 'invalid'
       set({ phase: 'start', pairError: err })
     }

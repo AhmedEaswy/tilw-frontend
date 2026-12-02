@@ -277,7 +277,7 @@ describe('AI over HTTP', () => {
     const upload = calls.find(c => c.url.startsWith('https://api.deepgram.com'))!
     expect(upload.url).toBe('https://api.deepgram.com/v1/listen?tag=tilw-tr1&model=nova-3')
     expect(upload.raw).toBe(audio)
-    expect(upload.headers).toMatchObject({ Authorization: 'Bearer grant', 'Content-Type': 'audio/webm' })
+    expect(upload.headers).toMatchObject({ 'Authorization': 'Bearer grant', 'Content-Type': 'audio/webm' })
     const toApi = calls.filter(c => c.url.startsWith('http://api.test'))
     for (const c of toApi) {
       expect(c.raw === undefined || typeof c.raw === 'string').toBe(true)

@@ -11,7 +11,7 @@ const titleId = useId()
 <template>
   <section class="task-card" :aria-labelledby="titleId">
     <p class="ui-kicker">{{ kicker }}</p>
-    <h1 class="task-card__title" :id="titleId">{{ title }}</h1>
+    <h1 :id="titleId" class="task-card__title">{{ title }}</h1>
     <p v-if="lede" class="ui-lede ui-lede--xl task-card__lede">{{ lede }}</p>
     <div v-if="$slots.default" class="task-card__body"><slot /></div>
     <footer v-if="$slots.actions" class="ui-actions ui-actions--between task-card__actions"><slot name="actions" /></footer>

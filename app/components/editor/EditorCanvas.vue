@@ -29,8 +29,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:title': [v: string]
   'update:body': [v: string]
-  selection: [range: { start: number; end: number }]
-  keys: [e: KeyboardEvent]
+  'selection': [range: { start: number; end: number }]
+  'keys': [e: KeyboardEvent]
   'add-mark': [m: Omit<DeliveryMark, 'id'>]
   'remove-mark': [id: string]
 }>()
@@ -44,7 +44,7 @@ const caret = ref(0)
 const range = ref({ start: 0, end: 0 })
 const focused = ref(false)
 /** Where the marks toolbar goes (inside the sheet), or null when it is hidden. */
-const barAt = ref<{ x: number, y: number } | null>(null)
+const barAt = ref<{ x: number; y: number } | null>(null)
 const sheetW = ref(0)
 const dismissed = ref(false)
 
@@ -61,7 +61,7 @@ function track() {
 }
 
 /** The text node and offset in the backdrop that hold a character position of the body. */
-function pointAt(pos: number): { node: Node, offset: number } | null {
+function pointAt(pos: number): { node: Node; offset: number } | null {
   const root = backdrop.value
   if (!root) return null
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)

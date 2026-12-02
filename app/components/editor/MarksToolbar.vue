@@ -9,14 +9,14 @@ import type { DeliveryMark } from '~/services/types'
 type MarkInput = Omit<DeliveryMark, 'id'>
 
 const props = defineProps<{
-  selection: { start: number, end: number }
+  selection: { start: number; end: number }
   marks: DeliveryMark[]
   /** Where the toolbar sits, in px inside the sheet: x is its centre, y the top of the first selected line. */
-  at: { x: number, y: number }
+  at: { x: number; y: number }
   /** Width of the sheet, so the toolbar stays inside it. */
   limit: number
 }>()
-const emit = defineEmits<{ add: [m: MarkInput], remove: [id: string], close: [], focusIn: [inside: boolean] }>()
+const emit = defineEmits<{ add: [m: MarkInput]; remove: [id: string]; close: []; focusIn: [inside: boolean] }>()
 const { t } = useI18n()
 
 const root = ref<HTMLElement>()

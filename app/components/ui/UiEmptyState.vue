@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Centered empty state (Figma 6:22 empty library, 6:77 recordings first visit). */
 import type { GlyphName } from './UiGlyph.vue'
+
 defineProps<{ title: string; text?: string; icon?: GlyphName }>()
 </script>
 

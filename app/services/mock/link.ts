@@ -314,47 +314,47 @@ export function createMockLinks(d: MockLinkDeps): { links: LinkPort; relay: Link
 
   /** Pairing by code or QR secret. `kind: 'app'` is the mock-only stand-in for the Tilw app (US4 role swap). */
   const pairAs = (input: { code: string } | { secret: string }, name: string | undefined, kind: 'browser' | 'app') => run(() => tx((s): Pairing => {
-      const t = d.now()
-      if (s.wrong.blockedUntil > t) throw new PortError('rate_limited')
-      const c = 'code' in input
-        ? s.codes.find(x => x.code === input.code)
-        : s.codes.find(x => x.secret === input.secret)
-      const l = c ? s.links.find(x => x.id === c.linkId && x.state !== 'ended') : null
-      if (!c || !l || c.usedAt !== null || c.expiresAt < t) {
-        if (t - s.wrong.firstAt > LINK_RULES.wrongWindowMinutes * MIN) s.wrong = { count: 0, firstAt: t, blockedUntil: 0 }
-        s.wrong.count++
-        if (s.wrong.count > LINK_RULES.wrongCodes) {
-          s.wrong.blockedUntil = t + LINK_RULES.blockMinutes * MIN
-          throw new PortError('rate_limited')
-        }
-        throw new PortError('token_invalid')
+    const t = d.now()
+    if (s.wrong.blockedUntil > t) throw new PortError('rate_limited')
+    const c = 'code' in input
+      ? s.codes.find(x => x.code === input.code)
+      : s.codes.find(x => x.secret === input.secret)
+    const l = c ? s.links.find(x => x.id === c.linkId && x.state !== 'ended') : null
+    if (!c || !l || c.usedAt !== null || c.expiresAt < t) {
+      if (t - s.wrong.firstAt > LINK_RULES.wrongWindowMinutes * MIN) s.wrong = { count: 0, firstAt: t, blockedUntil: 0 }
+      s.wrong.count++
+      if (s.wrong.count > LINK_RULES.wrongCodes) {
+        s.wrong.blockedUntil = t + LINK_RULES.blockMinutes * MIN
+        throw new PortError('rate_limited')
       }
-      if (!allowed(l.userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'phone_link.allowed', value: false, usage: null })
-      c.usedAt = t
-      // A browser that typed the code waits for the owner even on an empty link (008: six digits can be guessed).
-      const waits = !!activeRemote(l) || (kind === 'browser' && 'code' in input)
-      const remote: MockRemote = {
-        id: ulid('R'), kind, name: (name ?? '').trim().slice(0, 80) || (kind === 'app' ? 'Tilw app' : 'Phone browser'),
-        status: waits ? 'pending' : 'active', credential: `rl_${rand(40, '0123456789abcdef')}`, lastSeenAt: iso(t),
-        createdAt: t, pendingUntil: waits ? t + LINK_RULES.pendingRemoteMinutes * MIN : null, endedAt: null,
-      }
-      l.remotes.push(remote)
-      l.lastUsedAt = t
-      if (waits) {
-        const req: LinkRemote = { id: remote.id, kind: remote.kind, name: remote.name, status: remote.status, connected: false, lastSeenAt: remote.lastSeenAt }
-        publish(hostChannel(l.id), { name: 'remote.requested', data: { remote: req } })
-      } else {
-        l.state = 'connected'; l.remoteSeenAt = t
-      }
-      const { credential: _c, createdAt: _a, pendingUntil: _p, endedAt: _e, ...pub } = remote
-      return {
-        link: view(l),
-        remote: { ...pub, connected: false },
-        credential: remote.credential,
-        channels: { own: remoteChannel(l.id, remote.id), presence: presenceChannel(l.id) },
-        realtime: { key: 'mock', host: 'mock', port: 0, scheme: 'https' },
-      }
-    }))
+      throw new PortError('token_invalid')
+    }
+    if (!allowed(l.userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'phone_link.allowed', value: false, usage: null })
+    c.usedAt = t
+    // A browser that typed the code waits for the owner even on an empty link (008: six digits can be guessed).
+    const waits = !!activeRemote(l) || (kind === 'browser' && 'code' in input)
+    const remote: MockRemote = {
+      id: ulid('R'), kind, name: (name ?? '').trim().slice(0, 80) || (kind === 'app' ? 'Tilw app' : 'Phone browser'),
+      status: waits ? 'pending' : 'active', credential: `rl_${rand(40, '0123456789abcdef')}`, lastSeenAt: iso(t),
+      createdAt: t, pendingUntil: waits ? t + LINK_RULES.pendingRemoteMinutes * MIN : null, endedAt: null,
+    }
+    l.remotes.push(remote)
+    l.lastUsedAt = t
+    if (waits) {
+      const req: LinkRemote = { id: remote.id, kind: remote.kind, name: remote.name, status: remote.status, connected: false, lastSeenAt: remote.lastSeenAt }
+      publish(hostChannel(l.id), { name: 'remote.requested', data: { remote: req } })
+    } else {
+      l.state = 'connected'; l.remoteSeenAt = t
+    }
+    const { credential: _c, createdAt: _a, pendingUntil: _p, endedAt: _e, ...pub } = remote
+    return {
+      link: view(l),
+      remote: { ...pub, connected: false },
+      credential: remote.credential,
+      channels: { own: remoteChannel(l.id, remote.id), presence: presenceChannel(l.id) },
+      realtime: { key: 'mock', host: 'mock', port: 0, scheme: 'https' },
+    }
+  }))
 
   const relay: LinkRelayPort = {
     pair: (input, name) => pairAs(input, name, 'browser'),

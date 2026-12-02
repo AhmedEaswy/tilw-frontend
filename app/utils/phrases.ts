@@ -19,8 +19,8 @@ export interface Phrase {
 
 /** Emphasis and notes inside a paragraph: character offsets from the start of the paragraph text. */
 export interface RangeMarks {
-  emphasis?: { start: number, end: number }[]
-  notes?: { start: number, text: string }[]
+  emphasis?: { start: number; end: number }[]
+  notes?: { start: number; text: string }[]
 }
 
 /** A pause mark inside a paragraph: `offset` is a character offset from the start of the paragraph text. */
@@ -86,9 +86,9 @@ export function splitPhrases(text: string, pauses: PauseAt[] = [], marks: RangeM
 }
 
 /** A phrase cut into plain and emphasised pieces, in order. */
-export function emphasisPieces(text: string, ranges: [number, number][] = []): { text: string, emph: boolean }[] {
+export function emphasisPieces(text: string, ranges: [number, number][] = []): { text: string; emph: boolean }[] {
   if (!ranges.length) return [{ text, emph: false }]
-  const out: { text: string, emph: boolean }[] = []
+  const out: { text: string; emph: boolean }[] = []
   let at = 0
   for (const [x, y] of [...ranges].sort((p, q) => p[0] - q[0])) {
     if (x > at) out.push({ text: text.slice(at, x), emph: false })
@@ -100,7 +100,7 @@ export function emphasisPieces(text: string, ranges: [number, number][] = []): {
 }
 
 /** `emphasisPieces`, cut again around the word voice follow heard last. */
-export function markedPieces(text: string, emph: [number, number][] = [], said: [number, number] | null = null): { text: string, emph: boolean, said: boolean }[] {
+export function markedPieces(text: string, emph: [number, number][] = [], said: [number, number] | null = null): { text: string; emph: boolean; said: boolean }[] {
   let at = 0
   return emphasisPieces(text, emph).flatMap((piece) => {
     const from = at

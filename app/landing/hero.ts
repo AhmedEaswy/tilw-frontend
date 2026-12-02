@@ -47,7 +47,7 @@ export default function initHero(copy: LandingCopy) {
   /* ---- film content ---- */
   const scriptLines = film.lines
   const readerColumn = byId('col')
-  readerColumn.innerHTML = scriptLines.concat(scriptLines).map((text) => `<p>${text}</p>`).join('')
+  readerColumn.innerHTML = scriptLines.concat(scriptLines).map(text => `<p>${text}</p>`).join('')
   const columnLines = [...readerColumn.children]
 
   /** Scrolls the laptop's reader to line `i` and shows that line and the next on the phone. */
@@ -82,8 +82,8 @@ export default function initHero(copy: LandingCopy) {
         const editorLines = [...document.querySelectorAll('.ed .ln')]
         const marks = [...document.querySelectorAll('.ed mark')]
         const pauseChip = document.querySelector('.ed .ps')!
-        editorLines.forEach((line) => line.classList.remove('in'))
-        marks.forEach((mark) => mark.classList.remove('hl'))
+        editorLines.forEach(line => line.classList.remove('in'))
+        marks.forEach(mark => mark.classList.remove('hl'))
         pauseChip.classList.remove('in')
         byId('tEmph').classList.remove('on')
         byId('tPause').classList.remove('on')
@@ -282,7 +282,7 @@ export default function initHero(copy: LandingCopy) {
   let beat = 0
   let timers: ReturnType<typeof setTimeout>[] = []
   let playing = !reducedMotion
-  const clearTimers = () => timers.forEach((timer) => clearTimeout(timer))
+  const clearTimers = () => timers.forEach(timer => clearTimeout(timer))
 
   /** Shows beat `i`. Playing: animates it and moves on when it ends. Paused: shows its final state at once. */
   function run(i: number) {
@@ -290,8 +290,8 @@ export default function initHero(copy: LandingCopy) {
     timers = []
     beat = i
     const { title, duration, play } = beats[i]!
-    laptopScenes.forEach((scene) => scene.classList.toggle('on', Number(scene.dataset.k) === laptopSceneForBeat[i]))
-    phoneScenes.forEach((scene) => scene.classList.toggle('on', Number(scene.dataset.k) === i))
+    laptopScenes.forEach(scene => scene.classList.toggle('on', Number(scene.dataset.k) === laptopSceneForBeat[i]))
+    phoneScenes.forEach(scene => scene.classList.toggle('on', Number(scene.dataset.k) === i))
     byId('nowT').textContent = title
     byId('nowN').textContent = `0${i + 1} / 06`
     segments.forEach((segment, j) => {
@@ -307,8 +307,7 @@ export default function initHero(copy: LandingCopy) {
       fill.style.transition = `width ${duration}ms linear`
       fill.style.width = '100%'
       timers.push(setTimeout(() => run((i + 1) % beats.length), duration))
-    }
-    else {
+    } else {
       clearTimers()
       timers = []
       beats[i]!.play((_ms, fn) => fn())
@@ -348,14 +347,14 @@ export default function initHero(copy: LandingCopy) {
   const lanes = byId('lanes')
   const laneSpeeds = [80, 120, 180]
   lanes.innerHTML = laneSpeeds
-    .map((wpm) => `<div class="lane" data-w="${wpm}"><b>${wpm}</b><span style="--d:${(2400 / wpm).toFixed(1)}s">${film.laneText.repeat(4)}</span></div>`)
+    .map(wpm => `<div class="lane" data-w="${wpm}"><b>${wpm}</b><span style="--d:${(2400 / wpm).toFixed(1)}s">${film.laneText.repeat(4)}</span></div>`)
     .join('')
   /** Speed card: highlights the lane closest to `wpm` and runs it at that speed. */
   function setSpeed(wpm: number) {
     byId('spdNum').textContent = String(wpm)
     lanes.querySelectorAll<HTMLElement>('.lane').forEach((lane) => {
       const laneWpm = Number(lane.dataset.w)
-      lane.classList.toggle('sel', Math.abs(laneWpm - wpm) === Math.min(...laneSpeeds.map((x) => Math.abs(x - wpm))))
+      lane.classList.toggle('sel', Math.abs(laneWpm - wpm) === Math.min(...laneSpeeds.map(x => Math.abs(x - wpm))))
     })
     lanes.querySelectorAll<HTMLElement>('.lane span').forEach((text) => {
       text.style.setProperty('--d', (2400 / Number(text.parentElement!.dataset.w)).toFixed(1) + 's')
@@ -363,7 +362,7 @@ export default function initHero(copy: LandingCopy) {
     const selected = lanes.querySelector<HTMLElement>('.lane.sel span')
     selected?.style.setProperty('--d', (2400 / wpm).toFixed(1) + 's')
   }
-  byId('spdR').oninput = (e) => setSpeed(Number((e.target as HTMLInputElement).value))
+  byId('spdR').oninput = e => setSpeed(Number((e.target as HTMLInputElement).value))
   setSpeed(120)
 
   byId('bars').innerHTML = Array.from(
@@ -382,11 +381,10 @@ export default function initHero(copy: LandingCopy) {
       recordTimer = setInterval(() => {
         recordSeconds++
         recordClock.textContent = [recordSeconds / 3600 | 0, (recordSeconds / 60 | 0) % 60, recordSeconds % 60]
-          .map((n) => String(n).padStart(2, '0'))
+          .map(n => String(n).padStart(2, '0'))
           .join(':')
       }, 1000)
-    }
-    else if (!on && recordTimer) {
+    } else if (!on && recordTimer) {
       clearInterval(recordTimer)
       recordTimer = 0
     }

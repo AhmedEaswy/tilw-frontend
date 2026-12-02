@@ -21,7 +21,7 @@ afterEach(() => {
 
 function make(props: Record<string, unknown> = {}) {
   w = mount(UiSelect, {
-    props: { options, modelValue: null, 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
+    props: { options, 'modelValue': null, 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
     global: uiGlobal(),
     attachTo: document.body,
   })

@@ -148,7 +148,7 @@ describe('US4: manage the link from the studio (T039)', () => {
     app.stop()
   })
 
-  it("the app's own role request reaches the studio, which can answer it", async () => {
+  it('the app\'s own role request reaches the studio, which can answer it', async () => {
     const app = await t.appTab.knobs.pairMockApp(t.host.state.code!.code)
     await flush()
     await app.askToRead()

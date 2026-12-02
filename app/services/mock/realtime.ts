@@ -12,10 +12,10 @@ import type { ConnectionState, LinkAuth, LinkEvent, PresenceMember, RealtimeSett
 import { PortError } from '../types'
 import type { RealtimeConnection, RealtimePort } from '../ports'
 
-export type HubMsg =
-  | { kind: 'event'; channel: string; event: LinkEvent }
-  | { kind: 'beat'; tab: string; members: { channel: string; member: PresenceMember }[]; reply?: boolean }
-  | { kind: 'bye'; tab: string }
+export type HubMsg
+  = | { kind: 'event'; channel: string; event: LinkEvent }
+    | { kind: 'beat'; tab: string; members: { channel: string; member: PresenceMember }[]; reply?: boolean }
+    | { kind: 'bye'; tab: string }
 
 export interface HubBus {
   post(msg: HubMsg): void

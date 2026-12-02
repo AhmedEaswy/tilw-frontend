@@ -28,9 +28,9 @@ export default function initPlans(copy: LandingCopy) {
 
   /** FLIP: measure, change the layout, then animate each word from where it was to where it is now. */
   function flip(mutate: () => void) {
-    const before = wordSpans.map((span) => span.getBoundingClientRect())
+    const before = wordSpans.map(span => span.getBoundingClientRect())
     mutate()
-    const after = wordSpans.map((span) => span.getBoundingClientRect())
+    const after = wordSpans.map(span => span.getBoundingClientRect())
     wordSpans.forEach((span, i) => {
       span.style.transition = 'none'
       span.style.transform = `translate(${before[i]!.left - after[i]!.left}px,${before[i]!.top - after[i]!.top}px)`

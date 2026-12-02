@@ -6,8 +6,8 @@
  */
 import type { AdminUserDetail } from '~/services/types'
 
-export type ActionKey =
-  | 'suspend' | 'unsuspend' | 'reset' | 'changePlan' | 'credits' | 'makeAdmin' | 'revokeAdmin' | 'scheduleDeletion' | 'cancelDeletion'
+export type ActionKey
+  = | 'suspend' | 'unsuspend' | 'reset' | 'changePlan' | 'credits' | 'makeAdmin' | 'revokeAdmin' | 'scheduleDeletion' | 'cancelDeletion'
 
 export interface Availability {
   /** Shown at all (e.g. Unsuspend only for a suspended person). */

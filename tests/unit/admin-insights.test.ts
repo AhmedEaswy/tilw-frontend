@@ -4,7 +4,8 @@ import { memoryKV } from '~/services/mock/db'
 import { DEFAULT_ADMIN_PERMISSIONS, MOCK_ADMIN_EMAIL, MOCK_ADMIN_ID } from '~/services/mock/admin'
 import { SEED_PASSWORD } from '~/services/mock/seed'
 import { createHttpServices } from '~/services/http'
-import { DURATION_BUCKETS, isPortError, PortError } from '~/services/types'
+import type { PortError } from '~/services/types'
+import { DURATION_BUCKETS, isPortError } from '~/services/types'
 import { levelAllows, permissionsOf } from '~/composables/useAdminPermissions'
 
 // Feature 007 (backend specs/007-admin-insights): roles and permissions, analytics, one person's insights, admins,

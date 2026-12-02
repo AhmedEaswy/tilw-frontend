@@ -110,17 +110,17 @@ const send = (type: CommandType, extra?: { paragraph?: number; wpm?: number }) =
     <div class="remote-controls__controls" :aria-disabled="disabled">
       <div class="remote-controls__steppers">
         <div class="remote-controls__stepper" role="group" :aria-label="t('remote.speed')">
-        <span class="remote-controls__stepper-label">{{ t('remote.speed') }}</span>
-        <button type="button" :aria-label="t('remote.commands.slower')" :disabled="disabled || manual" @click="send('slower')">−</button>
-        <b dir="ltr">{{ state ? nf.format(state.wpm) : '—' }}</b>
-        <button type="button" :aria-label="t('remote.commands.faster')" :disabled="disabled || manual" @click="send('faster')">+</button>
-      </div>
-      <div class="remote-controls__stepper" role="group" :aria-label="t('remote.textSize')">
-        <span class="remote-controls__stepper-label">{{ t('remote.textSize') }}</span>
-        <button type="button" :aria-label="t('remote.commands.textSmaller')" :disabled="disabled || sizeIdx <= 0" @click="send('textSmaller')">−</button>
-        <b dir="ltr">{{ state?.fontSize ?? '—' }}</b>
-        <button type="button" :aria-label="t('remote.commands.textBigger')" :disabled="disabled || sizeIdx >= FONT_STEPS.length - 1" @click="send('textBigger')">+</button>
-      </div>
+          <span class="remote-controls__stepper-label">{{ t('remote.speed') }}</span>
+          <button type="button" :aria-label="t('remote.commands.slower')" :disabled="disabled || manual" @click="send('slower')">−</button>
+          <b dir="ltr">{{ state ? nf.format(state.wpm) : '—' }}</b>
+          <button type="button" :aria-label="t('remote.commands.faster')" :disabled="disabled || manual" @click="send('faster')">+</button>
+        </div>
+        <div class="remote-controls__stepper" role="group" :aria-label="t('remote.textSize')">
+          <span class="remote-controls__stepper-label">{{ t('remote.textSize') }}</span>
+          <button type="button" :aria-label="t('remote.commands.textSmaller')" :disabled="disabled || sizeIdx <= 0" @click="send('textSmaller')">−</button>
+          <b dir="ltr">{{ state?.fontSize ?? '—' }}</b>
+          <button type="button" :aria-label="t('remote.commands.textBigger')" :disabled="disabled || sizeIdx >= FONT_STEPS.length - 1" @click="send('textBigger')">+</button>
+        </div>
       </div>
 
       <div class="remote-controls__extra">

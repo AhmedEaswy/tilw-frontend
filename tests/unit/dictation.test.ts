@@ -23,16 +23,20 @@ class Fake implements RecognitionLike {
   constructor() {
     Fake.all.push(this)
   }
+
   start() {
     this.started = true
     this.onstart?.()
   }
+
   stop() {
     this.onend?.()
   }
+
   abort() {
     this.aborted = true
   }
+
   say(text: string, isFinal: boolean) {
     const i = this.results.findIndex(r => !r.isFinal)
     const r = { isFinal, 0: { transcript: text } }
@@ -41,6 +45,7 @@ class Fake implements RecognitionLike {
     const at = this.results.indexOf(r)
     this.onresult?.({ resultIndex: at, results: [...this.results] })
   }
+
   fail(error: string) {
     this.onerror?.({ error })
     this.onend?.()
@@ -281,9 +286,11 @@ describe('live dictation with the provider', () => {
       constructor(public url: string, public protocols: string[]) {
         ws = this
       }
+
       send(x: unknown) {
         this.sent.push(x)
       }
+
       close() {
         this.readyState = 3
         this.onclose?.()

@@ -73,10 +73,12 @@ watch(open, v => (v ? emit('open') : emit('close')))
 async function openList(at: 'current' | 'first' | 'last' = 'current') {
   if (props.disabled) return
   const list = flat.value
-  active.value =
-    at === 'first' ? firstEnabled(list)
-    : at === 'last' ? lastEnabled(list)
-    : selectedIndex.value >= 0 ? selectedIndex.value : firstEnabled(list)
+  active.value
+    = at === 'first'
+      ? firstEnabled(list)
+      : at === 'last'
+        ? lastEnabled(list)
+        : selectedIndex.value >= 0 ? selectedIndex.value : firstEnabled(list)
   await show()
   scrollActive()
 }

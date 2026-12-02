@@ -6,9 +6,9 @@
 import type { Ref } from 'vue'
 import type { LinkParty } from '~/services/types'
 
-export type StudioLinkRequest =
-  | { kind: 'remote'; name: string; expiresAt: null }
-  | { kind: 'roles'; player: LinkParty; expiresAt: string }
+export type StudioLinkRequest
+  = | { kind: 'remote'; name: string; expiresAt: null }
+    | { kind: 'roles'; player: LinkParty; expiresAt: string }
 
 /** The request to show in the masthead, or null (pure: the link store's waiting requests in, one request out). */
 export function pickLinkRequest(

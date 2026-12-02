@@ -82,12 +82,12 @@ function inOrder(a: string[], b: string[]): number {
  * @param cursor index of the next script word expected
  * @returns the new cursor (`script.length` once the last word is said) and what happened
  */
-export function followVoice(script: string[], heard: string[], cursor: number): { cursor: number, move: FollowMove } {
+export function followVoice(script: string[], heard: string[], cursor: number): { cursor: number; move: FollowMove } {
   const tail = heard.slice(-HEARD)
   const hold = { cursor, move: 'hold' as const }
   if (!tail.length) return hold
 
-  let best: { cursor: number, move: FollowMove, rank: number } | null = null
+  let best: { cursor: number; move: FollowMove; rank: number } | null = null
   const from = Math.max(0, cursor - BACK)
   const to = Math.min(script.length - 1, cursor + FAR)
   for (let end = from; end <= to; end++) {

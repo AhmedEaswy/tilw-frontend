@@ -5,23 +5,23 @@
 import { isPortError } from '../types'
 import { UploadFailed } from './transcribe'
 
-export type AiErrorKind =
-  | 'credits' // not enough credits (balance and cost known)
-  | 'negative' // balance below zero after an overrun
-  | 'byok' // own keys not on this plan
-  | 'audio_limit' // longer than ai.audio_max_minutes
-  | 'words_limit' // the script has more words than scripts.max_words
-  | 'read_only' // the script is read-only (scripts.max_active)
-  | 'key_refused' // the provider refused the own key
-  | 'changed_words' // the formatter tried to change words (refunded)
-  | 'unavailable' // provider down or slow (refunded)
-  | 'rate_limited'
-  | 'gone' // the suggestion expired or was applied elsewhere
-  | 'conflict' // the script changed since the suggestion was made
-  | 'upload_failed' // the audio didn't reach the provider after the permission was paid
-  | 'network'
-  | 'save_failed' // the editor's pending edits couldn't be saved first (format and apply wait)
-  | 'other'
+export type AiErrorKind
+  = | 'credits' // not enough credits (balance and cost known)
+    | 'negative' // balance below zero after an overrun
+    | 'byok' // own keys not on this plan
+    | 'audio_limit' // longer than ai.audio_max_minutes
+    | 'words_limit' // the script has more words than scripts.max_words
+    | 'read_only' // the script is read-only (scripts.max_active)
+    | 'key_refused' // the provider refused the own key
+    | 'changed_words' // the formatter tried to change words (refunded)
+    | 'unavailable' // provider down or slow (refunded)
+    | 'rate_limited'
+    | 'gone' // the suggestion expired or was applied elsewhere
+    | 'conflict' // the script changed since the suggestion was made
+    | 'upload_failed' // the audio didn't reach the provider after the permission was paid
+    | 'network'
+    | 'save_failed' // the editor's pending edits couldn't be saved first (format and apply wait)
+    | 'other'
 
 export interface AiErrorCopy {
   kind: AiErrorKind

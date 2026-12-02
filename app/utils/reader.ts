@@ -69,8 +69,8 @@ export function stepWithPauses(
   progress: number,
   dtMs: number,
   wpm: number,
-  pauses: { at: number, sec: number }[] = [],
-): { progress: number, hold: { at: number, sec: number } | null } {
+  pauses: { at: number; sec: number }[] = [],
+): { progress: number; hold: { at: number; sec: number } | null } {
   const next = advance(tl, progress, dtMs, wpm)
   const hit = pauses.find(p => p.at > progress && p.at <= next && p.at < tl.total)
   return hit ? { progress: hit.at, hold: hit } : { progress: next, hold: null }

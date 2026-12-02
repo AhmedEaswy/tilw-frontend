@@ -46,7 +46,7 @@ test('landing, privacy and terms switch between Arabic and English', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
 })
 
-test('unknown pages show the 404 screen',async ({ page }) => {
+test('unknown pages show the 404 screen', async ({ page }) => {
   const res = await page.goto('/no-such-page')
   expect(res?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'لم نجد هذه الصفحة' })).toBeVisible()

@@ -16,7 +16,7 @@ export interface ReaderEngineOptions {
   phrases?: Ref<number[]>
   settings: Ref<ReadingSettings>
   /** Pause marks: where to hold still, as a word position and seconds. */
-  pauses?: Ref<{ at: number, sec: number }[]>
+  pauses?: Ref<{ at: number; sec: number }[]>
   /** Voice follow is listening: playback waits for `followTo` instead of the clock and pause marks. */
   following?: Ref<boolean>
   /** Called when playback reaches the end of the script. */

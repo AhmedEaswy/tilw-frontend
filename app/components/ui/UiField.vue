@@ -49,8 +49,8 @@ defineExpose({ focus: () => input.value?.focus() })
       <input
         :id="id"
         ref="input"
-        class="ui-field__input"
         v-model="model"
+        class="ui-field__input"
         :type="inputType"
         :name="name"
         :placeholder="placeholder"

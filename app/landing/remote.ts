@@ -16,7 +16,7 @@ export default function initRemote(copy: LandingCopy) {
   const reducedMotion = prefersReducedMotion()
   const scriptLines = film.lines
   const lineList = byId('rk-ls')
-  lineList.innerHTML = scriptLines.map((text) => `<p>${text}</p>`).join('')
+  lineList.innerHTML = scriptLines.map(text => `<p>${text}</p>`).join('')
   const lineEls = [...lineList.children]
 
   let current = 0

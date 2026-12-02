@@ -66,9 +66,12 @@ async function submit() {
     emit('saved', row)
     open.value = false
   } catch (e) {
-    error.value = isPortError(e, 'conflict') ? t(editing.value ? 'admin.admins.err.self' : 'admin.admins.err.cannotAdd')
-      : isPortError(e, 'super_admin_locked') ? t('admin.admins.err.locked')
-        : isPortError(e, 'validation') ? (e.fields?.email || e.fields?.userId ? t('admin.admins.err.noAccount') : t('admin.admins.err.invalid'))
+    error.value = isPortError(e, 'conflict')
+      ? t(editing.value ? 'admin.admins.err.self' : 'admin.admins.err.cannotAdd')
+      : isPortError(e, 'super_admin_locked')
+        ? t('admin.admins.err.locked')
+        : isPortError(e, 'validation')
+          ? (e.fields?.email || e.fields?.userId ? t('admin.admins.err.noAccount') : t('admin.admins.err.invalid'))
           : errorText(e)
   } finally {
     busy.value = false

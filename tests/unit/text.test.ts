@@ -10,7 +10,7 @@ describe('text utils', () => {
 
   it('counts Arabic and English words', () => {
     expect(countWords('كل حكاية تبدأ بسؤال صغير.')).toBe(5)
-    expect(countWords("Your words, your pace — it's 2026")).toBe(6)
+    expect(countWords('Your words, your pace — it\'s 2026')).toBe(6)
     expect(countWords('')).toBe(0)
   })
 

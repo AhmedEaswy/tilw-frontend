@@ -124,21 +124,21 @@ async function unsync() {
 
 <template>
   <span class="take-actions">
-  <UiMenu
-    class="take-actions__menu"
-    trigger-class="take-actions__more"
-    :items="items"
-    :label="t('library.actionsFor', { title: name })"
-    data-testid="take-more"
-    @select="onSelect"
-  />
-  <UiDialog v-if="confirming" v-model:open="confirming" :title="t('takeActions.unsyncTitle')">
-    <p class="ui-lede">{{ t('takeActions.unsyncLede') }}</p>
-    <template #actions>
-      <UiButton tone="danger" :loading="busy" data-testid="take-unsync-confirm" @click="unsync">{{ t('takeActions.unsync') }}</UiButton>
-      <UiButton tone="secondary" :disabled="busy" @click="confirming = false">{{ t('library.back') }}</UiButton>
-    </template>
-  </UiDialog>
-  <TakeDeleteDialog v-if="deleting" v-model:open="deleting" :take="take" :busy="removing" @confirm="remove" />
+    <UiMenu
+      class="take-actions__menu"
+      trigger-class="take-actions__more"
+      :items="items"
+      :label="t('library.actionsFor', { title: name })"
+      data-testid="take-more"
+      @select="onSelect"
+    />
+    <UiDialog v-if="confirming" v-model:open="confirming" :title="t('takeActions.unsyncTitle')">
+      <p class="ui-lede">{{ t('takeActions.unsyncLede') }}</p>
+      <template #actions>
+        <UiButton tone="danger" :loading="busy" data-testid="take-unsync-confirm" @click="unsync">{{ t('takeActions.unsync') }}</UiButton>
+        <UiButton tone="secondary" :disabled="busy" @click="confirming = false">{{ t('library.back') }}</UiButton>
+      </template>
+    </UiDialog>
+    <TakeDeleteDialog v-if="deleting" v-model:open="deleting" :take="take" :busy="removing" @confirm="remove" />
   </span>
 </template>

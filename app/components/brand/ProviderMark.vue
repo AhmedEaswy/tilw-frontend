@@ -4,11 +4,11 @@ export type ProviderId = 'openai' | 'anthropic' | 'minimax' | 'deepseek' | 'deep
 
 /** Product names as each company writes them (not translated). */
 export const PROVIDER_NAMES: Record<ProviderId, string> = {
-  openai: 'OpenAI',
-  anthropic: 'Anthropic',
-  minimax: 'MiniMax',
-  deepseek: 'DeepSeek',
-  deepgram: 'Deepgram',
+  'openai': 'OpenAI',
+  'anthropic': 'Anthropic',
+  'minimax': 'MiniMax',
+  'deepseek': 'DeepSeek',
+  'deepgram': 'Deepgram',
   'google-drive': 'Google Drive',
 }
 </script>

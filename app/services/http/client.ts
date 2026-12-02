@@ -53,10 +53,14 @@ export async function toPortError(res: Response): Promise<PortError> {
   }
   const code = body && typeof body.code === 'string' && (CODES as readonly string[]).includes(body.code)
     ? (body.code as PortErrorCode)
-    : res.status === 429 ? 'rate_limited'
-      : res.status === 419 || res.status === 401 ? 'unauthenticated'
-        : res.status === 404 ? 'not_found'
-          : res.status === 507 ? 'storage_full'
+    : res.status === 429
+      ? 'rate_limited'
+      : res.status === 419 || res.status === 401
+        ? 'unauthenticated'
+        : res.status === 404
+          ? 'not_found'
+          : res.status === 507
+            ? 'storage_full'
             : 'unknown'
   const fields = body && body.fields && typeof body.fields === 'object' ? (body.fields as Record<string, string>) : undefined
   // Release 2: 403 limit_reached carries { key, value, usage }.

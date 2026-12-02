@@ -35,7 +35,7 @@ export async function adminState(page: Page, body: string) {
   await page.goto('/privacy')
   await page.evaluate((b) => {
     const s = JSON.parse(localStorage.getItem('tilw:mock:admin:v1') ?? '{}')
-    // eslint-disable-next-line no-new-func
+
     new Function('s', b)(s)
     localStorage.setItem('tilw:mock:admin:v1', JSON.stringify(s))
   }, body)

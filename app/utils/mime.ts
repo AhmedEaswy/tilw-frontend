@@ -1,7 +1,7 @@
 /** Pick the best MediaRecorder container the browser supports (Safari → mp4, others → webm). */
 export function pickRecorderMime(kind: 'audio' | 'video'): string {
-  const candidates =
-    kind === 'video'
+  const candidates
+    = kind === 'video'
       ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4;codecs=avc1,mp4a', 'video/mp4']
       : ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4;codecs=mp4a', 'audio/mp4']
   if (typeof MediaRecorder === 'undefined') return ''

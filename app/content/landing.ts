@@ -194,7 +194,7 @@ const en: LandingCopy = {
   },
   film: {
     beats: ['Write and mark emphasis', 'Your phone runs reading and speed', 'Font size and mirror mode', 'Countdown, then record', 'Record from the browser', 'Review and download the original'],
-    lines: ['Every story starts small.', 'Before I open the camera,', 'what should stay with you?', 'After the episode ends.', 'One question is enough', "Let's begin with it."],
+    lines: ['Every story starts small.', 'Before I open the camera,', 'what should stay with you?', 'After the episode ends.', 'One question is enough', 'Let\'s begin with it.'],
     scriptTitle: 'Episode opening',
     editor: 'Script editor',
     markedWords: ['Every story', 'camera'],
@@ -349,7 +349,7 @@ const en: LandingCopy = {
     request: 'Request an invite',
     done: 'Request received. We will tell you when a place opens.',
     badEmail: 'Enter a valid email, like name@example.com',
-    failed: "We couldn't send your request. Check your connection and try again.",
+    failed: 'We couldn\'t send your request. Check your connection and try again.',
   },
   footer: { site: 'Site', brand: 'Tilw', plans: 'Plans', faq: 'FAQ', privacy: 'Privacy', terms: 'Terms' },
   theme: { label: 'Appearance', light: 'Light', dark: 'Dark', auto: 'Auto' },

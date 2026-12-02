@@ -21,12 +21,12 @@ export function isAllowedAudioType(mime: string, purpose: SpeechPurpose = 'text'
   return base.startsWith('audio/') || (purpose === 'captions' && VIDEO_OK.includes(base))
 }
 
-export type AudioProblem =
-  | { reason: 'type' }
-  | { reason: 'size'; maxMb: number }
-  | { reason: 'length'; maxMinutes: number }
-  | { reason: 'unknown_length' }
-  | { reason: 'empty' }
+export type AudioProblem
+  = | { reason: 'type' }
+    | { reason: 'size'; maxMb: number }
+    | { reason: 'length'; maxMinutes: number }
+    | { reason: 'unknown_length' }
+    | { reason: 'empty' }
 
 /** Why this audio can't be transcribed, or null when it can. `seconds` null = the length couldn't be read. */
 export function checkAudio(file: { type: string; size: number }, seconds: number | null, maxMinutes: number = AI_RULES.audioMaxMinutes, purpose: SpeechPurpose = 'text'): AudioProblem | null {

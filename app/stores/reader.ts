@@ -52,7 +52,7 @@ export const useReaderStore = defineStore('reader', () => {
   const paragraphWords = computed(() => units.value.map(u => u.reduce((n, p) => n + p.words, 0)))
   /** Where the reader holds still: word position (from the start of the script) and seconds. */
   const pauses = computed(() => {
-    const out: { at: number, sec: number }[] = []
+    const out: { at: number; sec: number }[] = []
     let at = 0
     for (const u of units.value) {
       for (const p of u) {

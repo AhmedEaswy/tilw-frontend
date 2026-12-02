@@ -16,7 +16,7 @@ const services = useServices()
 const { filters, applied } = useListQuery(['q', 'plan', 'status'] as const, { allowed: { status: STATUSES } })
 const list = usePagedQuery({
   key: () => qk.admin.users(applied.value),
-  fetch: cursor => {
+  fetch: (cursor) => {
     const { q, plan, status } = applied.value
     return services.admin.users({ q, plan, status: status as (typeof STATUSES)[number] | undefined }, cursor)
   },

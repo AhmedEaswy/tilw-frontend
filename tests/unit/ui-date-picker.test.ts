@@ -17,7 +17,7 @@ afterEach(() => {
 
 function make(props: Record<string, unknown> = {}, locale: 'en' | 'ar' = 'en') {
   w = mount(UiDatePicker, {
-    props: { modelValue: null, 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
+    props: { 'modelValue': null, 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
     global: uiGlobal(locale),
     attachTo: document.body,
   })

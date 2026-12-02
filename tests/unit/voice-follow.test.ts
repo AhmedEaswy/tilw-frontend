@@ -13,7 +13,7 @@ const tokensOf = (text: string) => scriptTokens(phrasesOf(text).map(p => p.text)
 const script = tokensOf(TEXT)
 
 /** Feeds spoken words one at a time, as interim results do. */
-function speak(said: string, from: { cursor: number, heard: string[] } = { cursor: 0, heard: [] }, tokens = script) {
+function speak(said: string, from: { cursor: number; heard: string[] } = { cursor: 0, heard: [] }, tokens = script) {
   let cursor = from.cursor
   const heard = [...from.heard]
   const moves: FollowMove[] = []

@@ -4,6 +4,7 @@
  * 6:63 / 6:101 / 6:102), title, and lede.
  */
 import type { GlyphName } from '~/components/ui/UiGlyph.vue'
+
 defineProps<{ title: string; lede?: string; icon?: GlyphName }>()
 </script>
 

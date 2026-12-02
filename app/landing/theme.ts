@@ -10,14 +10,13 @@ export default function initTheme() {
   const apply = (theme: string | undefined) => {
     if (theme === 'auto') root.removeAttribute('data-theme')
     else root.setAttribute('data-theme', theme as ThemeChoice)
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.t === theme)))
+    buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.t === theme)))
   }
 
   let saved: string | null = null
   try {
     saved = localStorage.getItem('tp-theme')
-  }
-  catch {
+  } catch {
     // Storage blocked: keep the default.
   }
   if (saved === 'light' || saved === 'dark') apply(saved)
@@ -27,8 +26,7 @@ export default function initTheme() {
       apply(button.dataset.t)
       try {
         localStorage.setItem('tp-theme', button.dataset.t as string)
-      }
-      catch {
+      } catch {
         // Storage blocked: the choice lasts for this page only.
       }
     }

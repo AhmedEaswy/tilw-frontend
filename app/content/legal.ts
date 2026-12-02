@@ -3,9 +3,9 @@
  * "Terms · complete Arabic document" (6:82). The English text is a translation of the Arabic. The contact address
  * is not stored here: pages use runtimeConfig.public.contactEmail (placeholder until launch, G16).
  */
-export type LegalBlock =
-  | { type: 'p'; text: string }
-  | { type: 'ul'; items: string[] }
+export type LegalBlock
+  = | { type: 'p'; text: string }
+    | { type: 'ul'; items: string[] }
 
 export interface LegalSection {
   heading: string

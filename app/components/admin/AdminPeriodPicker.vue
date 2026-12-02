@@ -11,12 +11,12 @@ const { range, days, setDays, setRange } = useAdminPeriod()
 
 // The field shows while a custom range is in the address, or once "Custom" is chosen and before a range is picked.
 const customOpen = ref(!!range.value)
-watch(range, r => { if (r) customOpen.value = true })
+watch(range, (r) => { if (r) customOpen.value = true })
 const custom = computed(() => customOpen.value || !!range.value)
 
 const draft = ref<UiDateRange | null>(range.value ? { ...range.value } : null)
-watch(range, r => { draft.value = r ? { ...r } : null })
-watch(draft, r => { if (r?.from && r.to && (r.from !== range.value?.from || r.to !== range.value?.to)) setRange(r) })
+watch(range, (r) => { draft.value = r ? { ...r } : null })
+watch(draft, (r) => { if (r?.from && r.to && (r.from !== range.value?.from || r.to !== range.value?.to)) setRange(r) })
 
 function pick(d: number) {
   customOpen.value = false

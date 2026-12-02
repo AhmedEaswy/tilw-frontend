@@ -25,7 +25,7 @@ function make(props: Record<string, unknown> = {}) {
   w = mount(UiAutocomplete, {
     props: {
       source,
-      modelValue: props.multiple ? [] : null,
+      'modelValue': props.multiple ? [] : null,
       'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }),
       ...props,
     },
@@ -118,7 +118,7 @@ describe('UiAutocomplete', () => {
     fail = true
     await input().setValue('zzz')
     await settle(350)
-    expect(w!.get('.ui-listbox__note').text()).toBe("Couldn't load results. Try again.")
+    expect(w!.get('.ui-listbox__note').text()).toBe('Couldn\'t load results. Try again.')
   })
 
   it('drops stale answers and aborts the previous request', async () => {

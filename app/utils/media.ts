@@ -79,4 +79,3 @@ export function waveBars(seed: string, n = 32): number[] {
     return 0.2 + (((h >>> 0) % 1000) / 1000) * 0.8
   })
 }
-

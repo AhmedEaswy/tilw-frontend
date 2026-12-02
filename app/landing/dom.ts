@@ -14,7 +14,7 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** Resolves after `ms` milliseconds. */
-export const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+export const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms))
 
 /** Ease-in-out (quadratic) for a progress value from 0 to 1. */
 export function easeInOut(k: number): number {

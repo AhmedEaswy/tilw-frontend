@@ -27,7 +27,7 @@ function make(props: Record<string, unknown> = {}, dir: 'ltr' | 'rtl' = 'ltr') {
   host.style.direction = dir
   document.body.appendChild(host)
   w = mount(UiTabs, {
-    props: { tabs, label: 'Sections', modelValue: 'a', 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
+    props: { tabs, 'label': 'Sections', 'modelValue': 'a', 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
     slots: {
       a: () => h('input', { class: 'in-a' }),
       panel: ({ tab }: { tab: UiTab<string> }) => h('p', { class: 'generic' }, `panel ${tab.label}`),

@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createMockServices } from '~/services/mock'
 import { memoryKV } from '~/services/mock/db'
 import { SEED_PASSWORD } from '~/services/mock/seed'
-import { isPortError, PortError } from '~/services/types'
+import type { PortError } from '~/services/types'
+import { isPortError } from '~/services/types'
 import { describeLimit, usageRatio, WARN_AT } from '~/utils/limits'
 
 // US1 (T011): plan limits on scripts, read-only ranking, and the limit-dialog copy.

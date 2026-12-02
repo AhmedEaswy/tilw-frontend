@@ -159,10 +159,10 @@ function onPick(dates: Date[]) {
 
 function focusDay() {
   const cal = pop.value
-  const day =
-    cal?.querySelector<HTMLElement>('.flatpickr-day.selected:not(.flatpickr-disabled)') ??
-    cal?.querySelector<HTMLElement>('.flatpickr-day.today:not(.flatpickr-disabled)') ??
-    cal?.querySelector<HTMLElement>('.flatpickr-day:not(.flatpickr-disabled):not(.prevMonthDay):not(.nextMonthDay)')
+  const day
+    = cal?.querySelector<HTMLElement>('.flatpickr-day.selected:not(.flatpickr-disabled)')
+      ?? cal?.querySelector<HTMLElement>('.flatpickr-day.today:not(.flatpickr-disabled)')
+      ?? cal?.querySelector<HTMLElement>('.flatpickr-day:not(.flatpickr-disabled):not(.prevMonthDay):not(.nextMonthDay)')
   day?.focus()
 }
 
@@ -336,23 +336,23 @@ defineExpose({ focus: () => trigger.value?.focus(), open: () => openCal(), close
       @focusout="onPopFocusOut"
     >
       <div class="ui-date__body">
-      <div v-if="isRange && presets" class="ui-date__presets" role="group" :aria-label="t('ui.date.presets.label')">
-        <button
-          v-for="p in presetList"
-          :key="p.id"
-          type="button"
-          class="ui-date__preset"
-          :disabled="!p.range"
-          :aria-pressed="!!p.range && range?.from === p.range.from && range?.to === p.range.to ? 'true' : 'false'"
-          @click="applyPreset(p.id)"
-        >
-          {{ t(`ui.date.presets.${p.id}`) }}
-        </button>
-      </div>
-      <div class="ui-date__cal">
-        <p v-if="!ready" class="ui-date__loading">{{ t('ui.date.loading') }}</p>
-        <input ref="fpInput" class="ui-date__fp-input" type="text" tabindex="-1" aria-hidden="true">
-      </div>
+        <div v-if="isRange && presets" class="ui-date__presets" role="group" :aria-label="t('ui.date.presets.label')">
+          <button
+            v-for="p in presetList"
+            :key="p.id"
+            type="button"
+            class="ui-date__preset"
+            :disabled="!p.range"
+            :aria-pressed="!!p.range && range?.from === p.range.from && range?.to === p.range.to ? 'true' : 'false'"
+            @click="applyPreset(p.id)"
+          >
+            {{ t(`ui.date.presets.${p.id}`) }}
+          </button>
+        </div>
+        <div class="ui-date__cal">
+          <p v-if="!ready" class="ui-date__loading">{{ t('ui.date.loading') }}</p>
+          <input ref="fpInput" class="ui-date__fp-input" type="text" tabindex="-1" aria-hidden="true">
+        </div>
       </div>
     </div>
   </div>

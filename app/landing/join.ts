@@ -63,8 +63,7 @@ export default function initJoin(copy: LandingCopy, opts: JoinOptions = {}) {
       dot.setAttribute('cy', String(point.y))
       if (k < 1) {
         requestAnimationFrame(frame)
-      }
-      else {
+      } else {
         dot.remove()
         busy = false
         requestButton.classList.add('hit')
@@ -103,11 +102,9 @@ export default function initJoin(copy: LandingCopy, opts: JoinOptions = {}) {
       if (opts.join) await opts.join(emailInput.value.trim())
       card.classList.add('sent')
       layout()
-    }
-    catch {
+    } catch {
       byId('jn-err').textContent = copy.join.failed
-    }
-    finally {
+    } finally {
       submitting = false
       requestButton.removeAttribute('aria-busy')
       requestButton.disabled = false

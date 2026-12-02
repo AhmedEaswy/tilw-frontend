@@ -283,34 +283,34 @@ export interface LimitInfo {
   usage: number | null
 }
 
-export type PortErrorCode =
-  | 'invalid_credentials'
-  | 'validation'
-  | 'unauthenticated'
-  | 'token_invalid'
-  | 'token_expired'
-  | 'conflict'
-  | 'not_found'
-  | 'rate_limited'
-  | 'network'
-  | 'unknown'
-  | 'limit_reached'
-  | 'storage_full'
-  | 'storage_not_linked'
+export type PortErrorCode
+  = | 'invalid_credentials'
+    | 'validation'
+    | 'unauthenticated'
+    | 'token_invalid'
+    | 'token_expired'
+    | 'conflict'
+    | 'not_found'
+    | 'rate_limited'
+    | 'network'
+    | 'unknown'
+    | 'limit_reached'
+    | 'storage_full'
+    | 'storage_not_linked'
   /** Feature 004 (phone link): the other side of the link isn't connected, so nothing was delivered. */
-  | 'partner_offline'
+    | 'partner_offline'
   /** Feature 005 (AI): the provider refused the person's own key; credits were not used. */
-  | 'own_key_refused'
+    | 'own_key_refused'
   /** Feature 005 (AI): the provider failed or the formatter changed words; credits were refunded. */
-  | 'ai_unavailable'
+    | 'ai_unavailable'
   /** Feature 006 (backend 005): the account is suspended; any signed-in call ends the session with this. */
-  | 'account_suspended'
+    | 'account_suspended'
   /** Feature 006 (backend 005): public sign-up while the sign-up mode is invite-only. */
-  | 'signup_closed'
+    | 'signup_closed'
   /** Feature 007: an admin whose level for the route's section is too low (403; `info.section`, `info.need`). */
-  | 'forbidden'
+    | 'forbidden'
   /** Feature 007: the super admin can't be edited, demoted, suspended, deleted or lose the admin flag (409). */
-  | 'super_admin_locked'
+    | 'super_admin_locked'
 
 export interface PortErrorInfo {
   balance?: number
@@ -448,19 +448,19 @@ export interface StudioState {
 /** Who is calling a link route: the signed-in studio, or a phone browser with its `rl_` credential. */
 export type LinkAuth = { kind: 'session' } | { kind: 'remote'; credential: string }
 
-export type LinkEvent =
-  | { name: 'command'; data: LinkCommand }
-  | { name: 'ack'; data: LinkAck }
-  | { name: 'state'; data: StudioState }
-  | { name: 'remote.requested'; data: { remote: LinkRemote } }
-  | { name: 'remote.replaced'; data: { reason: 'replaced' } }
-  | { name: 'remote.accepted'; data: { player: LinkParty } }
-  | { name: 'remote.declined'; data: { reason: 'declined' | 'lapsed' } }
-  | { name: 'roles.requested'; data: { player: LinkParty; expiresAt: string } }
-  | { name: 'roles.declined'; data: { reason: 'recording' | 'declined' | 'lapsed' } }
-  | { name: 'roles.changed'; data: { player: LinkParty } }
-  | { name: 'link.updated'; data: { previews: boolean } }
-  | { name: 'link.ended'; data: { reason: LinkEndReason } }
+export type LinkEvent
+  = | { name: 'command'; data: LinkCommand }
+    | { name: 'ack'; data: LinkAck }
+    | { name: 'state'; data: StudioState }
+    | { name: 'remote.requested'; data: { remote: LinkRemote } }
+    | { name: 'remote.replaced'; data: { reason: 'replaced' } }
+    | { name: 'remote.accepted'; data: { player: LinkParty } }
+    | { name: 'remote.declined'; data: { reason: 'declined' | 'lapsed' } }
+    | { name: 'roles.requested'; data: { player: LinkParty; expiresAt: string } }
+    | { name: 'roles.declined'; data: { reason: 'recording' | 'declined' | 'lapsed' } }
+    | { name: 'roles.changed'; data: { player: LinkParty } }
+    | { name: 'link.updated'; data: { previews: boolean } }
+    | { name: 'link.ended'; data: { reason: LinkEndReason } }
 
 export const LINK_EVENTS: readonly LinkEvent['name'][] = [
   'command', 'ack', 'state', 'remote.requested', 'remote.replaced', 'remote.accepted', 'remote.declined',
@@ -834,9 +834,9 @@ export interface GrantSubscriptionInput {
   note: string
 }
 
-export type SubscriptionPatch =
-  | { endsAt: string; note?: string }
-  | { endedReason: 'refund' | 'cancelled' | 'other'; endedAt?: string; note?: string }
+export type SubscriptionPatch
+  = | { endsAt: string; note?: string }
+    | { endedReason: 'refund' | 'cancelled' | 'other'; endedAt?: string; note?: string }
 
 export interface AdminPlanLimit {
   key: string

@@ -54,7 +54,7 @@ export default function initFaq(copy: LandingCopy) {
 
   const cards = byId('fq-cards')
   cards.innerHTML = devices
-    .map((device) => `<article class="fq-card"><div class="fq-art">${illustration(device.key)}</div><div class="fq-txt"><h4>${device.name} ${device.tag}</h4><ol class="fq-steps">${device.steps.map((step) => `<li><span>${step}</span></li>`).join('')}</ol></div></article>`)
+    .map(device => `<article class="fq-card"><div class="fq-art">${illustration(device.key)}</div><div class="fq-txt"><h4>${device.name} ${device.tag}</h4><ol class="fq-steps">${device.steps.map(step => `<li><span>${step}</span></li>`).join('')}</ol></div></article>`)
     .join('')
   const illustrations = [...cards.querySelectorAll<HTMLElement>('.fq-ill')]
 

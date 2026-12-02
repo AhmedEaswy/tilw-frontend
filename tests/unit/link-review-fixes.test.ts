@@ -42,7 +42,7 @@ describe('PR #2 review fixes', () => {
   beforeEach(async () => (t = await setup()))
   afterEach(() => {})
 
-  it("the host's own lookups go through the quiet port (no sign-in redirect mid-take)", async () => {
+  it('the host\'s own lookups go through the quiet port (no sign-in redirect mid-take)', async () => {
     const calls: string[] = []
     const base = t.studioTab.services.links
     const host = createLinkHost({

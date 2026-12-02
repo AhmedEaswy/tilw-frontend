@@ -42,7 +42,7 @@ export async function mockState(page: Page, fn: string, arg?: unknown) {
   await page.goto('/privacy')
   await page.evaluate(([body, a]) => {
     const s = JSON.parse(localStorage.getItem('tilw:mock:v1')!)
-    // eslint-disable-next-line no-new-func
+
     new Function('s', 'arg', body as string)(s, a)
     localStorage.setItem('tilw:mock:v1', JSON.stringify(s))
   }, [fn, arg] as const)

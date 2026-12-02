@@ -14,7 +14,7 @@ afterEach(() => {
 
 function make(props: Record<string, unknown> = {}) {
   w = mount(UiSearchField, {
-    props: { modelValue: '', 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
+    props: { 'modelValue': '', 'onUpdate:modelValue': (v: unknown) => w!.setProps({ modelValue: v }), ...props },
     global: uiGlobal(),
     attachTo: document.body,
   })
