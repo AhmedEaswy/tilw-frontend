@@ -2,7 +2,7 @@
    next), __extra (rewind + the __chip text buttons into reading settings), __round icon buttons. */
 .reader-controls {
   @apply flex items-center justify-between gap-24 bg-stage-surface;
-  inline-size: min(1036px, 100%);
+  inline-size: min(1086px, 100%);
   min-block-size: 86px;
   margin-inline: auto;
   padding-inline: 18px 40px;

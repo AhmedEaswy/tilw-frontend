@@ -14,6 +14,10 @@ defineProps<{
 }>()
 defineEmits<{ settings: [] }>()
 const reader = useReaderStore()
+// Where voice follow can work here, the guide's spot is also its switch: it says what to do while listening, and a
+// click turns voice follow off (or on again).
+const voicePref = useVoicePreference()
+const voiceShown = computed(() => voicePref.supported && reader.settings.mode === 'constant')
 </script>
 
 <template>
@@ -36,7 +40,13 @@ const reader = useReaderStore()
     @settings="$emit('settings')"
   >
     <Transition name="voice-cue">
-      <VoiceCue v-if="listening" :heard-at="heardAt ?? 0" />
+      <VoiceCue
+        v-if="voiceShown"
+        :on="voicePref.enabled.value"
+        :listening="listening"
+        :heard-at="heardAt ?? 0"
+        @toggle="voicePref.enabled.value = !voicePref.enabled.value"
+      />
     </Transition>
   </ReaderControls>
 </template>

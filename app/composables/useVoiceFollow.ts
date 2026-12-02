@@ -9,6 +9,9 @@ import { DICTATION_LANGS, DICTATION_LANG_KEY, createRecognizer, dictationLang, j
 import type { ReaderEngine } from './useReaderEngine'
 
 export const VOICE_FOLLOW_KEY = 'tilw:voicefollow'
+/** Voice follow's language: 'auto' (from the script) or one of DICTATION_LANGS. */
+export const VOICE_LANG_KEY = 'tilw:voicefollow:lang'
+export type VoiceLang = 'auto' | DictationLang
 
 function read(key: string): string | null {
   try {
@@ -32,7 +35,7 @@ export function useVoicePreference() {
   const supported = import.meta.client && recognitionSupported() && !window.matchMedia('(pointer: coarse)').matches
   const stored = useState('voice-follow', () => ({
     on: import.meta.client ? read(VOICE_FOLLOW_KEY) !== 'off' : true,
-    lang: import.meta.client ? read(DICTATION_LANG_KEY) : null,
+    lang: import.meta.client ? read(VOICE_LANG_KEY) : null,
   }))
   const enabled = computed({
     get: () => stored.value.on,
@@ -41,16 +44,21 @@ export function useVoicePreference() {
       write(VOICE_FOLLOW_KEY, on ? 'on' : 'off')
     },
   })
-  /** The same saved language as dictation. */
+  /** The chosen language, or 'auto' (the default). */
+  const choice = computed<VoiceLang>(() => {
+    const v = stored.value.lang
+    return (DICTATION_LANGS as readonly string[]).includes(v ?? '') ? (v as DictationLang) : 'auto'
+  })
+  /** What 'auto' listens for: the script's language, from its direction (Arabic in dictation's saved dialect). */
+  const autoLang = (direction: 'rtl' | 'ltr'): DictationLang => dictationLang(direction, read(DICTATION_LANG_KEY))
   function langFor(direction: 'rtl' | 'ltr'): DictationLang {
-    return dictationLang(direction, read(DICTATION_LANG_KEY) ?? stored.value.lang)
+    return choice.value === 'auto' ? autoLang(direction) : choice.value
   }
-  function setLang(lang: DictationLang) {
+  function setLang(lang: VoiceLang) {
     stored.value = { ...stored.value, lang }
-    write(DICTATION_LANG_KEY, lang)
+    write(VOICE_LANG_KEY, lang)
   }
-  const langsFor = (direction: 'rtl' | 'ltr') => DICTATION_LANGS.filter(l => l.startsWith('ar') === (direction === 'rtl'))
-  return { supported, enabled, stored, langFor, langsFor, setLang }
+  return { supported, enabled, stored, choice, autoLang, langFor, setLang }
 }
 
 export function useVoiceFollow(o: {
@@ -115,6 +123,10 @@ export function useVoiceFollow(o: {
     }
 
     watch(() => following.value && engine.playing.value && !hidden.value, on => (on ? start() : stop()))
+    // A new language (chosen in the settings, or the script's direction changed) applies at once while listening.
+    watch(() => preference.langFor(o.direction.value), () => {
+      if (current) start()
+    })
     // A new run tries listening again.
     watch(() => engine.playing.value, (playing) => {
       if (!playing) failed.value = false

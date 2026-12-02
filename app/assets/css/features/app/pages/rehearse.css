@@ -145,7 +145,7 @@
 }
 /* ReaderControls / the transport skeleton */
 .rehearse .rehearse__controls {
-  inline-size: min(1036px, calc(100% - 48px));
+  inline-size: min(1086px, calc(100% - 48px));
   margin-inline: auto;
 }
 
@@ -191,7 +191,7 @@
   padding: 57px 22px 65px;
 }
 .rehearse.is-docked .rehearse__controls {
-  inline-size: min(777px, calc(100% - 48px));
+  inline-size: min(827px, calc(100% - 48px));
   border-radius: 18px;
 }
 

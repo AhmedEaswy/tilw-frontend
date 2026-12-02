@@ -354,8 +354,12 @@
       "note": "The script moves as you speak. Your browser's speech service hears you (Google in Chrome, Apple in Safari); Tilw receives no audio and charges no credits.",
       "speed": "If listening stops, the script moves at the speed above.",
       "lang": "Language",
+      "auto": "Auto ({lang})",
       "stopped": "Voice follow stopped. The script now moves at your set speed.",
       "cue": {
+        "ready": "Voice follow is on",
+        "turnOff": "Click to turn off voice follow",
+        "off": "Click to turn on voice follow",
         "start": "Start talking, the script follows you",
         "hearing": "Following your voice",
         "quiet": "Keep talking to move on"

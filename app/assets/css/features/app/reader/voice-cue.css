@@ -7,15 +7,31 @@
 
 .voice-cue {
   @apply flex items-center gap-10 text-stage-text;
-  flex: 0 1 auto;
-  min-inline-size: 0;
+  flex: none;
   padding-block: 6px;
   padding-inline: 6px 16px;
   border: 1px solid color-mix(in srgb, var(--tilw-stage-cue) 35%, transparent);
   border-radius: var(--tilw-radius-pill);
   background: color-mix(in srgb, var(--tilw-stage-cue) 10%, var(--tilw-stage-surface));
-  transition: border-color var(--tilw-duration) var(--tilw-ease), background var(--tilw-duration) var(--tilw-ease);
+  cursor: pointer;
+  transition: border-color var(--tilw-duration) var(--tilw-ease), background var(--tilw-duration) var(--tilw-ease), inline-size 160ms var(--tilw-ease);
 
+  /* the swap slides inside the pill (clipped top and bottom only, so the text is never cut at the sides); a little
+     margin keeps the mic's ring */
+  overflow-x: visible;
+  overflow-y: clip;
+  overflow-clip-margin: 4px;
+
+  & .voice-cue__face {
+    @apply flex items-center gap-10;
+    flex: none;
+  }
+  /* an invisible copy of the new face, measured for the pill's next width */
+  & .voice-cue__sizer {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
   & .voice-cue__mic {
     @apply relative grid place-items-center text-stage;
     flex: none;
@@ -25,9 +41,7 @@
     background: var(--tilw-stage-cue);
   }
   & .voice-cue__text {
-    overflow: hidden;
     font: 500 14px/1.4 var(--tilw-font-ar);
-    text-overflow: ellipsis;
     white-space: nowrap;
   }
 
@@ -59,13 +73,48 @@
   & .voice-cue__bars i:nth-child(4) { animation-delay: -.5s; }
 
   /* quiet: the text waits for the speaker */
-  &.is-quiet {
+  &:hover {
+    border-color: color-mix(in srgb, var(--tilw-stage-cue) 70%, transparent);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+
+  &.is-quiet,
+  &.is-ready {
     @apply text-stage-secondary;
     border-color: rgba(247, 242, 233, 0.16);
     background: var(--tilw-stage-panel);
   }
   &.is-quiet .voice-cue__mic {
     animation: voice-cue-wait 2s ease-in-out infinite;
+  }
+
+  /* turned off: a button that turns it on, mic struck through */
+  &.is-off {
+    @apply text-stage-secondary;
+    border-color: rgba(247, 242, 233, 0.16);
+    background: var(--tilw-stage-panel);
+  }
+  &.is-off .voice-cue__mic {
+    @apply text-stage-secondary;
+    background: var(--tilw-stage-raised);
+  }
+  &.is-off .voice-cue__mic::after {
+    content: "";
+    position: absolute;
+    inset-inline: 6px;
+    inset-block-start: 50%;
+    block-size: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    box-shadow: 0 0 0 1.5px var(--tilw-stage-raised);
+    rotate: -45deg;
+  }
+  &.is-off:hover {
+    @apply text-stage-text;
+    border-color: color-mix(in srgb, var(--tilw-stage-cue) 45%, transparent);
   }
 }
 
@@ -96,13 +145,26 @@
   transform: translateY(6px);
 }
 
+/* switching state: the old face leaves upwards, the new one comes in from below */
+.voice-cue-swap-enter-active,
+.voice-cue-swap-leave-active {
+  transition: opacity 160ms var(--tilw-ease), transform 160ms var(--tilw-ease);
+}
+.voice-cue-swap-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.voice-cue-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
 /* Phone: the bar holds only previous / play / next, so the guide sits just above it, centred. */
 @media (max-width: 760px) {
   .reader-controls .voice-cue {
     position: absolute;
     inset-block-end: calc(100% + 10px);
     inset-inline-start: 50%;
-    max-inline-size: calc(100% - 24px);
     translate: -50% 0;
     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.24);
   }
@@ -112,6 +174,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .voice-cue-swap-enter-active,
+  .voice-cue-swap-leave-active {
+    transition: opacity 160ms linear;
+  }
+  .voice-cue-swap-enter-from,
+  .voice-cue-swap-leave-to {
+    transform: none;
+  }
   .voice-cue *,
   .voice-cue *::after,
   .voice-cue::after {
