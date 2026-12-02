@@ -1,0 +1,8 @@
+/*
+ * Hover easing on the admin cards, panels and stat tiles, as in the studio (features/app/card-motion.css): colour
+ * changes inside them ease in and out with the shared ease-colors-deep utility. Loaded in the base layer, so anything
+ * that sets its own transition keeps it.
+ */
+:is(.adm-card, .adm-panel, .adm-stat) {
+  @apply ease-colors-deep;
+}

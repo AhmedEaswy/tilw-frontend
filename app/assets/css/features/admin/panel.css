@@ -43,7 +43,7 @@
   margin: 0;
   border: 0;
   box-shadow: var(--tilw-shadow-admin-card);
-  background-image: var(--tilw-admin-card-fill);
+  background-image: var(--tilw-card-fill);
   overflow: hidden;
 }
 .adm-panel > * + *,

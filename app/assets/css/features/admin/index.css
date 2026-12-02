@@ -14,6 +14,7 @@
 @layer tokens, base, components, features, pages, utilities;
 
 /* shared admin patterns */
+@import "./card-motion.css" layer(base);
 @import "./hooks.css" layer(features);
 @import "./page.css" layer(features);
 @import "./card.css" layer(features);

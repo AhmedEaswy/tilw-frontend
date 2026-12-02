@@ -136,12 +136,9 @@
   /* elevation */
   /* admin cards and panels: a 1px lift toward the bottom end */
   --tilw-shadow-admin-card: 1px 1px 1px 0 light-dark(#e1e1e1, #4a616a);
-  /* admin cards and panels: the card colour, toning down toward the bottom end (as X's side cards) */
-  --tilw-admin-card-fill: linear-gradient(
-    to bottom right,
-    var(--tilw-surface-white) 35%,
-    light-dark(color-mix(in srgb, var(--tilw-surface-white) 93%, #243943), color-mix(in srgb, var(--tilw-surface-white) 62%, #000))
-  );
+  /* cards (studio and admin): the landing feature card's top-to-bottom fade, as a see-through shade over the card's own
+     colour so a hover colour shows through and can ease in */
+  --tilw-card-fill: linear-gradient(180deg, transparent, light-dark(rgba(184, 156, 122, 0.06), rgba(0, 0, 0, 0.2)));
   --tilw-shadow-pop: 0 20px 50px light-dark(rgba(20, 32, 38, 0.18), rgba(0, 0, 0, 0.45));
   --tilw-scrim: light-dark(rgba(20, 32, 38, 0.45), rgba(0, 0, 0, 0.55));
 

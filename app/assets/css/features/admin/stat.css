@@ -5,7 +5,7 @@
   padding: 14px 16px;
   border: 0;
   /* the admin card look: card colour toning down toward the bottom end, and a 1px lift */
-  background-image: var(--tilw-admin-card-fill);
+  background-image: var(--tilw-card-fill);
   box-shadow: var(--tilw-shadow-admin-card);
 
   & .adm-stat__label,
