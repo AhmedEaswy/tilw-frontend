@@ -7,9 +7,9 @@ interface GoogleIdentity {
   initialize(options: { client_id: string, callback: (result: Credential) => void, nonce: string, ux_mode: 'popup', auto_select: false }): void
   renderButton(element: HTMLElement, options: { type: 'standard', theme: 'outline' | 'filled_black', size: 'large', text: 'continue_with', shape: 'rectangular', width: string, locale: string }): void
 }
-type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' }
+type SignInResult = (User & { notice?: string }) | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' }
 
-const props = defineProps<{ invitation?: string, agreed?: boolean }>()
+const props = defineProps<{ invitation?: string, agreed?: boolean, signup?: boolean }>()
 const emit = defineEmits<{ authenticated: [user: User, notice: 'deletion_cancelled' | null] }>()
 const { locale } = useI18n()
 const config = useRuntimeConfig()
@@ -23,6 +23,7 @@ const copy = computed(() => locale.value === 'ar' ? {
   wrong: 'تعذر تأكيد كلمة مرور حساب تلو.', expired: 'انتهت صلاحية الربط. ابدأ المحاولة من جديد.',
   inviteOnly: 'التسجيل بالدعوة حالياً. افتح رابط دعوتك للمتابعة.',
   inviteMismatch: 'استخدم حساب Google المطابق لبريد الدعوة.',
+  emailSignup: 'استخدم التسجيل بالبريد لتأكيد ملكية هذا العنوان.',
   suspended: 'هذا الحساب موقوف.',
 } : {
   separator: 'or', pending: 'Getting Google Sign-In ready…', consent: 'Accept the terms before continuing with Google.',
@@ -31,6 +32,7 @@ const copy = computed(() => locale.value === 'ar' ? {
   wrong: 'Could not confirm your Tilw password.', expired: 'The linking session expired. Start again.',
   inviteOnly: 'Registration is by invitation. Open your invitation link to continue.',
   inviteMismatch: 'Use the Google account that matches the invitation email.',
+  emailSignup: 'Register by email to verify this address.',
   suspended: 'This account is suspended.',
 })
 const mount = ref<HTMLElement>()
@@ -40,7 +42,7 @@ const confirming = ref(false)
 const unavailable = ref(false)
 const error = ref('')
 const password = ref('')
-const eligible = computed(() => !props.invitation || props.agreed === true)
+const eligible = computed(() => !(props.signup || props.invitation) || props.agreed === true)
 let nonce = ''
 let nonceAt = 0
 let generation = 0
@@ -86,6 +88,11 @@ function finish(response: SignInResult) {
     confirming.value = true
     return
   }
+  if ('status' in response && response.status === 'email_signup_required') {
+    error.value = copy.value.emailSignup
+    void render(true)
+    return
+  }
   if ('status' in response && response.status === 'challenge_expired') {
     confirming.value = false
     password.value = ''
@@ -105,7 +112,9 @@ async function receive(result: Credential) {
   try {
     const payload = {
       credential: result.credential,
-      ...(props.invitation ? { invitation: props.invitation, agreed: props.agreed === true } : {}),
+      ...(props.invitation ? { invitation: props.invitation } : {}),
+      ...(props.signup ? { signup: true } : {}),
+      ...((props.invitation || props.signup) ? { agreed: props.agreed === true } : {}),
       locale: locale.value === 'ar' ? 'ar' : 'en',
     }
     finish(await api.post<SignInResult>('/auth/google', payload))
@@ -118,18 +127,18 @@ async function receive(result: Credential) {
 }
 
 async function render(renew = false) {
-  if (!import.meta.client || !enabled.value || !eligible.value || confirming.value) return
+  if (!import.meta.client || !enabled.value || confirming.value) return
   const mine = ++generation
   initializing.value = true
   unavailable.value = false
   try {
     const sdk = await loadScript()
-    if (disposed || mine !== generation || !eligible.value) return
+    if (disposed || mine !== generation) return
     if (renew || !nonce || Date.now() - nonceAt > 8 * 60 * 1000) {
       nonce = (await api.post<{ nonce: string }>('/auth/google/challenge')).nonce
       nonceAt = Date.now()
     }
-    if (disposed || mine !== generation || !eligible.value || confirming.value) return
+    if (disposed || mine !== generation || confirming.value) return
     await nextTick()
     const el = mount.value
     if (!el) return
@@ -177,8 +186,8 @@ onMounted(() => {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
   void nextTick(() => render())
 })
-watch([locale, eligible], () => {
-  if (eligible.value && !confirming.value) void nextTick(() => render())
+watch(locale, () => {
+  if (!confirming.value) void nextTick(() => render())
 })
 onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
 </script>
@@ -186,8 +195,7 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
 <template>
   <section v-if="enabled" class="google-auth">
     <p class="google-auth__divider">{{ copy.separator }}</p>
-    <p v-if="!eligible" class="google-auth__note">{{ copy.consent }}</p>
-    <template v-else-if="confirming">
+    <template v-if="confirming">
       <p class="google-auth__note">{{ copy.verify }}</p>
       <form class="google-auth__form" @submit.prevent="confirmLink">
         <UiField v-model="password" :label="$t('auth.password')" type="password" name="google-link-password" autocomplete="current-password" />
@@ -196,7 +204,8 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
       </form>
     </template>
     <template v-else>
-      <div ref="mount" class="google-auth__button" :inert="busy" />
+      <div ref="mount" class="google-auth__button" :inert="busy || !eligible" :class="{ 'is-disabled': !eligible }" />
+      <p v-if="!eligible" class="google-auth__note">{{ copy.consent }}</p>
       <p v-if="initializing" class="google-auth__note" role="status">{{ copy.pending }}</p>
       <button v-if="unavailable" type="button" class="google-auth__cancel" @click="restart">{{ copy.retry }}</button>
       <p v-if="unavailable && !error" class="google-auth__note" role="alert">{{ copy.failure }}</p>
@@ -210,6 +219,7 @@ onBeforeUnmount(() => { disposed = true; themeObserver?.disconnect() })
 .google-auth__divider { display: flex; align-items: center; gap: .75rem; margin: 0; text-align: center; font-size: .875rem; line-height: 1.35; }
 .google-auth__divider::before, .google-auth__divider::after { content: ''; flex: 1; border-block-start: 1px solid currentColor; opacity: .25; }
 .google-auth__button { width: min(100%, 400px); min-width: 0; justify-self: center; }
+.google-auth__button.is-disabled { opacity: .64; }
 .google-auth__note { margin: 0; font-size: .875rem; line-height: 1.65; text-align: center; }
 .google-auth__form { display: grid; gap: .75rem; }
 .google-auth__cancel { justify-self: center; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; padding: .375rem; }
