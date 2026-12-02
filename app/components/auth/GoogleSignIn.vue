@@ -10,7 +10,7 @@ interface GoogleIdentity {
 type SignInResult = (User & { notice?: string }) | { status: 'confirm_signup', ticket: string } | { status: 'confirm_account' | 'challenge_expired' | 'email_signup_required' | 'signup_required' }
 
 const props = defineProps<{ invitation?: string, agreed?: boolean, signup?: boolean }>()
-const emit = defineEmits<{ authenticated: [user: User, notice: 'deletion_cancelled' | null] }>()
+const emit = defineEmits<{ authenticated: [user: User, notice: 'deletion_cancelled' | null, created: boolean] }>()
 const { locale } = useI18n()
 const config = useRuntimeConfig()
 const clientId = String(config.public.googleSignInClientId || '')
@@ -102,7 +102,7 @@ function describe(e: unknown, confirmingPassword = false) {
   return copy.value.failure
 }
 
-function finish(response: SignInResult) {
+function finish(response: SignInResult, created = false) {
   if ('status' in response && response.status === 'confirm_account') {
     confirming.value = true
     return
@@ -133,7 +133,7 @@ function finish(response: SignInResult) {
     return
   }
   const { notice, ...user } = response as User & { notice?: string }
-  emit('authenticated', user as User, notice === 'deletion_cancelled' ? notice : null)
+  emit('authenticated', user as User, notice === 'deletion_cancelled' ? notice : null, created)
 }
 
 async function receive(result: Credential) {
@@ -215,7 +215,7 @@ async function confirmSignup() {
   busy.value = true
   error.value = ''
   try {
-    finish(await api.post<SignInResult>('/auth/google/confirm', { agreed: true, ticket: signupTicket.value }))
+    finish(await api.post<SignInResult>('/auth/google/confirm', { agreed: true, ticket: signupTicket.value }), true)
   } catch (e) {
     error.value = describe(e)
     if (isPortError(e, 'signup_closed') || isPortError(e, 'invalid_credentials')) {

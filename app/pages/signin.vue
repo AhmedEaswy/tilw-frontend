@@ -3,7 +3,7 @@
 import { isPortError, PortError, type User } from '~/services/types'
 
 definePageMeta({ layout: 'auth' })
-const { t } = useI18n()
+const { t, locale } = useI18n()
 useHead({ title: () => `${t('auth.signIn')} · tilwprompter` })
 
 const auth = useAuthStore()
@@ -29,10 +29,14 @@ function nextPath() {
   return typeof n === 'string' && (n.startsWith('/app') || n.startsWith('/admin')) && !n.startsWith('//') ? n : '/app/scripts'
 }
 
-async function onGoogleAuthenticated(user: User, notice: 'deletion_cancelled' | null) {
+async function onGoogleAuthenticated(user: User, notice: 'deletion_cancelled' | null, created: boolean) {
   auth.setUser(user)
   auth.notice = notice
-  show(t('auth.welcomeBack', { name: user.name }))
+  if (created) {
+    show(locale.value === 'ar' ? `أهلاً بك في تلو، ${user.name}!` : `Welcome to Tilw, ${user.name}!`)
+  } else {
+    show(t('auth.welcomeBack', { name: user.name }))
+  }
   await navigateTo(nextPath(), { replace: true })
 }
 
