@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ vars.TILW_STAGING_ENABLED == 'true' }}
+    if: ${{ github.ref == 'refs/heads/staging' && vars.TILW_STAGING_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
