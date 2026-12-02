@@ -9,11 +9,19 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
 
+  // Lint and code style in one tool (`npm run lint`); the stylistic rules match the existing code.
+  eslint: {
+    config: {
+      stylistic: { indent: 2, quotes: 'single', semi: false },
+    },
+  },
+
   modules: [
     '@pinia/nuxt',
     '@nuxtjs/i18n',
     '@vueuse/nuxt',
     '@vite-pwa/nuxt',
+    '@nuxt/eslint',
     // A release build must say which backend it talks to: without this, a missing env var silently ships the
     // in-browser mock (data in localStorage). Dev, `nuxt prepare` and tests keep the 'mock' default.
     (_options, nuxt) => {
