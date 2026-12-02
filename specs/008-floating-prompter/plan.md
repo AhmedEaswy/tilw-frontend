@@ -141,7 +141,7 @@ version never hides (a PWA install does not help: it is still a browser window).
 
 | Topic | Decision | Why |
 |---|---|---|
-| Shell | **Tauri 2** (chosen over Electron, 2026-12-02) | Thin wrapper; ~10–60 MB download vs ~100–300 MB; capture hiding is one call in both; Electron 45 (Oct 2026) improved file reads, not its bundled-Chromium size |
+| Shell | **Tauri 2** (chosen over Electron, 2026-12-02; comparison in [desktop-options.md](./desktop-options.md)) | Thin wrapper; ~10–60 MB download vs ~100–300 MB; capture hiding is one call in both; Electron 45 (Oct 2026) improved file reads, not its bundled-Chromium size |
 | What the app loads | The hosted web app (same URL, cookies, deploys). No UI in the shell | One codebase; web deploys update the app without a new installer |
 | Floater window | A second native window: `alwaysOnTop`, no taskbar entry, resizable 360 × 200 – 760 × 560, opens at 480 × 262, `setContentProtected(true)` | Windows: `WDA_EXCLUDEFROMCAPTURE`; macOS: `sharingType = .none` |
 | Session | The floater **becomes the rehearsal** (route `/app/scripts/[id]/float`, layout `float`): it loads the script and runs the engine, voice follow and phone link. The main window shows "Reading in the floating window" + **Bring back** | Two webviews are separate JS worlds; moving the session avoids live sync. The phone link already resumes after a reload (`link.resume`) |
