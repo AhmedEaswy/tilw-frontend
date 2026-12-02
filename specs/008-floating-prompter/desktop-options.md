@@ -27,6 +27,7 @@ where it works; macOS is best-effort.
 | **Installed PWA** | No: still a browser window | Chrome / Edge | None | Works | None | Doesn't meet the requirement |
 | **Electron** | Yes: `win.setContentProtection(true)` | Bundled Chromium | ~100–150 MB installer, ~150 MB+ RAM | **No**: Chromium's speech service needs Google's key, which only Chrome has | JS only | Viable |
 | **Tauri 2** | Yes: `getCurrentWindow().setContentProtected(true)` from JS | WebView2 (Edge's Chromium) on Windows, WKWebView on Mac | ~5–15 MB installer, WebView2 already on Windows 11 | **No** on WebView2; unclear on WKWebView | JS; Rust toolchain to build; Rust only for native plugins | **Recommended** |
+| **Capacitor** | Not on desktop by itself: Capacitor targets iOS, Android and web. Its desktop route is the community `@capacitor-community/electron` platform, which is Electron underneath | Electron's Chromium | Same as Electron | Same as Electron | JS | Electron with an extra layer; only worth it for mobile apps (see below) |
 | **Wails (Go)** | Not in stable v2 (call Win32 ourselves); being added in v3 | WebView2 / WKWebView | Small | Same as Tauri | Go | Same engine as Tauri, less mature, adds Go |
 | **Neutralinojs / NW.js** | No built-in API; needs a native extension | System webview / bundled Chromium | Small / large | Same problem | JS + native extension | Weaker than both above |
 | **Native per OS** (C# WinUI + WebView2, Swift + WKWebView) | Yes, direct call | WebView2 / WKWebView | Small | Native speech APIs available | C#, Swift: two apps | Most control, double the work |
@@ -49,6 +50,18 @@ where it works; macOS is best-effort.
 Hiding works the same in both, and both lose browser voice follow, so neither wins on the core feature. Tauri wins on
 size, memory (it sits beside Zoom or OBS) and a tighter permission model. Electron wins only if we need pixel-identical
 Chrome rendering on Mac, and Mac hiding is unreliable anyway.
+
+### Capacitor on phones
+
+Capacitor only becomes interesting if Tilw ships store apps for phones. It doesn't help with this requirement there either:
+
+- **Android**: `FLAG_SECURE` blacks out the whole app in screenshots and recordings. It can't hide one floating window
+  and leave the rest visible. A prompter floating over another app would need an overlay window
+  (`SYSTEM_ALERT_WINDOW` permission) and a native plugin.
+- **iOS**: no way to hide anything from screen recording; an app can only detect it (`UIScreen.isCaptured`). It also
+  can't float a custom window over other apps.
+
+The phone already works as a remote through the PWA (feature 004), so Capacitor adds nothing to the floating prompter.
 
 ## Recommendation
 
