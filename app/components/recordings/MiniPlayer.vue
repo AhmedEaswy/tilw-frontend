@@ -238,7 +238,7 @@ const style = computed(() => (pos.value ? { transform: `translate3d(${pos.value.
             data-testid="mini-toggle"
             @click="player.toggle()"
           >
-            <span v-if="player.status === 'loading'" class="mini-player__spin" aria-hidden="true" />
+            <LazyLogoMotion v-if="player.status === 'loading'" motion="load" surface="current" :width="24" />
             <UiGlyph v-else :name="player.playing ? 'pause' : 'play'" :size="22" />
           </button>
           <button type="button" class="mini-player__icon-btn mini-player__skip mini-player__skip--fwd" :aria-label="t('player.fwd10')" :title="t('player.fwd10')" :disabled="player.status !== 'ready'" @click="player.skip(10)">

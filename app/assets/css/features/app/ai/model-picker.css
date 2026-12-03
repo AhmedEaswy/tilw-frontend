@@ -1,0 +1,5 @@
+/* ModelPicker — the list of models and, for a custom name, its field. Block .model-picker. */
+.model-picker {
+  @apply grid gap-8;
+  min-inline-size: 0;
+}

@@ -9,7 +9,7 @@ import {
 } from '../types'
 import type { LinkAuth, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode, RealtimeSettings, Device, MyPlan, PendingEmail, Plan, RemoteTake, Script,
   ScriptDetails, ScriptPage, ScriptPageMeta, TakePage, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradeRequest,
-  UploadToken, User, Verification, Credits, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission } from '../types'
+  UploadToken, User, Verification, Credits, ModelChoices, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission } from '../types'
 import { createHttpClient, type HttpClientOptions } from './client'
 import { fromMeta, type MetaPage } from '../paging'
 import { createHttpRealtime } from './realtime'
@@ -202,6 +202,8 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
         return Array.isArray(res) ? res : (res?.data ?? [])
       },
       saveKey: input => api.put<OwnKey>('/api/ai/keys/text', input),
+      setKeyModel: model => api.patch<OwnKey>('/api/ai/keys/text', { model }),
+      models: () => api.get<ModelChoices[]>('/api/ai/models'),
       deleteKey: () => api.del<void>('/api/ai/keys/text'),
       checkKey: () => api.post<OwnKey>('/api/ai/keys/text/check'),
       transcriptionEstimate: ({ seconds, bytes, mimeType, purpose }) =>

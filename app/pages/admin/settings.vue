@@ -6,6 +6,7 @@
  */
 import { FLAG_KEY, isPortError, type AdminSettings, type AiKeyState, type FormatProvider, type SignupMode } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
+import { modelNameOk } from '~/utils/modelName'
 import { qk } from '~/services/query/keys'
 import { PROVIDER_NAMES } from '~/components/brand/ProviderMark.vue'
 
@@ -79,6 +80,27 @@ async function setFormat() {
     nextFormat.value = null
   } finally {
     formatBusy.value = false
+  }
+}
+
+// ---------- the model used on credits, for the chosen provider ----------
+const formatModel = computed(() => data.value?.formatModels?.find(m => m.provider === data.value?.formatProvider))
+const modelDraft = ref<string | null>(null)
+watch(() => [formatModel.value?.provider, formatModel.value?.model] as const, () => (modelDraft.value = formatModel.value?.model ?? null), { immediate: true })
+const modelChanged = computed(() => modelDraft.value !== (formatModel.value?.model ?? null))
+const modelBusy = ref(false)
+const modelLabelId = useId()
+async function setModel() {
+  const f = formatModel.value
+  if (!f || !modelChanged.value || !modelNameOk(modelDraft.value) || modelBusy.value) return
+  modelBusy.value = true
+  try {
+    settings.set(await services.admin.setFormatModel(f.provider, modelDraft.value))
+    show(t('ai.model.saved'), 'success')
+  } catch (e) {
+    show(errorText(e, { validation: t('ai.model.invalid') }), 'error')
+  } finally {
+    modelBusy.value = false
   }
 }
 
@@ -268,6 +290,13 @@ async function removeFlag() {
               </UiSelect>
             </span>
           </div>
+          <form v-if="formatModel" class="adm-line" data-testid="format-model" @submit.prevent="setModel">
+            <span class="adm-lab"><b :id="modelLabelId">{{ t('ai.model.label') }}</b><small>{{ t('admin.settings.model.explain', formatName(data.formatProvider)) }}</small></span>
+            <span class="adm-ctl adm-settings__model-ctl">
+              <ModelPicker v-model="modelDraft" class="adm-settings__model" :choices="formatModel" :aria-labelledby="modelLabelId" :disabled="modelBusy" size="sm" />
+              <button v-if="modelChanged" type="submit" class="adm-btn primary" :disabled="modelBusy || !modelNameOk(modelDraft)">{{ t('common.save') }}</button>
+            </span>
+          </form>
           <div v-for="k in data.aiKeys" :key="k.provider" class="adm-line" :data-testid="`key-${k.provider}`">
             <span class="adm-settings__prov">
               <ProviderMark :provider="k.provider" :size="22" />

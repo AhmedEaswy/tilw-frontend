@@ -597,6 +597,7 @@
         "settings_ai_key_set": "حفظ مفتاح منصة",
         "settings_ai_key_remove": "حذف مفتاح منصة",
         "settings_format_provider": "تغيير مزوّد التنسيق بالرصيد",
+        "settings_format_model": "تغيير النموذج المستخدم بالرصيد",
         "settings_seo": "تعديل ظهور صفحة الهبوط في البحث",
         "flag_set": "ضبط مفتاح ميزة",
         "flag_remove": "حذف مفتاح ميزة"
@@ -648,6 +649,9 @@
           "open": "التسجيل مفتوح.",
           "invite_only": "التسجيل بالدعوة فقط."
         }
+      },
+      "model": {
+        "explain": "يستخدمه {provider} عند التنسيق برصيد Tilw."
       },
       "format": {
         "label": "التنسيق على رصيد Tilw",

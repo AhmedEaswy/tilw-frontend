@@ -2,7 +2,7 @@
 /** Web issues that only show in what a component renders: the own-key card and the phone link history. */
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, onMounted, reactive, ref, useId } from 'vue'
+import { computed, onMounted, reactive, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import OwnKeyCard from '~/components/ai/OwnKeyCard.vue'
 import LinkHistory from '~/components/link/LinkHistory.vue'
@@ -20,7 +20,7 @@ const stubs = Object.fromEntries(
 const global = () => ({ ...uiGlobal(), stubs, mocks: { relativeTime } })
 
 function stubNuxt(extra: Record<string, unknown>) {
-  const all = { ref, computed, onMounted, useId, useI18n, relativeTime, linkEndText, useResource, useAction, ...extra }
+  const all = { ref, computed, watch, onMounted, useId, useI18n, relativeTime, linkEndText, useResource, useAction, ...extra }
   for (const [k, v] of Object.entries(all)) vi.stubGlobal(k, v)
 }
 afterEach(() => {
@@ -33,7 +33,7 @@ describe('own key card: a key the provider refused', () => {
     // The API reports `usable` from the plan alone; `checkOk` says whether the provider accepts the key.
     const key = { capability: 'text', provider: 'anthropic', last4: '1234', checkOk, checkedAt: new Date().toISOString(), usable: true, reason: null }
     stubNuxt({
-      useAiStore: () => reactive({ key, keyLoaded: true }),
+      useAiStore: () => reactive({ key, keyLoaded: true, models: [], loadModels: async () => [] }),
       usePlanStore: () => ({ limit: () => true, isPro: true }),
       useUpgrade: () => ({ available: ref(false), open: () => {} }),
       useLimitError: () => ({ handle: () => false }),

@@ -11,6 +11,12 @@
 .adm-settings__format {
   inline-size: 200px;
 }
+.adm-settings__model-ctl {
+  align-items: start;
+}
+.adm-settings__model {
+  inline-size: 280px;
+}
 .adm-settings__format-name {
   flex: 1;
 }

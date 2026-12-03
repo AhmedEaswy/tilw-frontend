@@ -39,7 +39,7 @@ A later layer always wins over an earlier one, whatever the specificity, so an a
 - Block = component, with its prefix: `.ui-btn` (kit), `.adm-*` (admin), or a short component name (`.rec-view`).
 - Element: `.block__part` — modifier: `.block--variant` — state: `.is-open`, `.is-active`, `.is-loading`.
 - No bare generic classes (`.row`, `.bar`, `.card`, `.acts`, `.err`…): without scoping they would collide.
-- Keyframes are prefixed too: `@keyframes ui-btn-spin`.
+- Keyframes are prefixed too: `@keyframes transcribe-panel-pulse`.
 
 ## Nesting
 

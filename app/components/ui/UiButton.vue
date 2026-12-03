@@ -38,6 +38,7 @@ const tag = computed(() => (props.to && !props.disabled ? resolveComponent('Nuxt
     <UiGlyph v-if="icon" :name="icon" :size="size === 'sm' ? 18 : 20" />
     <span class="ui-btn__label"><slot /></span>
     <UiGlyph v-if="iconEnd" :name="iconEnd" :size="18" />
-    <span v-if="loading" class="ui-btn__spinner" aria-hidden="true" />
+    <!-- The writing loop takes the label's place; the label keeps the width and stays readable to screen readers. -->
+    <LogoMotion v-if="loading" class="ui-btn__loader" motion="load" surface="current" :width="size === 'sm' ? 22 : 26" />
   </component>
 </template>

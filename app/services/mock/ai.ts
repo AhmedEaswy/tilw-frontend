@@ -26,6 +26,7 @@ import {
   type TranscriptionPermission,
 } from '../types'
 import { AI_RULES } from '../types'
+import { modelChoices, validModel } from './models'
 import { countWords } from '../../utils/text'
 import { creditsForSeconds, creditsForWords, isAllowedAudioType } from '../ai/audio'
 import { fakeLive, fakeSpeech, type FakeSpeechMode } from '../ai/speech'
@@ -465,7 +466,7 @@ export function createMockAi(d: MockAiDeps) {
       return k ? [k] : []
     })),
 
-    saveKey: ({ provider, key }) => d.call(() => tx((s) => {
+    saveKey: ({ provider, key, model = null }) => d.call(() => tx((s) => {
       const userId = me()
       if (!byokAllowed(userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'byok.allowed', value: false, usage: null })
       const fields: Record<string, string> = {}
@@ -473,11 +474,24 @@ export function createMockAi(d: MockAiDeps) {
       const k = (key ?? '').trim()
       if (k.length < AI_RULES.ownKeyMin) fields.key = 'min'
       else if (k.length > AI_RULES.ownKeyMax) fields.key = 'max'
+      if (!validModel(model)) fields.model = 'regex'
       if (Object.keys(fields).length) throw new PortError('validation', fields)
       if (s.knobs.keyRefused) throw new PortError('own_key_refused')
-      s.keys[userId] = { capability: 'text', provider, last4: k.slice(-4), checkOk: true, checkedAt: iso(), usable: true, reason: null }
+      s.keys[userId] = { capability: 'text', provider, model, last4: k.slice(-4), checkOk: true, checkedAt: iso(), usable: true, reason: null }
       return keyOf(s, userId)!
     })),
+
+    setKeyModel: model => d.call(() => tx((s) => {
+      const userId = me()
+      if (!byokAllowed(userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'byok.allowed', value: false, usage: null })
+      const k = s.keys[userId]
+      if (!k) throw new PortError('not_found')
+      if (!validModel(model)) throw new PortError('validation', { model: 'regex' })
+      k.model = model
+      return keyOf(s, userId)!
+    })),
+
+    models: () => d.call(() => (['anthropic', 'openai', 'minimax', 'deepseek', 'openrouter'] as const).map(p => modelChoices(p))),
 
     deleteKey: () => d.call(() => tx((s) => {
       const userId = me()

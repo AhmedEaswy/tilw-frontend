@@ -9,7 +9,8 @@ import type { DropFrom, LogoMotionName } from '~/utils/logoMotion'
 const props = withDefaults(defineProps<{
   motion: LogoMotionName
   layout?: 'mark' | 'signature'
-  surface?: 'light' | 'stage'
+  /** `current`: all of it in the text colour around it (buttons). */
+  surface?: 'light' | 'stage' | 'current'
   width?: number
   /** Where the dots come from in `drop`. */
   from?: DropFrom

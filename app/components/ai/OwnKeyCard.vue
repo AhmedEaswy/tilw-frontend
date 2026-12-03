@@ -6,6 +6,7 @@
  */
 import { AI_RULES, isPortError, type AiProvider } from '~/services/types'
 import { PROVIDER_NAMES } from '~/components/brand/ProviderMark.vue'
+import { modelNameOk } from '~/utils/modelName'
 
 const { t, locale } = useI18n()
 const ai = useAiStore()
@@ -18,6 +19,12 @@ const titleId = useId()
 
 const provider = ref<AiProvider>('anthropic')
 const secret = ref('')
+const formModel = ref<string | null>(null)
+/** The model picked for the saved key, until it is saved. */
+const savedModel = ref<string | null>(null)
+const modelBusy = ref(false)
+const modelLabelId = useId()
+const formModelId = useId()
 const editing = ref(false)
 const busy = ref<'' | 'save' | 'check' | 'delete'>('')
 const fieldError = ref('')
@@ -30,6 +37,8 @@ const keyFailed = ref(false)
 const keyWaiting = computed(() => !ai.keyLoaded && !keyFailed.value)
 onMounted(() => {
   if (!ai.keyLoaded) void ai.loadKey().catch(() => (keyFailed.value = true))
+  // Without the list the pickers stay hidden and the default model is used.
+  if (!ai.models.length) void ai.loadModels().catch(() => {})
 })
 
 const allowed = computed(() => plan.limit('byok.allowed') !== false)
@@ -38,7 +47,16 @@ const showForm = computed(() => !keyWaiting.value && allowed.value && (!key.valu
 const providerName = (p: AiProvider) => PROVIDER_NAMES[p]
 const providers: AiProvider[] = ['anthropic', 'openai', 'minimax', 'deepseek', 'openrouter']
 // The picker's model is nullable only for clearable lists; this one always holds a provider.
-const choice = computed({ get: () => provider.value, set: (p: AiProvider | null) => p && (provider.value = p) })
+const choice = computed({
+  get: () => provider.value,
+  set: (p: AiProvider | null) => {
+    if (!p || p === provider.value) return
+    provider.value = p
+    // A model belongs to its provider.
+    formModel.value = null
+  },
+})
+const choicesFor = (p: AiProvider | undefined) => ai.models.find(m => m.provider === p)
 const providerOptions = providers.map(p => ({ value: p, label: providerName(p) }))
 const providerId = useId()
 const PREFIXES: Partial<Record<AiProvider, string>> = { anthropic: 'sk-ant-…', openrouter: 'sk-or-…' }
@@ -52,9 +70,13 @@ async function save() {
     fieldError.value = t('ai.key.invalid')
     return
   }
+  if (!modelNameOk(formModel.value)) {
+    message.value = { title: t('ai.model.label'), text: t('ai.model.invalid') }
+    return
+  }
   busy.value = 'save'
   try {
-    await ai.saveKey(provider.value, k)
+    await ai.saveKey(provider.value, k, formModel.value)
     editing.value = false
     show(t('ai.key.saved'), 'success')
   } catch (e) {
@@ -64,6 +86,23 @@ async function save() {
     // The key never stays in the page, saved or not.
     secret.value = ''
     busy.value = ''
+  }
+}
+
+watch(() => ai.key?.model ?? null, m => (savedModel.value = m), { immediate: true })
+const modelChanged = computed(() => savedModel.value !== (key.value?.model ?? null))
+
+async function saveModel() {
+  if (!modelChanged.value || !modelNameOk(savedModel.value) || modelBusy.value) return
+  message.value = null
+  modelBusy.value = true
+  try {
+    await ai.setKeyModel(savedModel.value)
+    show(t('ai.model.saved'), 'success')
+  } catch (e) {
+    if (!limitError.handle(e)) message.value = errorCopy(e)
+  } finally {
+    modelBusy.value = false
   }
 }
 
@@ -97,6 +136,7 @@ async function remove() {
 function startReplace() {
   provider.value = key.value?.provider ?? 'anthropic'
   secret.value = ''
+  formModel.value = key.value?.model ?? null
   fieldError.value = ''
   editing.value = true
 }
@@ -133,6 +173,11 @@ function startReplace() {
         {{ t('ai.key.checked', { when: relativeTime(key.checkedAt, locale) }) }}<template v-if="key.usable && key.checkOk"> · {{ t('ai.key.noCredits') }}</template>
       </p>
       <p v-if="key.reason" class="ui-note own-key__warn">{{ t('ai.key.notUsed') }}</p>
+      <form v-if="allowed && choicesFor(key.provider)" class="own-key__prov" @submit.prevent="saveModel">
+        <span :id="modelLabelId" class="own-key__prov-label">{{ t('ai.model.label') }}</span>
+        <ModelPicker v-model="savedModel" :choices="choicesFor(key.provider)!" :aria-labelledby="modelLabelId" :disabled="modelBusy" />
+        <UiButton v-if="modelChanged" type="submit" size="sm" :loading="modelBusy" :disabled="!modelNameOk(savedModel)" data-testid="own-key-model-save">{{ t('ai.model.save') }}</UiButton>
+      </form>
       <div class="ui-actions ui-actions--gap-8">
         <UiButton size="sm" tone="secondary" :loading="busy === 'check'" @click="check">{{ t('ai.key.check') }}</UiButton>
         <UiButton v-if="allowed" size="sm" tone="secondary" @click="startReplace">{{ t('ai.key.replace') }}</UiButton>
@@ -152,6 +197,10 @@ function startReplace() {
             <span lang="en" class="own-key__prov-name">{{ option.label }}</span>
           </template>
         </UiSelect>
+      </div>
+      <div v-if="choicesFor(provider)" class="own-key__prov">
+        <label :for="formModelId" class="own-key__prov-label">{{ t('ai.model.label') }}</label>
+        <ModelPicker :id="formModelId" v-model="formModel" :choices="choicesFor(provider)!" />
       </div>
       <UiField
         v-model="secret"

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { isPortError, type AiProvider, type Credits, type FormatSuggestion, type OwnKey, type Script } from '~/services/types'
+import { isPortError, type AiProvider, type Credits, type FormatSuggestion, type ModelChoices, type OwnKey, type Script } from '~/services/types'
 
 /**
  * Feature 005: AI writing tools state (data-model `useAiStore`). Server state only: the own key is never kept here in
@@ -11,6 +11,7 @@ export const useAiStore = defineStore('ai', () => {
   const balance = ref<number | null>(null)
   const key = ref<OwnKey | null>(null)
   const keyLoaded = ref(false)
+  const models = ref<ModelChoices[]>([])
   /** Waiting suggestion per script: null = none, missing = not asked yet. */
   const suggestions = ref<Record<string, FormatSuggestion | null>>({})
   /** A format request is running for this script (it survives closing the drawer; research R7). */
@@ -41,10 +42,18 @@ export const useAiStore = defineStore('ai', () => {
     return key.value
   }
   /** The key text goes straight to the port and is not kept anywhere in the app. */
-  async function saveKey(provider: AiProvider, secret: string) {
-    key.value = await api().saveKey({ provider, key: secret })
+  async function saveKey(provider: AiProvider, secret: string, model: string | null = null) {
+    key.value = await api().saveKey({ provider, key: secret, model })
     keyLoaded.value = true
     return key.value
+  }
+  async function setKeyModel(model: string | null) {
+    key.value = await api().setKeyModel(model)
+    return key.value
+  }
+  async function loadModels() {
+    models.value = await api().models()
+    return models.value
   }
   async function checkKey() {
     key.value = await api().checkKey()
@@ -120,8 +129,8 @@ export const useAiStore = defineStore('ai', () => {
   }
 
   return {
-    credits, balance, key, keyLoaded, suggestions, formatting, negative,
-    setBalance, loadCredits, refreshCredits, loadKey, saveKey, checkKey, deleteKey,
+    credits, balance, key, keyLoaded, models, suggestions, formatting, negative,
+    setBalance, loadCredits, refreshCredits, loadKey, loadModels, saveKey, setKeyModel, checkKey, deleteKey,
     estimate, loadSuggestion, format, discard, apply, forget, reset,
   }
 })

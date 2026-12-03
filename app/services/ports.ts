@@ -9,7 +9,7 @@ import type {
   UploadToken, User, WaitlistEntry,
   ConnectionState, LinkAck, LinkAuth, LinkCommand, LinkEvent, LinkParty, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode,
   PresenceMember, RealtimeSettings, StudioState,
-  AiProvider, Credits, FormatEstimate, FormatSuggestion, OwnKey, SpeechLanguage, SpeechPurpose, SpeechResult, SpeechUpload,
+  AiProvider, Credits, ModelChoices, FormatEstimate, FormatSuggestion, OwnKey, SpeechLanguage, SpeechPurpose, SpeechResult, SpeechUpload,
   Transcription, TranscriptionEstimate, TranscriptionPermission,
   AddCreditsInput, AdminDashboard, AdminPeriodQuery, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
   AdminUpgradeRequest, AdminUserDetail, AdminUserFilters, AdminUserRow, AdminAiCall, AiCallFilters, AiKeyState, AiUsage, AuditAction,
@@ -221,6 +221,8 @@ export interface AdminPort {
   setFormatProvider(provider: FormatProvider): Promise<AdminSettings>
   /** The whole form is sent; titles ≤ 70, descriptions ≤ 200, summary ≤ 600, image https (validation). */
   setLandingSeo(seo: LandingSeo): Promise<AdminSettings>
+  /** The model used on credits with this provider; null = default. */
+  setFormatModel(provider: FormatProvider, model: string | null): Promise<AdminSettings>
   /** The key is sent once and never comes back; only last4 does. */
   setAiKey(provider: AiKeyState['provider'], input: { key: string; project?: string }): Promise<AiKeyState>
   removeAiKey(provider: AiKeyState['provider']): Promise<AiKeyState>
@@ -327,7 +329,10 @@ export interface AiPort {
   credits(): Promise<Credits>
   keys(): Promise<OwnKey[]>
   /** Checked with the provider first; `own_key_refused` and not saved when the provider refuses it. */
-  saveKey(input: { provider: AiProvider; key: string }): Promise<OwnKey>
+  saveKey(input: { provider: AiProvider; key: string; model?: string | null }): Promise<OwnKey>
+  /** The saved key's model, without sending the key again; null = default. */
+  setKeyModel(model: string | null): Promise<OwnKey>
+  models(): Promise<ModelChoices[]>
   deleteKey(): Promise<void>
   checkKey(): Promise<OwnKey>
   /** `purpose` matters for the type check: video is allowed only for captions. */

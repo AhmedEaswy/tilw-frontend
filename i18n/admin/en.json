@@ -597,6 +597,7 @@
         "settings_ai_key_set": "Stored a platform key",
         "settings_ai_key_remove": "Removed a platform key",
         "settings_format_provider": "Changed who formats on credits",
+        "settings_format_model": "Changed the model used on credits",
         "settings_seo": "Changed the landing page SEO",
         "flag_set": "Set a feature flag",
         "flag_remove": "Removed a feature flag"
@@ -648,6 +649,9 @@
           "open": "Sign-up is open.",
           "invite_only": "Sign-up is invite-only."
         }
+      },
+      "model": {
+        "explain": "Used by {provider} when formatting on Tilw credits."
       },
       "format": {
         "label": "Formatting on Tilw credits",

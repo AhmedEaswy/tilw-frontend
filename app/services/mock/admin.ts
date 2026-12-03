@@ -22,6 +22,7 @@ import {
   type UsageGroup, type User, type WaitlistEntry, FLAG_KEY,
 } from '../types'
 import { DEFAULT_READING } from '../types'
+import { modelChoices, validModel } from './models'
 import { isEmail, normalizeEmail } from '../../utils/text'
 import type { KV, MockDb, MockToken } from './db'
 import { limitValue, periodEnd, requestReference, type LimitContext, type MockSubscription, type RawLimit } from './plans'
@@ -45,7 +46,7 @@ export const AUDIT_ACTIONS: AuditAction[] = [
   ['plan.create', 'Plan'], ['plan.update', 'Plan'], ['limit.set', 'Plan'], ['limit.unset', 'Plan'], ['limit.define', 'LimitDefinition'],
   ['waitlist.remove', 'WaitlistEntry'], ['invitation.create', 'Invitation'], ['invitation.resend', 'Invitation'], ['invitation.withdraw', 'Invitation'],
   ['settings.signup_mode', 'Setting'], ['settings.ai_key_set', 'Setting'], ['settings.ai_key_remove', 'Setting'],
-  ['settings.format_provider', 'Setting'], ['settings.seo', 'Setting'],
+  ['settings.format_provider', 'Setting'], ['settings.seo', 'Setting'], ['settings.format_model', 'Setting'],
   ['flag.set', 'FeatureFlag'], ['flag.remove', 'FeatureFlag'],
 ].map(([action, targetType]) => ({ action: action!, targetType: targetType! }))
 
@@ -75,7 +76,7 @@ export const ADMIN_ACCESS: Record<keyof AdminPort, Access> = {
   limitDefinitions: R('plans'), defineLimit: W('plans'),
   subscriptions: R('money'), updateSubscription: W('money'), requests: R('money'), fulfilRequest: W('money'), rejectRequest: W('money'), payments: R('money'),
   aiUsage: R('ai'), aiCalls: R('ai'), ledger: R('ai'),
-  settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setLandingSeo: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
+  settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setLandingSeo: W('settings'), setFormatModel: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
   auditLog: R('audit'), auditActions: R('audit'),
   analytics: R('users'), userTakes: R('users'), userScripts: R('users'), userLinks: R('users'), userConnections: R('users'), userPreferences: R('users'),
   // Every /admin/admins route needs admins: edit, reads too.
@@ -107,6 +108,7 @@ interface InsightLink {
 interface AdminState {
   signupMode: SignupMode
   formatProvider: FormatProvider
+  formatModels: Partial<Record<FormatProvider, string>>
   seo: LandingSeo | null
   flags: FeatureFlag[]
   keys: Partial<Record<AiKeyState['provider'], { last4: string; updatedAt: string; project: string | null }>>
@@ -191,6 +193,7 @@ export function createMockAdmin(d: MockAdminDeps) {
     return {
       signupMode: s?.signupMode ?? 'invite_only',
       formatProvider: s?.formatProvider ?? 'anthropic',
+      formatModels: s?.formatModels ?? {},
       seo: s?.seo ?? null,
       flags: s?.flags ?? [],
       keys: s?.keys ?? {},
@@ -810,7 +813,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       ? { provider, set: true, source: 'stored', last4: k.last4, updatedAt: k.updatedAt, ...(provider === 'deepgram' ? { project: k.project } : {}) }
       : { provider, set: false, source: 'none', last4: null, updatedAt: null, ...(provider === 'deepgram' ? { project: null } : {}) }
   }
-  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
+  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, formatModels: (['anthropic', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ ...modelChoices(p), model: st.formatModels[p] ?? null })), aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
 
   // ---------- the port ----------
   const admin: AdminPort = {
@@ -1284,6 +1287,19 @@ export function createMockAdmin(d: MockAdminDeps) {
       return tx((s) => {
         if (s.formatProvider !== provider) audit(s, a.id, 'settings.format_provider', 'Setting', 'ai.format_provider', { formatProvider: s.formatProvider }, { formatProvider: provider })
         s.formatProvider = provider
+        st = s
+        return settingsOf()
+      })
+    }),
+    setFormatModel: (provider, model) => adminWrite((a) => {
+      if (!validModel(model)) throw new PortError('validation', { 'formatModel.model': 'regex' })
+      return tx((s) => {
+        const before = s.formatModels[provider] ?? null
+        if (before !== model) {
+          audit(s, a.id, 'settings.format_model', 'Setting', `ai.format_model.${provider}`, { provider, model: before }, { provider, model })
+          if (model === null) delete s.formatModels[provider]
+          else s.formatModels[provider] = model
+        }
         st = s
         return settingsOf()
       })

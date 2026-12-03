@@ -170,14 +170,6 @@
       cursor: default;
     }
   }
-  & .mini-player__spin {
-    inline-size: 20px;
-    block-size: 20px;
-    border: 2.5px solid currentColor;
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-    animation: mini-player-spin 0.8s linear infinite;
-  }
 
   & .mini-player__progress {
     display: flex;
@@ -246,12 +238,6 @@
   }
   &:dir(rtl) .mini-player__title {
     text-align: right;
-  }
-}
-
-@keyframes mini-player-spin {
-  to {
-    rotate: 1turn;
   }
 }
 

@@ -228,6 +228,13 @@ describe('admin port · mock', () => {
     expect(failed.items.every(c => c.status === 'failed' && c.failure)).toBe(true)
   })
 
+  it('keeps a model per formatting provider, null being the default', async () => {
+    const of = (x: { formatModels: { provider: string; model: string | null }[] }) => x.formatModels.find(m => m.provider === 'openrouter')!.model
+    expect(of(await api().setFormatModel('openrouter', 'vendor/custom'))).toBe('vendor/custom')
+    expect(await code(api().setFormatModel('openrouter', 'two words'))).toBe('validation')
+    expect(of(await api().setFormatModel('openrouter', null))).toBeNull()
+  })
+
   it('settings: sign-up mode, keys never echoed, flags in the public settings', async () => {
     expect((await m.services.settings.public()).signupMode).toBe('invite_only')
     await m.services.auth.signOut()

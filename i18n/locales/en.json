@@ -1413,6 +1413,16 @@
       "speechNote": "Own keys are for formatting only. Speech always uses Tilw credits.",
       "invalid": "A key is 20 to 300 characters."
     },
+    "model": {
+      "label": "Model",
+      "default": "Default · {model}",
+      "custom": "Custom name…",
+      "name": "Model name",
+      "hint": "Write it exactly as the provider does. A wrong name makes formatting fail.",
+      "invalid": "A model name has no spaces: letters, numbers and . _ - / : {'@'} ~ only.",
+      "save": "Save model",
+      "saved": "Model saved."
+    },
     "dictate": {
       "lang": "Language",
       "langs": {

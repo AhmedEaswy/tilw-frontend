@@ -96,6 +96,7 @@ export function createHttpAdmin(api: HttpClient): AdminPort {
     settings: () => api.get<AdminSettings>('/api/admin/settings'),
     setSignupMode: mode => api.patch<AdminSettings>('/api/admin/settings', { signupMode: mode }),
     setFormatProvider: formatProvider => api.patch<AdminSettings>('/api/admin/settings', { formatProvider }),
+    setFormatModel: (provider, model) => api.patch<AdminSettings>('/api/admin/settings', { formatModel: { provider, model } }),
     setLandingSeo: seo => api.put<AdminSettings>('/api/admin/settings/seo', seo),
     setAiKey: (provider, input) => api.put<AiKeyState>(`/api/admin/settings/ai-keys/${seg(provider)}`, input),
     removeAiKey: provider => api.del<AiKeyState>(`/api/admin/settings/ai-keys/${seg(provider)}`),

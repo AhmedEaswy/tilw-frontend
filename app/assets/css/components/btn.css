@@ -59,20 +59,16 @@
     @apply border-subtle;
   }
 
-  &.is-loading .ui-btn__label {
-    opacity: 0.35;
+  /* LogoMotion, in the middle of the button. A loading button is disabled (gray), so the mark carries the colour; a
+     link button keeps its own fill and the mark follows its text. */
+  &.is-loading .ui-btn__label,
+  &.is-loading > .ui-glyph {
+    opacity: 0;
   }
-  & .ui-btn__spinner {
+  & .ui-btn__loader {
     position: absolute;
-    inline-size: 18px;
-    block-size: 18px;
-    border: 2px solid currentColor;
-    border-inline-end-color: transparent;
-    border-radius: 50%;
-    animation: ui-btn-spin 0.7s linear infinite;
   }
-}
-
-@keyframes ui-btn-spin {
-  to { transform: rotate(360deg); }
+  &:disabled .ui-btn__loader {
+    @apply text-primary;
+  }
 }

@@ -604,9 +604,19 @@ export interface Credits {
   entries: CreditEntry[]
 }
 
+/** What the model picker offers for a provider; any other model name may be typed. */
+export interface ModelChoices {
+  provider: AiProvider
+  default: string
+  /** The default first. */
+  options: string[]
+}
+
 export interface OwnKey {
   capability: 'text'
   provider: AiProvider
+  /** Null = the provider's default. */
+  model: string | null
   last4: string
   checkOk: boolean
   checkedAt: string
@@ -684,6 +694,8 @@ export const AI_RULES = {
   suggestionHours: 24,
   ownKeyMin: 20,
   ownKeyMax: 300,
+  modelMax: 100,
+  modelName: /^[A-Za-z0-9~][A-Za-z0-9._:/@~-]*$/,
 } as const
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1035,6 +1047,12 @@ export interface AiKeyState {
   project?: string | null
 }
 
+export interface FormatModel extends ModelChoices {
+  provider: FormatProvider
+  /** The admin's choice for credit formatting; null = the default. */
+  model: string | null
+}
+
 export interface FeatureFlag {
   key: string
   enabled: boolean
@@ -1045,6 +1063,7 @@ export interface FeatureFlag {
 export interface AdminSettings {
   signupMode: SignupMode
   formatProvider: FormatProvider
+  formatModels: FormatModel[]
   aiKeys: AiKeyState[]
   flags: FeatureFlag[]
   /** Null until an admin saves it; the web app then uses its own wording (utils/seo.ts). */

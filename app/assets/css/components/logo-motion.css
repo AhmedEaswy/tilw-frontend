@@ -1,5 +1,5 @@
 /* LogoMotion (components/brand/LogoMotion.vue) — the logo with moving parts. Block .logo-motion; surfaces --light /
-   --stage (same colours as BrandSignature); parts __mark, __dot, __word, __pen (the mask that writes the bowl). */
+   --stage (same colours as BrandSignature), --current (the text colour); parts __mark, __dot, __word, __pen (the mask that writes the bowl). */
 .logo-motion {
   --logo-mark: var(--tilw-brand-mark);
   --logo-word: var(--tilw-brand-wordmark);
@@ -11,6 +11,10 @@
   &.logo-motion--stage {
     --logo-mark: var(--tilw-stage-cue);
     --logo-word: var(--tilw-stage-text);
+  }
+  &.logo-motion--current {
+    --logo-mark: currentColor;
+    --logo-word: currentColor;
   }
   & .logo-motion__mark { fill: var(--logo-mark); }
   & .logo-motion__word { fill: var(--logo-word); }
