@@ -1,6 +1,6 @@
 # Plan: Sign in with Google (web, release 2)
 
-**Status**: draft for review · **Date**: 2026-12-03 · **Repos**: `tilw-backend` (API) + `tilw-frontend` (Nuxt web app)
+**Status**: approved · ready for tasks · **Date**: 2026-12-03 · **Repos**: `tilw-backend` (API) + `tilw-frontend` (Nuxt web app)
 
 ## Summary
 
@@ -18,7 +18,7 @@ Add "Continue with Google" to sign-in, sign-up and invitation pages. The **backe
 | Google OAuth | Drive link: `GoogleDriveProvider` (`drive.file openid email`), `ConnectStateStore`, `/storage/google/callback` | Use the same client ID with a **second redirect URI**. The flows stay separate: sign-in never gets Drive scope. |
 | Frontend | `AuthPort` (`ports.ts`), HTTP + mock adapters, `useAuthStore`, `auth.global.ts` guard, `PortError` codes | Add a port method, a callback page and error codes. |
 
-## Decisions (recommended defaults: please confirm or change)
+## Decisions (all confirmed by the owner, 2026-12-03)
 
 - **D1. Account matching.** First look up by Google `sub`. If there is no link and a Tilw account has the same email, **link it automatically**, but only when Google says `email_verified=true`. Tilw emails are already verified, so this is safe and keeps it to one click. **Confirmed: no password prompt before linking.** The person gets an email saying Google was linked.
 - **D2. New accounts and sign-up mode.**
@@ -79,7 +79,7 @@ Start: state stored, PKCE in the URL. Callback cases: new user in `open` mode; r
   - `components/auth/GoogleButton.vue`: Google's brand guidelines (official "G" mark, "Continue with Google" / "المتابعة باستخدام Google"), loading state, keyboard and screen-reader friendly. Divider "or" in `AuthForm`.
   - Used on `signin.vue` (always), `signup.vue` (only while sign-up is `open`), `invite/[token].vue` (intent `invite`).
   - New page `pages/auth/google.vue` (auth layout, "Signing you in…"): on `status=ok` → reset the auth store status, `auth.init()`, welcome toast, `navigateTo(next)`. On error → go to `/signin` with the mapped message (`signup_closed` → waitlist hint, `account_suspended` → the existing suspended text).
-  - `settings/account.vue`: "Sign-in methods" section with a Google link/unlink button. Unlink is disabled with a hint when no password is set. A "Set a password" link goes to forgot-password.
+  - `settings/account.vue`: "Sign-in methods" section with a Google link/unlink button. Unlink is disabled with a hint when no password is set. A "Set a password" button opens the verify dialog (D3), then sets a first password through `PUT /user/password`.
   - `components/account/VerifyIdentityDialog.vue` ("Verify it's you"): a method picker (password / email code; authenticator later), the password field or 6-digit code input with resend and countdown, and an error state. `useVerifiedAction(fn)` runs the action, opens the dialog on `verification_required`, then retries. Delete account, email change, password, unlink Google and sign out devices all use it in place of their own password fields.
   - Port: `account.verifyMethods()`, `account.sendVerifyCode()`, `account.verify(input)`.
 - **Guard**: `/auth/google` is not guest-only (it must run while the session is being set). No other change to `auth.global.ts`.
