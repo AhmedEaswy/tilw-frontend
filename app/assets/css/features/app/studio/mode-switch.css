@@ -1,0 +1,80 @@
+/* StudioModeSwitch — train or record, in the middle of both headers. Block .mode-switch; surface --stage / --light;
+   links __item, the current page filled. */
+.mode-switch {
+  display: inline-flex;
+  flex: none;
+  padding: 4px;
+  border-radius: 26px;
+  background: var(--tilw-stage-surface);
+
+  &.mode-switch--light {
+    background: var(--tilw-surface-quiet);
+  }
+  & .mode-switch__item {
+    display: grid;
+    place-items: center;
+    min-inline-size: 104px;
+    min-block-size: 40px;
+    padding-inline: 14px;
+    border-radius: 20px;
+    color: var(--tilw-stage-secondary);
+    font: 500 16px/1.36 var(--tilw-font-ar);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover {
+      color: var(--tilw-stage-text);
+    }
+    &[aria-current='page'] {
+      background: var(--tilw-stage-text);
+      color: var(--tilw-stage-background);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
+  &.mode-switch--light .mode-switch__item {
+    color: var(--tilw-text-muted);
+
+    &:hover {
+      color: var(--tilw-text-ink);
+    }
+    &[aria-current='page'] {
+      background: var(--tilw-text-ink);
+      color: var(--tilw-surface-paper);
+    }
+    &:focus-visible {
+      outline-color: var(--tilw-focus-ring);
+    }
+  }
+}
+
+/* The narrowest phones: the switch shares the record header with two buttons. */
+@media (max-width: 359px) {
+  .mode-switch .mode-switch__item {
+    min-inline-size: 76px;
+    padding-inline: 8px;
+  }
+}
+
+/* Moving between the two pages (useModeTransition): the pages cross-fade, the switch stays put and its filled part
+   slides to the other side. */
+.mode-switch {
+  view-transition-name: mode-switch;
+
+  & .mode-switch__item[aria-current='page'] {
+    view-transition-name: mode-switch-on;
+  }
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: ease-in-out;
+}
+::view-transition-group(mode-switch),
+::view-transition-group(mode-switch-on) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--tilw-ease);
+}

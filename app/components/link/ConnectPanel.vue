@@ -86,7 +86,10 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
         <UiButton tone="primary" block @click="link.open(props.scriptId)">{{ t('link.connect') }}</UiButton>
       </template>
 
-      <p v-else-if="status === 'starting'" class="connect-panel__lede" aria-busy="true">{{ t('link.status.starting') }}</p>
+      <div v-else-if="status === 'starting'" class="connect-panel__starting" aria-busy="true">
+        <LogoMotion motion="load" :width="48" />
+        <p class="connect-panel__lede">{{ t('link.status.starting') }}</p>
+      </div>
 
       <!-- A phone that typed the code waits for the owner before anything is linked -->
       <template v-else-if="status === 'waiting' && link.pendingRemote">
@@ -134,11 +137,7 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
 
       <!-- A phone is linked (L1 connected), online or not -->
       <template v-else-if="status === 'connected' || status === 'partnerOffline'">
-        <div class="ui-card connect-panel__card" :class="{ 'connect-panel__card--off': status === 'partnerOffline' }">
-          <p class="connect-panel__state"><span class="connect-panel__dot" aria-hidden="true" />{{ status === 'connected' ? t('link.connectedTitle') : t('link.offlineTitle') }}</p>
-          <p v-if="remote" class="connect-panel__who" dir="auto">{{ remote.name }} · {{ t(`link.kind.${remote.kind}`) }}</p>
-          <p class="ui-note ui-note--lg">{{ status === 'connected' ? t('link.connectedSince', { time: since }) : t('link.offlineText') }}</p>
-        </div>
+        <PhoneLinkCard :state="status" :remote="remote" :note="status === 'connected' ? t('link.connectedSince', { time: since }) : t('link.offlineText')" />
         <div v-if="link.pendingRemote" class="ui-card connect-panel__card connect-panel__card--request" role="alert">
           <p class="connect-panel__who" dir="auto">{{ t('link.requestText', { name: link.pendingRemote.name }) }}</p>
           <div class="ui-actions">
@@ -178,10 +177,7 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
 
       <!-- Ended -->
       <template v-else-if="status === 'ended'">
-        <div class="ui-card connect-panel__card">
-          <p class="connect-panel__state">{{ t('link.endedTitle') }}</p>
-          <p class="ui-note ui-note--lg">{{ endText }}</p>
-        </div>
+        <PhoneLinkCard state="ended" :note="endText" />
         <UiButton tone="primary" block @click="link.open(props.scriptId)">{{ t('link.startAgain') }}</UiButton>
       </template>
 

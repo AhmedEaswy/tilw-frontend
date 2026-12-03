@@ -31,7 +31,7 @@
   }
   /* The meter's unlit segments are drawn for a dark strip, as on the Record page. */
   & .dictation-control__bar {
-    @apply inline-flex items-center px-8 bg-stage-surface;
+    @apply inline-flex items-center gap-8 px-8 bg-stage-surface;
     block-size: 28px;
     border-radius: 6px;
   }

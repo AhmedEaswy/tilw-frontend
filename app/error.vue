@@ -31,6 +31,8 @@ function retry() {
       <a href="/" class="error-page__brand" :aria-label="t('nav.home')" @click.prevent="home"><BrandSignature :width="143" /></a>
     </header>
     <main class="error-page__body">
+      <!-- A missing page: the mark looks around for it. -->
+      <LogoMotion v-if="notFound" class="error-page__mark" motion="blink" hover="blink" :every="5" />
       <p class="error-page__code" dir="ltr">{{ error?.statusCode ?? 500 }}</p>
       <h1 class="error-page__title">{{ notFound ? t('errorPage.notFoundTitle') : t('errorPage.title') }}</h1>
       <p class="ui-lede ui-lede--xl error-page__lede">{{ notFound ? t('errorPage.notFoundLede') : t('errorPage.lede') }}</p>

@@ -1,0 +1,68 @@
+/* PhoneLinkCard — the linked phone in ConnectPanel, on the stage colour so it stands out from the paper panel. Block
+   .phone-link (with .ui-card .connect-panel__card); state --connected / --partnerOffline / --ended; __picture (logo,
+   __line with its __knot, __phone), __text (__state, __who, __kind), __note. */
+.connect-panel .phone-link {
+  --link-tone: var(--tilw-stage-secondary);
+  @apply gap-20 rounded-card text-stage-text;
+  padding: 24px 20px 0;
+  border-color: transparent;
+  background: var(--tilw-stage-background);
+  overflow: hidden;
+
+  &.phone-link--connected { --link-tone: #7fd3a6; }
+  &.phone-link--partnerOffline { --link-tone: var(--tilw-stage-cue); }
+
+  & .phone-link__picture {
+    @apply flex items-center gap-14;
+  }
+  & .logo-motion {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+  & .phone-link__line {
+    position: relative;
+    flex: 1;
+    min-inline-size: 28px;
+    border-block-start: 2px solid var(--link-tone);
+  }
+  & .phone-link__knot {
+    position: absolute;
+    inset-block-start: -6px;
+    inset-inline-start: calc(50% - 5px);
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 50%;
+    background: var(--link-tone);
+    box-shadow: 0 0 0 4px var(--tilw-stage-background);
+  }
+  &.phone-link--partnerOffline .phone-link__line { border-block-start-style: dashed; }
+  &.phone-link--ended .phone-link__line { visibility: hidden; }
+
+  & .phone-link__phone {
+    @apply grid place-items-center rounded-control bg-stage-surface;
+    flex: none;
+    inline-size: 52px;
+    block-size: 52px;
+    color: var(--link-tone);
+  }
+  & .phone-link__text {
+    @apply grid gap-4;
+  }
+  & .phone-link__state {
+    font: 700 22px/1.36 var(--tilw-font-ar);
+  }
+  & .phone-link__who {
+    @apply flex flex-wrap items-center gap-8;
+    font: 500 16px/1.5 var(--tilw-font-ar);
+  }
+  & .phone-link__kind {
+    @apply text-stage-secondary;
+    font-weight: 400;
+  }
+  & .phone-link__note {
+    @apply bg-stage-surface text-stage-secondary;
+    margin-inline: -20px;
+    padding: 12px 20px 14px;
+    font: 400 15px/1.6 var(--tilw-font-ar);
+  }
+}

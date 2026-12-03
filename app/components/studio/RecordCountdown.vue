@@ -8,7 +8,7 @@ const { t } = useI18n()
 <template>
   <div class="rec-page rec-page--countdown">
     <header class="rec-page__mast rec-page__mast--stage">
-      <span class="rec-page__brand"><BrandSignature surface="stage" :width="143" /></span>
+      <span class="rec-page__brand"><BrandSignature surface="stage" :width="200" /></span>
       <p class="rec-page__mast-title" dir="auto">{{ title }}</p>
     </header>
     <CountdownView

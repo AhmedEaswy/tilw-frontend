@@ -163,7 +163,7 @@ const emptyText = computed(() => {
 
     <!-- Empty library (6:22) -->
     <section v-else-if="!library.hasAny.value" class="library__first">
-      <img src="/brand/ta-mark.svg" alt="" width="67" height="62">
+      <LogoMotion motion="blink" hover="blink" />
       <h2 class="library__first-title">{{ t('library.emptyTitle') }}</h2>
       <p class="library__first-lede">{{ t('library.emptyLede') }}</p>
       <div class="library__first-acts">

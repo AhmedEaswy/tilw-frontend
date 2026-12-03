@@ -10,8 +10,9 @@
 }
 .rec-page .rec-page__mast {
   @apply flex items-center gap-32;
-  block-size: 80px;
-  padding-inline: max(46px, env(safe-area-inset-left, 0px)) max(45px, env(safe-area-inset-right, 0px));
+  block-size: var(--tilw-header-h);
+  /* contents in a container as wide as the page below (.rec-page__wrap), centred; the bottom line stays full width */
+  padding-inline: max(32px, env(safe-area-inset-left, 0px), calc((100% - 1172px) / 2)) max(32px, env(safe-area-inset-right, 0px), calc((100% - 1172px) / 2));
   border-block-end: 1px solid var(--tilw-border-subtle);
 }
 .rec-page .rec-page__mast--stage {
@@ -20,15 +21,15 @@
 .rec-page .rec-page__brand {
   @apply flex;
 }
-/* Feature 004: Connect phone in the setup masthead; the panel opens over the page as on rehearsal (Figma L1, L2). */
-.rec-page .rec-page__link-ind {
-  @apply relative;
-  margin-inline-start: auto;
+/* Setup: logo, the train / record switch in the true middle, tools at the end. */
+.rec-page .rec-page__mast--setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
 }
-.rec-page .rec-page__link-ind + .rec-page__round {
-  margin-inline-start: 0;
+.rec-page .rec-page__tools {
+  justify-self: end;
 }
-/* ConnectPanel */
+/* ConnectPanel: opens over the page as on rehearsal (Figma L1, L2) */
 .rec-page .rec-page__link-side {
   @apply z-header;
   position: fixed;
@@ -44,14 +45,6 @@
 .rec-page .rec-page__phone-title {
   display: none;
 }
-.rec-page .rec-page__round {
-  @apply grid place-items-center bg-quiet text-ink;
-  inline-size: 46px;
-  block-size: 46px;
-  margin-inline-start: auto;
-  border-radius: 23px;
-}
-.rec-page .rec-page__round:focus-visible,
 .rec-page .rec-page__link:focus-visible {
   outline: 2px solid var(--tilw-focus-ring);
   outline-offset: 2px;
@@ -197,7 +190,7 @@
 /* ---------- countdown (stage) ---------- */
 .rec-page--countdown {
   @apply grid bg-stage;
-  grid-template-rows: 80px minmax(0, 1fr);
+  grid-template-rows: var(--tilw-header-h) minmax(0, 1fr);
   block-size: 100dvh;
 }
 
@@ -218,15 +211,18 @@
     block-size: 64px;
     padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
+  .rec-page .rec-page__mast--setup {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rec-page .rec-page__modes {
+    justify-self: start;
+  }
   .rec-page--setup .rec-page__brand,
-  .rec-page--setup .rec-page__mast-title,
   .rec-page .rec-page__head {
     display: none;
   }
   .rec-page .rec-page__phone-title {
-    display: block;
-    margin: 0;
-    font: 700 22px/1.36 var(--tilw-font-ar);
+    display: block; /* read out only; the switch takes the title's place */
   }
   .rec-page--countdown {
     grid-template-rows: 64px minmax(0, 1fr);

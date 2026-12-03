@@ -1,0 +1,40 @@
+/* LogoMotion (components/brand/LogoMotion.vue) — the logo with moving parts. Block .logo-motion; surfaces --light /
+   --stage (same colours as BrandSignature); parts __mark, __dot, __word, __pen (the mask that writes the bowl). */
+.logo-motion {
+  --logo-mark: var(--tilw-brand-mark);
+  --logo-word: var(--tilw-brand-wordmark);
+  display: block;
+  flex: none;
+  block-size: auto;
+  overflow: visible;
+
+  &.logo-motion--stage {
+    --logo-mark: var(--tilw-stage-cue);
+    --logo-word: var(--tilw-stage-text);
+  }
+  & .logo-motion__mark { fill: var(--logo-mark); }
+  & .logo-motion__word { fill: var(--logo-word); }
+
+  /* While the name is written: the line each letter is drawn with. Invisible until that letter's turn. */
+  & .logo-motion__word.logo-motion__word--outlined {
+    stroke: var(--logo-word);
+    stroke-width: 0.5;
+    stroke-opacity: 0;
+    stroke-dasharray: 1 2;
+  }
+
+  /* Parts turn and scale around their own middle; groups that only place a part keep the drawing's origin. */
+  & [data-part] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  & .logo-motion__pen {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 8.4;
+    stroke-miterlimit: 8;
+    stroke-dasharray: 1 2;
+  }
+  & .logo-motion__pen.logo-motion__pen--short { stroke-dasharray: 0.45 2; }
+  &.logo-motion--voice .logo-motion__dot { transition: transform 90ms linear; }
+}

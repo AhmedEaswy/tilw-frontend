@@ -1,0 +1,23 @@
+/* ProTag — the Pro plan's copper tag (settings account row, profile menu). Block .pro-tag; __mark the ت. The same copper
+   in both themes, so it stands out on paper, on the dark surface and on the stage. */
+.pro-tag {
+  position: relative; /* holds the screen-reader name in place */
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  block-size: 30px;
+  padding: 0 20px 0 12px;
+  border-radius: 5px 0 0 5px;
+  background: var(--tilw-brand-mark);
+  color: var(--tilw-text-on-solid);
+  font: 600 14px/20px var(--tilw-font-ar);
+  white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 11px) 100%, 0 100%);
+
+  & .pro-tag__mark {
+    display: block;
+    inline-size: 19px;
+    fill: currentColor;
+  }
+}

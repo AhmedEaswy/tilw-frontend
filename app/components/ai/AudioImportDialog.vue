@@ -149,7 +149,8 @@ async function save() {
           @dragleave="dragging = false"
           @drop.prevent="onDrop"
         >
-          <UiGlyph name="file" :size="28" />
+          <LogoMotion v-if="phase === 'reading'" motion="load" :width="30" />
+          <UiGlyph v-else name="file" :size="28" />
           <b class="audio-import__drop-title">{{ phase === 'reading' ? (source === 'drive' ? t('ai.speech.readingDrive') : t('ai.speech.reading')) : t('ai.speech.pick') }}</b>
           <small class="audio-import__drop-hint">{{ t('ai.speech.pickHint', { minutes: maxMinutes() }) }}</small>
           <small v-if="phase === 'pick'" class="audio-import__drop-hint">{{ t('ai.speech.dropHint') }}</small>

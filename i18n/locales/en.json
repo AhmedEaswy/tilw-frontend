@@ -411,7 +411,8 @@
     }
   },
   "studio": {
-    "title": "Recording studio",
+    "modes": "Rehearse or record",
+    "modeRecord": "Record",
     "setup": "Recording setup",
     "backToScript": "Back to script",
     "type": "Recording type",

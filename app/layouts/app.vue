@@ -38,7 +38,7 @@ watch(() => plan.notice, (n) => {
   plan.consumeNotice()
   if (n === 'pro_started') {
     const end = plan.my?.endsAt
-    show(end ? t('plan.startedToast', { date: formatDay(end, locale.value) }) : t('plan.startedToastNoDate'), 'success', 8000)
+    show(end ? t('plan.startedToast', { date: formatDay(end, locale.value) }) : t('plan.startedToastNoDate'), 'success', 8000, undefined, 'inside')
   } else {
     const active = plan.my?.limits.find(l => l.key === 'scripts.max_active')
     const over = typeof active?.value === 'number' && typeof active.usage === 'number' ? Math.max(0, active.usage - active.value) : 0
@@ -53,7 +53,7 @@ useEventListener(window, 'focus', () => auth.user && plan.refreshIfStale())
   <div class="app-shell" :class="{ 'app-shell--phone-minimal': route.meta.phoneMinimal }">
     <header class="app-shell__header">
       <div class="app-shell__inner">
-        <NuxtLink to="/app/scripts" class="app-shell__brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
+        <NuxtLink to="/app/scripts" class="app-shell__brand" :aria-label="t('nav.scripts')"><LogoMotion motion="pen" layout="signature" :width="200" :every="8" hover="blink" /></NuxtLink>
         <nav class="app-shell__nav" :aria-label="t('nav.main')">
           <NuxtLink
             v-for="s in sections"

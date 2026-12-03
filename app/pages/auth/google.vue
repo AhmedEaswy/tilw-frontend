@@ -40,6 +40,7 @@ onMounted(async () => {
 <template>
   <div class="google-return">
     <AuthHeading :title="t('auth.google.signingIn')" :lede="t('auth.google.signingInLede')" />
+    <LogoMotion motion="load" :width="56" />
     <p class="ui-note" role="status">{{ t('common.loading') }}</p>
   </div>
 </template>

@@ -52,6 +52,10 @@
     min-block-size: 48px;
     font: 500 17px/1.36 var(--tilw-font-ar);
   }
+  & .settings-panel__mirror {
+    @apply inline-flex flex-wrap items-center gap-14;
+    row-gap: 4px;
+  }
   & .settings-panel__field .ui-step {
     grid-template-columns: 44px 59px 44px;
   }

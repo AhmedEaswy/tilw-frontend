@@ -112,28 +112,30 @@ studio.useReadingKeys(
   <div class="rehearse" :class="{ 'is-docked': docked }">
     <div class="rehearse__main">
       <header class="rehearse__top">
-        <NuxtLink :to="editorPath" class="rehearse__round" :aria-label="t('library.backToScripts')">
-          <UiGlyph name="back" :size="20" />
-        </NuxtLink>
-        <h1 class="rehearse__name" dir="auto"><UiSkeleton v-if="!reader.script && (reader.status === 'idle' || reader.status === 'loading')" tone="stage" h="22px" w="min(220px, 100%)" r="6px" inline /><template v-else>{{ reader.script?.title ?? '' }}</template></h1>
-        <p class="rehearse__mode">{{ t('reader.title') }}</p>
-        <StudioLinkCorner
-          ref="linkBtn"
-          class="rehearse__link-ind"
-          :status="link.status"
-          :badge="studioLink.badge.value"
-          :expanded="linkOpen"
-          :request="studioLink.request.value"
-          @toggle="studioLink.toggleLink"
-          @accept="studioLink.acceptRequest"
-          @decline="studioLink.declineRequest"
-        />
-        <NuxtLink :to="recordPath" class="rehearse__rec">{{ t('library.setupRecording') }}</NuxtLink>
-        <div class="rehearse__tools">
+        <div class="rehearse__start">
+          <NuxtLink :to="editorPath" class="rehearse__round" :aria-label="t('library.backToScripts')">
+            <UiGlyph name="back" :size="20" />
+          </NuxtLink>
+          <h1 class="rehearse__name" dir="auto"><UiSkeleton v-if="!reader.script && (reader.status === 'idle' || reader.status === 'loading')" tone="stage" h="22px" w="min(220px, 100%)" r="6px" inline /><template v-else>{{ reader.script?.title ?? '' }}</template></h1>
+        </div>
+        <StudioModeSwitch class="rehearse__modes" :script-id="id" current="rehearse" />
+        <!-- Phones have no room for the switch: recording is a button there. -->
+        <NuxtLink :to="recordPath" replace class="rehearse__round rehearse__rec" :aria-label="t('library.setupRecording')" :title="t('library.setupRecording')"><UiGlyph name="video" :size="20" /></NuxtLink>
+        <div class="tool-group rehearse__tools">
+          <StudioLinkCorner
+            ref="linkBtn"
+            :status="link.status"
+            :badge="studioLink.badge.value"
+            :expanded="linkOpen"
+            :request="studioLink.request.value"
+            @toggle="studioLink.toggleLink"
+            @accept="studioLink.acceptRequest"
+            @decline="studioLink.declineRequest"
+          />
           <button
             v-if="floatSupported && floatingOn && scriptReady"
             type="button"
-            class="rehearse__round rehearse__round--float"
+            class="tool-group__btn rehearse__float"
             :class="{ 'is-on': floatHere }"
             :aria-label="t('reader.float.open')"
             :aria-pressed="floatHere"
@@ -145,7 +147,7 @@ studio.useReadingKeys(
           <button
             ref="settingsBtn"
             type="button"
-            class="rehearse__round rehearse__round--settings"
+            class="tool-group__btn"
             :aria-label="t('reader.openSettings')"
             :aria-expanded="settingsOpen"
             @click="settingsOpen ? closeSettings() : openSettings()"

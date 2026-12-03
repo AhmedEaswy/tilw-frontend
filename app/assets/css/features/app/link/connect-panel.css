@@ -1,5 +1,5 @@
 /* ConnectPanel — Connect phone (Figma L1 waiting 276:158, connected 276:218, locked 276:278). Block .connect-panel.
-   Cards are .ui-card + __card (--request, --off, --sand); rows of buttons .ui-actions (--end); hints/meta .ui-note --lg. */
+   Cards are .ui-card + __card (--request, --sand; the linked phone is PhoneLinkCard); rows of buttons .ui-actions (--end); hints/meta .ui-note --lg. */
 .connect-panel {
   @apply grid bg-paper text-ink;
   grid-template-rows: auto minmax(0, 1fr);
@@ -33,6 +33,10 @@
     @apply text-muted;
     margin: 0;
     font: 400 16px/1.6 var(--tilw-font-ar);
+  }
+  & .connect-panel__starting {
+    @apply grid justify-items-center gap-16;
+    padding-block: 32px;
   }
   & .connect-panel__error {
     @apply text-error;
@@ -110,15 +114,6 @@
   & .connect-panel__state {
     @apply flex items-center gap-8;
     font: 700 18px/1.36 var(--tilw-font-ar);
-  }
-  & .connect-panel__dot {
-    @apply bg-success;
-    inline-size: 10px;
-    block-size: 10px;
-    border-radius: 50%;
-  }
-  & .connect-panel__card--off .connect-panel__dot {
-    @apply bg-stage-cue;
   }
   & .connect-panel__who {
     font: 500 16px/1.36 var(--tilw-font-ar);

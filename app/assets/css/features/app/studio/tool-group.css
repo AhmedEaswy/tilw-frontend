@@ -1,0 +1,66 @@
+/* .tool-group — the capsule of icon buttons at the end of the train and record headers (no component of its own).
+   Children: LinkIndicator's wrapper and __btn (round icon buttons), split by thin lines. The waiting phone request hangs
+   from the whole group, so it stays on screen on phones. Dark on the stage; --light on paper (the record page). */
+.tool-group {
+  --tool-fill: var(--tilw-stage-surface);
+  --tool-hover: #15222a;
+  --tool-ink: var(--tilw-stage-text);
+  --tool-on: var(--tilw-stage-cue);
+  --tool-line: rgba(247, 242, 233, 0.16);
+  --tool-dot-off: var(--tilw-stage-secondary);
+  --tool-dot-ok: #7fd3a6;
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  padding: 2px;
+  border-radius: 24px;
+  background: var(--tool-fill);
+
+  &.tool-group--light {
+    --tool-fill: var(--tilw-surface-quiet);
+    --tool-hover: var(--tilw-surface-selected);
+    --tool-ink: var(--tilw-text-ink);
+    --tool-on: var(--tilw-action-primary);
+    --tool-line: var(--tilw-border-subtle);
+    --tool-dot-off: var(--tilw-border-strong);
+    --tool-dot-ok: var(--tilw-status-success);
+  }
+
+  & > * + * {
+    margin-inline-start: 5px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 10px;
+      inset-inline-start: -3px;
+      inline-size: 1px;
+      background: var(--tool-line);
+    }
+  }
+  & .tool-group__btn {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: none;
+    color: var(--tool-ink);
+    cursor: pointer;
+
+    &:hover {
+      background: var(--tool-hover);
+    }
+    &.is-on,
+    &[aria-expanded='true'] {
+      color: var(--tool-on);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tool-on);
+      outline-offset: 2px;
+    }
+  }
+}

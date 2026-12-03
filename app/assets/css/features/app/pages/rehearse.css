@@ -3,10 +3,6 @@
    `.rehearse.is-docked .rehearse__x`, so their relative weights are the scoped ones.
    Scrims are .ui-scrim --stage, shown only at ≤1100px (the panel floats there). */
 
-/* Feature 004 US4: the request popover hangs under the indicator. */
-.rehearse .rehearse__link-ind {
-  @apply relative;
-}
 .rehearse .rehearse__studio-remote {
   align-self: start;
   margin-block-start: 24px;
@@ -37,11 +33,11 @@
   padding-block-end: 52px;
 }
 
-/* header (94 px with a divider) */
+/* header (the same height as every studio page, with a divider) */
 .rehearse .rehearse__top {
   @apply grid items-center gap-20;
-  grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto auto;
-  block-size: 94px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); /* the switch sits in the true middle */
+  block-size: var(--tilw-header-h);
   /* contents in a container as wide as the prompter below (1152px), centred; the bottom line stays full width */
   padding-inline: max(64px, env(safe-area-inset-left, 0px), calc((100% - 1152px) / 2)) max(64px, env(safe-area-inset-right, 0px), calc((100% - 1152px) / 2));
   border-block-end: 1px solid var(--tilw-stage-surface);
@@ -58,18 +54,17 @@
     background: #15222a;
   }
 }
-.rehearse .rehearse__round--settings {
-  @apply text-stage-cue;
+.rehearse .rehearse__start {
+  @apply flex items-center gap-20;
+  min-inline-size: 0;
 }
-/* Feature 008: Float sits beside Settings. */
 .rehearse .rehearse__tools {
-  @apply flex items-center gap-12;
+  justify-self: end;
 }
-.rehearse .rehearse__round--float.is-on {
-  @apply text-stage-cue;
+.rehearse .rehearse__rec {
+  display: none;
 }
-.rehearse .rehearse__round:focus-visible,
-.rehearse .rehearse__rec:focus-visible {
+.rehearse .rehearse__round:focus-visible {
   outline: 2px solid var(--tilw-stage-cue);
   outline-offset: 2px;
 }
@@ -79,21 +74,6 @@
   font: 700 24px/1.36 var(--tilw-font-ar);
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.rehearse .rehearse__mode {
-  @apply text-stage-secondary;
-  margin: 0;
-  font: 400 16px/1.36 var(--tilw-font-ar);
-  text-align: center;
-}
-.rehearse .rehearse__rec {
-  @apply text-stage-text;
-  font: 500 16px/1.36 var(--tilw-font-ar);
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
 }
 
 .rehearse .rehearse__stage-body {
@@ -176,7 +156,7 @@
 .rehearse .rehearse__countdown {
   @apply z-inline bg-stage;
   position: absolute;
-  inset: 94px 0 0;
+  inset: var(--tilw-header-h) 0 0;
 }
 
 .rehearse .rehearse__scrim {
@@ -185,7 +165,6 @@
 
 /* Docked panel narrows the stage (6:28: 852 px stage + 428 px inspector). */
 .rehearse.is-docked .rehearse__top {
-  grid-template-columns: 44px minmax(0, auto) minmax(0, 1fr) auto auto auto;
   padding-inline: max(22px, calc((100% - 1152px) / 2));
 }
 .rehearse.is-docked .rehearse__stage-body {
@@ -224,24 +203,30 @@
   }
 }
 
-/* Phone (6:31 / 6:33): compact header, no mode label or recording link, panel as a bottom sheet. */
+/* Phone (6:31 / 6:33): compact header, recording as a button instead of the switch, panel as a bottom sheet. */
 @media (max-width: 760px) {
   .rehearse .rehearse__main {
     padding-block-end: calc(32px + env(safe-area-inset-bottom, 0px));
   }
-  .rehearse .rehearse__top {
-    @apply gap-16;
-    grid-template-columns: 44px minmax(0, 1fr) auto auto;
-    block-size: 73px;
+  .rehearse .rehearse__top,
+  .rehearse.is-docked .rehearse__top {
+    @apply gap-10;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    block-size: 64px;
     padding-inline: max(14px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px));
   }
-  .rehearse .rehearse__mode,
-  .rehearse .rehearse__rec,
-  .rehearse .rehearse__round--float {
+  .rehearse .rehearse__start {
+    @apply gap-12;
+  }
+  .rehearse .rehearse__modes,
+  .rehearse .rehearse__float {
     display: none;
   }
+  .rehearse .rehearse__rec {
+    display: inline-grid;
+  }
   .rehearse .rehearse__countdown {
-    inset-block-start: 73px;
+    inset-block-start: 64px;
   }
   .rehearse .rehearse__name {
     font: 500 20px/1.36 var(--tilw-font-ar);

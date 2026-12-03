@@ -138,22 +138,23 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
 
   <!-- Setup (6:38 / 6:39 / 6:50 / 6:51, phone 6:40 / 6:41, denied 6:78) -->
   <div v-else class="rec-page rec-page--setup">
-    <header class="rec-page__mast">
-      <NuxtLink to="/app/scripts" class="rec-page__brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
-      <p class="rec-page__mast-title">{{ t('studio.title') }}</p>
-      <h1 class="rec-page__phone-title">{{ t('studio.setup') }}</h1>
-      <StudioLinkCorner
-        ref="linkBtn"
-        class="rec-page__link-ind"
-        :status="link.status"
-        :badge="studioLink.badge.value"
-        :expanded="linkOpen"
-        :request="studioLink.request.value"
-        @toggle="studioLink.toggleLink"
-        @accept="studioLink.acceptRequest"
-        @decline="studioLink.declineRequest"
-      />
-      <NuxtLink :to="editorPath" class="rec-page__round" :aria-label="t('studio.backToScript')"><UiGlyph name="back" :size="20" /></NuxtLink>
+    <header class="rec-page__mast rec-page__mast--setup">
+      <NuxtLink to="/app/scripts" class="rec-page__brand" :aria-label="t('nav.scripts')"><LogoMotion motion="pen" layout="signature" :width="200" :every="8" hover="blink" /></NuxtLink>
+      <h1 class="visually-hidden rec-page__phone-title">{{ t('studio.setup') }}</h1>
+      <StudioModeSwitch class="rec-page__modes" :script-id="id" current="record" surface="light" />
+      <div class="tool-group tool-group--light rec-page__tools">
+        <StudioLinkCorner
+          ref="linkBtn"
+          :status="link.status"
+          :badge="studioLink.badge.value"
+          :expanded="linkOpen"
+          :request="studioLink.request.value"
+          @toggle="studioLink.toggleLink"
+          @accept="studioLink.acceptRequest"
+          @decline="studioLink.declineRequest"
+        />
+        <NuxtLink :to="editorPath" class="tool-group__btn" :aria-label="t('studio.backToScript')" :title="t('studio.backToScript')"><UiGlyph name="back" :size="20" /></NuxtLink>
+      </div>
     </header>
     <div v-if="linkOpen" class="ui-scrim ui-scrim--stage" aria-hidden="true" @click="closeLink" />
     <ConnectPanel v-if="linkOpen" ref="linkPanel" class="rec-page__link-side" :script-id="id" :busy="phase !== 'setup' || saving" @close="closeLink" />

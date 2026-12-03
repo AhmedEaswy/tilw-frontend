@@ -1,6 +1,6 @@
 /* FormatDrawer — format for reading. Uses .ui-scrim + .ui-drawer (__head, __foot); the cost/progress panels are .ui-card;
    small print is .ui-note. Block .format-drawer; elements __title, __scroll, __skel, __card (--progress), __label, __big
-   (--sm), __rule, __bal, __link, __track, __bar, __note-strong, __foot. */
+   (--sm), __rule, __bal, __link, __note-strong, __foot. */
 .format-drawer {
   & .format-drawer__title {
     margin: 0;
@@ -43,32 +43,10 @@
     @apply text-primary;
     font: 500 15px/1.4 var(--tilw-font-ar);
   }
-  & .format-drawer__track {
-    @apply relative block bg-quiet;
-    block-size: 6px;
-    overflow: hidden;
-    border-radius: 3px;
-  }
-  & .format-drawer__bar {
-    @apply absolute bg-primary;
-    inset-block: 0;
-    inline-size: 40%;
-    border-radius: 3px;
-    animation: format-drawer-slide 1.6s ease-in-out infinite;
-  }
   & .format-drawer__skel {
     @apply grid gap-12;
   }
   & .format-drawer__foot {
     @apply grid gap-10;
   }
-}
-
-@keyframes format-drawer-slide {
-  from { inset-inline-start: -40%; }
-  to { inset-inline-start: 100%; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .format-drawer .format-drawer__bar { animation: none; inset-inline-start: 30%; }
 }

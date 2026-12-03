@@ -97,7 +97,7 @@ defineExpose({ focus: () => doneBtn.value?.$el.focus() })
           <UiStepper v-model="fontIdx" :min="0" :max="FONT_STEPS.length - 1" :label="t('reader.settings.fontSize')" :format="i => String(FONT_PX[FONT_STEPS[i]!])" />
         </div>
         <div class="settings-panel__field">
-          <span :id="`${titleId}-mirror`">{{ t('reader.settings.mirror') }}</span>
+          <span :id="`${titleId}-mirror`" class="settings-panel__mirror">{{ t('reader.settings.mirror') }}<LogoMotion motion="glass" layout="signature" :width="132" :autoplay="false" :play-key="mirror ? 'on' : 'off'" /></span>
           <UiSwitch v-model="mirror" :label="t('reader.settings.mirror')" />
         </div>
 

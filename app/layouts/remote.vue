@@ -5,6 +5,8 @@ import '~/assets/css/features/app/index.css'
  * chrome, on the dark stage. The phone has no account here.
  */
 const { locale, setLocale } = useI18n()
+// The moment the phone links to the studio, the name comes out of the mark.
+const remote = useRemoteStore()
 const other = computed(() => (locale.value === 'ar' ? 'en' : 'ar'))
 async function switchLocale() {
   const next = other.value
@@ -16,7 +18,7 @@ async function switchLocale() {
 <template>
   <div class="remote-layout">
     <header class="remote-layout__bar">
-      <BrandSignature surface="stage" :width="150" />
+      <LogoMotion motion="open" layout="signature" surface="stage" :width="150" :autoplay="false" :play-key="remote.state?.phase === 'connected'" label="tilwprompter" />
       <button type="button" class="remote-layout__lang" @click="switchLocale">
         <UiGlyph name="language" :size="18" />
         <span :lang="other">{{ other === 'en' ? 'English' : 'العربية' }}</span>

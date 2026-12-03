@@ -102,6 +102,11 @@
     color: var(--tilw-stage-secondary);
     font: 500 15px/22px var(--tilw-font-ar);
   }
+  & .rec-view__level-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
   & .rec-view__meter {
     display: inline-flex;
     align-items: center;

@@ -154,6 +154,7 @@ const langOptions = computed(() => (['auto', 'ar', 'en'] as const).map(v => ({ v
     </template>
 
     <template v-else-if="phase === 'working'">
+      <LogoMotion class="transcribe-panel__mark" motion="load" :width="56" />
       <ol class="transcribe-panel__steps" aria-busy="true">
         <li v-for="s in steps" :key="s.key" class="transcribe-panel__step" :class="`transcribe-panel__step--${s.state}`">
           <UiGlyph v-if="s.state === 'done'" name="check" :size="18" />

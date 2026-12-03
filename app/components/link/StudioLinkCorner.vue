@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Feature 004: the link indicator in a studio masthead (rehearse, record) with the waiting request under it.
- * The page passes its own wrapper class (`rec-page__link-ind`, `rehearse__link-ind`) and drives it with useStudioLink.
+ * Sits in the header's .tool-group; the page drives it with useStudioLink.
  */
 import type { LinkStatus } from '~/services/link/host'
 import type { StudioLinkRequest } from '~/composables/useStudioLink'
@@ -13,7 +13,7 @@ defineExpose({ focus: () => indicator.value?.$el.focus() })
 </script>
 
 <template>
-  <div>
+  <div class="studio-link-corner">
     <LinkIndicator
       ref="indicator"
       :status="status"

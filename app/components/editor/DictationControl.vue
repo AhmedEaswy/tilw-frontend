@@ -47,7 +47,7 @@ const { t } = useI18n()
       >
         <UiGlyph :name="listening ? 'stop' : 'mic'" :size="16" />
       </button>
-      <span v-if="listening" class="dictation-control__bar" data-testid="dictate-level"><LevelMeter :level="level" /></span>
+      <span v-if="listening" class="dictation-control__bar" data-testid="dictate-level"><LogoMotion motion="voice" surface="stage" :width="17" :level="level" /><LevelMeter :level="level" /></span>
       <template v-if="listening || finishing || hasText">
         <button type="button" class="dictation-control__sq" :disabled="!hasText || finishing" :aria-label="t('ai.dictate.insert')" :title="t('ai.dictate.insert')" data-testid="dictate-insert" @click="emit('confirm')">
           <UiGlyph name="check" :size="16" />

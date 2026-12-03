@@ -79,7 +79,8 @@ onBeforeUnmount(() => reader.flushSettings())
           <b class="settings-page__label"><bdi>{{ auth.user?.name }}</bdi></b>
           <small class="settings-page__hint settings-page__hint--email"><bdi dir="ltr">{{ auth.user?.email }}</bdi></small>
         </span>
-        <span v-if="planName" class="settings-page__plan-badge" :class="{ 'settings-page__plan-badge--pro': plan.isPro }">{{ planName }}</span>
+        <ProTag v-if="planName && plan.isPro" />
+        <span v-else-if="planName" class="settings-page__plan-badge">{{ planName }}</span>
         <UiSkeleton v-else-if="plan.loading" h="27px" w="64px" r="999px" />
         <UiGlyph class="settings-page__chev" name="arr" :size="20" />
       </NuxtLink>

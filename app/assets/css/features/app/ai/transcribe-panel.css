@@ -20,6 +20,9 @@
     font: 500 16px/1.5 var(--tilw-font-ar);
     text-align: end;
   }
+  & .transcribe-panel__mark {
+    margin: 8px auto;
+  }
   & .transcribe-panel__steps {
     @apply grid gap-10;
     margin: 0;

@@ -122,7 +122,8 @@ async function onSignOut() {
       <div v-if="plan.my" class="profile-menu__plan" :class="{ 'profile-menu__plan--paid': plan.isPro }" role="none">
         <NuxtLink to="/app/settings/plan" class="profile-menu__plan-link" role="menuitem" tabindex="-1" data-testid="menu-plan">
           <span class="profile-menu__plan-label">{{ t('plan.yourPlan') }}</span>
-          <b class="profile-menu__plan-name">{{ planName }}</b>
+          <ProTag v-if="plan.isPro" />
+          <b v-else class="profile-menu__plan-name">{{ planName }}</b>
         </NuxtLink>
         <button v-if="!plan.isPro && upgrade.available.value" type="button" class="profile-menu__upgrade" role="menuitem" tabindex="-1" :aria-label="t('upgrade.cta')" @click="openUpgrade">{{ t('upgrade.short') }}</button>
       </div>

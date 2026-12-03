@@ -1,5 +1,10 @@
-/* CaptionsDialog — dialog body. Block .captions-dialog; text is .ui-note --lg. */
+/* CaptionsDialog — dialog body. Block .captions-dialog; text is .ui-note --lg; __wait while the take is prepared. */
 .captions-dialog {
   @apply grid;
   gap: 14px;
+
+  & .captions-dialog__wait {
+    @apply grid justify-items-center gap-16;
+    padding-block: 16px;
+  }
 }

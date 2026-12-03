@@ -65,7 +65,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  /* The plan row: dashed on Free (with Upgrade at its end), stage navy on a paid plan. */
+  /* The plan row: dashed on Free (with Upgrade at its end), light gray with the copper ProTag on a paid plan. */
   & .profile-menu__plan {
     display: flex;
     align-items: center;
@@ -76,11 +76,7 @@
 
     &.profile-menu__plan--paid {
       border: 1px solid transparent;
-      background: var(--tilw-stage-background);
-      color: var(--tilw-stage-text);
-    }
-    &.profile-menu__plan--paid .profile-menu__plan-name {
-      color: var(--tilw-stage-cue);
+      background: var(--tilw-surface-quiet);
     }
   }
   & .profile-menu__plan-link {
@@ -105,6 +101,10 @@
   }
   & .profile-menu__plan--paid .profile-menu__plan-link {
     justify-content: space-between;
+
+    &:hover {
+      background: var(--tilw-surface-selected);
+    }
   }
   & .profile-menu__plan-label {
     opacity: 0.75;

@@ -231,8 +231,8 @@ const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.f
       <!-- formatting: waiting on the AI provider -->
       <template v-else-if="view === 'working'">
         <div class="ui-card format-drawer__card format-drawer__card--progress" aria-busy="true">
+          <LogoMotion motion="load" :width="64" />
           <b class="format-drawer__big format-drawer__big--sm">{{ t('ai.format.working') }}</b>
-          <span class="format-drawer__track"><span class="format-drawer__bar" /></span>
           <span class="ui-note">{{ t('ai.format.workingNote') }}</span>
         </div>
       </template>

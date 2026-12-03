@@ -66,7 +66,10 @@ function save(kind: 'srt' | 'vtt') {
 <template>
   <UiDialog v-model:open="open" :title="phase === 'ready' ? t('ai.captions.readyTitle') : t('ai.captions.title')" :dismissible="!busy" data-testid="captions-dialog">
     <div class="captions-dialog">
-      <p v-if="phase === 'loading'" class="ui-note ui-note--lg" aria-busy="true">{{ t('ai.captions.preparing') }}</p>
+      <div v-if="phase === 'loading'" class="captions-dialog__wait" aria-busy="true">
+        <LogoMotion motion="load" :width="56" />
+        <p class="ui-note ui-note--lg">{{ t('ai.captions.preparing') }}</p>
+      </div>
       <AiMessage v-else-if="phase === 'missing'" :title="t('ai.captions.missing')" tone="error" />
       <AiMessage v-else-if="phase === 'refused'" :title="t('ai.speech.refusedTitle')" :text="`${refused} ${t('ai.speech.noCharge')}`" tone="error" data-testid="captions-refused" />
       <template v-else-if="phase === 'cost' && blob">

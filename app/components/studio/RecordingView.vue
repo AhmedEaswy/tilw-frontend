@@ -83,7 +83,7 @@ onMounted(() => stopBtn.value?.focus())
 
     <footer class="rec-view__transport">
       <div class="rec-view__level">
-        <span>{{ t('studio.level') }}</span>
+        <span class="rec-view__level-label"><LogoMotion motion="voice" surface="stage" :width="26" :level="level" />{{ t('studio.level') }}</span>
         <span class="rec-view__meter"><UiGlyph name="mic" :size="19" /><LevelMeter size="md" :level="level" /></span>
       </div>
       <div class="rec-view__actions ui-actions ui-actions--nowrap ui-actions--center ui-actions--between ui-actions--gap-16">

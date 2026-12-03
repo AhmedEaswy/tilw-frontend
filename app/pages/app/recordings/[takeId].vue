@@ -17,7 +17,7 @@ useHead({ title: () => `${takes.find(id.value)?.scriptTitle ?? t('nav.recordings
 <template>
   <div class="take-page">
     <header class="take-page__mast">
-      <NuxtLink to="/app/scripts" class="take-page__brand" :aria-label="t('nav.scripts')"><BrandSignature :width="143" /></NuxtLink>
+      <NuxtLink to="/app/scripts" class="take-page__brand" :aria-label="t('nav.scripts')"><LogoMotion motion="pen" layout="signature" :width="200" :every="8" hover="blink" /></NuxtLink>
       <p class="take-page__mast-title">{{ t('recordings.library') }}</p>
       <NuxtLink to="/app/recordings" class="take-page__round" :aria-label="t('recordings.all')"><UiGlyph name="back" :size="20" /></NuxtLink>
     </header>

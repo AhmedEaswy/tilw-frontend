@@ -95,6 +95,37 @@
     max-block-size: min(380px, 60dvh);
     overflow-y: auto;
     overscroll-behavior: contain;
+
+    /* The takes slider's bar (take-chip-strip.css) standing up: a 6px quiet track with a copper thumb that thickens
+       under the pointer. The see-through borders make the 10px gutter look 6px wide. */
+    &::-webkit-scrollbar {
+      inline-size: 10px;
+    }
+    &::-webkit-scrollbar-button {
+      display: none;
+    }
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 5px;
+      background-clip: padding-box;
+    }
+    &::-webkit-scrollbar-track {
+      background-color: var(--tilw-surface-quiet);
+    }
+    &::-webkit-scrollbar-thumb {
+      min-block-size: 24px;
+      background-color: var(--tilw-action-primary);
+    }
+    &::-webkit-scrollbar-thumb:hover,
+    &::-webkit-scrollbar-thumb:active {
+      border-width: 0;
+    }
+    /* Firefox has no such parts. Only there: these properties would switch the ones above off in Chromium. */
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--tilw-action-primary) var(--tilw-surface-quiet);
+    }
   }
   & .player-picker__note {
     margin: 0;

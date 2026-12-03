@@ -141,7 +141,7 @@ export function useRecordSession(opts: {
       if (autoSync.value) void uploads.enqueue(meta.id)
       const toast = savedToast(take.reason, take.durationMs, meta.number)
       const msg = toast.minutes !== undefined ? t(toast.key, { time: opts.minutesText(toast.minutes) }) : t(toast.key, toast.params ?? {})
-      show(msg, toast.tone, 7000)
+      show(msg, toast.tone, 7000, undefined, toast.tone === 'success' ? 'top' : undefined)
       await opts.afterSave().catch(() => {})
       await navigateTo('/app/recordings')
     } catch {
