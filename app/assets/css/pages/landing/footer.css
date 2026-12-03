@@ -121,6 +121,28 @@
     font-size: 13px;
   }
 
+  & .jn-credit {
+    border-top: 1px solid rgba(247,242,233,.1);
+    padding-block: 16px;
+    color: #cad4d5;
+    font-size: 13px;
+  }
+
+  & .jn-lang {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: #f7f2e9;
+    opacity: .82;
+    cursor: pointer;
+  }
+
+  & .jn-lang:hover {
+    opacity: 1;
+    color: #f2b28b;
+  }
+
   @media (max-width: 900px) {
     & .jn-cols {
       grid-template-columns: 1fr 1fr;

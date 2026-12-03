@@ -1047,11 +1047,30 @@ export interface AdminSettings {
   formatProvider: FormatProvider
   aiKeys: AiKeyState[]
   flags: FeatureFlag[]
+  /** Null until an admin saves it; the web app then uses its own wording (utils/seo.ts). */
+  seo: LandingSeo | null
+}
+
+export interface LandingSeoText {
+  title: string
+  description: string
+}
+
+/** What search engines and AI agents read about the landing page. */
+export interface LandingSeo {
+  ar: LandingSeoText
+  en: LandingSeoText
+  /** https share image; null = the built-in /og.png. */
+  imageUrl: string | null
+  indexable: boolean
+  /** The summary in /llms.txt; null = the built-in one. */
+  agentSummary: string | null
 }
 
 export interface PublicSettings {
   signupMode: SignupMode
   flags: Record<string, boolean>
+  seo?: LandingSeo | null
 }
 
 export interface AuditEntry {

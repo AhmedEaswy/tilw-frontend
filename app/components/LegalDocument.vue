@@ -4,12 +4,16 @@
  * document switcher card, and the article, in the interface language (the header switches it).
  */
 import type { LegalDocs } from '~/content/legal'
+import { siteLink } from '~/utils/seo'
 
 const props = defineProps<{ docs: LegalDocs; current: 'privacy' | 'terms' }>()
 const { t, locale } = useI18n()
 const contact = useRuntimeConfig().public.contactEmail
 const doc = computed(() => props.docs[locale.value === 'en' ? 'en' : 'ar'])
 useHead({ title: () => `${doc.value.title} · tilwprompter` })
+useSeoMeta({ description: () => doc.value.intro, ogTitle: () => doc.value.title, ogDescription: () => doc.value.intro })
+const { siteUrl } = useRuntimeConfig().public
+if (siteUrl) useHead({ link: [{ rel: 'canonical', href: siteLink(siteUrl, `/${props.current}`) }] })
 </script>
 
 <template>

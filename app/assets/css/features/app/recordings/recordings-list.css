@@ -5,10 +5,6 @@
     margin-block-start: 10px;
     padding-inline: 4px;
   }
-  /* ListToolbar above the cards */
-  & .rec-list__tools {
-    margin-block-start: 40px;
-  }
   & .rec-list__none {
     @apply text-muted type-body;
     padding: 24px 4px;
@@ -17,7 +13,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
     gap: 17px;
-    margin-block-start: 24px;
+    margin-block-start: 28px;
     align-items: start;
   }
   & .rec-list__card-wrap {
@@ -36,10 +32,5 @@
   & .rec-list__card:focus-visible {
     outline: 2px solid var(--tilw-focus-ring);
     outline-offset: 3px;
-  }
-}
-@media (max-width: 760px) {
-  .rec-list .rec-list__tools {
-    margin-block-start: 24px;
   }
 }

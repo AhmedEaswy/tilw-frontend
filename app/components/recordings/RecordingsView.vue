@@ -42,6 +42,9 @@ const noneText = computed(() => {
   return t('recordings.noneHere')
 })
 
+/** There are takes to search and sort (or the read failed): the same states that show the list. */
+const hasList = computed(() => (takes.loaded ? list.all.value.length > 0 : failed.value))
+
 const modeLine = computed(() => {
   if (!storage.status) return null
   if (!storage.linked) return t('uploads.modeLine.none')
@@ -52,20 +55,15 @@ const modeLine = computed(() => {
 <template>
   <div class="rec-list">
     <header class="rec-list__head">
-      <h1 v-if="titlePending && !title" class="rec-list__title-skel" aria-hidden="true"><UiSkeleton h="40px" w="min(320px, 70%)" r="8px" /></h1>
-      <h1 v-else dir="auto">{{ title ?? (phone ? t('nav.recordings') : t('recordings.title')) }}</h1>
-      <p>{{ phone ? t('recordings.onDevice') : t('recordings.lede') }}</p>
-      <p v-if="modeLine" class="rec-list__mode">{{ modeLine }} <NuxtLink to="/app/settings/storage">{{ storage.linked ? t('uploads.change') : t('storage.link') }}</NuxtLink></p>
-      <p v-else-if="storage.loading" class="rec-list__mode" aria-hidden="true"><UiSkeleton h="15px" w="min(300px, 80%)" r="4px" /></p>
-    </header>
-
-    <UiBanner v-if="takes.lowStorage" tone="warning" class="rec-list__banner">{{ t('recordings.lowStorage') }}</UiBanner>
-    <UiBanner v-if="failed" tone="error" class="rec-list__banner">{{ t('recordings.loadFailed') }}</UiBanner>
-
-    <RecordingsSkeleton v-if="!takes.loaded && !failed" :script-id="scriptId" />
-    <RecordingsEmpty v-else-if="takes.loaded && !list.all.value.length" :script-id="scriptId" />
-    <template v-else>
+      <div class="rec-list__intro">
+        <h1 v-if="titlePending && !title" class="rec-list__title-skel" aria-hidden="true"><UiSkeleton h="40px" w="min(320px, 70%)" r="8px" /></h1>
+        <h1 v-else dir="auto">{{ title ?? (phone ? t('nav.recordings') : t('recordings.title')) }}</h1>
+        <p>{{ phone ? t('recordings.onDevice') : t('recordings.lede') }}</p>
+        <p v-if="modeLine" class="rec-list__mode">{{ modeLine }} <NuxtLink to="/app/settings/storage">{{ storage.linked ? t('uploads.change') : t('storage.link') }}</NuxtLink></p>
+        <p v-else-if="storage.loading" class="rec-list__mode" aria-hidden="true"><UiSkeleton h="15px" w="min(300px, 80%)" r="4px" /></p>
+      </div>
       <ListToolbar
+        v-if="hasList"
         v-model:filter="takes.filter"
         v-model:reversed="takes.reversed"
         v-model:search="search"
@@ -78,6 +76,14 @@ const modeLine = computed(() => {
         :filter-label="t('library.filterLabel')"
         @update:sort="takes.setSort"
       />
+    </header>
+
+    <UiBanner v-if="takes.lowStorage" tone="warning" class="rec-list__banner">{{ t('recordings.lowStorage') }}</UiBanner>
+    <UiBanner v-if="failed" tone="error" class="rec-list__banner">{{ t('recordings.loadFailed') }}</UiBanner>
+
+    <RecordingsSkeleton v-if="!takes.loaded && !failed" :script-id="scriptId" />
+    <RecordingsEmpty v-else-if="takes.loaded && !list.all.value.length" :script-id="scriptId" />
+    <template v-else>
       <RecordingsList v-if="list.shown.value.length" :takes="list.shown.value" :script-id="scriptId" />
       <p v-else class="rec-list__none">{{ noneText }}</p>
     </template>

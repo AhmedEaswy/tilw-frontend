@@ -1,5 +1,6 @@
 /* RequestPanel — the pending upgrade request. Block .request-panel; elements __title, __lede (+ .ui-lede), __ref,
-   __ref-label, __code, __copy, __cancel, __facts (dl), __term (dt), __value (dd). Actions: .ui-actions --center --between. */
+   __ref-label, __code, __copy, __cancel, __facts (dl),
+   __fact (+ --price), __term (dt), __value (dd). Actions: .ui-actions --center --between. */
 .request-panel {
   @apply grid gap-14 rounded-panel bg-white;
   align-content: start;
@@ -40,18 +41,37 @@
   }
   & .request-panel__facts {
     display: grid;
-    grid-template-columns: repeat(2, auto);
-    justify-content: start;
-    gap: 8px 32px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
     margin: 0;
+  }
+  & .request-panel__fact {
+    @apply grid gap-6 rounded-sm;
+    align-content: start;
+    padding: 12px 14px;
+    border: 1px solid color-mix(in srgb, var(--tilw-text-muted) 22%, transparent);
+  }
+  /* Three facts (no number yet): the last one takes the whole row. */
+  & .request-panel__fact:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  & .request-panel__fact--price {
+    @apply bg-selected;
+    border-color: transparent;
   }
   & .request-panel__term {
     @apply text-muted;
     font: 400 14px/1.36 var(--tilw-font-ar);
   }
   & .request-panel__value {
-    margin: 2px 0 0;
-    font: 500 17px/1.36 var(--tilw-font-ar);
+    margin: 0;
+    font: 600 17px/1.36 var(--tilw-font-ar);
+    overflow-wrap: anywhere;
+  }
+  & .request-panel__fact--price .request-panel__value {
+    @apply text-primary;
+    font-size: 22px;
+    line-height: 1.2;
   }
   & .request-panel__copy:focus-visible,
   & .request-panel__cancel:focus-visible {
@@ -65,8 +85,14 @@
     padding: 18px;
 
     & .request-panel__facts {
-      grid-template-columns: 1fr 1fr;
-      gap: 8px 16px;
+      gap: 8px;
+    }
+    & .request-panel__fact {
+      padding: 10px 12px;
+    }
+    /* A phone number or a long date doesn't fit half a phone screen: those take a row each. */
+    & .request-panel__fact:nth-child(n + 3) {
+      grid-column: 1 / -1;
     }
   }
 }

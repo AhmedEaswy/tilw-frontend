@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Waitlist · signup by invitation (6:63). T023. */
 import { isPortError } from '~/services/types'
+import { WAITLIST_TOOL } from '~/utils/webmcp'
 
 definePageMeta({ layout: 'auth', authPhoto: 'glass' })
 const { t } = useI18n()
@@ -33,12 +34,13 @@ async function submit() {
 <template>
   <div class="waitlist">
     <AuthHeading icon="field-mail" :title="t('waitlist.title')" :lede="t('waitlist.lede')" />
-    <AuthForm :error="errors.form" @submit="submit">
+    <AuthForm :error="errors.form" toolname="join_waitlist" :tooldescription="WAITLIST_TOOL.description" @submit="submit">
       <UiField
         v-model="email"
         :label="t('auth.email')"
         type="email"
         name="email"
+        required
         autocomplete="email"
         placeholder="name@example.com"
         icon="field-mail"

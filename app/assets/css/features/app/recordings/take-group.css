@@ -15,6 +15,22 @@
   & .rec-list__cover {
     block-size: 180px;
   }
+  & .rec-list__media {
+    position: relative;
+    display: grid;
+  }
+  /* The take's length, on the cover's top end. */
+  & .rec-list__length {
+    position: absolute;
+    inset-block-start: 12px;
+    inset-inline-end: 12px;
+    padding: 2px 10px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--tilw-stage-surface) 82%, transparent);
+    color: var(--tilw-stage-text);
+    font: 600 13px/20px var(--tilw-font-ar);
+    font-variant-numeric: tabular-nums;
+  }
   & .rec-list__card-text {
     display: grid;
     gap: 14px;
@@ -22,6 +38,7 @@
   }
   & .rec-list__card-text b {
     font: 700 22px/1.36 var(--tilw-font-ar);
+    @apply line-clamp-1;
   }
   & .rec-list__card-text small {
     color: var(--tilw-text-muted);

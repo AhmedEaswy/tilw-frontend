@@ -13,6 +13,19 @@
     justify-content: center;
     padding-block: 20px 8px;
   }
+  /* The heading, with the list's search, tabs and sort at the row's end; they drop below when there isn't room. */
+  & .rec-list__head {
+    @apply flex flex-wrap items-end justify-between gap-24;
+  }
+  & .rec-list__intro {
+    flex: 1 1 280px;
+    min-inline-size: 0;
+  }
+  & .rec-list__head .rec-list__tools {
+    flex: 0 1 540px;
+    gap: 12px;
+    min-inline-size: min(100%, 520px);
+  }
   & .rec-list__head h1 {
     margin: 0;
     font: 700 41px/1.36 var(--tilw-font-ar);

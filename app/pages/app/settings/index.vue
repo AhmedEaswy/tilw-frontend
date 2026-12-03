@@ -15,8 +15,6 @@ const { show } = useToast()
 const { signOut, busy: signingOut } = useSignOut()
 const upgrade = useUpgrade()
 
-const initial = computed(() => auth.user?.name?.trim().charAt(0) ?? '·')
-
 // ---------- release 2 (R2-1 `264:1017`): plan card, plan badge on the account row, Storage row ----------
 const plan = usePlanStore()
 const storage = useStorageStore()
@@ -76,7 +74,7 @@ onBeforeUnmount(() => reader.flushSettings())
 
     <div class="settings-page__rows">
       <NuxtLink to="/app/settings/account" class="settings-page__row settings-page__row--account" data-testid="settings-account">
-        <span class="settings-page__lead"><span class="settings-page__avatar" aria-hidden="true">{{ initial }}</span></span>
+        <span class="settings-page__lead"><BrandAvatar :name="auth.user?.name" :size="44" /></span>
         <span class="settings-page__text">
           <b class="settings-page__label"><bdi>{{ auth.user?.name }}</bdi></b>
           <small class="settings-page__hint settings-page__hint--email"><bdi dir="ltr">{{ auth.user?.email }}</bdi></small>
@@ -142,6 +140,8 @@ onBeforeUnmount(() => reader.flushSettings())
       </div>
       <UiButton tone="secondary" to="/app/settings/delete" class="settings-page__delete">{{ t('settings.deleteOpen') }}</UiButton>
     </section>
+
+    <FromScratchCredit class="settings-page__credit" />
 
     <!-- reading settings: same panel as rehearsal, without the per-script direction -->
     <div v-if="readingOpen" class="ui-scrim" aria-hidden="true" @click="closeReading" />

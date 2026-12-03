@@ -413,6 +413,7 @@ export default function initHero(copy: LandingCopy) {
   const tabs = document.querySelectorAll<HTMLElement>('.steps [role=tab]')
   function showStep(i: number) {
     tabs.forEach((tab, j) => tab.setAttribute('aria-selected', String(i === j)))
+    byId('mock').setAttribute('aria-labelledby', `how-tab-${i}`)
     byId('mock').innerHTML = stepViews[i]!
   }
   tabs.forEach((tab, i) => {

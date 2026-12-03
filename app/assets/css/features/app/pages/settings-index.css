@@ -46,13 +46,6 @@
     @apply grid flex-none place-items-center;
     inline-size: 44px;
   }
-  & .settings-page__avatar {
-    @apply grid place-items-center bg-stage text-stage-cue;
-    inline-size: 44px;
-    block-size: 44px;
-    border-radius: 50%;
-    font: 500 21px/1 var(--tilw-font-ar);
-  }
   /* Name and email are isolated (bdi) so they line up with the page's reading direction, not their own. */
   & .settings-page__row--account .settings-page__text {
     min-inline-size: 0;
@@ -139,6 +132,9 @@
     margin-block-start: 40px;
     padding: 20px 22px;
     border: 1px solid color-mix(in srgb, var(--tilw-status-error) 40%, transparent);
+  }
+  & .settings-page__credit {
+    margin-block-start: 32px;
   }
   & .settings-page__danger-title {
     @apply text-error;

@@ -248,6 +248,8 @@ async function removeFlag() {
         </div>
       </section>
 
+      <SeoSettings :seo="data.seo" @saved="settings.set($event)" />
+
       <section class="adm-group" aria-labelledby="keys-h">
         <div class="adm-ghead stack">
           <h2 id="keys-h">{{ t('admin.settings.keys.title') }}</h2>

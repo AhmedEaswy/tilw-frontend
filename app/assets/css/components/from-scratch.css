@@ -1,0 +1,40 @@
+/* "A From Scratch project" credit (FromScratchCredit.vue): landing footer and end of settings. */
+.fs-credit {
+  @apply text-muted;
+  margin: 0;
+  text-align: center;
+  font: 500 14px/1.5 var(--tilw-font-ar);
+
+  & .fs-credit__link {
+    @apply inline-flex items-center gap-8 text-muted;
+    vertical-align: middle;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color .2s ease, opacity .2s ease;
+  }
+
+  & .fs-credit__link:hover,
+  & .fs-credit__link:focus-visible {
+    @apply text-primary;
+  }
+
+  & .fs-credit__mark {
+    inline-size: 24px;
+    block-size: 24px;
+    object-fit: contain;
+    transition: transform .2s ease;
+  }
+
+  /* The white mark as a mask, so it follows the link colour. */
+  & .fs-credit__mark--tint {
+    background-color: currentColor;
+    mask: url("/brand/from-scratch-white.svg") center / contain no-repeat;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .fs-credit__link,
+    & .fs-credit__mark {
+      transition: none;
+    }
+  }
+}

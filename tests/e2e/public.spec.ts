@@ -30,7 +30,7 @@ test('landing calls to action lead to real pages', async ({ page }) => {
 test('landing, privacy and terms switch between Arabic and English', async ({ page }) => {
   await page.goto('/')
   await hydrated(page)
-  await page.getByRole('link', { name: 'English' }).first().click()
+  await page.getByRole('button', { name: 'English' }).first().click()
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
   await expect(page.getByRole('link', { name: /Try the prompter free/ })).toBeVisible()
   await expect(page.getByText('Do I need an account?')).toBeVisible()

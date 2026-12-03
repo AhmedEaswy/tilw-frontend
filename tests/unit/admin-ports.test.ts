@@ -280,6 +280,16 @@ describe('admin port · mock', () => {
     expect(await code(m.services.auth.confirmSignUp(t))).toBe('token_invalid')
   })
 
+  it('landing SEO: null until saved, then public, audited once, and validated', async () => {
+    expect((await m.services.settings.public()).seo).toBeNull()
+    const seo = { ar: { title: 'ملقّن', description: 'وصف' }, en: { title: 'T', description: 'D' }, imageUrl: null, indexable: false, agentSummary: null }
+    expect((await api().setLandingSeo(seo)).seo).toEqual(seo)
+    await api().setLandingSeo(seo)
+    expect((await m.services.settings.public()).seo).toEqual(seo)
+    expect((await audit()).filter(e => e.action === 'settings.seo')).toHaveLength(1)
+    expect(await code(api().setLandingSeo({ ...seo, imageUrl: 'http://x.test/a.png' }))).toBe('validation')
+  })
+
   it('audit filters and the action list', async () => {
     await api().suspend('u_layan', 'x')
     await api().unsuspend('u_layan')

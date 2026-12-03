@@ -8,13 +8,14 @@
  * the last admin, a state that already holds, and the plan already in force. Every successful write adds one audit
  * entry with the backend's action name; a refused one adds none.
  */
+import { cleanSeo, seoErrors } from '../../utils/seo'
 import type { AdminPort, PracticePort, SettingsPort } from '../ports'
 import {
   PortError, ADMIN_SECTIONS, DURATION_BUCKETS,
   type AdminAnalytics, type AdminConnections, type AdminLevel, type AdminLink, type AdminPermissions, type AdminPermissionsInput,
   type AdminPreferences, type AdminRole, type AdminRow, type AdminScript, type AdminSection, type AdminTake, type AiProvider,
   type AnalyticsAiRow, type DashboardHeadlines, type DurationBucket, type PracticeSession, type PracticeVia, type RemoteTake, type Script,
-  type AddCreditsInput, type AdminAiCall, type AdminDashboard, type AdminPeriodQuery, type AdminLimitValue, type AdminOverride, type AdminPlan, type AdminSettings,
+  type AddCreditsInput, type AdminAiCall, type AdminDashboard, type AdminPeriodQuery, type AdminLimitValue, type AdminOverride, type AdminPlan, type AdminSettings, type LandingSeo,
   type AdminStatus, type AdminSubscription, type AdminSubscriptionRow, type AdminUpgradeRequest, type AdminUserDetail, type AdminUserRow,
   type AiCapability, type AiKeyState, type FormatProvider, type AiUsage, type AuditAction, type AuditEntry, type CreditEntry, type CreditKind, type FeatureFlag,
   type Invitation, type LedgerEntry, type Page, type PaymentsPage, type PendingRequestRef, type PersonRef, type SignupMode, type UsageFigures,
@@ -44,7 +45,7 @@ export const AUDIT_ACTIONS: AuditAction[] = [
   ['plan.create', 'Plan'], ['plan.update', 'Plan'], ['limit.set', 'Plan'], ['limit.unset', 'Plan'], ['limit.define', 'LimitDefinition'],
   ['waitlist.remove', 'WaitlistEntry'], ['invitation.create', 'Invitation'], ['invitation.resend', 'Invitation'], ['invitation.withdraw', 'Invitation'],
   ['settings.signup_mode', 'Setting'], ['settings.ai_key_set', 'Setting'], ['settings.ai_key_remove', 'Setting'],
-  ['settings.format_provider', 'Setting'],
+  ['settings.format_provider', 'Setting'], ['settings.seo', 'Setting'],
   ['flag.set', 'FeatureFlag'], ['flag.remove', 'FeatureFlag'],
 ].map(([action, targetType]) => ({ action: action!, targetType: targetType! }))
 
@@ -74,7 +75,7 @@ export const ADMIN_ACCESS: Record<keyof AdminPort, Access> = {
   limitDefinitions: R('plans'), defineLimit: W('plans'),
   subscriptions: R('money'), updateSubscription: W('money'), requests: R('money'), fulfilRequest: W('money'), rejectRequest: W('money'), payments: R('money'),
   aiUsage: R('ai'), aiCalls: R('ai'), ledger: R('ai'),
-  settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
+  settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setLandingSeo: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
   auditLog: R('audit'), auditActions: R('audit'),
   analytics: R('users'), userTakes: R('users'), userScripts: R('users'), userLinks: R('users'), userConnections: R('users'), userPreferences: R('users'),
   // Every /admin/admins route needs admins: edit, reads too.
@@ -106,6 +107,7 @@ interface InsightLink {
 interface AdminState {
   signupMode: SignupMode
   formatProvider: FormatProvider
+  seo: LandingSeo | null
   flags: FeatureFlag[]
   keys: Partial<Record<AiKeyState['provider'], { last4: string; updatedAt: string; project: string | null }>>
   suspensions: Record<string, { at: number; reason: string; byId: string | null }>
@@ -189,6 +191,7 @@ export function createMockAdmin(d: MockAdminDeps) {
     return {
       signupMode: s?.signupMode ?? 'invite_only',
       formatProvider: s?.formatProvider ?? 'anthropic',
+      seo: s?.seo ?? null,
       flags: s?.flags ?? [],
       keys: s?.keys ?? {},
       suspensions: s?.suspensions ?? {},
@@ -807,7 +810,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       ? { provider, set: true, source: 'stored', last4: k.last4, updatedAt: k.updatedAt, ...(provider === 'deepgram' ? { project: k.project } : {}) }
       : { provider, set: false, source: 'none', last4: null, updatedAt: null, ...(provider === 'deepgram' ? { project: null } : {}) }
   }
-  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)) })
+  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
 
   // ---------- the port ----------
   const admin: AdminPort = {
@@ -1285,6 +1288,17 @@ export function createMockAdmin(d: MockAdminDeps) {
         return settingsOf()
       })
     }),
+    setLandingSeo: input => adminWrite((a) => {
+      const seo = cleanSeo(input)
+      const errors = seoErrors(seo)
+      if (Object.keys(errors).length) throw new PortError('validation', errors)
+      return tx((s) => {
+        if (JSON.stringify(s.seo) !== JSON.stringify(seo)) audit(s, a.id, 'settings.seo', 'Setting', 'seo.landing', { seo: s.seo }, { seo })
+        s.seo = seo
+        st = s
+        return settingsOf()
+      })
+    }),
     setAiKey: (provider, input) => adminWrite((a) => {
       if (provider !== 'anthropic' && provider !== 'minimax' && provider !== 'deepseek' && provider !== 'openrouter' && provider !== 'deepgram') throw new PortError('not_found')
       const k = (input.key ?? '').trim()
@@ -1451,7 +1465,7 @@ export function createMockAdmin(d: MockAdminDeps) {
   const settings: SettingsPort = {
     public: () => d.call(() => {
       st = read()
-      return { signupMode: st.signupMode, flags: Object.fromEntries(st.flags.map(f => [f.key, f.enabled])) }
+      return { signupMode: st.signupMode, flags: Object.fromEntries(st.flags.map(f => [f.key, f.enabled])), seo: st.seo }
     }),
   }
 

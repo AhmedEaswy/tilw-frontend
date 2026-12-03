@@ -58,6 +58,7 @@
   --tilw-stage-dim: #626b6f;
   --tilw-stage-secondary: #cad4d5;
   --tilw-stage-cue: #f2b28b;
+  --tilw-brand-clay: #955239;
   --tilw-stage-text: #f7f2e9;
   --tilw-stage-rec: #9d3339;
 
@@ -135,7 +136,7 @@
 
   /* elevation */
   /* admin cards and panels: a 1px lift toward the bottom end */
-  --tilw-shadow-admin-card: 1px 1px 1px 0 light-dark(#e1e1e1, #4a616a);
+  --tilw-shadow-admin-card: 1px 1px 0px 0 light-dark(rgba(74, 97, 106, 0.174), #4a616a);
   /* cards (studio and admin): the landing feature card's top-to-bottom fade, as a see-through shade over the card's own
      colour so a hover colour shows through and can ease in */
   --tilw-card-fill: linear-gradient(180deg, transparent, light-dark(rgba(184, 156, 122, 0.06), rgba(0, 0, 0, 0.2)));

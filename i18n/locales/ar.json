@@ -25,6 +25,7 @@
     "recordings": "تسجيلاتي",
     "settings": "الإعدادات",
     "account": "حساب {name}",
+    "accountPlan": "حساب {name} · خطة {plan}",
     "profile": "الملف الشخصي",
     "darkMode": "الوضع الداكن",
     "backToSite": "العودة إلى الموقع",
@@ -40,7 +41,8 @@
     "terms": "شروط الاستخدام",
     "docs": "وثائق تِلو",
     "updated": "آخر تحديث",
-    "contact": "تواصل معنا"
+    "contact": "تواصل معنا",
+    "projectOf": "أحد مشاريع {name}"
   },
   "auth": {
     "signIn": "تسجيل الدخول",
@@ -773,6 +775,7 @@
   },
   "upgrade": {
     "cta": "الترقية إلى Pro",
+    "short": "ترقية",
     "renew": "تجديد",
     "title": "الترقية إلى Tilw Pro",
     "renewTitle": "تجديد Tilw Pro",

@@ -48,11 +48,12 @@ async function cancel() {
       <code class="request-panel__code" dir="ltr">{{ request.reference }}</code>
       <button type="button" class="request-panel__copy" @click="copy"><UiGlyph name="copy" :size="18" />{{ t('upgrade.copy') }}</button>
     </div>
+    <!-- What was asked for (price, period) on the first row, how it's being followed up (number, date) on the second. -->
     <dl class="request-panel__facts">
-      <div><dt class="request-panel__term">{{ t('upgrade.periodLabel') }}</dt><dd class="request-panel__value">{{ t(`plan.period.${request.period}`) }}</dd></div>
-      <div><dt class="request-panel__term">{{ t('upgrade.price') }}</dt><dd class="request-panel__value" dir="ltr">{{ formatPrice(request.priceCents) }}</dd></div>
-      <div><dt class="request-panel__term">{{ t('upgrade.sentOn') }}</dt><dd class="request-panel__value">{{ formatDay(request.createdAt, locale) }}</dd></div>
-      <div v-if="request.phone"><dt class="request-panel__term">{{ t('upgrade.phoneLabel') }}</dt><dd class="request-panel__value"><bdi dir="ltr">{{ request.phone }}</bdi></dd></div>
+      <div class="request-panel__fact request-panel__fact--price"><dt class="request-panel__term">{{ t('upgrade.price') }}</dt><dd class="request-panel__value"><bdi dir="ltr">{{ formatPrice(request.priceCents) }}</bdi></dd></div>
+      <div class="request-panel__fact"><dt class="request-panel__term">{{ t('upgrade.periodLabel') }}</dt><dd class="request-panel__value">{{ t(`plan.period.${request.period}`) }}</dd></div>
+      <div v-if="request.phone" class="request-panel__fact"><dt class="request-panel__term">{{ t('upgrade.phoneLabel') }}</dt><dd class="request-panel__value"><bdi dir="ltr">{{ request.phone }}</bdi></dd></div>
+      <div class="request-panel__fact"><dt class="request-panel__term">{{ t('upgrade.sentOn') }}</dt><dd class="request-panel__value">{{ formatDay(request.createdAt, locale) }}</dd></div>
     </dl>
     <div class="ui-actions ui-actions--center ui-actions--between">
       <UiButton :tone="request.phone ? 'secondary' : 'primary'" @click="upgrade.askPhone(request.period)">{{ request.phone ? t('upgrade.changePhone') : t('upgrade.addPhone') }}</UiButton>

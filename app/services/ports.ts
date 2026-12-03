@@ -14,7 +14,7 @@ import type {
   AddCreditsInput, AdminDashboard, AdminPeriodQuery, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
   AdminUpgradeRequest, AdminUserDetail, AdminUserFilters, AdminUserRow, AdminAiCall, AiCallFilters, AiKeyState, AiUsage, AuditAction,
   AuditEntry, AuditFilters, ChangePlanInput, CreditEntry, FeatureFlag, GrantSubscriptionInput, LedgerEntry, LedgerFilters,
-  FormatProvider, LimitDefinition, OverrideInput, Page, PaymentsPage, Period, PlanInput, PublicSettings, SignupMode, SubscriptionFilters,
+  FormatProvider, LandingSeo, LimitDefinition, OverrideInput, Page, PaymentsPage, Period, PlanInput, PublicSettings, SignupMode, SubscriptionFilters,
   SubscriptionPatch, UsageGroupBy, AdminLimitValue, Locale,
   AdminAnalytics, AdminConnections, AdminLink, AdminList, AdminPermissionsInput, AdminPreferences, AdminRow, AdminScript, AdminTake,
   PracticeInput, PracticeSession,
@@ -219,6 +219,8 @@ export interface AdminPort {
   setSignupMode(mode: SignupMode): Promise<AdminSettings>
   /** MiniMax, DeepSeek and OpenRouter need their platform key first (validation). */
   setFormatProvider(provider: FormatProvider): Promise<AdminSettings>
+  /** The whole form is sent; titles ≤ 70, descriptions ≤ 200, summary ≤ 600, image https (validation). */
+  setLandingSeo(seo: LandingSeo): Promise<AdminSettings>
   /** The key is sent once and never comes back; only last4 does. */
   setAiKey(provider: AiKeyState['provider'], input: { key: string; project?: string }): Promise<AiKeyState>
   removeAiKey(provider: AiKeyState['provider']): Promise<AiKeyState>

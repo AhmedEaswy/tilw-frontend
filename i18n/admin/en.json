@@ -597,12 +597,35 @@
         "settings_ai_key_set": "Stored a platform key",
         "settings_ai_key_remove": "Removed a platform key",
         "settings_format_provider": "Changed who formats on credits",
+        "settings_seo": "Changed the landing page SEO",
         "flag_set": "Set a feature flag",
         "flag_remove": "Removed a feature flag"
       }
     },
     "settings": {
       "sub": "Who can join, platform AI keys and feature flags.",
+      "seo": {
+        "title": "Search and AI visibility",
+        "explain": "What search engines, social previews and AI agents read about the landing page.",
+        "langAr": "Arabic",
+        "langEn": "English",
+        "pageTitle": "Page title",
+        "description": "Description",
+        "count": "{n} of {max}",
+        "preview": "Search result preview",
+        "imageUrl": "Share image address",
+        "imageHint": "https, 1200×630. Leave empty for the built-in image.",
+        "indexable": "Let search engines index the site",
+        "indexableHint": "Off: robots.txt blocks everything and the landing page asks not to be listed.",
+        "agentSummary": "Summary for AI agents",
+        "agentHint": "Shown in /llms.txt. Leave empty for the built-in summary.",
+        "rebuild": "Search engines and social previews pick changes up after the web app is rebuilt and deployed. Visitors see the new title at once.",
+        "save": "Save",
+        "saved": "SEO saved.",
+        "required": "Fill in this field.",
+        "tooLong": "Too long.",
+        "badUrl": "Use an https address."
+      },
       "mode": {
         "title": "Who can join",
         "toggle": "Open sign-up to everyone",

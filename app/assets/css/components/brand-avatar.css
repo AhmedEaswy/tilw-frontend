@@ -1,0 +1,47 @@
+/* BrandAvatar — the person's initial under the signature's diamonds. Block .brand-avatar (+ --paid); elements __dots,
+   __dot, __letter, __tag. Everything scales from --avatar-size. */
+.brand-avatar {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: max(2px, calc(var(--avatar-size) * 0.05));
+  inline-size: var(--avatar-size);
+  block-size: var(--avatar-size);
+  border-radius: 50%;
+  background: var(--tilw-stage-background);
+  /* a faint edge keeps the navy circle apart from dark surfaces */
+  outline: 1px solid color-mix(in srgb, var(--tilw-stage-cue) 28%, transparent);
+  outline-offset: -1px;
+  color: var(--tilw-stage-text);
+
+  &.brand-avatar--paid {
+    box-shadow: 0 0 0 2px var(--tilw-surface-white), 0 0 0 4px var(--tilw-stage-cue);
+  }
+  & .brand-avatar__dots {
+    display: flex;
+    gap: max(3px, calc(var(--avatar-size) * 0.08));
+  }
+  & .brand-avatar__dot {
+    inline-size: max(3px, calc(var(--avatar-size) * 0.09));
+    block-size: max(3px, calc(var(--avatar-size) * 0.09));
+    border-radius: 1px;
+    background: var(--tilw-stage-cue);
+    rotate: 45deg;
+  }
+  & .brand-avatar__letter {
+    font: 700 calc(var(--avatar-size) * 0.42) / 1 var(--tilw-font-ar);
+    text-transform: uppercase;
+  }
+  & .brand-avatar__tag {
+    position: absolute;
+    inset-block-end: calc(-1 * max(6px, var(--avatar-size) * 0.11));
+    padding: 0 max(4px, calc(var(--avatar-size) * 0.1));
+    border-radius: var(--tilw-radius-pill, 99px);
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-surface);
+    font: 700 max(8px, calc(var(--avatar-size) * 0.15)) / 1.35 var(--tilw-font-lat);
+  }
+}

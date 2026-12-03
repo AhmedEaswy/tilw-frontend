@@ -40,3 +40,35 @@
   align-self: center;
   block-size: 36px;
 }
+/* landing page SEO: one block per language, with a search-result preview */
+.adm-seo__lang {
+  @apply grid gap-12;
+  margin: 0;
+  border: 0;
+  padding: 15px 20px;
+  min-inline-size: 0;
+
+  & legend {
+    @apply text-ink;
+    float: inline-start;
+    inline-size: 100%;
+    font: 700 14.5px/1.45 var(--tilw-font-ar);
+  }
+}
+.adm-seo__head {
+  @apply flex flex-wrap justify-between gap-8;
+}
+.adm-seo__preview {
+  @apply grid gap-2 rounded-field bg-band;
+  padding: 12px 14px;
+  overflow-wrap: anywhere;
+
+  & b {
+    @apply text-ink;
+    font: 600 15px/1.5 var(--tilw-font-ar);
+  }
+  & p {
+    @apply text-muted;
+    font: 500 13px/1.6 var(--tilw-font-ar);
+  }
+}

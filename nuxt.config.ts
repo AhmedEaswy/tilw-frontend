@@ -73,6 +73,11 @@ export default defineNuxtConfig({
       servicesMode: 'mock',
       /** Laravel API origin for servicesMode 'http' (NUXT_PUBLIC_API_BASE_URL). Cookie auth needs the same site. */
       apiBaseUrl: 'http://localhost:8000',
+      /**
+       * The public web address, e.g. https://app.example.com (NUXT_PUBLIC_SITE_URL). Canonical links, social cards,
+       * sitemap.xml and the agent catalog need it; they are left out while it is empty.
+       */
+      siteUrl: '',
       /** Placeholder until the owner supplies the real address (G16). */
       contactEmail: 'contact@example.com',
       /** Feature 006: the admin console's environment badge: local, staging or production (NUXT_PUBLIC_ENVIRONMENT). */
@@ -130,9 +135,18 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       // Add routes here as their pages land (waitlist, forgot-password, privacy, terms…).
-      routes: ['/', '/signin', '/auth/google', '/forgot-password', '/forgot-password/sent', '/reset-password', '/waitlist', '/waitlist/confirmed', '/privacy', '/terms', '/app', '/__mock', '/remote'],
+      routes: ['/', '/signin', '/auth/google', '/forgot-password', '/forgot-password/sent', '/reset-password', '/waitlist', '/waitlist/confirmed', '/privacy', '/terms', '/app', '/__mock', '/remote', '/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known/ard.json'],
+    },
+    hooks: {
+      // An empty catalog means "not published" (no site address, staging or indexing off): write no file.
+      'prerender:generate': (route) => {
+        if (route.route === '/.well-known/ard.json' && !route.contents) route.skip = true
+      },
     },
   },
+
+  // File routes skip dot folders, so the agent catalog is registered by hand.
+  serverHandlers: [{ route: '/.well-known/ard.json', method: 'get', handler: '~~/server/handlers/ard' }],
 
   // These are imported lazily (date picker, Drive queue, realtime), so Vite would only discover them mid-session and
   // re-optimise deps, reloading the page against stale chunks (seen as "x is not defined" errors). Pre-bundle them.

@@ -9,6 +9,7 @@ import initPlans from '~/landing/plans'
 import initFaq from '~/landing/faq'
 import initJoin from '~/landing/join'
 import { LANDING } from '~/content/landing'
+import { WAITLIST_TOOL } from '~/utils/webmcp'
 import { LOCALE_COOKIE } from '~/plugins/locale.client'
 // The h1 is IBM Plex Sans Arabic 700 (Arabic letters; Latin on the English page): preload both subsets.
 import plexAr700Arabic from '~~/node_modules/@fontsource/ibm-plex-sans-arabic/files/ibm-plex-sans-arabic-arabic-700-normal.woff2?url'
@@ -35,7 +36,6 @@ async function switchLocale() {
 const HERO_CUT_SRCSET = '/assets/hero-cut.webp 1376w, /assets/hero-cut@2x.webp 2752w'
 const HERO_CUT_SIZES = '100vw'
 useHead({
-  title: 'tilwprompter',
   link: [
     { rel: 'preload', as: 'image', href: '/assets/hero-cut@2x.webp', imagesrcset: HERO_CUT_SRCSET, imagesizes: HERO_CUT_SIZES, fetchpriority: 'high' },
     { rel: 'preload', as: 'font', type: 'font/woff2', href: plexAr700Arabic, crossorigin: '' },
@@ -55,7 +55,8 @@ const period = ref<'monthly' | 'yearly'>('yearly')
 const getPro = () => navigateTo('/app/settings/plan?upgrade=1')
 // Feature 006 (owner decision): while sign-up is open, the join section offers "Create account" instead of the
 // waitlist form. The prerendered page shows the waitlist (invite-only default) and swaps after the settings load.
-const { signupOpen, floatingOn } = usePublicSettings()
+const { settings, signupOpen, floatingOn } = usePublicSettings()
+useLandingSeo(settings)
 
 onMounted(async () => {
   // The prerendered HTML is Arabic; a saved English choice applies just after hydration, so wait for it.
@@ -82,7 +83,7 @@ onMounted(async () => {
         <div class="nav"><div class="in">
           <a href="#hero" aria-label="tilwprompter"><span class="sig" style="--sw:clamp(140px,12vw,210px)"><img class="s1" src="/assets/logo-symbol-stage.svg" width="23" height="21" alt=""><img class="s2" src="/assets/logo-tilw-stage.svg" width="33" height="13" alt=""><img class="s3" src="/assets/logo-prompter-stage.svg" width="78" height="16" alt=""></span></a>
           <nav :aria-label="c.nav.label"><a href="#features">{{ c.nav.features }}</a><a href="#how">{{ c.nav.how }}</a></nav>
-          <div class="side"><InstallAppButton button-class="ghost" /><a class="lang" href="#" :lang="other.code" style="padding-inline:8px" @click.prevent="switchLocale">{{ other.name }}</a><a class="ghost" href="/signin" style="text-decoration:none">{{ c.nav.signin }}</a></div>
+          <div class="side"><InstallAppButton button-class="ghost" /><button type="button" class="lang" :lang="other.code" style="padding-inline:8px" @click="switchLocale">{{ other.name }}</button><a class="ghost" href="/signin" style="text-decoration:none">{{ c.nav.signin }}</a></div>
         </div></div>
 
         <div class="copy">
@@ -302,10 +303,10 @@ onMounted(async () => {
             <h2>{{ c.how.title }}</h2>
             <p class="intro">{{ c.how.intro }}</p>
             <ul class="steps" role="tablist" :aria-label="c.how.label">
-              <li v-for="(s, i) in c.how.steps" :key="i"><button type="button" role="tab" :aria-selected="i === 0 ? 'true' : 'false'"><span class="n">{{ i + 1 }}</span><h3>{{ s.title }}</h3><p>{{ s.text }}</p></button></li>
+              <li v-for="(s, i) in c.how.steps" :key="i" role="presentation"><button :id="`how-tab-${i}`" type="button" role="tab" aria-controls="mock" :aria-selected="i === 0 ? 'true' : 'false'"><span class="n">{{ i + 1 }}</span><h3>{{ s.title }}</h3><p>{{ s.text }}</p></button></li>
             </ul>
           </div>
-          <div id="mock" class="mock" role="tabpanel" aria-live="polite" />
+          <div id="mock" class="mock" role="tabpanel" aria-labelledby="how-tab-0" aria-live="polite" />
         </div>
       </section>
 
@@ -346,7 +347,7 @@ onMounted(async () => {
               <div class="jn-reg-foot"><span class="jn-ready"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{{ c.join.ready }}</span><a class="jn-signin" href="/signin">{{ c.join.haveAccount }}</a></div>
             </div>
             <div v-else id="jn-card" class="jn-card">
-              <form id="jn-form" class="jn-form" novalidate><label for="jn-email">{{ c.join.email }}</label><input id="jn-email" type="email" placeholder="name@example.com" autocomplete="email"><button id="jn-go" class="jn-go" type="submit">{{ c.join.request }}</button><span id="jn-err" class="jn-err" aria-live="polite" /></form>
+              <form id="jn-form" class="jn-form" novalidate toolname="join_waitlist" :tooldescription="WAITLIST_TOOL.description"><label for="jn-email">{{ c.join.email }}</label><input id="jn-email" name="email" required :toolparamdescription="WAITLIST_TOOL.email" type="email" placeholder="name@example.com" autocomplete="email"><button id="jn-go" class="jn-go" type="submit">{{ c.join.request }}</button><span id="jn-err" class="jn-err" aria-live="polite" /></form>
               <p class="jn-done" role="status"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></i>{{ c.join.done }}</p>
             </div>
           </div>
@@ -359,7 +360,8 @@ onMounted(async () => {
           <div><div class="jn-fh">{{ c.footer.brand }}</div><ul><li><a href="/app">{{ c.faq.open }}</a></li><li><a href="/privacy">{{ c.footer.privacy }}</a></li><li><a href="/terms">{{ c.footer.terms }}</a></li></ul></div>
         </div>
         <div class="jn-mark" aria-hidden="true"><b>tilw</b>prompter</div>
-        <div class="wrap"><div class="jn-bottom"><span dir="ltr">© 2026 tilwprompter</span><a href="#" :lang="other.code" @click.prevent="switchLocale">{{ other.name }}</a></div></div>
+        <div class="wrap"><div class="jn-bottom"><span dir="ltr">© 2026 tilwprompter</span><button type="button" class="jn-lang" :lang="other.code" @click="switchLocale">{{ other.name }}</button></div></div>
+        <div class="wrap"><FromScratchCredit class="jn-credit" surface="dark" /></div>
       </footer>
 
     </div>

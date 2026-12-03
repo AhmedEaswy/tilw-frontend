@@ -28,6 +28,8 @@
 @import "./drive-mark.css";
 @import "./provider-mark.css";
 @import "./brand-signature.css";
+@import "./brand-avatar.css";
+@import "./from-scratch.css";
 
 /* feedback and overlays */
 @import "./banner.css";

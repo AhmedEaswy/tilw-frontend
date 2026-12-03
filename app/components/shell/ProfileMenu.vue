@@ -5,6 +5,7 @@
  * Dark), language (العربية / English), back to the website, sign out. Appearance and language apply at once and are
  * saved to the account (`useThemeChoice` / `useLocaleChoice`); both are `menuitemradio` groups, so ↑/↓ walk through
  * every option like any other item and Enter/Space picks one without closing the menu.
+ * Under the centred identity sits the plan (opens Plan & usage; Free adds Upgrade); a paid plan also marks the avatar.
  * Figma draws only the initial; the menu itself has no frame yet (logged in gaps.md) and is built from the
  * design-system surfaces, switch and glyphs.
  * Keyboard: Enter/Space/↓ opens and focuses the first item, ↑/↓ move, Home/End jump, Esc closes and
@@ -20,11 +21,17 @@ const button = ref<HTMLButtonElement>()
 const menu = ref<HTMLElement>()
 const menuId = useId()
 
-const initial = computed(() => auth.user?.name?.trim().charAt(0) ?? '·')
-
-// Release 2 (US2): Upgrade to Pro from the account menu (Free only).
+// Release 2 (US2): the plan and, on Free, Upgrade to Pro from the account menu.
 const plan = usePlanStore()
 const upgrade = useUpgrade()
+onMounted(() => {
+  if (!plan.my) void plan.load()
+})
+const planName = computed(() => (plan.my ? t(plan.isPro ? 'plan.proName' : 'plan.freeName') : ''))
+const accountLabel = computed(() => {
+  const name = auth.user?.name ?? ''
+  return plan.isPro ? t('nav.accountPlan', { name, plan: planName.value }) : t('nav.account', { name })
+})
 function openUpgrade() {
   open.value = false
   upgrade.open()
@@ -98,18 +105,26 @@ async function onSignOut() {
       aria-haspopup="menu"
       :aria-expanded="open"
       :aria-controls="open ? menuId : undefined"
-      :aria-label="t('nav.account', { name: auth.user?.name ?? '' })"
+      :aria-label="accountLabel"
       @click="open ? hide() : show(null)"
       @keydown="onButtonKey"
-    >{{ initial }}</button>
+    ><BrandAvatar :name="auth.user?.name" :paid="plan.isPro" /></button>
 
     <div v-if="open" :id="menuId" ref="menu" class="profile-menu__menu" role="menu" :aria-label="t('nav.account', { name: auth.user?.name ?? '' })" @keydown="onMenuKey">
       <div class="profile-menu__who">
-        <span class="profile-menu__badge" aria-hidden="true">{{ initial }}</span>
+        <BrandAvatar :name="auth.user?.name" :size="64" :paid="plan.isPro" />
         <span class="profile-menu__id">
           <b class="profile-menu__name">{{ auth.user?.name }}</b>
           <small class="profile-menu__email" dir="ltr">{{ auth.user?.email }}</small>
         </span>
+      </div>
+      <!-- The plan, right behind the account: opens Plan & usage; Free also gets the way to upgrade. -->
+      <div v-if="plan.my" class="profile-menu__plan" :class="{ 'profile-menu__plan--paid': plan.isPro }" role="none">
+        <NuxtLink to="/app/settings/plan" class="profile-menu__plan-link" role="menuitem" tabindex="-1" data-testid="menu-plan">
+          <span class="profile-menu__plan-label">{{ t('plan.yourPlan') }}</span>
+          <b class="profile-menu__plan-name">{{ planName }}</b>
+        </NuxtLink>
+        <button v-if="!plan.isPro && upgrade.available.value" type="button" class="profile-menu__upgrade" role="menuitem" tabindex="-1" :aria-label="t('upgrade.cta')" @click="openUpgrade">{{ t('upgrade.short') }}</button>
       </div>
       <hr class="profile-menu__rule">
       <NuxtLink to="/app/settings/account" class="profile-menu__item" role="menuitem" tabindex="-1">
@@ -118,9 +133,6 @@ async function onSignOut() {
       <NuxtLink to="/app/settings" class="profile-menu__item" role="menuitem" tabindex="-1">
         <UiGlyph name="settings" :size="18" />{{ t('nav.settings') }}
       </NuxtLink>
-      <button v-if="plan.my && !plan.isPro && upgrade.available.value" type="button" class="profile-menu__item" role="menuitem" tabindex="-1" @click="openUpgrade">
-        <UiGlyph name="up" :size="18" />{{ t('upgrade.cta') }}
-      </button>
       <!-- Hidden unless this browser can install the app (and it isn't installed already). -->
       <InstallAppButton menu-item wrap-class="profile-menu__install" button-class="profile-menu__item">
         <UiGlyph name="download" :size="18" />{{ t('pwa.install') }}

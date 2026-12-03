@@ -25,6 +25,7 @@
     "recordings": "Recordings",
     "settings": "Settings",
     "account": "{name}'s account",
+    "accountPlan": "{name}’s account · {plan} plan",
     "profile": "Profile",
     "darkMode": "Dark mode",
     "backToSite": "Back to website",
@@ -40,7 +41,8 @@
     "terms": "Terms of use",
     "docs": "Tilw documents",
     "updated": "Last updated",
-    "contact": "Contact us"
+    "contact": "Contact us",
+    "projectOf": "A project by {name}"
   },
   "auth": {
     "signIn": "Sign in",
@@ -773,6 +775,7 @@
   },
   "upgrade": {
     "cta": "Upgrade to Pro",
+    "short": "Upgrade",
     "renew": "Renew",
     "title": "Upgrade to Tilw Pro",
     "renewTitle": "Renew Tilw Pro",

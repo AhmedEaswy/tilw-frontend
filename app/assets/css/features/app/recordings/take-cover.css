@@ -21,6 +21,7 @@
     align-items: center;
     gap: 5px;
     direction: ltr;
+    transform: scaleX(0.9);
   }
   & .take-cover__bar {
     inline-size: 6.9px;

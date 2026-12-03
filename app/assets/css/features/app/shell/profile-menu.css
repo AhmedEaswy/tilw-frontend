@@ -7,14 +7,10 @@
   & .profile-menu__avatar {
     display: grid;
     place-items: center;
-    inline-size: 38px;
-    block-size: 38px;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--tilw-surface-quiet);
-    color: var(--tilw-text-ink);
-    font: 500 20px/1 var(--tilw-font-ar);
+    background: none;
     cursor: pointer;
     transition: box-shadow 0.15s;
 
@@ -45,23 +41,15 @@
   }
   & .profile-menu__who {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 8px 8px 10px;
-  }
-  & .profile-menu__badge {
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    inline-size: 40px;
-    block-size: 40px;
-    border-radius: 50%;
-    background: var(--tilw-surface-selected);
-    color: var(--tilw-action-primary);
-    font: 500 20px/1 var(--tilw-font-ar);
+    gap: 14px;
+    padding: 14px 8px 10px;
+    text-align: center;
   }
   & .profile-menu__id {
     display: grid;
+    max-inline-size: 100%;
     min-inline-size: 0;
   }
   & .profile-menu__name {
@@ -74,12 +62,70 @@
     overflow: hidden;
     color: var(--tilw-text-muted);
     font: 400 13px/1.4 var(--tilw-font-lat);
-    text-align: end;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  &:dir(ltr) .profile-menu__email {
-    text-align: start;
+  /* The plan row: dashed on Free (with Upgrade at its end), stage navy on a paid plan. */
+  & .profile-menu__plan {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px;
+    border: 1px dashed var(--tilw-border-strong);
+    border-radius: 10px;
+
+    &.profile-menu__plan--paid {
+      border: 1px solid transparent;
+      background: var(--tilw-stage-background);
+      color: var(--tilw-stage-text);
+    }
+    &.profile-menu__plan--paid .profile-menu__plan-name {
+      color: var(--tilw-stage-cue);
+    }
+  }
+  & .profile-menu__plan-link {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--tilw-hit);
+    padding-inline: 8px;
+    border-radius: 8px;
+    color: inherit;
+    font: var(--tilw-type-label);
+    text-decoration: none;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: inset 0 0 0 2px var(--tilw-focus-ring);
+    }
+    &:hover .profile-menu__plan-name {
+      text-decoration: underline;
+    }
+  }
+  & .profile-menu__plan--paid .profile-menu__plan-link {
+    justify-content: space-between;
+  }
+  & .profile-menu__plan-label {
+    opacity: 0.75;
+  }
+  & .profile-menu__upgrade {
+    min-block-size: var(--tilw-hit);
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--tilw-brand-clay);
+    color: var(--tilw-text-on-solid);
+    font: var(--tilw-type-label);
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(1.08);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
   }
   & .profile-menu__rule {
     margin: 4px 6px;
