@@ -417,14 +417,14 @@ export function createMockAdmin(d: MockAdminDeps) {
     return u
   }
   /** Admin reads: the /__mock "admin lists fail" knob turns them into network errors. */
-  function adminRead<T>(fn: (admin: User & { password: string }) => T): Promise<T> {
+  function adminRead<T>(fn: (admin: User & { password?: string }) => T): Promise<T> {
     return d.call(() => {
       const a = requireAdmin()
       if (knobs().listsFail) throw new PortError('network')
       return fn(a)
     })
   }
-  const adminWrite = <T>(fn: (admin: User & { password: string }) => T) => d.call(() => fn(requireAdmin()))
+  const adminWrite = <T>(fn: (admin: User & { password?: string }) => T) => d.call(() => fn(requireAdmin()))
   function findUser(id: string) {
     const u = db.s.users.find(x => x.id === id)
     if (!u) throw new PortError('not_found')

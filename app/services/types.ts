@@ -37,7 +37,40 @@ export interface User {
   /** Feature 007: the level per admin section; null when not an admin. */
   adminPermissions?: AdminPermissions | null
   createdAt: string
+  /** Feature 009: how this person can sign in. Missing only in older saved mock data: treat as password only. */
+  signInMethods?: SignInMethods
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Feature 009: Sign in with Google and "verify it's you" (backend 009-google-sign-in).
+// ---------------------------------------------------------------------------------------------------------------
+
+export interface SignInMethods {
+  /** False for an account made with Google until a password is set. */
+  password: boolean
+  google: { email: string } | null
+}
+
+export type GoogleIntent = 'signin' | 'signup' | 'invite' | 'link'
+
+export interface GoogleStartInput {
+  intent: GoogleIntent
+  /** Where to land afterwards; only paths under /app or /admin are kept. */
+  next?: string
+  /** For `invite`. */
+  invitationToken?: string
+  locale: Locale
+}
+
+/** Strongest first, as the service lists them. */
+export type VerifyMethod = 'password' | 'email_code'
+
+export interface Verification {
+  methods: VerifyMethod[]
+  verifiedUntil: string | null
+}
+
+export type VerifyInput = { method: 'password'; password: string } | { method: 'email_code'; code: string }
 
 export interface DeliveryMark {
   id: string
@@ -285,6 +318,15 @@ export interface LimitInfo {
 
 export type PortErrorCode
   = | 'invalid_credentials'
+    // Feature 009.
+    | 'google_failed'
+    | 'google_denied'
+    | 'google_email_unverified'
+    | 'invitation_email_mismatch'
+    | 'verification_required'
+    | 'code_invalid'
+    | 'code_expired'
+    | 'password_required'
     | 'validation'
     | 'unauthenticated'
     | 'token_invalid'
@@ -313,6 +355,8 @@ export type PortErrorCode
     | 'super_admin_locked'
 
 export interface PortErrorInfo {
+  /** Feature 009: with `verification_required`, the ways this account can verify. */
+  methods?: VerifyMethod[]
   balance?: number
   cost?: number
   reason?: string

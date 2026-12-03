@@ -28,14 +28,17 @@ export interface MockToken {
 export interface OutboxMail {
   id: string
   to: string
-  kind: 'reset' | 'invite' | 'waitlist' | 'email' | 'signup'
+  kind: 'reset' | 'invite' | 'waitlist' | 'email' | 'signup' | 'code'
   link: string | null
+  /** Feature 009: the "verify it's you" digits. */
+  code?: string
   sentAt: number
 }
 
 export interface MockState {
   version: 1
-  users: (User & { password: string })[]
+  /** `password` is missing on an account made with Google; `googleEmail` is set while Google is linked. */
+  users: (User & { password?: string; googleEmail?: string })[]
   sessionUserId: string | null
   scripts: Record<string, Script[]>
   waitlist: { email: string; createdAt: number }[]
@@ -61,6 +64,9 @@ export interface MockState {
   emailChange: Record<string, { email: string; token: string; expiresAt: number }>
   /** Sign-ups waiting for their emailed link, by email (optional: older saved states lack it). */
   signups?: Record<string, { name: string; password: string; locale: 'ar' | 'en'; token: string; expiresAt: number }>
+  /** Feature 009: userId → verified until, and the emailed code waiting (optional: older saved states lack them). */
+  verified?: Record<string, number>
+  verifyCodes?: Record<string, { code: string; expiresAt: number; tries: number }>
   /** userId → scheduled deletion time. */
   deletion: Record<string, number>
 }
@@ -81,6 +87,10 @@ export interface MockKnobs {
   denyDriveConsent: boolean
   /** Public plan catalogue unreachable (landing fallback). */
   plansDown: boolean
+  /** Feature 009: Google comes back with this error code; empty signs in. */
+  googleError: string
+  /** The address of the pretend Google account; empty = the invitation's, the signed-in person's or the seed's. */
+  googleEmail: string
 }
 
 export const DEFAULT_KNOBS: MockKnobs = {
@@ -94,6 +104,8 @@ export const DEFAULT_KNOBS: MockKnobs = {
   driveMode: 'ok',
   denyDriveConsent: false,
   plansDown: false,
+  googleError: '',
+  googleEmail: '',
 }
 
 const STATE_KEY = 'tilw:mock:v1'

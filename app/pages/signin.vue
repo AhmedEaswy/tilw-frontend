@@ -1,9 +1,9 @@
 <script setup lang="ts">
 /** Sign in · existing member (6:62, phone 6:100). T020. */
-import { isPortError, PortError, type User } from '~/services/types'
+import { isPortError, PortError } from '~/services/types'
 
 definePageMeta({ layout: 'auth' })
-const { t, locale } = useI18n()
+const { t } = useI18n()
 useHead({ title: () => `${t('auth.signIn')} · tilwprompter` })
 
 const auth = useAuthStore()
@@ -23,22 +23,16 @@ if (route.query.suspended === '1' || auth.suspended) {
   auth.suspended = false
 }
 
-/** Only return to in-app paths, never to another site. */
-function nextPath() {
-  const n = route.query.next
-  return typeof n === 'string' && (n.startsWith('/app') || n.startsWith('/admin')) && !n.startsWith('//') ? n : '/app/scripts'
+// Feature 009: back from Google without a session; say why.
+if (route.query.google) {
+  const code = googleError(route.query.google)
+  errors.form = errorText(new PortError(code), {
+    signup_closed: t('auth.google.signupClosed'),
+    invitation_email_mismatch: t('errors.invitationEmailMismatch'),
+    conflict: t('errors.googleFailed'),
+  })
 }
-
-async function onGoogleAuthenticated(user: User, notice: 'deletion_cancelled' | null, created: boolean) {
-  auth.setUser(user)
-  auth.notice = notice
-  if (created) {
-    show(locale.value === 'ar' ? `أهلاً بك في تلو، ${user.name}!` : `Welcome to Tilw, ${user.name}!`)
-  } else {
-    show(t('auth.welcomeBack', { name: user.name }))
-  }
-  await navigateTo(nextPath(), { replace: true })
-}
+const nextPath = () => safeReturnPath(route.query.next) ?? '/app/scripts'
 
 function validate() {
   errors.email = !email.value.trim() ? t('auth.emailRequired') : !isEmail(email.value) ? t('auth.emailInvalid') : undefined
@@ -97,12 +91,19 @@ async function submit() {
         </template>
       </UiField>
       <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('auth.signIn') }}</UiButton>
+      <template #alternative>
+        <GoogleButton intent="signin" :next="nextPath()" />
+        <!-- While sign-up is open this button can create an account, which agrees to the same terms as the form. -->
+        <i18n-t v-if="signupOpen" keypath="auth.google.consent" tag="p" scope="global" class="auth-form__consent">
+          <template #terms><NuxtLink to="/terms" target="_blank">{{ t('legal.terms') }}</NuxtLink></template>
+          <template #privacy><NuxtLink to="/privacy" target="_blank">{{ t('legal.privacy') }}</NuxtLink></template>
+        </i18n-t>
+      </template>
+      <template #footer>
+        <span>{{ t('auth.noAccount') }}</span>
+        <NuxtLink v-if="signupOpen" to="/signup">{{ t('signup.link') }}</NuxtLink>
+        <NuxtLink v-else to="/waitlist">{{ t('auth.joinWaitlist') }}</NuxtLink>
+      </template>
     </AuthForm>
-    <GoogleSignIn @authenticated="onGoogleAuthenticated" />
-    <p class="signin__account">
-      <span>{{ t('auth.noAccount') }}</span>
-      <NuxtLink v-if="signupOpen" to="/signup">{{ t('signup.link') }}</NuxtLink>
-      <NuxtLink v-else to="/waitlist">{{ t('auth.joinWaitlist') }}</NuxtLink>
-    </p>
   </div>
 </template>

@@ -201,7 +201,8 @@ describe('admin insights · mock', () => {
   })
 
   it('the super admin can\'t delete their own account', async () => {
-    expect(await code(m.services.account.deleteAccount({ password: SEED_PASSWORD }))).toBe('super_admin_locked')
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    expect(await code(m.services.account.deleteAccount())).toBe('super_admin_locked')
   })
 
   it('practice: logs a run, checks the script and the fields', async () => {

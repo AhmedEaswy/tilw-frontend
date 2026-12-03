@@ -1,4 +1,4 @@
-/* AuthForm — the form column of the auth screens. Block .auth-form; element __foot (links under the form). */
+/* AuthForm — the form column of the auth screens. Block .auth-form; elements __alt (other ways in) and __foot. */
 .auth-form {
   @apply grid;
   gap: 22px;
@@ -7,6 +7,34 @@
     @apply rounded-field;
     margin-block-start: var(--tilw-space-8);
     min-block-size: 52px;
+  }
+  & .auth-form__alt {
+    @apply grid;
+    gap: 14px;
+  }
+  & .auth-form__or {
+    @apply flex items-center text-muted;
+    gap: 12px;
+    margin: 0;
+    font: 400 14px/20px var(--tilw-font-ar);
+
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      border-block-start: 1px solid var(--tilw-border-subtle);
+    }
+  }
+  & .auth-form__consent {
+    @apply text-muted;
+    margin: 0;
+    text-align: center;
+    font: 400 13px/20px var(--tilw-font-ar);
+
+    & a {
+      @apply text-solid;
+      text-decoration: underline;
+    }
   }
   & .auth-form__foot {
     @apply flex flex-wrap items-center text-muted;

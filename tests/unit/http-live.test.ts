@@ -112,8 +112,9 @@ describe.skipIf(!url || !password)('HTTP adapter against the real backend', () =
   })
 
   it('exports the account as a JSON file and refuses a wrong password', async () => {
-    expect(await code(s.account.exportData({ password: 'wrong-password-123' }))).toBe('invalid_credentials')
-    const blob = await s.account.exportData({ password })
+    expect(await code(s.account.verify({ method: 'password', password: 'wrong-password-123' }))).toBe('invalid_credentials')
+    await s.account.verify({ method: 'password', password })
+    const blob = await s.account.exportData()
     const data = JSON.parse(await blob.text())
     expect(data.version).toBe(1)
     expect(data.user.email).toBe(email)
@@ -205,7 +206,7 @@ describe.skipIf(!url || !password)('HTTP adapter against the real backend', () =
     const devices = await s.account.listDevices()
     expect(devices.some(d => d.current)).toBe(true)
     expect(await s.account.pendingEmailChange()).toBeNull()
-    expect(await code(s.account.requestEmailChange({ email: 'new-live@example.com', password: 'wrong-password' }))).toBe('invalid_credentials')
+    expect(await code(s.account.verify({ method: 'password', password: 'wrong-password' }))).toBe('invalid_credentials')
   })
 
   it('signs out, after which the library is not available', async () => {

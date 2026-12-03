@@ -9,7 +9,7 @@ import {
 } from '../types'
 import type { LinkAuth, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode, RealtimeSettings, Device, MyPlan, PendingEmail, Plan, RemoteTake, Script,
   ScriptDetails, ScriptPage, ScriptPageMeta, TakePage, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradeRequest,
-  UploadToken, User, Credits, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission } from '../types'
+  UploadToken, User, Verification, Credits, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission } from '../types'
 import { createHttpClient, type HttpClientOptions } from './client'
 import { fromMeta, type MetaPage } from '../paging'
 import { createHttpRealtime } from './realtime'
@@ -61,6 +61,9 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
       // Feature 006: public sign-up, a cookie route like /login (CSRF first).
       signUp: input => api.post<{ email: string }>('/register', input),
       confirmSignUp: token => api.post<User>('/register/confirm', { token }),
+      // Feature 009: a cookie route like /login; the service remembers the flow in this session.
+      googleStart: input => api.post<{ url: string }>('/auth/google/start', input),
+      unlinkGoogle: () => api.del<void>('/api/user/social/google'),
     },
 
     waitlist: {
@@ -96,15 +99,18 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
     account: {
       updatePrefs: patch => api.patch<User>('/api/user/preferences', patch),
       updateReading: settings => api.put<User>('/api/user/reading', settings),
-      exportData: input => api.post<Blob>('/api/user/export', input, { as: 'blob' }),
+      exportData: () => api.post<Blob>('/api/user/export', undefined, { as: 'blob' }),
       changePassword: input => api.put<void>('/api/user/password', input),
-      deleteAccount: input => api.del<{ deletionDueAt: string }>('/api/user', input),
+      deleteAccount: () => api.del<{ deletionDueAt: string }>('/api/user'),
       requestEmailChange: input => api.post<PendingEmail>('/api/user/email', input),
       pendingEmailChange: () => api.get<PendingEmail | null>('/api/user/email'),
       cancelEmailChange: () => api.del<void>('/api/user/email'),
       resendEmailChange: () => api.post<void>('/api/user/email/resend', undefined, { as: 'none' }),
       listDevices: () => api.get<Device[]>('/api/user/devices'),
       revokeDevice: id => api.del<void>(`/api/user/devices/${seg(id)}`),
+      verifyMethods: () => api.get<Verification>('/api/user/verify'),
+      sendVerifyCode: () => api.post<void>('/api/user/verify/email-code', undefined, { as: 'none' }),
+      verify: input => api.post<Verification>('/api/user/verify', input),
     },
 
     admin: createHttpAdmin(api),

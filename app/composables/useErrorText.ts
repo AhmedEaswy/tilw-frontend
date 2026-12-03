@@ -28,6 +28,15 @@ export function useErrorText() {
       // Feature 007: an admin without the section's level, and the locked super admin.
       case 'forbidden': return t('errors.forbidden')
       case 'super_admin_locked': return t('errors.superAdminLocked')
+      // Feature 009: Google sign-in and "verify it's you".
+      case 'google_failed': return t('errors.googleFailed')
+      case 'google_denied': return t('errors.googleDenied')
+      case 'google_email_unverified': return t('errors.googleEmailUnverified')
+      case 'invitation_email_mismatch': return t('errors.invitationEmailMismatch')
+      case 'verification_required': return t('errors.verificationRequired')
+      case 'code_invalid': return t('errors.codeInvalid')
+      case 'code_expired': return t('errors.codeExpired')
+      case 'password_required': return t('errors.passwordRequired')
       default: return t('errors.unknown')
     }
   }

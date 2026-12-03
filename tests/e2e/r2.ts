@@ -82,3 +82,10 @@ export async function aiKnobs(page: Page, patch: Record<string, unknown>, balanc
   await expect(page.getByTestId('mock-ai-balance')).toHaveText(String(balance))
   await page.goto(back)
 }
+
+/** Answers the "verify it's you" dialog with the password (spec 009). */
+export async function verifyWithPassword(page: Page, password = 'password123') {
+  const dialog = page.getByRole('dialog', { name: /تأكّد من هويتك|Verify it's you/ })
+  await dialog.locator('input[type="password"]').fill(password)
+  await dialog.getByRole('button', { name: /^(تحقّق|Verify)$/ }).click()
+}

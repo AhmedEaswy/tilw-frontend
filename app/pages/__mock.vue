@@ -272,6 +272,13 @@ async function endOpenLink() {
         <label><input v-model="knobs.forceConflictOnNextSave" type="checkbox"> Conflict on next script save</label>
         <label><input v-model="knobs.expireTokens" type="checkbox"> Treat reset/invite links as expired</label>
         <label><input v-model="knobs.failPositionSave" type="checkbox"> Reading position saves fail</label>
+        <label>Google sign-in answers
+          <select v-model="knobs.googleError">
+            <option value="">Success</option>
+            <option v-for="c in ['google_denied', 'google_failed', 'google_email_unverified', 'signup_closed', 'invitation_email_mismatch', 'account_suspended', 'conflict']" :key="c" :value="c">{{ c }}</option>
+          </select>
+        </label>
+        <label>Google account email <input v-model="knobs.googleEmail" type="email" placeholder="invited / signed-in / seed"></label>
       </div>
     </section>
 
@@ -444,7 +451,7 @@ async function endOpenLink() {
             <td>{{ fmt(m.sentAt) }}</td>
             <td>{{ m.to }}</td>
             <td>{{ m.kind }}</td>
-            <td><a v-if="m.link" :href="m.link">{{ m.link.replace(/^https?:\/\/[^/]+/, '') }}</a><span v-else>—</span></td>
+            <td><a v-if="m.link" :href="m.link">{{ m.link.replace(/^https?:\/\/[^/]+/, '') }}</a><code v-else-if="m.code">{{ m.code }}</code><span v-else>—</span></td>
           </tr>
         </tbody>
       </table>

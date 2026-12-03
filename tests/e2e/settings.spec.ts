@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { hydrated } from './r2'
+import { hydrated, verifyWithPassword } from './r2'
 
 // US8 (T090–T095) — preferences, export, legacy recovery, account edit and delete.
 
@@ -75,16 +75,15 @@ test('reading settings save to the account', async ({ page }) => {
   await expect(page.getByRole('spinbutton', { name: 'كلمة في الدقيقة' })).toHaveAttribute('aria-valuenow', '130')
 })
 
-test('exports the account only after the password is confirmed', async ({ page }) => {
+test('exports the account only after the person is verified', async ({ page }) => {
   await signIn(page)
   await page.goto('/app/settings/export')
-  await page.getByLabel('أكد كلمة المرور').fill('wrong-pass')
   await page.getByRole('button', { name: 'تنزيل النسخة' }).click()
+  await verifyWithPassword(page, 'wrong-pass')
   await expect(page.getByText('كلمة المرور غير صحيحة')).toBeVisible()
 
-  await page.getByLabel('أكد كلمة المرور').fill('password123')
   const download = page.waitForEvent('download')
-  await page.getByRole('button', { name: 'تنزيل النسخة' }).click()
+  await verifyWithPassword(page)
   expect((await download).suggestedFilename()).toBe('tilw-account-v1.json')
   await expect(page.getByRole('heading', { name: 'أُرسل طلب التنزيل' })).toBeVisible()
 })
@@ -104,10 +103,10 @@ test('recovers a legacy script after consent', async ({ page }) => {
 test('changes the password and signs in with the new one', async ({ page }) => {
   await signIn(page)
   await page.goto('/app/settings/account')
-  await page.getByLabel('كلمة المرور الحالية').fill('password123')
   await page.getByLabel('كلمة المرور الجديدة').fill('newpassword1')
   await page.getByLabel('أكد كلمة المرور').fill('newpassword1')
   await page.getByRole('button', { name: 'تغيير كلمة المرور' }).click()
+  await verifyWithPassword(page)
   await expect(page.getByText('تغيّرت كلمة المرور.')).toBeVisible()
 
   await page.goto('/app/settings')
@@ -120,8 +119,8 @@ test('deleting schedules the account for 14 days; signing in cancels it (release
   await signIn(page)
   await page.goto('/app/settings/delete')
   await expect(page.getByText(/يبقى: التسجيلات/)).toBeVisible()
-  await page.getByLabel('أكد كلمة المرور').fill('password123')
   await page.getByRole('button', { name: 'حذف الحساب', exact: true }).click()
+  await verifyWithPassword(page)
   await expect(page.getByRole('heading', { name: 'سيُحذف حسابك بعد 14 يوماً' })).toBeVisible()
   await expect(page.getByText('سجّل الدخول قبل هذا التاريخ ويُلغى الحذف', { exact: false })).toBeVisible()
   await page.getByRole('button', { name: 'إلى الصفحة الرئيسية' }).click()
@@ -138,8 +137,8 @@ test('changes the email through a confirmation link (release 2)', async ({ page 
   await page.goto('/app/settings/account')
   await page.getByRole('button', { name: 'تغيير البريد' }).click()
   await page.getByLabel('البريد الجديد').fill('layan.new@example.com')
-  await page.getByLabel('كلمة المرور الحالية').first().fill('password123')
   await page.getByRole('button', { name: 'إرسال رابط التأكيد' }).click()
+  await verifyWithPassword(page)
   await expect(page.getByText('بانتظار التأكيد على')).toBeVisible()
   await expect(page.getByText('layan.new@example.com').first()).toBeVisible()
 
@@ -164,6 +163,7 @@ test('lists devices and signs a phone out (release 2)', async ({ page }) => {
   await expect(page.getByText('iPhone 15')).toBeVisible()
   await page.getByRole('button', { name: 'تسجيل الخروج' }).click()
   await page.getByRole('dialog', { name: 'تسجيل الخروج من iPhone 15؟' }).getByRole('button', { name: 'تسجيل الخروج' }).click()
+  await verifyWithPassword(page)
   await expect(page.getByText('سُجّل الخروج من iPhone 15.')).toBeVisible()
   await expect(page.locator('.account__device')).toHaveCount(1)
 })

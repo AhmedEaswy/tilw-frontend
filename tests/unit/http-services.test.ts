@@ -157,17 +157,17 @@ describe('account port', () => {
     const { services, calls } = setup([{ json: { id: 'u' } }, { json: { id: 'u' } }, { status: 204 }, { status: 204 }])
     await services.account.updatePrefs({ locale: 'en', theme: 'dark' })
     await services.account.updateReading({ mode: 'manual', wpm: 150, fontSize: 'XL', mirror: true, lineWidth: 'wide', countdownSec: 10 })
-    await services.account.changePassword({ current: 'old-password', next: 'new-password-1' })
-    await services.account.deleteAccount({ password: 'new-password-1' })
+    await services.account.changePassword({ next: 'new-password-1' })
+    await services.account.deleteAccount()
 
     const lines = calls.filter(c => !c.url.endsWith('csrf-cookie')).map(c => `${c.method} ${c.url.replace('http://api.test', '')}`)
     expect(lines).toEqual(['PATCH /api/user/preferences', 'PUT /api/user/reading', 'PUT /api/user/password', 'DELETE /api/user'])
-    expect(calls.at(-1)!.body).toEqual({ password: 'new-password-1' })
+    expect(calls.at(-1)!.body).toBeUndefined()
   })
 
   it('exportData returns the file as a Blob', async () => {
     const { services } = setup([{ text: '{"version":1}', headers: { 'Content-Type': 'application/json' } }])
-    const blob = await services.account.exportData({ password: 'x-password-1' })
+    const blob = await services.account.exportData()
 
     expect(blob).toBeInstanceOf(Blob)
     expect(await blob.text()).toBe('{"version":1}')

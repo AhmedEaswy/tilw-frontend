@@ -97,6 +97,16 @@
       "invalidTitle": "This invitation doesn't work",
       "invalidLede": "It may already have been used to create an account. If that account is yours, sign in.",
       "haveAccount": "Have an account? Sign in"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "or": "or",
+      "consent": "By continuing with Google you agree to the {terms} and the {privacy}.",
+      "signingIn": "Signing you in…",
+      "signingInLede": "Finishing up with Google.",
+      "linked": "Google is now linked to your account.",
+      "linkTaken": "That Google account can't be linked here. It may already belong to another account.",
+      "signupClosed": "Sign-up is by invitation only right now. Join the waitlist below, or open your invitation link."
     }
   },
   "waitlist": {
@@ -126,7 +136,15 @@
     "accountSuspendedContact": "This account is suspended. Contact support at {email}.",
     "signupClosed": "Sign-up is by invitation only right now.",
     "forbidden": "You don't have access to this part of the console. Ask the super admin.",
-    "superAdminLocked": "The super admin's account can't be changed."
+    "superAdminLocked": "The super admin's account can't be changed.",
+    "googleFailed": "Google sign-in didn't finish. Try again.",
+    "googleDenied": "Google sign-in was cancelled.",
+    "googleEmailUnverified": "Google hasn't verified that email address. Use another account or your password.",
+    "invitationEmailMismatch": "Use the Google account with the email your invitation was sent to, then open the invitation again.",
+    "verificationRequired": "Verify it's you to continue.",
+    "codeInvalid": "That code isn't right. Check it and try again.",
+    "codeExpired": "That code no longer works. Send a new one.",
+    "passwordRequired": "Set a password first."
   },
   "placeholder": {
     "title": "{screen}",
@@ -576,7 +594,6 @@
     "accountData": "Account data",
     "exportHeading": "Download a copy of your scripts",
     "exportLede": "The file includes your account data and all your scripts. Download recordings from the recordings library.",
-    "confirmPassword": "Confirm your password",
     "downloadCopy": "Download copy",
     "wrongPassword": "That password isn't right. Check it and try again.",
     "exportSentLede": "Open your browser's downloads to check your file arrived.",
@@ -601,7 +618,6 @@
     "emailLocked": "Changing your email isn't available yet.",
     "nameSaved": "Name saved.",
     "changePassword": "Change password",
-    "currentPassword": "Current password",
     "passwordChanged": "Password changed.",
     "deleteHeading": "Delete your account?",
     "deleteLede": "Your account is deleted after 14 days, and signing in before then cancels it. Download a copy of your scripts first if you want to keep them.",
@@ -614,7 +630,35 @@
     "storageHintNone": "Link Google Drive to keep a copy of your takes",
     "storageHintLinked": "Google Drive linked · Copying: {mode}",
     "aiPlatforms": "Connect your AI platforms",
-    "viewFullPlan": "View full plan"
+    "viewFullPlan": "View full plan",
+    "signInMethods": {
+      "title": "Sign-in methods",
+      "hasPassword": "You can sign in with your email and password.",
+      "noPassword": "This account has no password yet.",
+      "linkedAs": "Google is linked:",
+      "notLinked": "Add Google to sign in with one press.",
+      "unlink": "Unlink Google",
+      "unlinkHint": "Set a password first, so you can still sign in.",
+      "unlinked": "Google was unlinked.",
+      "setPassword": "Set a password",
+      "passwordSet": "Your password is set."
+    },
+    "verify": {
+      "title": "Verify it's you",
+      "lede": "This change needs one more check. It lasts ten minutes.",
+      "choose": "How to verify",
+      "method": {
+        "password": "Password",
+        "email_code": "Email code"
+      },
+      "send": "Email me a code",
+      "resend": "Send a new code",
+      "resendIn": "Send again in {s}s",
+      "sentTo": "We sent a 6-digit code to {email}.",
+      "code": "6-digit code",
+      "codeRequired": "Enter the code.",
+      "submit": "Verify"
+    }
   },
   "errorPage": {
     "notFoundTitle": "Page not found",

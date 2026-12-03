@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
  * Delete account (US8, T094 — G4, approved: follows the export pattern 6:66 → 6:67). Explains what is removed
- * (the account and its scripts) and what stays (recordings in this browser), asks for the password, then shows
- * a done screen and leaves the user signed out.
+ * (the account and its scripts) and what stays (recordings in this browser), asks the person to verify it's them,
+ * then shows a done screen and leaves the user signed out.
  * Release 2 (R2-12 `264:1106`): deletion happens 14 days later; the done card gives the date, says signing in before
  * then cancels it, and that files in the person's Drive stay.
  */
@@ -14,24 +14,22 @@ const auth = useAuthStore()
 const errorText = useErrorText()
 
 const step = ref<'confirm' | 'done'>('confirm')
-const password = ref('')
 const error = ref('')
 const busy = ref(false)
 const dueAt = ref<string | null>(null)
 
+const remove = useVerifiedAction(() => useServices().account.deleteAccount())
+
 async function submit() {
   error.value = ''
-  if (!password.value) {
-    error.value = t('auth.passwordRequired')
-    return
-  }
   busy.value = true
   try {
-    const res = await useServices().account.deleteAccount({ password: password.value })
-    dueAt.value = res?.deletionDueAt ?? null
+    const done = await remove()
+    if (!done) return
+    dueAt.value = done.value?.deletionDueAt ?? null
     step.value = 'done'
   } catch (e) {
-    error.value = errorText(e, { invalid_credentials: t('settings.wrongPassword') })
+    error.value = errorText(e)
   } finally {
     busy.value = false
   }
@@ -53,11 +51,9 @@ onBeforeUnmount(() => {
       <li class="delete-page__item delete-page__item--gone">{{ t('settings.deleteGone') }}</li>
       <li class="delete-page__item delete-page__item--stays">{{ t('settings.deleteStays') }}</li>
     </ul>
-    <form id="delete-form" novalidate @submit.prevent="submit">
-      <UiField v-model="password" type="password" :label="t('settings.confirmPassword')" autocomplete="current-password" :error="error" />
-    </form>
+    <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
     <template #actions>
-      <UiButton type="submit" form="delete-form" tone="danger" :loading="busy">{{ t('settings.deleteConfirm') }}</UiButton>
+      <UiButton tone="danger" :loading="busy" @click="submit">{{ t('settings.deleteConfirm') }}</UiButton>
       <UiButton tone="secondary" to="/app/settings">{{ t('common.cancel') }}</UiButton>
     </template>
   </TaskCard>

@@ -137,38 +137,41 @@ describe('scripts', () => {
 })
 
 describe('account', () => {
-  it('exports JSON only with the right password and can delete the account', async () => {
+  it('exports JSON only once verified and can delete the account', async () => {
     const m = setup()
     await m.services.auth.signIn({ email: 'layan@example.com', password: SEED_PASSWORD })
-    expect(await code(m.services.account.exportData({ password: 'nope' }))).toBe('invalid_credentials')
-    const blob = await m.services.account.exportData({ password: SEED_PASSWORD })
+    expect(await code(m.services.account.exportData())).toBe('verification_required')
+    expect(await code(m.services.account.verify({ method: 'password', password: 'nope' }))).toBe('invalid_credentials')
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    const blob = await m.services.account.exportData()
     const data = JSON.parse(await blob.text())
     expect(data.format).toBe('tilw-account-v1')
     expect(data.scripts).toHaveLength(3)
     expect(data.account).not.toHaveProperty('password')
     // Release 2: deletion is scheduled 14 days ahead and signs out; once the 14 days pass the account is gone.
-    const { deletionDueAt } = await m.services.account.deleteAccount({ password: SEED_PASSWORD })
+    const { deletionDueAt } = await m.services.account.deleteAccount()
     expect(Date.parse(deletionDueAt) - Date.now()).toBeGreaterThan(13.9 * 86_400_000)
     expect(await m.services.auth.me()).toBeNull()
     m.db.setKnobs({ clockOffsetMs: 15 * 86_400_000 })
     expect(await code(m.services.auth.signIn({ email: 'layan@example.com', password: SEED_PASSWORD }))).toBe('invalid_credentials')
   })
 
-  it('changes the password only with the current one and a long enough new one (T095)', async () => {
+  it('changes the password only once verified and with a long enough new one (T095)', async () => {
     const m = setup()
     await m.services.auth.signIn({ email: 'layan@example.com', password: SEED_PASSWORD })
-    expect(await code(m.services.account.changePassword({ current: 'nope', next: 'newpassword1' }))).toBe('invalid_credentials')
-    expect(await code(m.services.account.changePassword({ current: SEED_PASSWORD, next: 'short' }))).toBe('validation')
-    await m.services.account.changePassword({ current: SEED_PASSWORD, next: 'newpassword1' })
+    expect(await code(m.services.account.changePassword({ next: 'newpassword1' }))).toBe('verification_required')
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    expect(await code(m.services.account.changePassword({ next: 'short' }))).toBe('validation')
+    await m.services.account.changePassword({ next: 'newpassword1' })
     await m.services.auth.signOut()
     expect(await code(m.services.auth.signIn({ email: 'layan@example.com', password: SEED_PASSWORD }))).toBe('invalid_credentials')
     expect((await m.services.auth.signIn({ email: 'layan@example.com', password: 'newpassword1' })).email).toBe('layan@example.com')
   })
 
-  it('keeps the account when the delete password is wrong', async () => {
+  it('keeps the account when the deletion is not verified', async () => {
     const m = setup()
     await m.services.auth.signIn({ email: 'layan@example.com', password: SEED_PASSWORD })
-    expect(await code(m.services.account.deleteAccount({ password: 'nope' }))).toBe('invalid_credentials')
+    expect(await code(m.services.account.deleteAccount())).toBe('verification_required')
     expect(await m.services.auth.me()).not.toBeNull()
   })
 

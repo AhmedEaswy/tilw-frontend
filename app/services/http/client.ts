@@ -8,7 +8,7 @@
  *   A request that never reached the server is `network`.
  * Contract: backend/specs/001-backend-api/contracts/openapi.yaml.
  */
-import { ADMIN_SECTIONS, PortError, type AdminSection, type PortErrorCode, type PortErrorInfo } from '../types'
+import { ADMIN_SECTIONS, PortError, type AdminSection, type PortErrorCode, type PortErrorInfo, type VerifyMethod } from '../types'
 
 export interface HttpClientOptions {
   /** API origin, no trailing slash, e.g. `http://localhost:8000`. */
@@ -32,6 +32,8 @@ const CODES: readonly PortErrorCode[] = [
   'conflict', 'not_found', 'rate_limited', 'network', 'unknown',
   'limit_reached', 'storage_full', 'storage_not_linked', 'partner_offline', 'own_key_refused', 'ai_unavailable',
   'account_suspended', 'signup_closed', 'forbidden', 'super_admin_locked',
+  'google_failed', 'google_denied', 'google_email_unverified', 'invitation_email_mismatch',
+  'verification_required', 'code_invalid', 'code_expired', 'password_required',
 ]
 
 function browserCookie(name: string): string | null {
@@ -45,7 +47,7 @@ function browserCookie(name: string): string | null {
 
 /** Maps a failed response to a PortError. Exported for tests. */
 export async function toPortError(res: Response): Promise<PortError> {
-  let body: { code?: unknown; fields?: unknown; current?: unknown; limit?: unknown; balance?: unknown; cost?: unknown; reason?: unknown; section?: unknown; need?: unknown } | null = null
+  let body: { code?: unknown; fields?: unknown; current?: unknown; limit?: unknown; balance?: unknown; cost?: unknown; reason?: unknown; section?: unknown; need?: unknown; methods?: unknown } | null = null
   try {
     body = await res.json()
   } catch {
@@ -76,6 +78,8 @@ export async function toPortError(res: Response): Promise<PortError> {
   // Feature 007: 403 forbidden names the section and the level the route needs.
   if (code === 'forbidden' && typeof body?.section === 'string' && (ADMIN_SECTIONS as readonly string[]).includes(body.section)) info.section = body.section as AdminSection
   if (code === 'forbidden' && (body?.need === 'view' || body?.need === 'edit')) info.need = body.need
+  // Feature 009: what the "verify it's you" dialog may offer.
+  if (code === 'verification_required' && Array.isArray(body?.methods)) info.methods = body.methods.filter((m): m is VerifyMethod => m === 'password' || m === 'email_code')
   const retry = Number(res.headers?.get?.('Retry-After'))
   if (Number.isFinite(retry) && retry > 0) info.retryAfter = retry
   return new PortError(code, fields, body?.current, limit, Object.keys(info).length ? info : undefined)

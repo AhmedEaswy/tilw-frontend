@@ -27,9 +27,10 @@ describe('account in the mock', () => {
   const linkToken = () => new URL(m.db.s.outbox.find(x => x.kind === 'email')!.link!).searchParams.get('token')!
 
   it('keeps an email change pending until the link is opened; sign-in uses the old email meanwhile', async () => {
-    expect(await code(m.services.account.requestEmailChange({ email: 'new@example.com', password: 'wrong' }))).toBe('invalid_credentials')
-    expect(await code(m.services.account.requestEmailChange({ email: 'layan@example.com', password: SEED_PASSWORD }))).toBe('validation')
-    const p = await m.services.account.requestEmailChange({ email: ' New@Example.com ', password: SEED_PASSWORD })
+    expect(await code(m.services.account.requestEmailChange({ email: 'new@example.com' }))).toBe('verification_required')
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    expect(await code(m.services.account.requestEmailChange({ email: 'layan@example.com' }))).toBe('validation')
+    const p = await m.services.account.requestEmailChange({ email: ' New@Example.com ' })
     expect(p.email).toBe('new@example.com')
     expect(await m.services.account.pendingEmailChange()).toMatchObject({ email: 'new@example.com' })
     expect((await m.services.auth.me())?.email).toBe('layan@example.com')
@@ -43,12 +44,14 @@ describe('account in the mock', () => {
   })
 
   it('cancels a change, and reports expired and invalid links', async () => {
-    await m.services.account.requestEmailChange({ email: 'new@example.com', password: SEED_PASSWORD })
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    await m.services.account.requestEmailChange({ email: 'new@example.com' })
     await m.services.account.cancelEmailChange()
     expect(await m.services.account.pendingEmailChange()).toBeNull()
     expect(await code(m.services.account.resendEmailChange())).toBe('not_found')
 
-    await m.services.account.requestEmailChange({ email: 'new@example.com', password: SEED_PASSWORD })
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    await m.services.account.requestEmailChange({ email: 'new@example.com' })
     m.db.setKnobs({ clockOffsetMs: 2 * 86_400_000 })
     expect(await code(m.services.auth.confirmEmail(linkToken()))).toBe('token_expired')
     expect(await code(m.services.auth.confirmEmail('nope'))).toBe('token_invalid')
@@ -58,13 +61,16 @@ describe('account in the mock', () => {
     m.knobs.addPhone(userId)
     const list = await m.services.account.listDevices()
     expect(list.map(d => [d.platform, d.current])).toEqual([['web', true], ['ios', false]])
+    expect(await code(m.services.account.revokeDevice(list[1]!.id))).toBe('verification_required')
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
     expect(await code(m.services.account.revokeDevice('browser'))).toBe('not_found')
     await m.services.account.revokeDevice(list[1]!.id)
     expect(await m.services.account.listDevices()).toHaveLength(1)
   })
 
   it('schedules deletion 14 days ahead; signing in cancels it once, with a one-time notice', async () => {
-    const { deletionDueAt } = await m.services.account.deleteAccount({ password: SEED_PASSWORD })
+    await m.services.account.verify({ method: 'password', password: SEED_PASSWORD })
+    const { deletionDueAt } = await m.services.account.deleteAccount()
     const days = (Date.parse(deletionDueAt) - Date.now()) / 86_400_000
     expect(days).toBeGreaterThan(13.9)
     expect(days).toBeLessThan(14.1)
@@ -103,10 +109,10 @@ describe('account over HTTP', () => {
 
   it('maps the email, devices and deletion routes', async () => {
     const { services, calls } = setup(url => (url.includes('/devices/') || url.endsWith('/api/user/email') ? { status: 204 } : { json: { deletionDueAt: '2026-12-07T00:00:00Z' } }))
-    await services.account.requestEmailChange({ email: 'n@b.co', password: 'p' })
+    await services.account.requestEmailChange({ email: 'n@b.co' })
     await services.account.cancelEmailChange()
     await services.account.revokeDevice('tok 1')
-    expect((await services.account.deleteAccount({ password: 'p' })).deletionDueAt).toBe('2026-12-07T00:00:00Z')
+    expect((await services.account.deleteAccount()).deletionDueAt).toBe('2026-12-07T00:00:00Z')
     await services.auth.confirmEmail('abc')
     expect(calls().map(c => `${c.method} ${c.url}`)).toEqual([
       'POST http://api.test/api/user/email',

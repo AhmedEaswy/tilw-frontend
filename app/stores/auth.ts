@@ -49,6 +49,17 @@ export const useAuthStore = defineStore('auth', () => {
     return pending
   }
 
+  /** The session changed outside the app (back from Google): ask the service again who is signed in. */
+  function recheck() {
+    status.value = 'unknown'
+    return init()
+  }
+
+  /** The profile again, after a change to how the person signs in. */
+  async function reload() {
+    setUser(await useServices().auth.me())
+  }
+
   /** Feature 006: public sign-up (only while sign-up is open). Emails a link; nobody is signed in yet. */
   function signUp(input: { name: string; email: string; password: string; locale: 'ar' | 'en' }) {
     return useServices().auth.signUp(input)
@@ -77,5 +88,5 @@ export const useAuthStore = defineStore('auth', () => {
     return n
   }
 
-  return { user, status, notice, suspended, init, setUser, signIn, signUp, confirmSignUp, signOut, consumeNotice }
+  return { user, status, notice, suspended, init, recheck, reload, setUser, signIn, signUp, confirmSignUp, signOut, consumeNotice }
 })

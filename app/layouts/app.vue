@@ -73,6 +73,7 @@ useEventListener(window, 'focus', () => auth.user && plan.refreshIfStale())
     <ClientOnly>
       <LimitDialog />
       <UpgradeDialog />
+      <VerifyIdentityDialog />
     </ClientOnly>
 
     <nav class="app-shell__tabs" :aria-label="t('nav.main')">

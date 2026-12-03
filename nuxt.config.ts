@@ -84,8 +84,6 @@ export default defineNuxtConfig({
        * OAuth client: a browser API key with the Picker API allowed (NUXT_PUBLIC_GOOGLE_PICKER_API_KEY) and the
        * project number (NUXT_PUBLIC_GOOGLE_APP_ID). Empty in http mode: the Drive option stays hidden.
        */
-      googleSignInClientId: '',
-      googleSignInOrigin: '',
       googlePickerApiKey: '',
       googleAppId: '',
       /**
@@ -116,6 +114,8 @@ export default defineNuxtConfig({
     '/__mock': { ssr: false },
     // Release 2: the email-confirmation link carries its token in the query; render it in the browser like the app.
     '/confirm-email': { ssr: false },
+    // Feature 009: the way back from Google carries its outcome in the query, like the emailed links.
+    '/auth/google': { ssr: false },
     // Feature 004: the public phone remote. Its pairing secret is in the hash; it runs only in the browser.
     '/remote': { ssr: false },
   }, compatibilityDate: '2025-07-15',
@@ -130,7 +130,7 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       // Add routes here as their pages land (waitlist, forgot-password, privacy, terms…).
-      routes: ['/', '/signin', '/forgot-password', '/forgot-password/sent', '/reset-password', '/waitlist', '/waitlist/confirmed', '/privacy', '/terms', '/app', '/__mock', '/remote'],
+      routes: ['/', '/signin', '/auth/google', '/forgot-password', '/forgot-password/sent', '/reset-password', '/waitlist', '/waitlist/confirmed', '/privacy', '/terms', '/app', '/__mock', '/remote'],
     },
   },
 

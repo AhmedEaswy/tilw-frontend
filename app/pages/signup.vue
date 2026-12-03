@@ -5,7 +5,7 @@
  * your email" answer is the same whether or not the address has an account. While invite-only (the default, and the
  * answer `signup_closed`), it explains that and points to the waitlist.
  */
-import { isPortError, type User } from '~/services/types'
+import { isPortError } from '~/services/types'
 
 definePageMeta({ layout: 'auth' })
 const { t, locale } = useI18n()
@@ -28,10 +28,10 @@ const busy = ref(false)
 const sentTo = ref('')
 const isMock = useRuntimeConfig().public.servicesMode === 'mock'
 
-async function onGoogleAuthenticated(user: User, notice: 'deletion_cancelled' | null) {
-  auth.setUser(user)
-  auth.notice = notice
-  await navigateTo('/app/scripts', { replace: true })
+/** Google sign-up asks for the same agreement as the form. */
+function agreedToTerms() {
+  errors.agree = agreed.value ? undefined : t('auth.invite.agreeRequired')
+  return agreed.value
 }
 
 async function submit() {
@@ -100,12 +100,14 @@ async function submit() {
           <p v-if="errors.agree" id="agree-err" class="ui-error-text ui-error-text--meta" role="alert">{{ errors.agree }}</p>
         </div>
         <UiButton type="submit" block :loading="busy" icon-end="arrow-action">{{ t('signup.submit') }}</UiButton>
+        <template #alternative>
+          <GoogleButton intent="signup" :allow="agreedToTerms" />
+        </template>
+        <template #footer>
+          <span>{{ t('auth.invite.haveAccount') }}</span>
+          <NuxtLink to="/signin">{{ t('auth.signIn') }}</NuxtLink>
+        </template>
       </AuthForm>
-      <GoogleSignIn signup :agreed="agreed" @authenticated="onGoogleAuthenticated" />
-      <p class="signup__account">
-        <span>{{ t('auth.invite.haveAccount') }}</span>
-        <NuxtLink to="/signin">{{ t('auth.signIn') }}</NuxtLink>
-      </p>
     </template>
 
     <div v-else class="signup__closed" data-testid="signup-closed">
@@ -115,8 +117,3 @@ async function submit() {
     </div>
   </div>
 </template>
-
-<style scoped>
-.signup:has(.google-auth) { max-inline-size: 400px; margin-inline: auto; }
-.signup__account { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; margin: 18px 0 0; text-align: center; }
-</style>

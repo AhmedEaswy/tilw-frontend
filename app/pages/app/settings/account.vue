@@ -1,9 +1,10 @@
 <script setup lang="ts">
 /**
- * Account (US8, T093 — G5, approved: auth-frame fields inside the settings layout). Edit the name; change
- * the password with the current one, a new one and a confirmation.
- * Release 2 (R2-10/11 `255:724`, additions only): change the email with the current password (pending until the link
- * in the new inbox is opened; Resend / Cancel), and a Devices section listing phones signed in, each with Sign out.
+ * Account (US8, T093 — G5, approved: auth-frame fields inside the settings layout). Edit the name; change or set
+ * the password, with a confirmation.
+ * Release 2 (R2-10/11 `255:724`, additions only): change the email (pending until the link in the new inbox is
+ * opened; Resend / Cancel), and a Devices section listing phones signed in, each with Sign out.
+ * Spec 009: sign-in methods (Google link and unlink). Sensitive changes ask the person to verify it's them.
  */
 import { isPortError, type Device, type PendingEmail } from '~/services/types'
 import { qk } from '~/services/query/keys'
@@ -45,26 +46,25 @@ const pendingRes = useResource({ key: qk.account.pendingEmail, load: async () =>
 const pending = computed<PendingEmail | null>({ get: () => pendingRes.data.value ?? null, set: v => pendingRes.set(v) })
 const emailOpen = ref(false)
 const newEmail = ref('')
-const emailPw = ref('')
-const em = reactive<{ email?: string; password?: string; form?: string }>({})
+const em = reactive<{ email?: string; form?: string }>({})
 const savingEmail = ref(false)
 // A failed check just doesn't show the row.
 const pendingChecked = computed(() => pendingRes.loaded.value || !!pendingRes.error.value)
+const sendEmailChange = useVerifiedAction((email: string) => useServices().account.requestEmailChange({ email }))
 async function requestEmail() {
   em.email = isEmail(normalizeEmail(newEmail.value)) ? undefined : t('auth.emailInvalid')
-  em.password = emailPw.value ? undefined : t('auth.passwordRequired')
   em.form = undefined
-  if (em.email || em.password) return
+  if (em.email) return
   savingEmail.value = true
   try {
-    const sent = await useServices().account.requestEmailChange({ email: newEmail.value, password: emailPw.value })
-    pending.value = sent
+    const done = await sendEmailChange(newEmail.value)
+    if (!done) return
+    pending.value = done.value
     emailOpen.value = false
-    newEmail.value = emailPw.value = ''
-    show(t('email.sent', { email: sent.email }))
+    newEmail.value = ''
+    show(t('email.sent', { email: done.value.email }))
   } catch (e) {
-    if (isPortError(e, 'invalid_credentials')) em.password = t('settings.wrongPassword')
-    else if (isPortError(e, 'validation')) em.email = e.fields?.email === 'same' ? t('email.same') : t('auth.emailInvalid')
+    if (isPortError(e, 'validation')) em.email = e.fields?.email === 'same' ? t('email.same') : t('auth.emailInvalid')
     else em.form = errorText(e)
   } finally {
     savingEmail.value = false
@@ -94,44 +94,64 @@ const devices = computed(() => devicesRes.data.value ?? null)
 const devicesError = computed(() => (devicesRes.error.value ? errorText(devicesRes.error.value) : ''))
 const revoking = ref<Device | null>(null)
 const revokeOpen = useDialogRef(revoking)
+const signOutDevice = useVerifiedAction((d: Device) => useServices().account.revokeDevice(d.id))
 const revocation = useAction({
-  run: (d: Device) => useServices().account.revokeDevice(d.id),
-  onSuccess: (_, d) => devicesRes.set((devices.value ?? []).filter(x => x.id !== d.id)),
+  run: signOutDevice,
+  onSuccess: (done, d) => done && devicesRes.set((devices.value ?? []).filter(x => x.id !== d.id)),
 })
 const revokeBusy = revocation.busy
 async function revoke() {
   const d = revoking.value
   if (!d) return
+  // The confirmation makes way for the "verify it's you" dialog.
+  revoking.value = null
   try {
-    await revocation.run(d)
-    show(t('devices.revoked', { name: d.name }))
-    revoking.value = null
+    if (await revocation.run(d)) show(t('devices.revoked', { name: d.name }))
   } catch (e) {
     show(errorText(e), 'error')
   }
 }
 const deviceName = (d: Device) => (d.current ? t('devices.thisBrowser') : d.name)
 
+// ---------- sign-in methods (spec 009) ----------
+// A profile from before feature 009 has no list: it can only have a password.
+const methods = computed(() => auth.user?.signInMethods ?? { password: true, google: null })
+const removeGoogle = useVerifiedAction(() => useServices().auth.unlinkGoogle())
+const unlinking = ref(false)
+async function unlinkGoogle() {
+  if (unlinking.value) return
+  unlinking.value = true
+  try {
+    if (!await removeGoogle()) return
+    await auth.reload()
+    show(t('settings.signInMethods.unlinked'))
+  } catch (e) {
+    show(errorText(e), 'error')
+  } finally {
+    unlinking.value = false
+  }
+}
+
 // ---------- password ----------
-const current = ref('')
 const next = ref('')
 const confirm = ref('')
-const pw = reactive<{ current?: string; next?: string; confirm?: string; form?: string }>({})
+const pw = reactive<{ next?: string; confirm?: string; form?: string }>({})
 const savingPw = ref(false)
+const savePassword = useVerifiedAction((value: string) => useServices().account.changePassword({ next: value }))
 async function changePassword() {
-  pw.current = current.value ? undefined : t('auth.passwordRequired')
   pw.next = next.value.length >= PASSWORD_MIN ? undefined : t('auth.passwordMin', { min: PASSWORD_MIN })
   pw.confirm = confirm.value === next.value ? undefined : t('auth.passwordMismatch')
   pw.form = undefined
-  if (pw.current || pw.next || pw.confirm) return
+  if (pw.next || pw.confirm) return
   savingPw.value = true
+  const first = !methods.value.password
   try {
-    await useServices().account.changePassword({ current: current.value, next: next.value })
-    current.value = next.value = confirm.value = ''
-    show(t('settings.passwordChanged'))
+    if (!await savePassword(next.value)) return
+    next.value = confirm.value = ''
+    show(t(first ? 'settings.signInMethods.passwordSet' : 'settings.passwordChanged'))
+    if (first) await auth.reload()
   } catch (e) {
-    if (isPortError(e, 'invalid_credentials')) pw.current = t('settings.wrongPassword')
-    else if (isPortError(e, 'validation')) pw.next = t('auth.passwordMin', { min: PASSWORD_MIN })
+    if (isPortError(e, 'validation')) pw.next = t('auth.passwordMin', { min: PASSWORD_MIN })
     else pw.form = errorText(e)
   } finally {
     savingPw.value = false
@@ -167,7 +187,6 @@ async function changePassword() {
         <h2 class="ui-card__title account__card-title">{{ t('email.change') }}</h2>
         <UiBanner v-if="em.form" tone="error">{{ em.form }}</UiBanner>
         <UiField v-model="newEmail" type="email" :label="t('email.newEmail')" autocomplete="email" :error="em.email" />
-        <UiField v-model="emailPw" type="password" :label="t('settings.currentPassword')" autocomplete="current-password" :error="em.password" />
         <p class="ui-note ui-note--tight">{{ t('email.note') }}</p>
         <span class="ui-actions ui-actions--gap-16">
           <UiButton type="submit" :loading="savingEmail">{{ t('email.send') }}</UiButton>
@@ -176,13 +195,28 @@ async function changePassword() {
       </form>
 
       <form class="ui-card account__card" novalidate @submit.prevent="changePassword">
-        <h2 class="ui-card__title account__card-title">{{ t('settings.changePassword') }}</h2>
+        <h2 class="ui-card__title account__card-title">{{ methods.password ? t('settings.changePassword') : t('settings.signInMethods.setPassword') }}</h2>
         <UiBanner v-if="pw.form" tone="error">{{ pw.form }}</UiBanner>
-        <UiField v-model="current" type="password" :label="t('settings.currentPassword')" autocomplete="current-password" :error="pw.current" />
         <UiField v-model="next" type="password" :label="t('auth.reset.new')" autocomplete="new-password" :hint="t('auth.passwordMin', { min: PASSWORD_MIN })" :error="pw.next" />
         <UiField v-model="confirm" type="password" :label="t('auth.reset.confirm')" autocomplete="new-password" :error="pw.confirm" />
-        <UiButton type="submit" :loading="savingPw">{{ t('settings.changePassword') }}</UiButton>
+        <UiButton type="submit" :loading="savingPw">{{ methods.password ? t('settings.changePassword') : t('settings.signInMethods.setPassword') }}</UiButton>
       </form>
+
+      <section class="ui-card account__card" aria-labelledby="methods-h" data-testid="sign-in-methods">
+        <h2 id="methods-h" class="ui-card__title account__card-title">{{ t('settings.signInMethods.title') }}</h2>
+        <p class="ui-note ui-note--tight">{{ methods.password ? t('settings.signInMethods.hasPassword') : t('settings.signInMethods.noPassword') }}</p>
+        <template v-if="methods.google">
+          <p class="ui-note ui-note--tight">{{ t('settings.signInMethods.linkedAs') }} <b dir="ltr">{{ methods.google.email }}</b></p>
+          <UiButton tone="secondary" :loading="unlinking" :disabled="!methods.password" :aria-describedby="methods.password ? undefined : 'unlink-hint'" @click="unlinkGoogle">
+            {{ t('settings.signInMethods.unlink') }}
+          </UiButton>
+          <p v-if="!methods.password" id="unlink-hint" class="ui-note ui-note--tight">{{ t('settings.signInMethods.unlinkHint') }}</p>
+        </template>
+        <template v-else>
+          <p class="ui-note ui-note--tight">{{ t('settings.signInMethods.notLinked') }}</p>
+          <GoogleButton intent="link" next="/app/settings/account" />
+        </template>
+      </section>
     </div>
 
     <section class="account__devices" aria-labelledby="dev-h">

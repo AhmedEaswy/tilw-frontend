@@ -3,6 +3,7 @@
  * Phase 1: services/mock. Later: services/http (Laravel). Contracts: specs/001-studio-frontend/contracts/ports.md
  */
 import type {
+  GoogleStartInput, Verification, VerifyInput,
   Device, Invitation, LegacyScript, MyPlan, PendingEmail, Plan, ReadingPosition, ReadingSettings, RemoteTake, RemoteTakeInput,
   Script, ScriptDetails, ScriptListQuery, ScriptPage, TakeListQuery, TakePage, ScriptPatch, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradePeriod, UpgradeRequest,
   UploadToken, User, WaitlistEntry,
@@ -40,6 +41,10 @@ export interface AuthPort {
   signUp(input: { name: string; email: string; password: string; locale: Locale }): Promise<{ email: string }>
   /** Opens the emailed sign-up link: creates the account and signs in. `token_invalid`, `token_expired`, `signup_closed`. */
   confirmSignUp(token: string): Promise<User>
+  /** Feature 009: the Google address to send the whole page to; the person comes back on /auth/google. */
+  googleStart(input: GoogleStartInput): Promise<{ url: string }>
+  /** `verification_required`; `password_required` while the account has no password. */
+  unlinkGoogle(): Promise<void>
 }
 
 /** Feature 006: sign-up mode and feature flags. Public (no sign-in). */
@@ -75,16 +80,23 @@ export interface ScriptsPort {
 export interface AccountPort {
   updatePrefs(patch: Partial<Pick<User, 'locale' | 'theme' | 'name'>>): Promise<User>
   updateReading(settings: ReadingSettings): Promise<User>
-  exportData(input: { password: string }): Promise<Blob>
-  changePassword(input: { current: string; next: string }): Promise<void>
+  /** Feature 009: export, password, deletion, email and device sign-out answer `verification_required` until verified. */
+  exportData(): Promise<Blob>
+  /** Changes the password, or sets the first one. */
+  changePassword(input: { next: string }): Promise<void>
   /** Release 2: schedules deletion in 14 days and signs out everywhere. Signing in before then cancels it. */
-  deleteAccount(input: { password: string }): Promise<{ deletionDueAt: string }>
-  requestEmailChange(input: { email: string; password: string }): Promise<PendingEmail>
+  deleteAccount(): Promise<{ deletionDueAt: string }>
+  requestEmailChange(input: { email: string }): Promise<PendingEmail>
   pendingEmailChange(): Promise<PendingEmail | null>
   cancelEmailChange(): Promise<void>
   resendEmailChange(): Promise<void>
   listDevices(): Promise<Device[]>
   revokeDevice(id: string): Promise<void>
+  /** Feature 009: "verify it's you"; a success holds for ten minutes. */
+  verifyMethods(): Promise<Verification>
+  sendVerifyCode(): Promise<void>
+  /** `invalid_credentials` (password), `code_invalid`, `code_expired`, `rate_limited`. */
+  verify(input: VerifyInput): Promise<Verification>
 }
 
 /** Release 2 (US1, US2): plans as data, the person's effective limits, upgrade requests. */

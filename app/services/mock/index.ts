@@ -12,6 +12,10 @@ import type { Services } from '../ports'
 import {
   DEFAULT_READING,
   PortError,
+  type GoogleStartInput,
+  type PortErrorCode,
+  type Verification,
+  type VerifyMethod,
   type Locale,
   type MyPlan,
   type RemoteTake,
@@ -39,6 +43,9 @@ const EMAIL_CHANGE_TTL = 24 * 60 * 60_000
 const SIGNUP_TTL = 60 * 60_000
 const REQUEST_TTL = 30 * 86_400_000
 const DELETION_GRACE = 14 * 86_400_000
+const VERIFIED_FOR = 10 * 60_000
+const CODE_TTL = 10 * 60_000
+const CODE_TRIES = 5
 /** At most one `edit` snapshot per this much editing (backend tilw.version_min_gap_minutes). */
 export const VERSION_GAP_MS = 10 * 60_000
 /** The sales number the mock puts in wa.me links. */
@@ -78,10 +85,11 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
     return clone(fn())
   }
 
-  const publicUser = (u: User & { password?: string }): User => {
-    const { password: _pw, ...rest } = u
+  const publicUser = (u: User & { password?: string; googleEmail?: string }): User => {
+    const { password, googleEmail, ...rest } = u
+    const signInMethods = { password: !!password, google: googleEmail ? { email: googleEmail } : null }
     // Feature 007: the profile names the admin role and permissions (null for everyone else).
-    return { ...rest, ...adminMock.hooks.profile(u) }
+    return { ...rest, signInMethods, ...adminMock.hooks.profile(u) }
   }
   function sessionUser() {
     return db.s.users.find(x => x.id === db.s.sessionUserId) ?? null
@@ -108,6 +116,70 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
     if (!s) throw new PortError('not_found')
     return s
   }
+  // ---------- feature 009: "verify it's you" and Google ----------
+
+  const verifyMethodsOf = (u: { password?: string }): VerifyMethod[] => u.password ? ['password', 'email_code'] : ['email_code']
+  function verification(): Verification {
+    const u = currentUser()
+    const until = db.s.verified?.[u.id] ?? 0
+    return { methods: verifyMethodsOf(u), verifiedUntil: until > now() ? iso(until) : null }
+  }
+  function requireVerified() {
+    const u = currentUser()
+    if (!verification().verifiedUntil) throw new PortError('verification_required', undefined, undefined, undefined, { methods: verifyMethodsOf(u) })
+    return u
+  }
+
+  /** What the API's callback would do, answered at once: the query of the finishing page. */
+  function googleOutcome({ intent, invitationToken, locale: pageLocale }: GoogleStartInput): Record<string, string> {
+    if (db.knobs.googleError) throw new PortError(db.knobs.googleError as PortErrorCode)
+    const asked = normalizeEmail(db.knobs.googleEmail)
+
+    if (intent === 'link') {
+      const u = currentUser()
+      const email = asked || u.email
+      if (db.s.users.some(x => x.id !== u.id && x.googleEmail === email)) throw new PortError('conflict')
+      db.write(() => (u.googleEmail = email))
+      return { linked: '1' }
+    }
+
+    const invite = intent === 'invite' ? validToken(db.s.invites, invitationToken ?? '') : null
+    const email = asked || invite?.email || 'layan@example.com'
+    if (invite && invite.email !== email) throw new PortError('invitation_email_mismatch')
+    const known = db.s.users.find(x => x.googleEmail === email) ?? db.s.users.find(x => x.email === email)
+    if (known) {
+      if (adminMock.hooks.isSuspended(known.id)) throw new PortError('account_suspended')
+      const cancelled = db.s.deletion[known.id] !== undefined && !adminMock.hooks.deletionByAdmin(known.id)
+      db.write((s) => {
+        known.googleEmail = email
+        if (cancelled) delete s.deletion[known.id]
+        s.sessionUserId = known.id
+        s.verified = {}
+      })
+      adminMock.hooks.touch(known.id)
+      return cancelled ? { notice: 'deletion_cancelled' } : {}
+    }
+
+    if (!invite && adminMock.hooks.signupMode() !== 'open') throw new PortError('signup_closed')
+    db.write((s) => {
+      if (invite) invite.usedAt = Date.now()
+      const u = {
+        id: uid('u'),
+        name: email.split('@')[0]!,
+        email,
+        googleEmail: email,
+        locale: pageLocale,
+        theme: 'system' as const,
+        reading: { ...DEFAULT_READING },
+        createdAt: new Date().toISOString(),
+      }
+      s.users.push(u)
+      s.sessionUserId = u.id
+      s.verified = {}
+    })
+    return { created: '1' }
+  }
+
   function validToken(list: MockToken[], t: string) {
     const rec = list.find(x => x.token === t)
     if (!rec || rec.usedAt || rec.withdrawnAt) throw new PortError('token_invalid')
@@ -363,11 +435,35 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
             notice = 'deletion_cancelled'
           }
           s.sessionUserId = u.id
+          s.verified = {}
         })
         adminMock.hooks.touch(u.id)
         return publicUser(u)
       }),
-      signOut: () => call(() => void db.write(s => (s.sessionUserId = null))),
+      signOut: () => call(() => void db.write((s) => {
+        s.sessionUserId = null
+        s.verified = {}
+      })),
+      googleStart: input => call(() => {
+        const q = new URLSearchParams()
+        try {
+          const extra = googleOutcome(input)
+          q.set('status', 'ok')
+          for (const [k, v] of Object.entries(extra)) q.set(k, v)
+        } catch (e) {
+          if (!(e instanceof PortError) || e.code === 'network' || e.code === 'unauthenticated') throw e
+          q.set('status', 'error')
+          q.set('code', e.code)
+        }
+        if (input.next) q.set('next', input.next)
+        return { url: `${origin}/auth/google?${q}` }
+      }),
+      unlinkGoogle: () => call(() => {
+        const u = requireVerified()
+        if (!u.password) throw new PortError('password_required')
+        if (!u.googleEmail) throw new PortError('not_found')
+        db.write(() => delete u.googleEmail)
+      }),
       requestPasswordReset: ({ email }) => call(() => {
         const e = normalizeEmail(email)
         if (!isEmail(e)) throw new PortError('validation', { email: 'invalid' })
@@ -674,21 +770,18 @@ ${s.body}`).includes(fq))
         return db.write(() => publicUser(Object.assign(u, patch, patch.name ? { name: patch.name.trim() } : {})))
       }),
       updateReading: settings => call(() => db.write(() => publicUser(Object.assign(currentUser(), { reading: settings })))),
-      exportData: ({ password }) => call(() => {
-        const u = currentUser()
-        if (u.password !== password) throw new PortError('invalid_credentials')
-        return { format: 'tilw-account-v1', exportedAt: new Date().toISOString(), account: publicUser(u), scripts: userScripts(u.id) }
+      exportData: () => call(() => {
+        const u = requireVerified()
+        return { format: 'tilw-account-v1', exportedAt: new Date().toISOString(), account: { ...publicUser(u), signInMethods: undefined }, scripts: userScripts(u.id) }
       }).then(data => new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })),
-      changePassword: ({ current, next }) => call(() => {
-        const u = currentUser()
-        if (u.password !== current) throw new PortError('invalid_credentials')
+      changePassword: ({ next }) => call(() => {
+        const u = requireVerified()
         checkPassword(next)
         db.write(() => (u.password = next))
       }),
       // Release 2: deletion is scheduled 14 days ahead; signing in before then cancels it.
-      deleteAccount: ({ password }) => call(() => {
-        const u = currentUser()
-        if (u.password !== password) throw new PortError('invalid_credentials')
+      deleteAccount: () => call(() => {
+        const u = requireVerified()
         // Feature 007: the super admin can't delete their own account.
         if (adminMock.hooks.isSuper(u.id)) throw new PortError('super_admin_locked')
         const due = now() + DELETION_GRACE
@@ -698,9 +791,8 @@ ${s.body}`).includes(fq))
         })
         return { deletionDueAt: iso(due) }
       }),
-      requestEmailChange: ({ email, password }) => call(() => {
-        const u = currentUser()
-        if (u.password !== password) throw new PortError('invalid_credentials')
+      requestEmailChange: ({ email }) => call(() => {
+        const u = requireVerified()
         const e = normalizeEmail(email)
         if (!isEmail(e)) throw new PortError('validation', { email: 'invalid' })
         if (e === u.email) throw new PortError('validation', { email: 'same' })
@@ -728,8 +820,37 @@ ${s.body}`).includes(fq))
         })
       }),
       listDevices: () => call(() => db.s.devices[currentUser().id] ?? []),
-      revokeDevice: id => call(() => {
+      verifyMethods: () => call(verification),
+      sendVerifyCode: () => call(() => {
         const u = currentUser()
+        const code = String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0')
+        db.write((s) => {
+          (s.verifyCodes ??= {})[u.id] = { code, expiresAt: now() + CODE_TTL, tries: 0 }
+          s.outbox.unshift({ id: uid('m'), to: u.email, kind: 'code', link: null, code, sentAt: Date.now() })
+          s.outbox.splice(20)
+        })
+      }),
+      verify: input => call(() => {
+        const u = currentUser()
+        if (input.method === 'password') {
+          if (!u.password) throw new PortError('password_required')
+          if (u.password !== input.password) throw new PortError('invalid_credentials')
+        } else {
+          const waiting = db.s.verifyCodes?.[u.id]
+          if (!waiting || waiting.expiresAt <= now()) throw new PortError('code_expired')
+          if (waiting.code !== input.code) {
+            db.write((s) => {
+              if (++waiting.tries >= CODE_TRIES) delete s.verifyCodes![u.id]
+            })
+            throw new PortError('code_invalid')
+          }
+          db.write(s => delete s.verifyCodes![u.id])
+        }
+        db.write(s => ((s.verified ??= {})[u.id] = now() + VERIFIED_FOR))
+        return verification()
+      }),
+      revokeDevice: id => call(() => {
+        const u = requireVerified()
         const list = db.s.devices[u.id] ?? []
         const d = list.find(x => x.id === id)
         if (!d || d.current) throw new PortError('not_found')

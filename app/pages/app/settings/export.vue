@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Account export (US8, T091): confirm password (6:66) → download requested (6:67). The file is the
+ * Account export (US8, T091): verify it's you → download requested (6:67). The file is the
  * account and its scripts as JSON (`tilw-account-v1.json`); recordings are downloaded from the library.
  */
 
@@ -11,7 +11,6 @@ const errorText = useErrorText()
 
 const FILE = 'tilw-account-v1.json'
 const step = ref<'confirm' | 'sent'>('confirm')
-const password = ref('')
 const error = ref('')
 const busy = ref(false)
 let lastBlob: Blob | null = null
@@ -27,20 +26,19 @@ function save(blob: Blob) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 
+const download = useVerifiedAction(() => useServices().account.exportData())
+
 async function submit() {
   error.value = ''
-  if (!password.value) {
-    error.value = t('auth.passwordRequired')
-    return
-  }
   busy.value = true
   try {
-    lastBlob = await useServices().account.exportData({ password: password.value })
-    save(lastBlob)
-    password.value = ''
+    const done = await download()
+    if (!done) return
+    lastBlob = done.value
+    save(done.value)
     step.value = 'sent'
   } catch (e) {
-    error.value = errorText(e, { invalid_credentials: t('settings.wrongPassword') })
+    error.value = errorText(e)
   } finally {
     busy.value = false
   }
@@ -52,11 +50,9 @@ function again() {
 
 <template>
   <TaskCard v-if="step === 'confirm'" :kicker="t('settings.accountData')" :title="t('settings.exportHeading')" :lede="t('settings.exportLede')">
-    <form id="export-form" novalidate @submit.prevent="submit">
-      <UiField v-model="password" type="password" :label="t('settings.confirmPassword')" autocomplete="current-password" :error="error" autofocus />
-    </form>
+    <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
     <template #actions>
-      <UiButton type="submit" form="export-form" :loading="busy">{{ t('settings.downloadCopy') }}</UiButton>
+      <UiButton :loading="busy" @click="submit">{{ t('settings.downloadCopy') }}</UiButton>
       <UiButton tone="secondary" to="/app/settings">{{ t('common.cancel') }}</UiButton>
     </template>
   </TaskCard>
