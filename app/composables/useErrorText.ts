@@ -13,7 +13,11 @@ export function useErrorText() {
     if (overrides[code]) return overrides[code]!
     switch (code) {
       case 'network': return t('errors.network')
-      case 'rate_limited': return t('errors.rateLimited')
+      case 'rate_limited': {
+        // Some limits run for an hour: "wait a minute" would send the person back too early.
+        const wait = isPortError(e) ? e.info?.retryAfter ?? 0 : 0
+        return wait > 90 ? t('errors.rateLimitedMinutes', { n: Math.ceil(wait / 60) }) : t('errors.rateLimited')
+      }
       case 'token_expired': return t('errors.tokenExpired')
       case 'token_invalid': return t('errors.tokenInvalid')
       case 'unauthenticated': return t('errors.sessionEnded')

@@ -64,7 +64,9 @@ describe('admin port · mock', () => {
     const d = await api().user('u_layan')
     expect(d.email).toBe('layan@example.com')
     expect(d.limits.length).toBeGreaterThan(5)
-    expect(JSON.stringify(d)).not.toMatch(/password|token/i)
+    // Only whether a password is set is told, never anything of it.
+    expect(typeof d.signInMethods.password).toBe('boolean')
+    expect(JSON.stringify({ ...d, signInMethods: undefined })).not.toMatch(/password|token/i)
     expect(await code(api().user('nobody'))).toBe('not_found')
   })
 

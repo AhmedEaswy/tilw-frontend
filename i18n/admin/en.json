@@ -200,7 +200,9 @@
       "lastActive": "Last active",
       "pending": "Pending request",
       "yes": "Yes",
-      "none": "No one matches these filters."
+      "none": "No one matches these filters.",
+      "signIn": "Sign-in",
+      "password": "Password"
     },
     "detail": {
       "joined": "joined {date}",
@@ -312,7 +314,10 @@
         "revokeAdmin": "Refused: the last admin can’t lose the flag, and you can’t remove your own.",
         "scheduleDeletion": "Refused: a deletion is already scheduled, or this is an admin or your own account.",
         "cancelDeletion": "Refused: no deletion is scheduled."
-      }
+      },
+      "signIn": "Sign-in methods",
+      "passwordSet": "Set",
+      "passwordNone": "Not set"
     },
     "confirm": {
       "reason": "Reason (required)",
@@ -753,7 +758,15 @@
       },
       "credits": "Credits",
       "total": "Total",
-      "noAi": "No AI calls in this period."
+      "noAi": "No AI calls in this period.",
+      "signInTitle": "Sign-in methods",
+      "signIn": {
+        "passwordOnly": "Password only",
+        "both": "Password and Google",
+        "googleOnly": "Google only"
+      },
+      "googleUsers": "People who can use Google",
+      "googleLinked": "Google linked in the period"
     },
     "userTabs": {
       "label": "Account sections",

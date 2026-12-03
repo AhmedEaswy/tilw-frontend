@@ -239,7 +239,10 @@ export function createMockAdmin(d: MockAdminDeps) {
         const id = `u_seed${String(i).padStart(2, '0')}`
         const created = at(Math.floor(i * 1.6) + (i % 3))
         const email = `${first.match(/[a-z]/i) ? first.toLowerCase() : `p${i}`}.${i}@example.com`
-        s.users.push({ id, name: `${first} ${last}`, email, password: SEED_PASSWORD, locale: i % 4 ? 'ar' : 'en', theme: 'system', reading: { ...DEFAULT_READING }, createdAt: iso(created) })
+        // Feature 009: some people added Google, and a few signed up with it and never set a password.
+        const googleEmail = i % 5 === 3 ? email : undefined
+        const password = i % 10 === 8 ? undefined : SEED_PASSWORD
+        s.users.push({ id, name: `${first} ${last}`, email, password, googleEmail: password ? googleEmail : email, locale: i % 4 ? 'ar' : 'en', theme: 'system', reading: { ...DEFAULT_READING }, createdAt: iso(created) })
         // Every fourth person paid for Pro through a request.
         if (i % 4 === 1) {
           const period = i % 8 === 1 ? 'yearly' as const : 'monthly' as const
@@ -595,6 +598,7 @@ export function createMockAdmin(d: MockAdminDeps) {
         const linked = empty ? 0 : Object.values(db.s.storage).filter(x => x.state === 'linked').length
         return { linked, byProvider: { google_drive: linked } }
       })(),
+      signIn: signInCounts(p.from, p.to),
       ownKeys: { users: keys.length, byProvider: { anthropic: keys.filter(k => k.provider === 'anthropic').length, openai: keys.filter(k => k.provider === 'openai').length, minimax: keys.filter(k => k.provider === 'minimax').length, deepseek: keys.filter(k => k.provider === 'deepseek').length } },
       aiUsage,
     }
@@ -629,6 +633,21 @@ export function createMockAdmin(d: MockAdminDeps) {
     const { userId: _u, handledBy: _h, handledAt: _a, note: _n, subscriptionId: _s, ...rest } = r
     return { ...rest, phone: rest.phone ?? null }
   }
+  /** Feature 009: the mock keeps the password and the linked Google address on the user record. */
+  function signInOf(u: User) {
+    const { password, googleEmail } = u as User & { password?: string; googleEmail?: string }
+    return { password: !!password, google: googleEmail ? { email: googleEmail } : null }
+  }
+  /** No link dates here: a Google account counts as linked when the person signed up. */
+  function signInCounts(from: number, to: number) {
+    const all = db.s.users.map(u => ({ ...signInOf(u), at: Date.parse(u.createdAt) }))
+    return {
+      passwordOnly: all.filter(u => u.password && !u.google).length,
+      googleOnly: all.filter(u => !u.password && u.google).length,
+      both: all.filter(u => u.password && u.google).length,
+      googleLinkedInPeriod: all.filter(u => u.google && u.at >= from && u.at <= to).length,
+    }
+  }
   function row(u: User): AdminUserRow {
     const sub = inForce(u.id)
     return {
@@ -637,6 +656,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       suspendedAt: st.suspensions[u.id] ? iso(st.suspensions[u.id]!.at) : null,
       deletionDueAt: db.s.deletion[u.id] !== undefined ? iso(db.s.deletion[u.id]) : null,
       lastActiveAt: st.lastActive[u.id] ? iso(st.lastActive[u.id]) : null,
+      signInMethods: signInOf(u),
     }
   }
   function ctx(userId: string): LimitContext {
@@ -685,6 +705,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       id: u.id, email: u.email, name: u.name, locale: u.locale, isAdmin: !!u.isAdmin, adminRole: roleOf(u)?.role ?? null, adminPermissions: roleOf(u)?.permissions ?? null,
       status: statusOf(u.id), createdAt: u.createdAt,
       lastActiveAt: st.lastActive[u.id] ? iso(st.lastActive[u.id]) : null,
+      signInMethods: signInOf(u),
       suspension: sus ? { at: iso(sus.at), reason: sus.reason, byId: sus.byId, byEmail: person(sus.byId)?.email ?? null } : null,
       deletionDueAt: db.s.deletion[u.id] !== undefined ? iso(db.s.deletion[u.id]) : null,
       deletionBy: st.deletionBy[u.id] ?? null,

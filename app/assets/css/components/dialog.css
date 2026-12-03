@@ -1,5 +1,6 @@
 /* UiDialog — library dialogs (6:23 / 6:24 / 6:25); on phones the bottom sheet (6:108).
-   Block .ui-dialog (the native <dialog>); elements __panel, __handle, __title, __body, __footer. */
+   Block .ui-dialog (the native <dialog>); elements __panel, __handle, __title, __body, __footer.
+   .ui-dialog--hero: a narrower panel headed by __hero (__art, __title, __lede), centred. */
 .ui-dialog {
   @apply p-0 bg-transparent text-ink;
   border: 0;
@@ -46,9 +47,52 @@
   }
 }
 
+/* Hero head: icon, title and one line of explanation, centred over a short form. */
+.ui-dialog.ui-dialog--hero {
+  inline-size: 460px;
+
+  & .ui-dialog__panel {
+    padding: 32px;
+  }
+  & .ui-dialog__hero {
+    display: grid;
+    justify-items: center;
+    @apply gap-12;
+    text-align: center;
+  }
+  & .ui-dialog__art {
+    inline-size: 96px;
+    block-size: 96px;
+  }
+  & .ui-dialog__title {
+    padding: 0;
+    border: 0;
+    font-size: 26px;
+  }
+  & .ui-dialog__lede {
+    @apply text-muted;
+    margin: 0;
+    max-inline-size: 34ch;
+    font: 400 15px/1.6 var(--tilw-font-ar);
+    text-wrap: balance;
+  }
+  & .ui-dialog__body {
+    padding-block: 24px;
+    font-size: 16px;
+  }
+  & .ui-dialog__footer {
+    flex-direction: column;
+
+    & .ui-btn {
+      inline-size: 100%;
+    }
+  }
+}
+
 /* Phone: bottom sheet (6:108). */
 @media (max-width: 600px) {
-  .ui-dialog {
+  .ui-dialog,
+  .ui-dialog.ui-dialog--hero {
     inline-size: 100vw;
     max-inline-size: 100vw;
     max-block-size: 92dvh;

@@ -58,6 +58,7 @@ const planName = (key: string | null) => {
               <th scope="col">{{ t('admin.users.person') }}</th>
               <th scope="col">{{ t('admin.users.plan') }}</th>
               <th scope="col">{{ t('admin.users.status') }}</th>
+              <th scope="col">{{ t('admin.users.signIn') }}</th>
               <th scope="col">{{ t('admin.users.admin') }}</th>
               <th scope="col">{{ t('admin.users.joined') }}</th>
               <th scope="col">{{ t('admin.users.lastActive') }}</th>
@@ -73,6 +74,13 @@ const planName = (key: string | null) => {
               </td>
               <td><span class="adm-chip" :class="u.plan === 'free' ? '' : 'info'">{{ planName(u.plan) }}</span></td>
               <td><span class="adm-chip" :class="tone(u.status)">{{ t(`admin.status.${u.status}`) }}</span></td>
+              <td data-testid="sign-in">
+                <!-- Stacked: side by side they push the last column off a laptop screen. -->
+                <span class="users__methods">
+                  <span v-if="u.signInMethods.password" class="adm-chip">{{ t('admin.users.password') }}</span>
+                  <span v-if="u.signInMethods.google" class="adm-chip info" :title="u.signInMethods.google.email">Google</span>
+                </span>
+              </td>
               <td>{{ u.isAdmin ? t('admin.users.yes') : '—' }}</td>
               <td class="nowrap" :title="utc(u.createdAt)">{{ dateOnly(u.createdAt, locale) }}</td>
               <td class="nowrap" :title="utc(u.lastActiveAt)">{{ u.lastActiveAt ? dateTime(u.lastActiveAt, locale) : '—' }}</td>
@@ -85,3 +93,7 @@ const planName = (key: string | null) => {
     </section>
   </div>
 </template>
+
+<style scoped>
+.users__methods { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; white-space: nowrap; }
+</style>

@@ -293,6 +293,15 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
               </dl>
             </div>
           </section>
+          <section class="adm-group" aria-labelledby="ov-signin" data-testid="ov-sign-in">
+            <div class="adm-ghead"><h2 id="ov-signin">{{ t('admin.detail.signIn') }}</h2></div>
+            <div class="adm-panel">
+              <dl class="adm-kv">
+                <div><dt>{{ t('admin.users.password') }}</dt><dd><span class="adm-chip" :class="d.signInMethods.password ? 'success' : 'warning'">{{ d.signInMethods.password ? t('admin.detail.passwordSet') : t('admin.detail.passwordNone') }}</span></dd></div>
+                <div><dt>Google</dt><dd class="adm-ltr">{{ d.signInMethods.google?.email ?? t('admin.detail.notLinked') }}</dd></div>
+              </dl>
+            </div>
+          </section>
           <section class="adm-group" aria-labelledby="ov-storage">
             <div class="adm-ghead"><h2 id="ov-storage">{{ t('admin.detail.storage') }}</h2></div>
             <div class="adm-panel">

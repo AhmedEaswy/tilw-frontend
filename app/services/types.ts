@@ -755,6 +755,7 @@ export interface AdminUserRow {
   suspendedAt: string | null
   deletionDueAt: string | null
   lastActiveAt: string | null
+  signInMethods: SignInMethods
 }
 
 export interface AdminUserFilters {
@@ -819,6 +820,7 @@ export interface AdminDevice {
 
 export interface AdminUserDetail {
   id: string
+  signInMethods: SignInMethods
   email: string
   name: string
   locale: Locale
@@ -1174,6 +1176,8 @@ export interface AdminAnalytics {
   }
   drives: { linked: number; byProvider: Record<string, number> }
   ownKeys: { users: number; byProvider: Record<AiProvider, number> }
+  /** Feature 009: every account is in one of the first three now; the last counts Google links made in the period. */
+  signIn: { passwordOnly: number; googleOnly: number; both: number; googleLinkedInPeriod: number }
   aiUsage: AnalyticsAiRow[]
 }
 

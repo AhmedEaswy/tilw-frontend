@@ -121,6 +121,7 @@
   "errors": {
     "network": "Couldn't connect. Check your internet and try again.",
     "rateLimited": "Too many attempts in a row. Wait a minute and try again.",
+    "rateLimitedMinutes": "Too many attempts. Try again in {n} minutes.",
     "tokenExpired": "This link has expired. Request a new one.",
     "tokenInvalid": "This link doesn't work. Request a new one.",
     "sessionEnded": "Your session ended. Sign in to continue.",
@@ -651,6 +652,7 @@
         "password": "Password",
         "email_code": "Email code"
       },
+      "willSend": "We'll email a 6-digit code to {email}.",
       "send": "Email me a code",
       "resend": "Send a new code",
       "resendIn": "Send again in {s}s",
