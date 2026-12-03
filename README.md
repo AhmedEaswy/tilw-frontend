@@ -31,6 +31,9 @@ All data goes through service ports. Which implementation the app uses is set by
   needed. `/__mock` has knobs for failure cases (network down, speech recognition unsupported, …).
 - **`http`**: the Laravel API at `NUXT_PUBLIC_API_BASE_URL` (cookie auth, so it must be the same site).
 
+**Own AI keys** are off. `NUXT_PUBLIC_OWN_KEYS=true` shows the own-key card on Settings → AI & credits; the API
+needs `AI_OWN_KEYS=true` too.
+
 **Build guard.** An inline module in `nuxt.config.ts` fails any release build (`build` / `generate`) when
 `NUXT_PUBLIC_SERVICES_MODE` is not set, so a missing env var can never ship the mock by accident. It also refuses
 `NUXT_PUBLIC_ENVIRONMENT=production` or `staging` with any mode other than `http`. Dev, `nuxt prepare` and tests

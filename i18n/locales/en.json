@@ -1156,7 +1156,7 @@
       "credits": "{n} credit | {n} credits",
       "ownKeyNoSpeech": "Own keys don't apply to speech: transcription uses Tilw credits.",
       "privacy": "The audio goes from your browser straight to the speech provider, not to Tilw.",
-      "creditsLink": "Credits and your own key",
+      "creditsLink": "Your AI credits",
       "upgrade": "Upgrade to Pro",
       "close": "Close",
       "cancel": "Cancel",
@@ -1352,7 +1352,7 @@
     },
     "credits": {
       "title": "AI & credits",
-      "lede": "Your credits this month, what used them, and your own key for formatting",
+      "lede": "Your credits this month and what used them",
       "balance": "Your balance",
       "fromPlan": "From your plan this month",
       "fromPlanValue": "{left} of {monthly}",
@@ -1385,9 +1385,9 @@
       "grantEnds": "ends {date}",
       "noCredits": "no credits",
       "settingsHint": "Balance: {n} · renews on {date}",
-      "settingsHintLoading": "Credits and your own key",
+      "settingsHintLoading": "Your credits and their use",
       "perMonth": "{n} a month",
-      "planLink": "Credits and your own key"
+      "planLink": "Your AI credits"
     },
     "key": {
       "title": "Your own key for formatting",

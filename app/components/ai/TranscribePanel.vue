@@ -26,6 +26,7 @@ const props = defineProps<{
   afterStep?: string
 }>()
 const emit = defineEmits<{ done: [run: TranscribeRun]; cancel: []; busy: [boolean] }>()
+const ownKeys = useOwnKeys()
 const { t } = useI18n()
 const ai = useAiStore()
 const plan = usePlanStore()
@@ -140,7 +141,7 @@ const langOptions = computed(() => (['auto', 'ar', 'en'] as const).map(v => ({ v
         <div class="transcribe-panel__row"><dt class="transcribe-panel__term">{{ t('ai.speech.balance') }}</dt><dd class="transcribe-panel__value" dir="ltr" data-testid="transcribe-balance">{{ estimate?.balance ?? '…' }}</dd></div>
       </dl>
       <UiSegmented v-model="language" :label="t('ai.common.language')" :options="langOptions" />
-      <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.ownKeyNoSpeech') }}</p>
+      <p v-if="ownKeys" class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.ownKeyNoSpeech') }}</p>
       <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.privacy') }}</p>
       <AiMessage v-if="short" :title="short.title" :text="short.text" data-testid="transcribe-short">
         <template #actions>

@@ -22,10 +22,12 @@ onMounted(async () => {
   }
 })
 
-const meterWidths = KNOWN_LIMITS.map((_, i) => ['34%', '26%', '41%', '30%', '37%'][i % 5]!)
+const ownKeys = useOwnKeys()
+const shownLimits = KNOWN_LIMITS.filter(k => ownKeys || k !== 'byok.allowed')
+const meterWidths = shownLimits.map((_, i) => ['34%', '26%', '41%', '30%', '37%'][i % 5]!)
 const rows = computed(() => {
   const limits = plan.my?.limits ?? []
-  return KNOWN_LIMITS.map(k => limits.find(l => l.key === k)).filter(l => !!l)
+  return shownLimits.map(k => limits.find(l => l.key === k)).filter(l => !!l)
 })
 </script>
 

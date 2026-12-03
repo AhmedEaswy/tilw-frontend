@@ -11,10 +11,11 @@ export function useFormatTool(id: Ref<string>) {
   const editor = useEditorStore()
   const ai = useAiStore()
   const { credits } = useAiText()
+  const ownKeys = useOwnKeys()
 
   onMounted(() => {
     if (ai.balance === null) ai.refreshCredits()
-    if (!ai.keyLoaded) void ai.loadKey().catch(() => {})
+    if (ownKeys && !ai.keyLoaded) void ai.loadKey().catch(() => {})
   })
   watch(() => [editor.status, id.value] as const, ([st, sid]) => {
     if (st === 'ready') void ai.loadSuggestion(sid).catch(() => {})

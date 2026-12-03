@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Feature 005, US2 + US4 (A6 `296:380`, states `296:532`, phone `297:504`): Settings → AI & credits. Balance,
- * this month's entries, the negative-balance banner, and the own text key.
+ * this month's entries, the negative-balance banner, and the own text key (only while own keys are on).
  */
 import { qk } from '~/services/query/keys'
 
@@ -11,6 +11,7 @@ useHead({ title: () => `${t('ai.credits.title')} · tilwprompter` })
 const ai = useAiStore()
 const plan = usePlanStore()
 const { copyFor } = useAiText()
+const ownKeys = useOwnKeys()
 // Fetched again on every visit (staleTime 0); the store keeps the answer the cards read.
 const load = useResource({ key: qk.ai.credits, load: () => ai.loadCredits(), staleTime: 0 })
 // Retry shows the skeleton again, as the banner only stands for a finished, failed load.
@@ -34,7 +35,7 @@ const negative = computed(() => (ai.credits ? copyFor('negative', { balance: ai.
         <SkeletonCard kicker title="53px" title-w="34%" :lines="0" :pairs="3" padding="24px 28px" gap="12px">
           <UiSkeleton h="12px" w="80%" r="4px" />
         </SkeletonCard>
-        <SkeletonCard title="28px" title-w="50%" :lines="2" line-h="14px" :actions="1" actions-layout="stack" padding="24px 28px" gap="12px">
+        <SkeletonCard v-if="ownKeys" title="28px" title-w="50%" :lines="2" line-h="14px" :actions="1" actions-layout="stack" padding="24px 28px" gap="12px">
           <UiSkeleton h="48px" r="10px" />
         </SkeletonCard>
       </div>
@@ -46,7 +47,7 @@ const negative = computed(() => (ai.credits ? copyFor('negative', { balance: ai.
       <AiMessage v-if="ai.credits.balance < 0 && negative" :title="negative.title" :text="negative.text" data-testid="credits-negative" />
       <div class="ai-settings__grid">
         <CreditsCard :credits="ai.credits" />
-        <OwnKeyCard />
+        <OwnKeyCard v-if="ownKeys" />
       </div>
       <h2 class="ai-settings__month">{{ t('ai.credits.month') }}</h2>
       <CreditEntries :entries="ai.credits.entries" />
