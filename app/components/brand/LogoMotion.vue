@@ -11,13 +11,16 @@ const props = withDefaults(defineProps<{
   layout?: 'mark' | 'signature'
   /** `current`: all of it in the text colour around it (buttons). */
   surface?: 'light' | 'stage' | 'current'
-  width?: number
+  /** Pixels, or any CSS length. */
+  width?: number | string
   /** Where the dots come from in `drop`. */
   from?: DropFrom
   /** Play when it appears. Off: only on `playKey`, `every` or hover. */
   autoplay?: boolean
   /** Seconds of rest between plays; 0 plays once. */
   every?: number
+  /** Repeats un-write the logo before writing it again, instead of fading it away. */
+  erase?: boolean
   /** Another animation for pointing at the logo. */
   hover?: LogoMotionName
   playKey?: unknown
@@ -27,6 +30,9 @@ const props = withDefaults(defineProps<{
 }>(), { layout: 'mark', surface: 'light', width: 67, from: 'top', autoplay: true, every: 0, hover: undefined, playKey: undefined, level: 0, label: undefined })
 
 const FADE_MS = 280
+/** Erasing: faster than writing, with a breath on the empty space before the pen starts again. */
+const ERASE_RATE = 1.6
+const ERASE_HOLD_MS = 200
 const id = useId()
 const root = ref<SVGSVGElement>()
 const signature = computed(() => props.layout === 'signature')
@@ -49,13 +55,39 @@ function stop() {
 
 const parts = (name: string) => Array.from(root.value?.querySelectorAll<SVGElement>(`[data-part="${name}"]`) ?? [])
 
-async function play(name: LogoMotionName = props.motion, fadeFirst = false) {
+function animate(name: LogoMotionName) {
+  return logoTracks(name, props.from).flatMap(track => parts(track.part).map((el, i) =>
+    el.animate(track.keyframes, { ...track.timing, delay: Number(track.timing.delay ?? 0) + i * (track.stagger ?? 0) })))
+}
+/** The same animation run backwards from the finished logo: the last letter goes first. It stays erased until cancelled. */
+function unwrite(name: LogoMotionName) {
+  const all = animate(name)
+  // Every part has to end at the same moment, or running backwards would start them all at once.
+  const total = Math.max(...all.map(a => Number(a.effect!.getComputedTiming().endTime)))
+  for (const a of all) {
+    const end = Number(a.effect!.getComputedTiming().endTime)
+    a.effect!.updateTiming({ endDelay: total - end, fill: 'both' })
+    a.playbackRate = -ERASE_RATE
+    a.currentTime = total
+  }
+  return all
+}
+
+async function play(name: LogoMotionName = props.motion, repeat = false) {
   stop()
   if (!root.value?.animate || reduced.value === 'reduce') return
   const mine = run
   try {
-    // A repeat rewrites a logo that is on screen: it fades away first instead of vanishing.
-    if (fadeFirst) {
+    // A repeat rewrites a logo that is on screen: it is erased or fades away first instead of vanishing.
+    if (repeat && props.erase) {
+      drawing.value = name
+      await nextTick()
+      if (mine !== run) return
+      running = unwrite(name)
+      await Promise.all(running.map(a => a.finished))
+      await new Promise(resolve => setTimeout(resolve, ERASE_HOLD_MS))
+      if (mine !== run) return
+    } else if (repeat) {
       running = parts('all').map(el => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, fill: 'forwards' }))
       await Promise.all(running.map(a => a.finished))
       if (mine !== run) return
@@ -63,10 +95,9 @@ async function play(name: LogoMotionName = props.motion, fadeFirst = false) {
     drawing.value = name
     await nextTick()
     if (mine !== run) return
-    const faded = running
-    running = logoTracks(name, props.from).flatMap(track => parts(track.part).map((el, i) =>
-      el.animate(track.keyframes, { ...track.timing, delay: Number(track.timing.delay ?? 0) + i * (track.stagger ?? 0) })))
-    faded.forEach(a => a.cancel())
+    const gone = running
+    running = animate(name)
+    gone.forEach(a => a.cancel())
     await Promise.all(running.map(a => a.finished))
   } catch {
     return // cancelled: a newer play or the unmount took over
@@ -105,7 +136,7 @@ const lift = (i: number) => (lifts.value[i] ? { transform: `translateY(${-lifts.
     ref="root"
     class="logo-motion"
     :class="[`logo-motion--${surface}`, { 'logo-motion--voice': motion === 'voice' }]"
-    :style="{ inlineSize: `${width}px` }"
+    :style="{ inlineSize: typeof width === 'number' ? `${width}px` : width }"
     :viewBox="signature ? '0 0 143 23.315' : '0 0 23.1466 21.3007'"
     :role="label ? 'img' : undefined"
     :aria-label="label"

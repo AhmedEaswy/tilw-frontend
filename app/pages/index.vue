@@ -81,7 +81,8 @@ onMounted(async () => {
     <div :dir="locale === 'en' ? 'ltr' : 'rtl'" :lang="locale">
       <header id="hero" class="hero">
         <div class="nav"><div class="in">
-          <a href="#hero" aria-label="tilwprompter"><span class="sig" style="--sw:clamp(140px,12vw,210px)"><img class="s1" src="/assets/logo-symbol-stage.svg" width="23" height="21" alt=""><img class="s2" src="/assets/logo-tilw-stage.svg" width="33" height="13" alt=""><img class="s3" src="/assets/logo-prompter-stage.svg" width="78" height="16" alt=""></span></a>
+          <!-- Arrives fully drawn, then is erased and written again every few seconds. -->
+          <a href="#hero" aria-label="tilwprompter"><LogoMotion motion="pen" layout="signature" surface="stage" width="clamp(140px,12vw,210px)" :autoplay="false" :every="8" erase /></a>
           <nav :aria-label="c.nav.label"><a href="#features">{{ c.nav.features }}</a><a href="#how">{{ c.nav.how }}</a></nav>
           <div class="side"><InstallAppButton button-class="ghost" /><button type="button" class="lang" :lang="other.code" style="padding-inline:8px" @click="switchLocale">{{ other.name }}</button><a class="ghost" href="/signin" style="text-decoration:none">{{ c.nav.signin }}</a></div>
         </div></div>
