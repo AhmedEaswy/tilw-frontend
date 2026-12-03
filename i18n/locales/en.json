@@ -1387,7 +1387,7 @@
     },
     "key": {
       "title": "Your own key for formatting",
-      "lede": "Use your Anthropic, OpenAI, MiniMax or DeepSeek key and formatting won't use credits. Tilw checks it with the provider and stores it encrypted; it is never shown in full again.",
+      "lede": "Use your Anthropic, OpenAI, MiniMax, DeepSeek or OpenRouter key and formatting won't use credits. Tilw checks it with the provider and stores it encrypted; it is never shown in full again.",
       "provider": "Provider",
       "field": "Key",
       "save": "Check and save",

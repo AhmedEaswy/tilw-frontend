@@ -217,7 +217,7 @@ export interface AdminPort {
   // ---------- settings ----------
   settings(): Promise<AdminSettings>
   setSignupMode(mode: SignupMode): Promise<AdminSettings>
-  /** MiniMax and DeepSeek need their platform key first (validation). */
+  /** MiniMax, DeepSeek and OpenRouter need their platform key first (validation). */
   setFormatProvider(provider: FormatProvider): Promise<AdminSettings>
   /** The key is sent once and never comes back; only last4 does. */
   setAiKey(provider: AiKeyState['provider'], input: { key: string; project?: string }): Promise<AiKeyState>

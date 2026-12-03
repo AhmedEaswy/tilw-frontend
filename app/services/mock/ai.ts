@@ -469,7 +469,7 @@ export function createMockAi(d: MockAiDeps) {
       const userId = me()
       if (!byokAllowed(userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'byok.allowed', value: false, usage: null })
       const fields: Record<string, string> = {}
-      if (provider !== 'anthropic' && provider !== 'openai' && provider !== 'minimax' && provider !== 'deepseek') fields.provider = 'in'
+      if (provider !== 'anthropic' && provider !== 'openai' && provider !== 'minimax' && provider !== 'deepseek' && provider !== 'openrouter') fields.provider = 'in'
       const k = (key ?? '').trim()
       if (k.length < AI_RULES.ownKeyMin) fields.key = 'min'
       else if (k.length > AI_RULES.ownKeyMax) fields.key = 'max'

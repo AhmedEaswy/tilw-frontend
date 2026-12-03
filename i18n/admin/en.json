@@ -645,6 +645,7 @@
           "anthropic": "Formatting on Tilw credits",
           "minimax": "Formatting on Tilw credits, when chosen",
           "deepseek": "Formatting on Tilw credits, when chosen",
+          "openrouter": "Formatting on Tilw credits, when chosen",
           "deepgram": "Transcription and captions"
         },
         "source": {

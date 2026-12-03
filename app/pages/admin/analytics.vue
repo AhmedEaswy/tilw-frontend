@@ -31,7 +31,7 @@ const byKind = computed(() => [
 const byVia = computed(() => (['web', 'app', 'phone'] as const).map(v => ({ key: v, label: t(`admin.analytics.via.${v}`), value: data.value?.practice.byVia[v] ?? 0 })))
 const byHost = computed(() => (['web', 'app'] as const).map(v => ({ key: v, label: t(`admin.analytics.host.${v}`), value: data.value?.phoneLinks.byHostKind[v] ?? 0 })))
 const drives = computed(() => Object.entries(data.value?.drives.byProvider ?? {}).map(([p, n]) => ({ key: p, label: providerName(p), value: n, provider: providerMark(p) })))
-const keys = computed(() => (['anthropic', 'openai', 'minimax', 'deepseek'] as const).map(p => ({ key: p, label: providerName(p), value: data.value?.ownKeys.byProvider[p] ?? 0, provider: providerMark(p) })))
+const keys = computed(() => (['anthropic', 'openai', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ key: p, label: providerName(p), value: data.value?.ownKeys.byProvider[p] ?? 0, provider: providerMark(p) })))
 // Feature 009: how accounts sign in.
 const signIn = computed(() => (['passwordOnly', 'both', 'googleOnly'] as const).map(k => ({ key: k, label: t(`admin.analytics.signIn.${k}`), value: data.value?.signIn[k] ?? 0 })))
 const googleUsers = computed(() => (data.value ? data.value.signIn.both + data.value.signIn.googleOnly : 0))

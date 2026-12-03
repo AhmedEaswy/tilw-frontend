@@ -62,15 +62,15 @@ test('the provider list shows each mark, and the chosen one sits inside the fiel
   await expect(card.locator('.ui-control__lead [data-provider="anthropic"]')).toBeVisible()
   await select.focus()
   await page.keyboard.press('ArrowDown')
-  for (const name of ['Anthropic', 'OpenAI', 'MiniMax', 'DeepSeek']) {
+  for (const name of ['Anthropic', 'OpenAI', 'MiniMax', 'DeepSeek', 'OpenRouter']) {
     await expect(page.getByRole('option', { name }).locator('[data-provider]')).toBeVisible()
   }
   const { violations } = await new AxeBuilder({ page }).include('[data-testid="own-key"]').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(violations.map(v => v.id)).toEqual([])
   await page.keyboard.press('End')
   await page.keyboard.press('Enter')
-  await expect(select).toContainText('DeepSeek')
-  await expect(card.locator('.ui-control__lead [data-provider="deepseek"]')).toBeVisible()
+  await expect(select).toContainText('OpenRouter')
+  await expect(card.locator('.ui-control__lead [data-provider="openrouter"]')).toBeVisible()
 })
 
 test('a refused key asks before using credits, and a refused key is not saved', async ({ page }) => {

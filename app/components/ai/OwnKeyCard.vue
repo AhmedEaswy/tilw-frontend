@@ -36,12 +36,13 @@ const allowed = computed(() => plan.limit('byok.allowed') !== false)
 const key = computed(() => ai.key)
 const showForm = computed(() => !keyWaiting.value && allowed.value && (!key.value || editing.value))
 const providerName = (p: AiProvider) => PROVIDER_NAMES[p]
-const providers: AiProvider[] = ['anthropic', 'openai', 'minimax', 'deepseek']
+const providers: AiProvider[] = ['anthropic', 'openai', 'minimax', 'deepseek', 'openrouter']
 // The picker's model is nullable only for clearable lists; this one always holds a provider.
 const choice = computed({ get: () => provider.value, set: (p: AiProvider | null) => p && (provider.value = p) })
 const providerOptions = providers.map(p => ({ value: p, label: providerName(p) }))
 const providerId = useId()
-const placeholder = computed(() => (provider.value === 'anthropic' ? 'sk-ant-…' : 'sk-…'))
+const PREFIXES: Partial<Record<AiProvider, string>> = { anthropic: 'sk-ant-…', openrouter: 'sk-or-…' }
+const placeholder = computed(() => PREFIXES[provider.value] ?? 'sk-…')
 
 async function save() {
   fieldError.value = ''

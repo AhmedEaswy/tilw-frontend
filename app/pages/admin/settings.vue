@@ -53,7 +53,7 @@ const nextFormat = ref<FormatProvider | null>(null)
 const formatOpen = useDialogRef(nextFormat)
 const formatBusy = ref(false)
 const formatLabelId = useId()
-const FORMAT_PROVIDERS: FormatProvider[] = ['anthropic', 'minimax', 'deepseek']
+const FORMAT_PROVIDERS: FormatProvider[] = ['anthropic', 'minimax', 'deepseek', 'openrouter']
 /** The select shows the choice waiting for confirmation, then what the server has. */
 const formatChoice = computed({
   get: () => nextFormat.value ?? data.value?.formatProvider ?? 'anthropic',

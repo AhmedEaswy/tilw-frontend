@@ -104,6 +104,8 @@ describe('AI in the mock', () => {
     expect(mm).toMatchObject({ provider: 'minimax', last4: '3c4d' })
     const ds = await m.services.ai.saveKey({ provider: 'deepseek', key: 'sk-ds-1234567890-abcdefghij-5e6f' })
     expect(ds).toMatchObject({ provider: 'deepseek', last4: '5e6f' })
+    const or = await m.services.ai.saveKey({ provider: 'openrouter', key: 'sk-or-1234567890-abcdefghij-7a8b' })
+    expect(or).toMatchObject({ provider: 'openrouter', last4: '7a8b' })
     expect(JSON.stringify(await m.services.ai.keys())).not.toContain('abcdefghij')
     expect((await m.services.ai.formatEstimate('s_opening')).paidWith).toBe('own_key')
     const sg = await m.services.ai.format('s_opening')

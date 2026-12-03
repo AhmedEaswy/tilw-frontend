@@ -540,7 +540,7 @@ export const LINK_RULES = {
 // specs/005-ai-writing-tools/data-model.md. Audio and transcribed text never reach the Tilw API.
 // ---------------------------------------------------------------------------------------------------------------
 
-export type AiProvider = 'anthropic' | 'openai' | 'minimax' | 'deepseek'
+export type AiProvider = 'anthropic' | 'openai' | 'minimax' | 'deepseek' | 'openrouter'
 export type PaidWith = 'credits' | 'own_key'
 export type SpeechLanguage = 'ar' | 'en' | 'auto'
 export type SpeechPurpose = 'text' | 'captions'
@@ -1024,10 +1024,10 @@ export interface SubscriptionFilters {
 }
 
 /** Who formats scripts paid with Tilw credits. */
-export type FormatProvider = 'anthropic' | 'minimax' | 'deepseek'
+export type FormatProvider = 'anthropic' | 'minimax' | 'deepseek' | 'openrouter'
 
 export interface AiKeyState {
-  provider: 'anthropic' | 'minimax' | 'deepseek' | 'deepgram'
+  provider: 'anthropic' | 'minimax' | 'deepseek' | 'openrouter' | 'deepgram'
   set: boolean
   source: 'stored' | 'env' | 'none'
   last4: string | null

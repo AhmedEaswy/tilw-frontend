@@ -599,7 +599,7 @@ export function createMockAdmin(d: MockAdminDeps) {
         return { linked, byProvider: { google_drive: linked } }
       })(),
       signIn: signInCounts(p.from, p.to),
-      ownKeys: { users: keys.length, byProvider: { anthropic: keys.filter(k => k.provider === 'anthropic').length, openai: keys.filter(k => k.provider === 'openai').length, minimax: keys.filter(k => k.provider === 'minimax').length, deepseek: keys.filter(k => k.provider === 'deepseek').length } },
+      ownKeys: { users: keys.length, byProvider: { anthropic: keys.filter(k => k.provider === 'anthropic').length, openai: keys.filter(k => k.provider === 'openai').length, minimax: keys.filter(k => k.provider === 'minimax').length, deepseek: keys.filter(k => k.provider === 'deepseek').length, openrouter: keys.filter(k => k.provider === 'openrouter').length } },
       aiUsage,
     }
   }
@@ -807,7 +807,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       ? { provider, set: true, source: 'stored', last4: k.last4, updatedAt: k.updatedAt, ...(provider === 'deepgram' ? { project: k.project } : {}) }
       : { provider, set: false, source: 'none', last4: null, updatedAt: null, ...(provider === 'deepgram' ? { project: null } : {}) }
   }
-  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)) })
+  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)) })
 
   // ---------- the port ----------
   const admin: AdminPort = {
@@ -1276,7 +1276,7 @@ export function createMockAdmin(d: MockAdminDeps) {
     }),
     setFormatProvider: provider => adminWrite((a) => {
       st = read()
-      if (provider !== 'anthropic' && provider !== 'minimax' && provider !== 'deepseek') throw new PortError('validation', { formatProvider: 'invalid' })
+      if (provider !== 'anthropic' && provider !== 'minimax' && provider !== 'deepseek' && provider !== 'openrouter') throw new PortError('validation', { formatProvider: 'invalid' })
       if (provider !== 'anthropic' && !st.keys[provider]) throw new PortError('validation', { formatProvider: 'key_missing' })
       return tx((s) => {
         if (s.formatProvider !== provider) audit(s, a.id, 'settings.format_provider', 'Setting', 'ai.format_provider', { formatProvider: s.formatProvider }, { formatProvider: provider })
@@ -1286,7 +1286,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       })
     }),
     setAiKey: (provider, input) => adminWrite((a) => {
-      if (provider !== 'anthropic' && provider !== 'minimax' && provider !== 'deepseek' && provider !== 'deepgram') throw new PortError('not_found')
+      if (provider !== 'anthropic' && provider !== 'minimax' && provider !== 'deepseek' && provider !== 'openrouter' && provider !== 'deepgram') throw new PortError('not_found')
       const k = (input.key ?? '').trim()
       if (k.length < 8 || k.length > 500) throw new PortError('validation', { key: 'invalid' })
       st = read()
