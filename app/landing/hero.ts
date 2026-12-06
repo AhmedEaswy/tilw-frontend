@@ -23,10 +23,10 @@ export default function initHero(copy: LandingCopy) {
   const reducedMotion = prefersReducedMotion()
 
   /* ---- map the virtual screens onto the desk image's white screens (image is 1376×768) ---- */
-  /* screen holes are cut out of hero-cut@2x.webp; the films sit underneath, a few px larger, so the bezel frames them */
+  /* screen holes are cut out of hero/mockups@2x.webp; the films sit underneath, masked by hero/screens-mask.svg */
   const laptopQuad: Quad = [[104, 178], [506, 139], [535, 427], [139, 489]]
   const phoneQuad: Quad = [[113, 501], [256, 501], [256, 705], [113, 705]]
-  /* the opened phone (hero-fold@2x.webp, second slide): one quad per panel, each showing half of the same film */
+  /* the opened phone (hero/fold@2x.webp, second slide): one quad per panel, each showing half of the same film */
   const foldQuads: Quad[] = [
     [[105.95, 491.9], [228.1, 501.7], [228.1, 678.8], [113.3, 687.55]],
     [[228.1, 501.7], [349.9, 491.55], [342.9, 688.6], [228.1, 678.8]],

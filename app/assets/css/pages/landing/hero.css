@@ -17,28 +17,34 @@
     overflow: hidden;
   }
 
-  & .stage::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #20323d;
-    clip-path: polygon(0 0,48.91% 0,28.49% 100%,0 100%);
-  }
-
-  & .stage .clipL,
-  & .stage .ph {
-    z-index: 1;
-  }
-
-  & .stage .cut {
+  /* Stage layers, all in the photo's 1376×768 frame: bg (vector, so the diagonal stays crisp) · screens (films,
+     masked to the photo's screen holes) · devices (the device photo, drawn by path from an inline SVG <image>). */
+  & .stage .layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     max-width: none;
-    z-index: 3;
     pointer-events: none;
     user-select: none;
+  }
+
+  & .stage .bg {
+    z-index: 0;
+  }
+
+  & .stage .screens {
+    z-index: 1;
+    mask: url("/assets/hero/screens-mask.svg") 0 0 / 100% 100% no-repeat;
+  }
+
+  & .stage .fold-screens {
+    mask-image: url("/assets/hero/fold-mask.svg");
+  }
+
+  & .stage .devices {
+    z-index: 3;
+    overflow: visible;
   }
 
   /* Second slide: the opened phone in both hands. Its cut-out carries a painted patch that hides the first slide's
@@ -51,16 +57,6 @@
     opacity: 0;
     pointer-events: none;
     animation: lpFold 14s ease-in-out infinite;
-  }
-
-  & .stage .foldcut {
-    position: absolute;
-    left: .727%;
-    top: 62.24%;
-    width: 31.977%;
-    height: auto;
-    max-width: none;
-    user-select: none;
   }
 
   & .scr {
