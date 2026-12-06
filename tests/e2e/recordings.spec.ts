@@ -26,7 +26,9 @@ async function recordTake(page: Page, script = 's_opening') {
   await expect(page.getByText('جارٍ التسجيل')).toBeVisible({ timeout: 6000 })
   await page.waitForTimeout(1500)
   await page.getByRole('button', { name: 'إيقاف وحفظ' }).click()
-  await expect(page).toHaveURL(/\/app\/recordings$/)
+  // A saved take opens its details page; these flows continue from the list.
+  await expect(page).toHaveURL(/\/app\/recordings\/[^/]+$/)
+  await page.goto('/app/recordings')
 }
 
 test('first visit explains where takes appear', async ({ page }) => {
