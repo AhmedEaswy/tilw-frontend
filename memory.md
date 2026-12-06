@@ -4,7 +4,7 @@ Last updated: 2026-12-06
 
 ## What was built
 
-Planning only. No app code yet. Both repos are on branch `ccr-5c3fe795-7405v4`, which is pushed to origin.
+Planning only. No app code yet. Both repos are on branch `feat/rating` (branched from `ccr-5c3fe795-7405v4`), pushed to origin.
 
 **tilw-frontend** (`specs/010-app-rating/`):
 
@@ -78,7 +78,7 @@ Planning only. No app code yet. Both repos are on branch `ccr-5c3fe795-7405v4`, 
 
 ## Next session starts with
 
-1. On your machine, run `git fetch && git checkout ccr-5c3fe795-7405v4` in both repos.
+1. On your machine, run `git fetch && git checkout feat/rating` in both repos.
 2. Decide on frontend T001 (Figma frames from design A). The constitution requires the frames before any UI build.
 3. Meanwhile, start the parts that don't need Figma:
    - backend `specs/010-app-rating/tasks.md`: T001 (enums, config, `AdminSection::Feedback`), then T002 (migrations)
