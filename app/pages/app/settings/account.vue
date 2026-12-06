@@ -16,6 +16,9 @@ const auth = useAuthStore()
 const errorText = useErrorText()
 const { show } = useToast()
 
+// Feature 010: "Rate Tilw" here too (FR-010); hidden while the ratings.prompt flag is off.
+const rating = useRatingPrompt()
+
 // ---------- name ----------
 const name = ref(auth.user?.name ?? '')
 watch(() => auth.user?.name, v => v && !nameDirty.value && (name.value = v))
@@ -216,6 +219,13 @@ async function changePassword() {
           <p class="ui-note ui-note--tight">{{ t('settings.signInMethods.notLinked') }}</p>
           <GoogleButton intent="link" next="/app/settings/account" />
         </template>
+      </section>
+
+      <section v-if="rating.enabled.value" class="ui-card account__card" aria-labelledby="rate-h" data-testid="settings-rate">
+        <h2 id="rate-h" class="ui-card__title account__card-title">{{ t('rating.settingsTitle') }}</h2>
+        <p class="ui-note ui-note--tight">{{ t('rating.settingsHint') }}</p>
+        <p v-if="rating.state.latest" class="ui-note ui-note--tight">{{ t('rating.settingsLatest', { n: rating.state.latest.score }) }}</p>
+        <UiButton tone="secondary" icon="star-outline" @click="rating.open('menu')">{{ t('rating.settingsButton') }}</UiButton>
       </section>
     </div>
 

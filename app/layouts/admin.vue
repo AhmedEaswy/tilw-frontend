@@ -28,6 +28,8 @@ const allGroups: { key: string; items: NavItem[] }[] = [
     { to: '/admin/users', key: 'users', icon: 'privacy', section: 'users' },
     { to: '/admin/waitlist', key: 'waitlist', icon: 'clock', section: 'users' },
     { to: '/admin/invitations', key: 'invitations', icon: 'mail', section: 'users' },
+    // Feature 010: ratings and reviews.
+    { to: '/admin/feedback', key: 'feedback', icon: 'star-outline', section: 'feedback' },
   ] },
   { key: 'money', items: [
     { to: '/admin/plans', key: 'plans', icon: 'file', section: 'plans' },

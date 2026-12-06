@@ -43,7 +43,7 @@ Errors are the existing codes: `forbidden` (no feedback permission), `not_found`
 
 ## Mock behaviour
 
-- The eligibility rules match the API's (backend spec D2). They use the mock's own practice sessions and takes, the
+- The eligibility rule matches the API's (backend spec D2): eligible while the flag is on and the person has never rated.
   account's `createdAt`, and stored `askedAt`, `ratedAt` and `dismissals`.
 - `/__mock` knobs:
   - **Rating: always eligible** (ignores the rules, still respects the flag)
@@ -54,10 +54,10 @@ Errors are the existing codes: `forbidden` (no feedback permission), `not_found`
 
 ## Contract tests (`tests/unit/rating-ports.test.ts`, both adapters)
 
-1. `prompt()` returns `eligible: false` and `latest: null` for a fresh account.
+1. `prompt()` returns `eligible: true` and `latest: null` for a person who never rated.
 2. `rate()` with score 3 and no review returns a rating with `review: null` and `source` echoed.
 3. `rate()` rejects score 0 and score 6, and a 1,001-character review, with `validation_failed`.
-4. After `rate()`, `prompt().latest` is that rating and `eligible` is false.
-5. `dismiss()` three times leads to `eligible: false` even when every other rule passes (mock).
+4. After `rate()` (card or menu), `prompt().latest` is that rating and `eligible` stays false from then on.
+5. `asked()` and `dismiss()`, any number of times, leave `eligible` true (mock).
 6. Admin: `ratingSummary` counts only the latest rating per person; `ratings({ score: 1 })` returns only 1-star rows;
    paging returns `nextCursor` until the end.

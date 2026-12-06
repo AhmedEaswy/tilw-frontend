@@ -9,18 +9,18 @@
 
 1. **Prompt and rate (story 1)**
    1. Sign in as the seeded person `layan@example.com`.
-   2. Open `/__mock` → *Rating: always eligible*.
-   3. Open `/app/scripts`. After about 4 s the corner card shows at the bottom-left (Arabic).
-   4. Pick 4 stars, type a review, press **إرسال**.
+   2. Record and save a take. The studio opens the take's details page; after about 1.5 s the corner card shows at the
+      bottom-left (Arabic).
+   3. Pick 4 stars, type a review, press **إرسال**.
    - **Expected**: the thanks state shows, with "Install the app" if the browser can install.
-   - Reload: no card (rated in the last 3 days).
+   - Save another take: no card (rated once).
 2. **Not now**
-   1. Reset the prompt state in `/__mock`, open the library and press **ليس الآن**.
-   - **Expected**: no card on reload.
-   3. Move the mock clock forward 3 h on `/__mock` (or reset the prompt state).
-   - **Expected**: the card can show again.
-3. **Calm surfaces**: open a script's rehearse and record views while eligible.
-   - **Expected**: no card. Go back to the library and it appears.
+   1. Reset the prompt state in `/__mock`, save a take and press **ليس الآن**.
+   - **Expected**: no card on reload or while browsing.
+   2. Save another take.
+   - **Expected**: the card shows again.
+3. **Calm surfaces**: browse the library and open a script's rehearse and record views.
+   - **Expected**: no card anywhere until a take is saved, and never on the record page.
 4. **Menu (story 2)**: as a brand-new account, open the profile menu → **قيّم تلو**.
    - **Expected**: the card opens, prefilled if you rated before. After sending, the admin list shows source *menu*.
 5. **Admin (stories 3–4)**: as the seeded admin, open `/admin/feedback`.

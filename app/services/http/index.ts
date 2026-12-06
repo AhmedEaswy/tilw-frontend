@@ -9,7 +9,7 @@ import {
 } from '../types'
 import type { LinkAuth, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode, RealtimeSettings, Device, MyPlan, PendingEmail, Plan, RemoteTake, Script,
   ScriptDetails, ScriptPage, ScriptPageMeta, TakePage, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradeRequest,
-  UploadToken, User, Verification, Credits, ModelChoices, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission } from '../types'
+  UploadToken, User, Verification, Credits, ModelChoices, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission, Rating, RatingPrompt } from '../types'
 import { createHttpClient, type HttpClientOptions } from './client'
 import { fromMeta, type MetaPage } from '../paging'
 import { createHttpRealtime } from './realtime'
@@ -116,6 +116,13 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
     admin: createHttpAdmin(api),
     settings: createHttpSettings(api),
     practice: createHttpPractice(api),
+    // Feature 010 (backend specs/010-app-rating): bare objects; asked and dismiss answer 204.
+    ratings: {
+      prompt: () => api.get<RatingPrompt>('/api/user/rating-prompt'),
+      asked: () => api.post<void>('/api/user/rating-prompt/asked'),
+      dismiss: () => api.post<void>('/api/user/rating-prompt/dismiss'),
+      rate: input => api.post<Rating>('/api/ratings', input),
+    },
 
     // Device-only: the old app's browser keys are not defined for the real service, so there is nothing to offer.
     legacy: {

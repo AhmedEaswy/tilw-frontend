@@ -9,6 +9,8 @@
   `GET /api/user` (couples the session read to a feature, and is stale after a dismissal).
 
 ## R2 When the card appears
+- **Superseded 2026-12-06**: the card asks after every saved take (on the take's details page, about 1.5 s after the studio lands
+  there) until the person has rated once; browsing never asks. R3 still holds; R4 was dropped (see gaps G-R1).
 - **Decision**: the eligibility request runs once per page load, after `requestIdleCallback` (or 2 s). If the answer
   is eligible, the card appears on the next *moment*:
   - right away, on a library page (`/app/scripts`, `/app/recordings`, `/app/settings` index), at least 4 s after

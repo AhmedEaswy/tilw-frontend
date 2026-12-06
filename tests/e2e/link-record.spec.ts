@@ -44,8 +44,8 @@ test('Record and Stop from the phone; the take survives the phone leaving', asyn
   await phone.goto('/remote')
   await expect(phone.getByText(/يسجّل · \d+:\d\d/)).toBeVisible({ timeout: 8000 })
   await phone.getByRole('button', { name: 'إيقاف التسجيل' }).click()
-  await expect(page).toHaveURL(/\/app\/recordings$/, { timeout: 10_000 })
-  await expect(page.getByText(/حُفظت المحاولة 1/)).toBeVisible()
+  await expect(page).toHaveURL(/\/app\/recordings\/[^/]+$/, { timeout: 10_000 })
+  await expect(page.getByText('حُفظ التسجيل بنجاح.')).toBeVisible()
   await expect(phone.getByText('حُفظت المحاولة', { exact: true })).toBeVisible()
 })
 

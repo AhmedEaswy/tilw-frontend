@@ -20,6 +20,7 @@ import {
   type AiCapability, type AiKeyState, type FormatProvider, type AiUsage, type AuditAction, type AuditEntry, type CreditEntry, type CreditKind, type FeatureFlag,
   type Invitation, type LedgerEntry, type Page, type PaymentsPage, type PendingRequestRef, type PersonRef, type SignupMode, type UsageFigures,
   type UsageGroup, type User, type WaitlistEntry, FLAG_KEY,
+  RATING_SCORES, type AdminRating, type Rating, type RatingScore, type RatingSummary,
 } from '../types'
 import { DEFAULT_READING } from '../types'
 import { modelChoices, validModel } from './models'
@@ -27,6 +28,7 @@ import { isEmail, normalizeEmail } from '../../utils/text'
 import type { KV, MockDb, MockToken } from './db'
 import { limitValue, periodEnd, requestReference, type LimitContext, type MockSubscription, type RawLimit } from './plans'
 import { SEED_PASSWORD } from './seed'
+import { ratingOut, readRatings } from './ratings'
 
 const KEY = 'tilw:mock:admin:v1'
 const DAY = 86_400_000
@@ -81,11 +83,15 @@ export const ADMIN_ACCESS: Record<keyof AdminPort, Access> = {
   analytics: R('users'), userTakes: R('users'), userScripts: R('users'), userLinks: R('users'), userConnections: R('users'), userPreferences: R('users'),
   // Every /admin/admins route needs admins: edit, reads too.
   admins: W('admins'), addAdmin: W('admins'), updateAdmin: W('admins'), removeAdmin: W('admins'),
+  ratings: R('feedback'), ratingSummary: R('feedback'), userRatings: R('feedback'),
 }
 
 const ALL_EDIT = Object.fromEntries(ADMIN_SECTIONS.map(x => [x, 'edit'])) as AdminPermissions
-/** A grant without permissions (and the 007 migration): edit everywhere but admins. */
-export const DEFAULT_ADMIN_PERMISSIONS: AdminPermissions = { ...ALL_EDIT, admins: 'none' }
+/**
+ * A grant without permissions (and the 007 migration): edit everywhere but admins. Feature 010: feedback is left out
+ * too, so existing admins don't read people's reviews until someone decides to grant it.
+ */
+export const DEFAULT_ADMIN_PERMISSIONS: AdminPermissions = { ...ALL_EDIT, admins: 'none', feedback: 'none' }
 export const allows = (level: AdminLevel | undefined, need: 'view' | 'edit') => (need === 'view' ? level === 'view' || level === 'edit' : level === 'edit')
 
 interface InsightPractice { id: string; userId: string; scriptId: string | null; startedAt: number; durationS: number; recorded: boolean; via: PracticeVia; createdAt: number }
@@ -309,6 +315,8 @@ export function createMockAdmin(d: MockAdminDeps) {
         })
       }
       if (!s.flags.length) s.flags.push({ key: 'studio.new_editor', enabled: true, description: 'New script editor', updatedAt: iso(t - DAY) })
+      // Feature 010: on in the mock so the rating card can be seen in dev (the API's migration creates it off).
+      if (!s.flags.some(f => f.key === 'ratings.prompt')) s.flags.push({ key: 'ratings.prompt', enabled: true, description: 'Ask people to rate Tilw', updatedAt: iso(t - DAY) })
       // A few past admin actions, so the audit log and the user detail's activity are not empty.
       const past: [string, string, string | null, unknown, unknown, number][] = [
         ['user.suspend', 'User', 'u_seed09', { status: 'active' }, { status: 'suspended', reason: '400 AI calls in an hour' }, 3],
@@ -405,7 +413,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       s.ownKeys.u_seed07 = { provider: 'openai', last4: 'x9Qa', checkOk: true, checkedAt: t - 2 * DAY }
       // The demo admin is the super admin; the second admin has a narrower set of permissions.
       s.roles[MOCK_ADMIN_ID] = { role: 'super', permissions: { ...ALL_EDIT } }
-      s.roles.u_admin2 = { role: 'admin', permissions: { users: 'edit', money: 'view', ai: 'view', plans: 'none', settings: 'none', audit: 'view', admins: 'none' } }
+      s.roles.u_admin2 = { role: 'admin', permissions: { users: 'edit', money: 'view', ai: 'view', plans: 'none', settings: 'none', audit: 'view', admins: 'none', feedback: 'none' } }
       s.insightsSeeded = true
     })
   }
@@ -749,6 +757,8 @@ export function createMockAdmin(d: MockAdminDeps) {
   function notSelf(admin: User, id: string) {
     if (admin.id === id) throw conflict()
   }
+  /** Feature 010: ratings inside a period (the console's period rules). */
+  const ratingsIn = (p: { from: number; to: number }) => readRatings(d.kv).ratings.filter(r => r.createdAt >= p.from && r.createdAt <= p.to)
   /** `?cursor=` for mock pages: an offset. */
   function paged<T>(all: T[], cursor?: string | null, limit = 50): Page<T> {
     const start = Number(cursor) || 0
@@ -1463,6 +1473,47 @@ export function createMockAdmin(d: MockAdminDeps) {
       }
       return adminRow(u)
     }),
+    // ---------- feature 010 ----------
+    ratings: f => adminRead(() => {
+      const p = periodOf(f.period ?? 30)
+      const all = ratingsIn(p)
+        .filter(r => (f.score === undefined || r.score === f.score) && (f.via === undefined || r.via === f.via) && (!f.withReview || r.review !== null))
+        .sort((a, b) => b.createdAt - a.createdAt)
+        .map((r): AdminRating => {
+          const u = db.s.users.find(x => x.id === r.userId)
+          return {
+            ...ratingOut(r), locale: r.locale, appVersion: r.appVersion,
+            user: { id: r.userId, name: u?.name ?? '', email: u?.email ?? '', status: u?.isAdmin ? 'admin' : statusOf(r.userId) },
+          }
+        })
+      return paged(all, f.cursor, 50)
+    }),
+    ratingSummary: period => adminRead((): RatingSummary => {
+      const p = periodOf(period)
+      const inP = ratingsIn(p)
+      const latest = new Map<string, (typeof inP)[number]>()
+      for (const r of [...inP].sort((a, b) => a.createdAt - b.createdAt)) latest.set(r.userId, r)
+      const last = [...latest.values()]
+      const byScore = Object.fromEntries(RATING_SCORES.map(n => [n, last.filter(r => r.score === n).length])) as Record<RatingScore, number>
+      const avg = (xs: { score: number }[]) => (xs.length ? round1(xs.reduce((n, r) => n + r.score, 0) / xs.length) : null)
+      const dates: string[] = []
+      for (let x = Date.parse(dayOf(p.from)); x <= p.to; x += DAY) dates.push(dayOf(x))
+      return {
+        average: avg(last),
+        people: last.length,
+        ratings: inP.length,
+        withReview: inP.filter(r => r.review !== null).length,
+        byScore,
+        byDay: dates.map((date) => {
+          const day = inP.filter(r => dayOf(r.createdAt) === date)
+          return { date, count: day.length, average: avg(day) }
+        }),
+      }
+    }),
+    userRatings: id => adminRead((): Rating[] => {
+      findUser(id)
+      return readRatings(d.kv).ratings.filter(r => r.userId === id).sort((a, b) => b.createdAt - a.createdAt).map(ratingOut)
+    }),
     removeAdmin: id => adminWrite((a) => {
       const u = findUser(id)
       if (!u.isAdmin) throw new PortError('not_found')
@@ -1529,6 +1580,12 @@ export function createMockAdmin(d: MockAdminDeps) {
     /** An admin scheduled this deletion: signing in does not cancel it. */
     deletionByAdmin: (userId: string) => !!read().deletionBy[userId],
     signupMode: () => read().signupMode,
+    /** Feature 010: the rating card follows a public flag. */
+    flag: (key: string) => read().flags.some(f => f.key === key && f.enabled),
+    /** Adds a flag once (a mock state from before the feature); an existing flag keeps its value. */
+    ensureFlag: (key: string, enabled: boolean, description: string) => tx((x) => {
+      if (!x.flags.some(f => f.key === key)) x.flags.push({ key, enabled, description, updatedAt: iso() })
+    }),
     hasDeepgramKey: () => !!read().keys.deepgram,
     /** Records signed-in use at most every 15 minutes. */
     touch(userId: string) {

@@ -37,6 +37,13 @@ function openUpgrade() {
   upgrade.open()
 }
 
+// Feature 010: "Rate Tilw" opens the rating card at any time (hidden while the ratings.prompt flag is off).
+const rating = useRatingPrompt()
+function openRating() {
+  hide()
+  void rating.open('menu')
+}
+
 const { theme, choose: chooseTheme } = useThemeChoice()
 const { locale, options: languages, choose: chooseLocale } = useLocaleChoice()
 const themes = computed(() => [
@@ -134,6 +141,9 @@ async function onSignOut() {
       <NuxtLink to="/app/settings" class="profile-menu__item" role="menuitem" tabindex="-1">
         <UiGlyph name="settings" :size="18" />{{ t('nav.settings') }}
       </NuxtLink>
+      <button v-if="rating.enabled.value" type="button" class="profile-menu__item" role="menuitem" tabindex="-1" data-testid="menu-rate" @click="openRating">
+        <UiGlyph name="star-outline" :size="18" />{{ t('rating.menu') }}
+      </button>
       <!-- Hidden unless this browser can install the app (and it isn't installed already). -->
       <InstallAppButton menu-item wrap-class="profile-menu__install" button-class="profile-menu__item">
         <UiGlyph name="download" :size="18" />{{ t('pwa.install') }}

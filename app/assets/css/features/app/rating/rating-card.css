@@ -1,0 +1,139 @@
+/* RatingCard — design A, the corner card (feature 010, research R5). Block .rating-card; elements __head, __text,
+   __title, __line, __close, __score, __word, __review, __label, __optional, __textarea, __count, __error, __actions,
+   __send, __later, __done, __install(-btn). Not a dialog: it sits under dialogs (z-banner) and never traps focus. */
+.rating-card {
+  /* Lifts the card above the phone tab bar; the offline banner and toasts sit centred, so the corner stays clear. */
+  --rating-offset: 0px;
+
+  @apply z-banner grid gap-14 bg-white text-ink;
+  position: fixed;
+  inset-block-end: calc(24px + var(--rating-offset) + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: 24px;
+  inline-size: 384px;
+  box-sizing: border-box;
+  padding: 20px;
+  border: 1px solid var(--tilw-border-subtle);
+  border-radius: var(--tilw-radius-card);
+  box-shadow: var(--tilw-shadow-pop);
+  animation: rating-card-in var(--tilw-duration) var(--tilw-ease) both;
+
+  /* The studio's bottom tab bar (layouts/app.css, ≤ 760 px). */
+  @media (max-width: 760px) {
+    --rating-offset: 76px;
+  }
+  @media (max-width: 480px) {
+    inset-inline: 16px;
+    inline-size: auto;
+    inset-block-end: calc(16px + var(--rating-offset) + env(safe-area-inset-bottom, 0px));
+  }
+
+  & .rating-card__head {
+    @apply flex items-start gap-8;
+  }
+  & .rating-card__text {
+    @apply grid gap-4;
+    flex: 1;
+  }
+  & .rating-card__title {
+    margin: 0;
+    font: 700 18px/1.4 var(--tilw-font-ar);
+  }
+  & .rating-card__line {
+    @apply text-muted;
+    margin: 0;
+    font: 400 14px/1.5 var(--tilw-font-ar);
+  }
+  & .rating-card__close {
+    @apply inline-flex items-center justify-center text-muted rounded-sm;
+    flex: none;
+    inline-size: 36px;
+    block-size: 36px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover { @apply bg-quiet; }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .rating-card__score {
+    @apply flex items-center gap-8;
+  }
+  & .rating-card__word {
+    @apply text-muted;
+    font: 500 14px/1.4 var(--tilw-font-ar);
+  }
+  & .rating-card__review {
+    @apply grid gap-6;
+  }
+  & .rating-card__label {
+    font: 500 14px/1.4 var(--tilw-font-ar);
+  }
+  & .rating-card__optional {
+    @apply text-muted;
+    font-weight: 400;
+  }
+  & .rating-card__textarea {
+    @apply text-ink rounded-field;
+    box-sizing: border-box;
+    inline-size: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    background: var(--tilw-field-fill);
+    font: 400 15px/1.5 var(--tilw-font-ar);
+    resize: none;
+
+    &:hover { background: var(--tilw-field-fill-hover); }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+    &::placeholder { color: var(--tilw-text-muted); }
+  }
+  & .rating-card__count {
+    @apply text-muted;
+    justify-self: end;
+    font: 400 12px/1.4 var(--tilw-font-ar);
+  }
+  & .rating-card__error {
+    margin: 0;
+    color: var(--tilw-status-error);
+    font: 500 14px/1.5 var(--tilw-font-ar);
+  }
+  & .rating-card__actions {
+    @apply flex gap-8;
+  }
+  & .rating-card__send {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  & .rating-card__later {
+    min-inline-size: 0;
+    padding-inline: 18px;
+  }
+  & .rating-card__done {
+    @apply inline-flex items-center justify-center rounded-pill bg-sage;
+    flex: none;
+    inline-size: 40px;
+    block-size: 40px;
+    color: var(--tilw-status-success);
+  }
+  & .rating-card__install {
+    display: flex;
+  }
+  & .rating-card__install-btn {
+    @apply justify-center rounded-control bg-white text-ink;
+    flex: 1;
+    block-size: 44px;
+    border: 1px solid var(--tilw-border-subtle);
+    font: 500 16px/1.3 var(--tilw-font-ar);
+
+    &:hover { @apply border-strong; }
+  }
+}
+
+@keyframes rating-card-in {
+  from { opacity: 0; translate: 0 12px; }
+}

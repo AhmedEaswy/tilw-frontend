@@ -35,6 +35,7 @@ import { LEGACY_SCRIPTS, mockPhone } from './seed'
 import { createMockLinks } from './link'
 import { createMockAi } from './ai'
 import { createMockAdmin } from './admin'
+import { createMockRatings } from './ratings'
 import { paginate } from '../paging'
 import { broadcastBus, createMockHub, createMockRealtime, type MockHub } from './realtime'
 
@@ -400,10 +401,26 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
   })
   hasDeepgramKey = adminMock.hooks.hasDeepgramKey
 
+  // ---------- feature 010: in-app rating ----------
+  const ratingsMock = createMockRatings({
+    kv,
+    now,
+    call,
+    user: () => {
+      const u = sessionUser()
+      return u ? { id: currentUser().id, createdAt: u.createdAt, locale: u.locale } : null
+    },
+    flag: adminMock.hooks.flag,
+    ensureFlag: () => adminMock.hooks.ensureFlag('ratings.prompt', true, 'Ask people to rate Tilw'),
+    seedPeople: () => db.s.users.filter(u => u.id.startsWith('u_seed')).map(u => ({ id: u.id, locale: u.locale })),
+  })
+  ratingsMock.seed()
+
   const services: Services = {
     admin: adminMock.admin,
     settings: adminMock.settings,
     practice: adminMock.practice,
+    ratings: ratingsMock.port,
     ai: aiMock.ai,
     speech: aiMock.speech,
     links: phone.links,
@@ -1052,6 +1069,8 @@ ${s.body}`).includes(fq))
     ai: aiMock.controls,
     /** Feature 006: admin console knobs (sign-up mode, suspend, lists fail, empty dashboard). */
     admin: adminMock.controls,
+    /** Feature 010: rating knobs (always eligible, reset the prompt state). */
+    ratings: ratingsMock.controls,
     /** Feature 005: an edit from another device (the apply conflict). */
     bumpScript(userId: string, scriptId: string) {
       const s = userScripts(userId).find(x => x.id === scriptId)

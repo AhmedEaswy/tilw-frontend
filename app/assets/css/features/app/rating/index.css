@@ -1,0 +1,3 @@
+/* rating (feature 010): one file per component, imported here. */
+@import "./rating-card.css";
+@import "./rating-stars.css";

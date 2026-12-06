@@ -9,6 +9,7 @@ import type {
   AdminAiCall, AdminDashboard, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
   AdminUpgradeRequest, AdminUserDetail, AdminUserRow, AiKeyState, AiUsage, AuditAction, AuditEntry, CreditEntry, FeatureFlag,
   Invitation, LedgerEntry, LimitDefinition, Page, PaymentsPage, PublicSettings, WaitlistEntry,
+  AdminRating, Rating, RatingSummary,
 } from '../types'
 import type { HttpClient } from './client'
 
@@ -122,6 +123,18 @@ export function createHttpAdmin(api: HttpClient): AdminPort {
     addAdmin: input => api.post<AdminRow>('/api/admin/admins', input),
     updateAdmin: (id, permissions) => api.patch<AdminRow>(`/api/admin/admins/${seg(id)}`, { permissions }),
     removeAdmin: id => api.del<void>(`/api/admin/admins/${seg(id)}`),
+
+    // ---------- feature 010 (backend specs/010-app-rating): a JSON array, the next cursor in X-Next-Cursor ----------
+    ratings: async (f) => {
+      const p = f.period ?? 30
+      const res = await api.get<{ body: AdminRating[] | null; headers: Headers }>(
+        `/api/admin/ratings${query({ score: f.score, via: f.via, withReview: f.withReview ? 1 : undefined, ...(typeof p === 'number' ? { days: p } : p), cursor: f.cursor })}`,
+        { as: 'raw' },
+      )
+      return { items: res.body ?? [], nextCursor: res.headers.get('X-Next-Cursor') || null }
+    },
+    ratingSummary: p => api.get<RatingSummary>(`/api/admin/ratings/summary${query(typeof p === 'number' ? { days: p } : p)}`),
+    userRatings: id => api.get<Rating[]>(`/api/admin/users/${seg(id)}/ratings`),
   }
 }
 

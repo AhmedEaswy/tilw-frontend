@@ -7,8 +7,8 @@
 **Status**: Draft
 
 **Input**: User description: "We need to ask for the user rate inside the app." Decisions from the owner (2026-12-06):
-1–5 stars with an optional written review; ask again after 3 hours, not within 3 days of a rating, accounts at least
-1 day old; results in a new admin **Feedback** section and on each person's admin page; design **A · corner card**
+1–5 stars with an optional written review; ask after every saved take until the person has rated once (changed
+2026-12-06, replacing the time windows); results in a new admin **Feedback** section and on each person's admin page; design **A · corner card**
 (canvas "Tilw · In-app rating — 3 design samples"); native mobile app later. The API's half is
 `backend/specs/010-app-rating`.
 
@@ -16,19 +16,19 @@
 
 ### User Story 1 - Rate Tilw when asked (Priority: P1)
 
-A signed-in person who has used the studio for a while sees a small card in the bottom corner of the library (the
+A signed-in person who has just saved a take sees a small card in the bottom corner of Recordings (the
 inline-end corner: bottom-left in Arabic, bottom-right in English). It asks "How are you finding Tilw so far?" with five
 stars, an optional review box and two buttons, **Send** and **Not now**. They pick a star, may write a few words, and
 send. The card thanks them; people who gave 4 or 5 stars and have not installed the app are offered "Install the app".
 
 **Why this priority**: it is the feature: without the prompt there are no ratings.
 
-**Independent Test**: on the mock, make a person eligible, open the library, rate 4 stars with a review, and see the
+**Independent Test**: on the mock, save a take as a person who never rated, rate 4 stars with a review, and see the
 thanks state; the rating is stored with score, review and date.
 
 **Acceptance Scenarios**:
 
-1. **Given** an eligible person on the library, **When** the page has settled, **Then** the corner card appears without
+1. **Given** a person who never rated saves a take, **When** Recordings has settled, **Then** the corner card appears without
    moving or covering the script list's controls, and keyboard focus is not taken from them.
 2. **Given** the card with no star picked, **When** the person looks at Send, **Then** it is disabled.
 3. **Given** a star is picked and the review is empty, **When** they press Send, **Then** the rating is saved and the
@@ -37,7 +37,8 @@ thanks state; the rating is stored with score, review and date.
 5. **Given** a score of 4 or 5 and the app is not installed, **When** the thanks state shows, **Then** it offers
    "Install the app"; with 1–3, or when already installed, it does not.
 6. **Given** the card, **When** the person presses Not now or the close button, **Then** it closes and they are not
-   asked again for at least 3 hours.
+   asked again until their next saved take.
+7. **Given** a person who has rated (from the card or the menu), **When** they save another take, **Then** no card shows.
 
 ---
 
@@ -117,11 +118,11 @@ date), for admins with the Feedback permission.
 
 ### Functional Requirements
 
-- **FR-001**: The app MUST show the rating prompt only to signed-in people who are eligible, as decided by the server,
-  and only on the library, scripts list and recordings list pages.
-- **FR-002**: A person is eligible when all hold: the account is at least 1 day old; they finished at least 3 practice
-  runs or saved at least 1 take; they did not rate in the last 3 days; they were not asked in the last 3 hours; they
-  have not dismissed the prompt 3 times in a row; the platform switch for the prompt is on.
+- **FR-001**: The app MUST show the rating prompt only after the person saves a take, only to signed-in people who are
+  eligible as decided by the server, and only on the library pages or a take's details page (where a saved take lands).
+- **FR-002**: A person is eligible while they have never rated (from the card or the menu) and the platform switch for
+  the prompt is on. There is no account age, usage, time window or dismissal limit: every saved take asks again
+  until they rate.
 - **FR-003**: The prompt MUST be the corner card of design A: title, one-line explanation, five stars, the word for the
   picked score (Poor, Fair, Good, Very good, Excellent), an optional review box (up to 1,000 characters, with a
   counter), Send (disabled until a star is picked), Not now and a close button.
@@ -157,7 +158,7 @@ date), for admins with the Feedback permission.
 
 - **SC-001**: An eligible person can rate in under 10 seconds (one tap on a star and Send).
 - **SC-002**: The prompt never appears on reading, recording, remote or admin screens (0 occurrences in e2e runs).
-- **SC-003**: No person is shown the prompt twice within 3 hours, or within 3 days after rating.
+- **SC-003**: The prompt shows at most once per saved take, and never after the person has rated.
 - **SC-004**: Within the first month, at least 15% of people shown the prompt send a rating.
 - **SC-005**: Admins can see the average score and read the low-score reviews for any period within 3 clicks of
   opening the console.
@@ -168,8 +169,8 @@ date), for admins with the Feedback permission.
 - The mobile app's native store review prompt is out of scope; the stored data allows the app to send ratings later
   (platform "app").
 - "Finished practice run" and "saved take" use the existing practice-session and take records.
-- The prompt looks for its moment after a practice run ends or when the person returns to the library; it is not shown
-  during the first seconds of a page load.
+- The prompt's moment is a saved take: it shows on the take's details page shortly after the studio lands there; browsing the
+  library alone never shows it.
 - The Feedback permission is a new admin section next to the existing ones; super admins have it.
 - Ratings are not editable or deletable by the person; a new rating replaces the old one in totals.
 - Figma frames for the card (empty, picked, sent, thanks with install) in Arabic and English and for the Feedback page

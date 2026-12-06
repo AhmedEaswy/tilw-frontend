@@ -47,6 +47,9 @@ watch(() => plan.notice, (n) => {
 }, { immediate: true })
 
 useEventListener(window, 'focus', () => auth.user && plan.refreshIfStale())
+
+// Feature 010: the rating card. The layout hosts it, so the eligibility read runs once per page load.
+const rating = useRatingPrompt({ host: true })
 </script>
 
 <template>
@@ -74,6 +77,7 @@ useEventListener(window, 'focus', () => auth.user && plan.refreshIfStale())
       <LimitDialog />
       <UpgradeDialog />
       <VerifyIdentityDialog />
+      <LazyRatingCard v-if="rating.state.visible" />
     </ClientOnly>
 
     <nav class="app-shell__tabs" :aria-label="t('nav.main')">

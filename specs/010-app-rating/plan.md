@@ -7,8 +7,8 @@
 ## Summary
 
 Signed-in people get a corner card on the library pages asking for 1–5 stars and an optional review. The server
-decides who is eligible: account at least 1 day old, real use, not asked in the last 3 hours, not rated in the last 3
-days, fewer than 3 dismissals in a row, and the `ratings.prompt` flag on. "Rate Tilw" in the profile menu and
+decides who is eligible: never rated, and the `ratings.prompt` flag on. The card asks after every saved take until the
+person rates (changed 2026-12-06). "Rate Tilw" in the profile menu and
 Settings → Account opens the same card at any time. Admins get a **Feedback** section (summary + list) and a
 **Feedback** tab on a person's page, behind a new `feedback` admin permission.
 
@@ -22,7 +22,7 @@ Decisions are in [research.md](./research.md); the port contract is in [contract
 
 **Primary Dependencies**: existing only (`pinia`, `@nuxtjs/i18n`, `@tanstack/vue-query` via `useResource`/`usePagedQuery`, `zod`).
 
-**Storage**: server state. A `sessionStorage` key `tilw:rating:handled` stops a second tab from asking again in the same
+**Storage**: server state only (the cross-tab key was dropped with the time windows; see gaps G-R1). Was: a `sessionStorage` key `tilw:rating:handled` stops a second tab from asking again in the same
 session. Mock: new KV key `tilw:mock:ratings:v1`.
 
 **Testing**:
@@ -53,7 +53,7 @@ less than 1 KB. Eligibility is one request per page load, made after the page is
 | Principle | Check | Status |
 |---|---|---|
 | I. Arabic-first, bilingual | Copy under `rating.*`, `admin.feedback.*`, `admin.nav.feedback` in both locales; the card sits at the inline-end corner; stars mirror. | Pass |
-| II. Figma is the source | Design A (canvas) is the approved direction; Figma frames (card: empty, picked, sending, sent ±install; Feedback page; Feedback tab) are drawn from it before build and listed in `gaps.md`. | Pass (frames before Phase 2) |
+| II. Figma is the source | Design A (canvas artifact) is the design source; no Figma frames for this feature. | Pass (design A) |
 | III. Swappable data port | `RatingPort` + `AdminPort` additions; mock + HTTP; shared contract suite; components never call `fetch`. | Pass |
 | IV. Recordings never touch Tilw | Only counts of takes/practice are used for eligibility, on the server. | Pass |
 | V. Calm reading surfaces | Route blocklist: the card never shows on `/app/scripts/[id]/**` (editor, rehearse, record), the floating prompter, `/remote` or `/admin/**`; it never moves focus. | Pass |
@@ -117,7 +117,7 @@ The composable decides where it actually shows. The admin parts reuse `AdminStat
 ## Phases
 
 - **Phase 0** (done): [research.md](./research.md).
-- **Phase 1** (done): [data-model.md](./data-model.md), [contracts/ports.md](./contracts/ports.md), [quickstart.md](./quickstart.md); Figma frames next, then `gaps.md`.
+- **Phase 1** (done): [data-model.md](./data-model.md), [contracts/ports.md](./contracts/ports.md), [quickstart.md](./quickstart.md); design A in the canvas artifact is the design source (no Figma frames).
 - **Phase 2**: [tasks.md](./tasks.md) via `/speckit-tasks`, then `/speckit-implement`. Backend 010 goes first, or in parallel against the mock.
 
 ## Complexity Tracking

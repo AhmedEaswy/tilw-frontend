@@ -1,4 +1,8 @@
-/* pages/admin/settings — sign-up mode line, AI key rows (provider, state, replace form) and the feature flags form. */
+/* pages/admin/settings — section tabs, sign-up mode line, AI key rows (provider, state, replace form) and the feature flags form. */
+.adm-settings__tabs {
+  @apply flex-wrap;
+  justify-self: start;
+}
 .adm-settings__mode {
   & .ui-toggle__label {
     font: 600 14.5px/1.45 var(--tilw-font-ar);

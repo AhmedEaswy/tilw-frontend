@@ -28,6 +28,9 @@ export const qk = {
     settings: ['admin', 'settings'] as const,
     dashboard: (period: object) => ['admin', 'dashboard', period] as const,
     analytics: (period: object) => ['admin', 'analytics', period] as const,
+    ratings: (filters: object) => ['admin', 'ratings', filters] as const,
+    ratingSummary: (period: object) => ['admin', 'rating-summary', period] as const,
+    userRatings: (id: string) => ['admin', 'user', id, 'ratings'] as const,
   },
   scripts: {
     all: ['scripts'] as const,
@@ -39,6 +42,9 @@ export const qk = {
     all: ['takes'] as const,
     page: (query: object) => ['takes', 'page', query] as const,
     one: (id: string) => ['takes', 'one', id] as const,
+  },
+  rating: {
+    prompt: ['rating', 'prompt'] as const,
   },
   link: {
     history: ['link', 'history'] as const,

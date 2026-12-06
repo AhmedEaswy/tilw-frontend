@@ -2,6 +2,7 @@
 /**
  * Admin · settings (feature 006 US6, Figma D10 `313:2122`): the sign-up mode (with a confirmation that says what
  * changes), who formats on Tilw credits, the platform AI keys (typed once, never shown again: only set/source/last four/when), and feature flags.
+ * Tabs (`?tab=`) show every section, or one: sign-up, features, search & AI visibility, AI, feature flags.
  * A key is kept only in the field until it is sent; the field is cleared after saving (SC-004).
  */
 import { FLAG_KEY, isPortError, type AdminSettings, type AiKeyState, type FormatProvider, type SignupMode } from '~/services/types'
@@ -218,8 +219,26 @@ const floatingSwitch = computed(() => pendingFlags.value.get(FLOATING_FLAG) ?? d
 async function setFloating(on: boolean) {
   if (await toggleFlag(FLOATING_FLAG, on)) show(t(`admin.settings.features.${on ? 'on' : 'off'}`), 'success')
 }
+/** Feature 010: the rating card's switch. Off unless an admin turned it on (the API creates it off). */
+const RATING_FLAG = 'ratings.prompt'
+const ratingSwitch = computed(() => pendingFlags.value.get(RATING_FLAG) ?? data.value?.flags.find(f => f.key === RATING_FLAG)?.enabled ?? false)
+async function setRating(on: boolean) {
+  if (await toggleFlag(RATING_FLAG, on)) show(t(`admin.settings.features.${on ? 'ratingOn' : 'ratingOff'}`), 'success')
+}
 /** Named switches have their own row above; the list shows the rest. */
-const otherFlags = computed(() => data.value?.flags.filter(f => f.key !== FLOATING_FLAG) ?? [])
+const NAMED_FLAGS = [FLOATING_FLAG, RATING_FLAG]
+const otherFlags = computed(() => data.value?.flags.filter(f => !NAMED_FLAGS.includes(f.key)) ?? [])
+
+// ---------- tabs: every section, or one at a time (in the address as `?tab=`) ----------
+const route = useRoute()
+const TABS = ['all', 'signup', 'features', 'seo', 'ai', 'flags'] as const
+type Tab = (typeof TABS)[number]
+const tab = computed<Tab>(() => {
+  const q = String(route.query.tab ?? '')
+  return (TABS as readonly string[]).includes(q) ? (q as Tab) : 'all'
+})
+const tabTo = (x: Tab) => ({ query: { ...route.query, tab: x === 'all' ? undefined : x } })
+const shows = (x: Exclude<Tab, 'all'>) => tab.value === 'all' || tab.value === x
 
 const removingFlag = ref<string | null>(null)
 const removeFlagOpen = useDialogRef(removingFlag)
@@ -251,7 +270,11 @@ async function removeFlag() {
     <AdminListState :loading="!data && !error" :loaded="!!data" :error="error" :empty="false" @retry="load" />
 
     <template v-if="data">
-      <section class="adm-group" aria-labelledby="mode-h">
+      <nav class="adm-seg adm-settings__tabs" :aria-label="t('admin.settings.tabs.label')" data-testid="settings-tabs">
+        <NuxtLink v-for="x in TABS" :key="x" :to="tabTo(x)" replace :aria-current="tab === x ? 'page' : undefined">{{ t(`admin.settings.tabs.${x}`) }}</NuxtLink>
+      </nav>
+
+      <section v-if="shows('signup')" class="adm-group" aria-labelledby="mode-h">
         <div class="adm-ghead">
           <h2 id="mode-h">{{ t('admin.settings.mode.title') }}</h2>
           <span class="adm-chip adm-end" data-testid="signup-mode">{{ t(`admin.settings.mode.${data.signupMode}`) }}</span>
@@ -261,18 +284,19 @@ async function removeFlag() {
         </div>
       </section>
 
-      <section class="adm-group" aria-labelledby="features-h">
+      <section v-if="shows('features')" class="adm-group" aria-labelledby="features-h">
         <div class="adm-ghead">
           <h2 id="features-h">{{ t('admin.settings.features.title') }}</h2>
         </div>
         <div class="adm-panel">
           <UiToggle :model-value="floatingSwitch" class="adm-line" :label="t('admin.settings.features.floating')" :description="t('admin.settings.features.floatingExplain')" :busy="pendingFlags.has(FLOATING_FLAG)" data-testid="floating-toggle" @update:model-value="setFloating($event)" />
+          <UiToggle :model-value="ratingSwitch" class="adm-line" :label="t('admin.settings.features.rating')" :description="t('admin.settings.features.ratingExplain')" :busy="pendingFlags.has(RATING_FLAG)" data-testid="rating-toggle" @update:model-value="setRating($event)" />
         </div>
       </section>
 
-      <SeoSettings :seo="data.seo" @saved="settings.set($event)" />
+      <SeoSettings v-if="shows('seo')" :seo="data.seo" @saved="settings.set($event)" />
 
-      <section class="adm-group" aria-labelledby="keys-h">
+      <section v-if="shows('ai')" class="adm-group" aria-labelledby="keys-h">
         <div class="adm-ghead stack">
           <h2 id="keys-h">{{ t('admin.settings.keys.title') }}</h2>
           <p class="adm-gsub">{{ t('admin.settings.keys.explain') }}</p>
@@ -331,7 +355,7 @@ async function removeFlag() {
         </div>
       </section>
 
-      <section class="adm-group" aria-labelledby="flags-h">
+      <section v-if="shows('flags')" class="adm-group" aria-labelledby="flags-h">
         <div class="adm-ghead">
           <h2 id="flags-h">{{ t('admin.settings.flags.title') }}</h2>
           <span class="adm-gsub">{{ t('admin.settings.flags.explain') }}</span>

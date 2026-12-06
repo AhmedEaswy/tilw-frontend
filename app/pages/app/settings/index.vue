@@ -53,6 +53,9 @@ function closeReading() {
 onKeyStroke('Escape', () => readingOpen.value && (readingView.value === 'more' ? (readingView.value = 'main') : closeReading()))
 watch(() => reader.settingsError, v => v && show(t('reader.settings.saveFailed'), 'error', 6000))
 onBeforeUnmount(() => reader.flushSettings())
+
+// Feature 010: "Rate Tilw" opens the rating card at any time (hidden while the ratings.prompt flag is off).
+const rating = useRatingPrompt()
 </script>
 
 <template>
@@ -115,6 +118,14 @@ onBeforeUnmount(() => reader.flushSettings())
         <span class="settings-page__text"><b class="settings-page__label">{{ t('pwa.install') }}</b><small class="settings-page__hint">{{ t('pwa.settingsHint') }}</small></span>
         <span class="settings-page__go">{{ t('pwa.installGo') }}</span>
       </InstallAppButton>
+      <button v-if="rating.enabled.value" type="button" class="settings-page__row" data-testid="settings-rate-row" @click="rating.open('menu')">
+        <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="star-outline" :size="24" /></span>
+        <span class="settings-page__text">
+          <b class="settings-page__label">{{ t('rating.settingsTitle') }}</b>
+          <small class="settings-page__hint">{{ rating.state.latest ? t('rating.settingsLatest', { n: rating.state.latest.score }) : t('rating.settingsHint') }}</small>
+        </span>
+        <span class="settings-page__go">{{ t('rating.settingsButton') }}</span>
+      </button>
       <NuxtLink to="/app/settings/export" class="settings-page__row">
         <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="download" :size="24" /></span>
         <span class="settings-page__text"><b class="settings-page__label">{{ t('settings.exportTitle') }}</b><small class="settings-page__hint">{{ t('settings.exportHint') }}</small></span>

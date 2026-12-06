@@ -20,6 +20,11 @@ and comes later (Phase 6).
 | Share **entire screen**, OS screen recorder, OBS display capture | **Yes**: no browser API can exclude a window |
 | A second monitor the share does not include | No |
 
+Tested on Windows 11, Chrome 158 (2026-12-03): the floating window appears in GDI, DXGI and Windows.Graphics.Capture
+captures, and in another tab's entire-screen share. Chrome leaves it out only when the page that opened it is the only
+one capturing (`ExcludePipFromScreenCapture`, on by default on Windows). Another process cannot protect it (access
+denied).
+
 So the browser window carries a share chip that points to the desktop app, and the desktop app shows "مخفي عن
 المشاركة" instead (see Decisions: share chip).
 
@@ -118,7 +123,7 @@ with the canvas link until it is drawn in Figma.
    placeholder; the window is a manual check.
 5. **Release**: Windows + macOS, Chrome + Edge, Arabic and English, dark/light, voice follow, phone remote linked, the
    share table above.
-6. **v2: desktop app (Tauri)**, see the section below.
+6. **v2: desktop app (Tauri 2)**, see the section below.
 
 ## Risks
 
@@ -132,25 +137,38 @@ with the canvas link until it is drawn in Figma.
 | Chromium-only API | Feature-detect only; no UA sniffing |
 | Uncommitted work in `rehearse.vue` and reader files | Commit it before Phase 2 |
 
-## v2: Desktop app (Tauri)
+## v2: Desktop app (Tauri 2)
 
 **Goal**: the same floating monitor, **hidden from screen shares and recordings**. Hiding is app-only; the browser
 version never hides (a PWA install does not help: it is still a browser window).
+
+### What each platform can do (checked 2026-12-03)
+
+| Platform | Hiding | Evidence |
+|---|---|---|
+| Windows 10 2004+ and 11 | Supported: `SetWindowDisplayAffinity(WDA_EXCLUDEFROMCAPTURE)`. Older Windows shows a black box | [Microsoft docs](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity). Tested here with a plain native window: absent from GDI, DXGI and Windows.Graphics.Capture |
+| macOS | **Not guaranteed.** Tauri sets `sharingType = .none`; Apple calls it [a legacy constant that macOS no longer uses](https://developer.apple.com/documentation/appkit/nswindow/sharingtype-swift.enum/none) and has no public alternative | [Tauri #14200](https://github.com/tauri-apps/tauri/issues/14200) (open, macOS 15+) against [one test on macOS 26](https://dev.to/gianlucabave/how-i-made-a-window-invisible-to-screen-sharing-on-macos-and-checked-that-it-really-is-png) where it worked. Chromium uses a private API; we will not |
+
+Not yet tested: a Tauri build, live Zoom / Meet / Teams / OBS, Windows 10, any Mac. No setting stops a phone camera.
 
 ### Decisions
 
 | Topic | Decision | Why |
 |---|---|---|
-| Shell | **Tauri 2** (chosen over Electron, 2026-12-02) | Thin wrapper; ~10–60 MB download vs ~100–300 MB; capture hiding is one call in both; Electron 45 (Oct 2026) improved file reads, not its bundled-Chromium size |
+| Shell | **Tauri 2** (confirmed 2026-12-03, over Electron, fully native, and browser only) | Small download; reuses the web UI; hiding is one call. Electron has the same Mac limit and [browser speech recognition fails in it](https://github.com/electron/electron/issues/46143) |
 | What the app loads | The hosted web app (same URL, cookies, deploys). No UI in the shell | One codebase; web deploys update the app without a new installer |
-| Floater window | A second native window: `alwaysOnTop`, no taskbar entry, resizable 360 × 200 – 760 × 560, opens at 480 × 262, `setContentProtected(true)` | Windows: `WDA_EXCLUDEFROMCAPTURE`; macOS: `sharingType = .none` |
+| Native access | A capability with `remote.urls` = the app's exact origin, only the window permissions we call, including `core:window:allow-set-content-protected` (not in the default set) | By default remote pages get no native API; a wide grant would expose the machine to anything the page loads |
+| Floater window | A second native window: `alwaysOnTop`, no taskbar entry, resizable 360 × 200 – 760 × 560, opens at 480 × 262, created with `contentProtected: true` | Protected from its first frame |
 | Session | The floater **becomes the rehearsal** (route `/app/scripts/[id]/float`, layout `float`): it loads the script and runs the engine, voice follow and phone link. The main window shows "Reading in the floating window" + **Bring back** | Two webviews are separate JS worlds; moving the session avoids live sync. The phone link already resumes after a reload (`link.resume`) |
 | Detecting the app | `useDesktopShell()` checks `window.__TAURI__`; Rehearse's Float uses it before Document PiP | Same button, best window available |
-| Share chip | "مخفي عن المشاركة" (eye-off, success colour) when protection is on; if the OS refuses, the browser chip "ظاهر عند المشاركة" | Never claim hidden when it isn't |
-| Download link | The browser chip's tooltip links to `/download` (new page: Windows first, Mac when it passes) | The app is the upsell for hiding |
-| Rust | None needed for v1 of the app: window creation, always-on-top and content protection are available from JS (`@tauri-apps/api`) | Team stays in JS |
-| Updates and signing | Tauri updater plugin; Windows code-signing certificate; Apple notarization if Mac ships | Unsigned installers get blocked by SmartScreen / Gatekeeper |
-| Platforms | **Windows first.** Mac ships only if the spike shows hiding works with the apps people use | macOS `sharingType = .none` is reported unreliable with ScreenCaptureKit (newer Zoom, OBS, Chrome) |
+| Google sign-in | Opens in the **system browser** and returns to the app by deep link with a short-lived one-time code that the app exchanges for its session. Email sign-in stays inside the app | [Google blocks OAuth in embedded webviews](https://developers.google.com/identity/protocols/oauth2/policies) |
+| Voice follow (Windows) | Use WebView2's speech recognition. Since runtime 153 it [can fail with "network"](https://github.com/MicrosoftEdge/WebView2Feedback/issues/5724) (open). Users report `--disable-features=msSpeechRecognitionServiceUseCetoService` (via `additionalBrowserArgs`, keeping Tauri's default arguments) fixes it; Microsoft has not endorsed it | If the spike fails: constant speed with the existing notice; cloud or native speech is a later decision |
+| Share chip | "مخفي عن المشاركة" (eye-off, success colour) only when protection is on **and** the OS version is one we tested; otherwise the browser chip "ظاهر عند المشاركة" | The call can succeed on macOS and hide nothing. Never claim hidden when it isn't |
+| Download link | The browser chip's tooltip links to `/download` (Windows first, Mac when it passes) | The app is the upsell for hiding |
+| Rust | A Rust toolchain and MSVC build tools to build; Rust code limited to plugin registration (deep link, single instance, updater) | App logic stays in JS |
+| Updates | Tauri updater plugin (its own signing key, kept out of the repo) | Shell fixes reach installed apps |
+| Windows signing | **Open.** OV certificate ($150–300 a year, worldwide; SmartScreen warns until reputation builds), or Microsoft Store as MSIX (free signing, no warning, but Tauri does not output MSIX, so it needs an extra packaging step; MSI/EXE Store submissions still need our certificate). Azure Artifact Signing (~$10 a month) is limited to organizations in some countries and individuals in the US and Canada | [Microsoft's options](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) |
+| Platforms | **Windows first.** Mac (Apple Developer Program, $99 a year, notarization) only after its own spike on real Macs | See the platform table |
 
 ### Gate: desktop spike (before v2 work)
 
@@ -160,47 +178,58 @@ reader.
 | Check | Pass |
 |---|---|
 | Hiding, Windows 11 and 10 22H2 | Floater absent in Zoom, Google Meet (Chrome), Teams, OBS display capture, Snipping Tool video; entire-screen and window share |
-| Hiding, macOS 14 and 15 | Record which of the same apps still see it |
-| **Voice follow** | Browser speech recognition works in WebView2 (Windows) and WKWebView (Mac). Likely **not** on WebView2; if it fails, voice follow in the app needs cloud recognition (credits) or a native speech plugin: a separate decision |
-| Microphone / camera permissions | Granted inside the webview on both OSes |
-| Sign-in | Session cookie survives app restart; expiry sends the user to sign in inside the app |
+| Voice follow, WebView2 | Recognition works on the current runtime, with or without the flag |
+| Microphone / camera permissions | Granted inside the webview |
+| Sign-in | Google through the system browser and deep link; session survives an app restart |
 | Smoothness | Floater scrolls smoothly with the main window minimized and another app full screen |
+| macOS (later, needs a Mac) | Record per macOS version (15, 26) which of the same apps still see the floater; voice follow in WKWebView |
 
 - Windows hiding passes: build v2 for Windows.
-- Windows hiding fails: stop v2; there is no other way to hide it.
+- Windows hiding fails: stop v2.
 - Mac partial: ship Mac later with the honest chip, or hold it (product decision).
 
 ### Files
 
 | File | Change |
 |---|---|
-| `desktop/` (new, repo root) | Tauri 2 project: `tauri.conf.json` (main window → app URL, allowed origins), capability file allowing `window` create / `setContentProtected` / `setAlwaysOnTop` for the app origin only, updater config, icons |
-| `app/composables/useDesktopShell.ts` (new) | `isDesktop`, `openFloater(scriptId)`, `closeFloater()`, `onFloaterClosed`, `protected` (result of `setContentProtected`) |
+| `desktop/` (new, repo root) | Tauri 2 project: `tauri.conf.json`, capability for the app origin, deep link, single instance and updater plugins, icons |
+| `app/composables/useDesktopShell.ts` (new) | `isDesktop`, `openFloater(scriptId)`, `closeFloater()`, `onFloaterClosed`, `protected` |
 | `app/pages/app/scripts/[id]/float.vue` (new) | The floater page: script, rehearsal session, phone link resume, keys, `FloatingMonitor` |
 | `app/layouts/float.vue` (new) | No header or nav; stage background; drag region for the title bar |
 | `app/components/reader/FloatShareChip.vue` | `hidden` state from `protected` |
 | `app/composables/useRehearsalSession.ts` | Hand-off: save the position before the floater opens; reload it on Bring back |
 | `app/components/reader/RehearseStage.vue` | Placeholder reused for the app |
+| Sign-in pages and backend auth routes | System-browser Google flow and one-time code exchange |
 | `app/pages/download.vue` (new) | Installers, system needs, what "hidden from sharing" covers |
+| `app/content/landing.ts` | The floating window section says hiding is in the **Windows** app until Mac passes |
 | `i18n/locales/ar.json`, `en.json` | `download.*`, `reader.share.hidden` |
 
 `FloatingMonitor`, `FloatingTransport`, compact `ReaderSurface` and `SettingsPanel` from v1 are reused unchanged.
 
-### Phases
+### Phases and effort
 
-1. Desktop spike (gate above).
-2. Shell: `desktop/`, floater window, protection report, updater, Windows signing.
-3. Floater route and session hand-off; e2e of `/float` in the browser (layout, controls, sidebar).
-4. Download page; browser chip links to it.
-5. Release, Windows: the spike's matrix on real machines, Arabic and English, phone remote linked. Mac after its own
-   pass.
+Code is written by the AI assistant; the owner tests on real machines and handles accounts. Times are rough estimates
+of active work, not measured.
+
+| Phase | AI assistant | Owner |
+|---|---|---|
+| 1. Desktop spike (gate) | 30–60 min | Install Rust and MSVC build tools; test live calls, OBS, voice: 1–2 h |
+| 2. Shell: `desktop/`, floater, protection report, updater | 1–2 h | Quick checks |
+| 3. Floater route, session hand-off, e2e of `/float` | 1–2 h | Quick checks |
+| 4. Google sign-in through the system browser (frontend and backend) | about 1 h | Google console redirect settings; test sign-in |
+| 5. Download page, landing copy, chip link | under 30 min | Review copy |
+| 6. Signing and release | about 30 min of config | Buy a certificate or open a Store account; run the release matrix: 2–3 h |
+
+About **half a day of AI work** and **half a day of owner testing**. Calendar time depends on outside waits: certificate
+identity checks or Store review can take days. Mac is not included.
 
 ### Risks
 
 | Risk | Handling |
 |---|---|
-| macOS ignores protection for newer capture apps | Spike; honest chip; Windows-only until it passes |
-| Voice follow unavailable in the webview | Spike; fall back to constant speed with the existing notice; cloud or native speech is a later decision |
+| macOS ignores protection | Windows first; Mac chip claims hiding only on tested versions |
+| WebView2 speech breaks again with a runtime update | Detect the error; fall back to constant speed with the existing notice |
 | A capture tool that ignores the flag (some drivers, a phone camera) | Copy says "hidden from screen shares and recordings on this computer", not "invisible" |
+| Remote page with native access | Exact origin, minimum permissions |
 | A new product surface (installers, updates, signing, support) | Keep the shell thin; all UI stays in the web app |
 | Rendering differences in Safari's engine on Mac | The app already supports Safari (iOS PWA); check the reader in the spike |

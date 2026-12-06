@@ -23,9 +23,10 @@ const id = computed(() => String(route.params.id))
 const { can } = useAdminPermissions()
 
 // ---------- feature 007: tabs ----------
-const TABS = ['overview', 'takes', 'scripts', 'connections', 'settings', 'activity'] as const
+const TABS = ['overview', 'takes', 'scripts', 'connections', 'settings', 'feedback', 'activity'] as const
 type Tab = (typeof TABS)[number]
-const tabs = computed(() => TABS.filter(x => x !== 'activity' || can('audit')))
+// Activity needs the audit section; Feedback (feature 010) the feedback section.
+const tabs = computed(() => TABS.filter(x => (x !== 'activity' || can('audit')) && (x !== 'feedback' || can('feedback'))))
 const tab = computed<Tab>(() => {
   const q = String(route.query.tab ?? '')
   return (tabs.value as readonly string[]).includes(q) ? (q as Tab) : 'overview'
@@ -36,6 +37,7 @@ const PANELS = {
   scripts: resolveComponent('AdminUserScripts'),
   connections: resolveComponent('AdminUserConnections'),
   settings: resolveComponent('AdminUserPreferences'),
+  feedback: resolveComponent('AdminUserRatings'),
   activity: resolveComponent('AdminUserActivity'),
 }
 const panel = computed(() => (tab.value === 'overview' ? null : PANELS[tab.value]))

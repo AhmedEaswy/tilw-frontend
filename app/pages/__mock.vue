@@ -57,6 +57,13 @@ function invite() {
 const adminKnobs = reactive({ ...mock.knobs.admin.knobs() })
 watch(adminKnobs, k => mock.knobs.admin.setKnobs({ ...k }), { deep: true })
 const adminSummary = computed(() => (tick.value, mock.knobs.admin.summary()))
+// ---------- feature 010: in-app rating ----------
+const ratingAlways = ref(mock.knobs.ratings.alwaysEligible())
+watch(ratingAlways, on => mock.knobs.ratings.setAlwaysEligible(on))
+function resetRatingPrompt() {
+  mock.knobs.ratings.resetPrompt()
+  show('Rating prompt state reset: the next saved take asks again')
+}
 async function signInAdmin() {
   await auth.signIn('admin@example.com', SEED_PASSWORD)
   refresh()
@@ -321,6 +328,17 @@ async function endOpenLink() {
         <UiButton size="sm" tone="secondary" @click="setSignupMode('invite_only')">Sign-up: invite only</UiButton>
         <UiButton size="sm" tone="secondary" @click="suspendCurrent">Suspend current person</UiButton>
         <UiButton size="sm" tone="ghost" @click="unsuspendLayan">Unsuspend Layan</UiButton>
+      </div>
+    </section>
+
+    <section>
+      <h2>In-app rating (feature 010)</h2>
+      <p>The card asks after every saved take (on the take's details page) until the person has rated once. Reset clears the ratings sent in dev.</p>
+      <div class="mock-page__knobs">
+        <label><input v-model="ratingAlways" type="checkbox" data-testid="mock-rating-always"> Rating: always eligible</label>
+      </div>
+      <div class="mock-page__row">
+        <UiButton size="sm" tone="secondary" data-testid="mock-rating-reset" @click="resetRatingPrompt">Rating: reset prompt state</UiButton>
       </div>
     </section>
 

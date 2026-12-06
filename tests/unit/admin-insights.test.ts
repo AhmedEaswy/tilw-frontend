@@ -164,11 +164,11 @@ describe('admin insights · mock', () => {
 
   it('admins: list (super first), add with permissions, replace, remove; every change audited once', async () => {
     const list = await api().admins()
-    expect(list.sections).toEqual(['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins'])
+    expect(list.sections).toEqual(['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins', 'feedback'])
     expect(list.admins[0]!.adminRole).toBe('super')
     const auditCount = async () => (await api().auditLog({ targetId: 'u_layan' }, null)).items.length
     const row = await api().addAdmin({ email: 'LAYAN@example.com', permissions: { users: 'view' } })
-    expect(row.adminPermissions).toEqual({ users: 'view', money: 'none', ai: 'none', plans: 'none', settings: 'none', audit: 'none', admins: 'none' })
+    expect(row.adminPermissions).toEqual({ users: 'view', money: 'none', ai: 'none', plans: 'none', settings: 'none', audit: 'none', admins: 'none', feedback: 'none' })
     expect(await auditCount()).toBe(1)
     expect(await code(api().addAdmin({ userId: 'u_layan', permissions: {} }))).toBe('conflict')
     expect(await code(api().addAdmin({ userId: 'u_seed09', permissions: {} }))).toBe('conflict') // suspended

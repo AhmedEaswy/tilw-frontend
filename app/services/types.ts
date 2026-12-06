@@ -1126,8 +1126,8 @@ export const FLAG_KEY = /^[a-z][a-z0-9_.-]{0,63}$/
 // product analytics, read-only views of one person's takes, scripts, links, connections and preferences, practice.
 // ---------------------------------------------------------------------------------------------------------------
 
-/** The seven admin sections, in display order. */
-export const ADMIN_SECTIONS = ['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins'] as const
+/** The admin sections, in display order. Feature 010 added `feedback` (ratings and reviews). */
+export const ADMIN_SECTIONS = ['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins', 'feedback'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 /** `edit` includes `view`. */
 export type AdminLevel = 'none' | 'view' | 'edit'
@@ -1312,3 +1312,65 @@ export interface AdminPreferences {
 
 /** An admin report period: the last N days (1–365) ending now, or whole UTC days `from`–`to` (`YYYY-MM-DD`, ≤ 366 days, not after today). */
 export type AdminPeriodQuery = number | { from: string; to: string }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Feature 010: in-app rating (backend specs/010-app-rating/contracts/openapi.yaml). See specs/010-app-rating/data-model.md.
+// ---------------------------------------------------------------------------------------------------------------
+
+export type RatingScore = 1 | 2 | 3 | 4 | 5
+export const RATING_SCORES: readonly RatingScore[] = [1, 2, 3, 4, 5]
+export type RatingSource = 'prompt' | 'menu'
+export type RatingVia = 'web' | 'app'
+/** Mirrors the API's validation. */
+export const RATING_REVIEW_MAX = 1000
+
+export interface Rating {
+  id: string
+  score: RatingScore
+  /** Trimmed; null when empty. */
+  review: string | null
+  source: RatingSource
+  via: RatingVia
+  createdAt: string
+}
+
+export interface RatingInput {
+  score: RatingScore
+  /** Trimmed by the client; left out when empty. */
+  review?: string
+  source: RatingSource
+  via: RatingVia
+  appVersion?: string
+}
+
+export interface RatingPrompt {
+  eligible: boolean
+  latest: Pick<Rating, 'score' | 'review' | 'createdAt'> | null
+}
+
+/** Admin list row. */
+export interface AdminRating extends Rating {
+  locale: Locale
+  appVersion: string | null
+  user: { id: string; name: string; email: string; status: UserStatusFilter }
+}
+
+export interface AdminRatingFilters {
+  score?: RatingScore
+  via?: RatingVia
+  withReview?: boolean
+  period?: AdminPeriodQuery
+  cursor?: string | null
+}
+
+export interface RatingSummary {
+  /** Each person's latest rating in the period; null when there is none. */
+  average: number | null
+  people: number
+  /** Every rating in the period. */
+  ratings: number
+  withReview: number
+  /** Each person's latest rating. */
+  byScore: Record<RatingScore, number>
+  byDay: { date: string; count: number; average: number | null }[]
+}

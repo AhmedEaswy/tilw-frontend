@@ -1,0 +1,30 @@
+/* RatingStars — five stars over a visually hidden radio group (feature 010, research R6). Block .rating-stars;
+   element __star (the label, a 44 px target), state .is-on (filled, also while hovering). */
+.rating-stars {
+  @apply flex items-center gap-4;
+
+  & .rating-stars__star {
+    @apply inline-flex items-center justify-center rounded-sm;
+    position: relative;
+    inline-size: var(--tilw-hit, 44px);
+    block-size: var(--tilw-hit, 44px);
+    cursor: pointer;
+
+    & path {
+      fill: transparent;
+      stroke: var(--tilw-border-strong);
+      transition: fill var(--tilw-duration-fast), stroke var(--tilw-duration-fast);
+    }
+    &.is-on path {
+      fill: var(--tilw-action-primary);
+      stroke: var(--tilw-action-primary);
+    }
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+    &:has(input:disabled) {
+      cursor: default;
+    }
+  }
+}

@@ -44,6 +44,7 @@
 @import "./user-tabs.css" layer(features);
 @import "./audit-table.css" layer(features);
 @import "./override-dialog.css" layer(features);
+@import "./rating.css" layer(features);
 
 /* pages (pages/admin/**): they arrange the patterns above, so they win over them */
 @import "./pages/dashboard.css" layer(pages);

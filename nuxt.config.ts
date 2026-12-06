@@ -1,5 +1,9 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { readFileSync } from 'node:fs'
 import tailwindcss from '@tailwindcss/vite'
+
+// Feature 010: ratings carry the web build's version, so feedback can be matched to a release.
+const APP_VERSION: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version ?? '0.0.0'
 
 // --tilw-surface-paper (light), for the manifest and <meta name="theme-color">.
 const PAPER = '#f2eee7'
@@ -69,6 +73,7 @@ export default defineNuxtConfig({
 
   runtimeConfig: {
     public: {
+      appVersion: APP_VERSION,
       /** 'mock' (in-browser) or 'http' (Laravel API). Override with NUXT_PUBLIC_SERVICES_MODE. */
       servicesMode: 'mock',
       /** Laravel API origin for servicesMode 'http' (NUXT_PUBLIC_API_BASE_URL). Cookie auth needs the same site. */

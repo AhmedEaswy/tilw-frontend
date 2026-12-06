@@ -89,6 +89,8 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     settings: base.settings,
     // Feature 007: a practice run is logged in the background; a failure never signs anyone out from here.
     practice: base.practice,
+    // Feature 010: the rating card is a background nicety; a failure stays silent and never signs anyone out.
+    ratings: base.ratings,
   }
 
   return {

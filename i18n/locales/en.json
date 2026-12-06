@@ -464,7 +464,7 @@
     "recordingNow": "Recording",
     "stopSave": "Stop and save",
     "saving": "Saving…",
-    "saved": "Take {n} saved in this browser.",
+    "saved": "Recording saved successfully.",
     "savedLimit": "The take reached 10 minutes, so it stopped and was saved.",
     "savedInterrupted": "Recording stopped because the device disconnected or you left the page. What was captured is saved.",
     "savedQuota": "Browser storage is full, so recording stopped. What was captured is saved.",
@@ -1527,5 +1527,40 @@
     "reload": "Reload",
     "settingsHint": "Open tilwprompter like an app, from your home screen or dock.",
     "installGo": "Install"
+  },
+  "rating": {
+    "menu": "Rate Tilw",
+    "title": "How are you finding Tilw so far?",
+    "line": "Your rating helps us make the app better.",
+    "starsLabel": "Rating from 1 to 5",
+    "starLabel": "{n} of 5, {word}",
+    "scores": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Excellent"
+    },
+    "pick": "Pick your rating",
+    "reviewLabel": "Tell us more",
+    "optional": "(optional)",
+    "reviewPlaceholder": "What do you like? What should we improve?",
+    "count": "{n} / {max}",
+    "send": "Send",
+    "retry": "Try again",
+    "later": "Not now",
+    "close": "Close",
+    "thanksTitle": "Thank you!",
+    "thanksLine": "We got your rating. You can change it any time from Settings → Account.",
+    "install": "Install the Tilw app on this device",
+    "errors": {
+      "network": "Couldn’t send. Check your connection and try again.",
+      "limit": "You’ve sent a lot of ratings today. Try again tomorrow.",
+      "generic": "Couldn’t send your rating. Try again."
+    },
+    "settingsTitle": "Rate Tilw",
+    "settingsHint": "Tell us what you think of the app. You can change your rating any time.",
+    "settingsButton": "Rate now",
+    "settingsLatest": "Your last rating: {n} of 5"
   }
 }

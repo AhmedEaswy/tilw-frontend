@@ -21,6 +21,7 @@
 @import "./plans/index.css" layer(features);
 @import "./storage/index.css" layer(features);
 @import "./settings/index.css" layer(features);
+@import "./rating/index.css" layer(features);
 @import "./layouts/index.css" layer(features);
 
 /* page-level styles win over the components they arrange */

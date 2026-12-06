@@ -1,0 +1,79 @@
+/* Feature 010: AdminRatingStars (.adm-rstars), the Feedback tab on a person (.adm-uratings) and the feedback page's
+   review cell and review filter (.adm-feedback__*). */
+.adm-rstars {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: middle;
+
+  & .adm-rstars__star path {
+    fill: transparent;
+    stroke: var(--tilw-border-strong);
+  }
+  & .adm-rstars__star.is-on path {
+    fill: var(--tilw-action-primary);
+    stroke: var(--tilw-action-primary);
+  }
+}
+
+.adm-uratings {
+  display: grid;
+  gap: var(--tilw-space-24);
+
+  & .adm-uratings__latest {
+    display: flex;
+    align-items: center;
+    gap: var(--tilw-space-12);
+    padding: var(--tilw-space-16) var(--tilw-space-20);
+  }
+  & .adm-uratings__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .adm-uratings__item {
+    display: grid;
+    gap: var(--tilw-space-6);
+    padding: var(--tilw-space-14) var(--tilw-space-20);
+
+    & + .adm-uratings__item {
+      border-block-start: 1px solid var(--tilw-border-subtle);
+    }
+  }
+  & .adm-uratings__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tilw-space-12);
+  }
+  & .adm-uratings__review {
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.adm-feedback__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tilw-space-8);
+  min-block-size: 40px;
+  cursor: pointer;
+}
+.adm-feedback__review-cell {
+  min-inline-size: 240px;
+  max-inline-size: 520px;
+}
+.adm-feedback__review {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+
+  &.is-open {
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+}

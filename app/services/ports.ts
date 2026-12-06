@@ -18,6 +18,7 @@ import type {
   SubscriptionPatch, UsageGroupBy, AdminLimitValue, Locale,
   AdminAnalytics, AdminConnections, AdminLink, AdminList, AdminPermissionsInput, AdminPreferences, AdminRow, AdminScript, AdminTake,
   PracticeInput, PracticeSession,
+  AdminRating, AdminRatingFilters, Rating, RatingInput, RatingPrompt, RatingSummary,
 } from './types'
 
 export interface AuthPort {
@@ -255,6 +256,26 @@ export interface AdminPort {
   updateAdmin(id: string, permissions: AdminPermissionsInput): Promise<AdminRow>
   /** `super_admin_locked` for the super admin; `conflict` for yourself or the last admin. */
   removeAdmin(id: string): Promise<void>
+
+  // ---------- feature 010: ratings (section feedback, view) ----------
+  /** Newest first; 50 a page. */
+  ratings(filters: AdminRatingFilters): Promise<Page<AdminRating>>
+  /** Totals use each person's latest rating in the period; `ratings` and `withReview` count every rating. */
+  ratingSummary(period: AdminPeriodQuery): Promise<RatingSummary>
+  /** That person's ratings, newest first. */
+  userRatings(userId: string): Promise<Rating[]>
+}
+
+/** Feature 010: in-app rating. Contract: specs/010-app-rating/contracts/ports.md. */
+export interface RatingPort {
+  /** Eligibility and the person's latest rating. Never throws for "not eligible". */
+  prompt(): Promise<RatingPrompt>
+  /** The card was shown (source prompt only). */
+  asked(): Promise<void>
+  /** Not now, or closed without rating (source prompt only). */
+  dismiss(): Promise<void>
+  /** `validation` (score or review), `rate_limited` (5 a day). */
+  rate(input: RatingInput): Promise<Rating>
 }
 
 /** Feature 007: one finished teleprompter run, with or without a take. */
@@ -385,4 +406,5 @@ export interface Services {
   speech: SpeechPort
   settings: SettingsPort
   practice: PracticePort
+  ratings: RatingPort
 }

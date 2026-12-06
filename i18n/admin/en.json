@@ -71,7 +71,8 @@
       "audit": "Audit log",
       "settings": "Settings",
       "analytics": "Analytics",
-      "admins": "Admins"
+      "admins": "Admins",
+      "feedback": "Feedback"
     },
     "list": {
       "all": "All",
@@ -698,7 +699,11 @@
         "floating": "Floating window",
         "floatingExplain": "The Floating window button in Rehearse and the scripts list, and its card on the home page. When off, the button is hidden and the card goes back to \"One account, every device\".",
         "on": "Floating window turned on.",
-        "off": "Floating window turned off."
+        "off": "Floating window turned off.",
+        "rating": "Ask people to rate Tilw",
+        "ratingExplain": "The \"How are you finding Tilw so far?\" card after every saved take until the person rates once, and \"Rate Tilw\" in the menu and Settings. When off, all of it is hidden.",
+        "ratingOn": "Rating requests turned on.",
+        "ratingOff": "Rating requests turned off."
       },
       "flags": {
         "title": "Feature flags",
@@ -713,6 +718,15 @@
         "keyRule": "Lower-case letters, digits and _ . - only, starting with a letter, up to 64 characters.",
         "removeTitle": "Remove the flag {key}?",
         "removeText": "The web and phone apps stop seeing it at once; code that reads it treats it as off."
+      },
+      "tabs": {
+        "label": "Settings sections",
+        "all": "All",
+        "signup": "Sign-up",
+        "features": "Features",
+        "seo": "Search visibility",
+        "ai": "AI",
+        "flags": "Feature flags"
       }
     },
     "analytics": {
@@ -805,7 +819,8 @@
         "scripts": "Scripts",
         "connections": "Connections",
         "settings": "Settings",
-        "activity": "Activity"
+        "activity": "Activity",
+        "feedback": "Feedback"
       },
       "takes": {
         "title": "Recordings",
@@ -983,7 +998,8 @@
         "plans": "Plans and quotas",
         "settings": "Settings",
         "audit": "Audit log",
-        "admins": "Admins"
+        "admins": "Admins",
+        "feedback": "Feedback"
       },
       "sectionHint": {
         "users": "People, waitlist, invitations, analytics",
@@ -992,7 +1008,8 @@
         "plans": "Plans, limits, overrides",
         "settings": "Sign-up mode, platform keys, feature flags",
         "audit": "The audit log",
-        "admins": "Manage admins (all or nothing)"
+        "admins": "Manage admins (all or nothing)",
+        "feedback": "Ratings and reviews"
       },
       "person": "Person",
       "personPlaceholder": "Search by name or email",
@@ -1022,6 +1039,48 @@
     "rail": {
       "collapse": "Collapse the side menu",
       "expand": "Expand the side menu"
+    },
+    "feedback": {
+      "sub": "Ratings and reviews people sent from the app.",
+      "noAccess": "Reading feedback needs the Feedback permission. Ask the super admin to grant it.",
+      "summary": "Feedback summary",
+      "average": "Average rating",
+      "latestNote": "Each person’s latest rating",
+      "people": "People who rated",
+      "ratings": "Ratings",
+      "withReview": "With a review",
+      "share": "{n}% of ratings",
+      "byScore": "Ratings by score",
+      "byDay": "Ratings per day",
+      "score": "Score",
+      "from": "Source",
+      "onlyReviews": "Only with a review",
+      "list": "Ratings, newest first",
+      "review": "Review",
+      "more": "Show all",
+      "less": "Show less",
+      "empty": "No ratings in this period.",
+      "stars": "{n} of 5",
+      "starsLabel": "{n} of 5 stars",
+      "via": {
+        "web": "Web",
+        "app": "Tilw app"
+      },
+      "source": {
+        "prompt": "Asked",
+        "menu": "From the menu"
+      },
+      "notYet": "This person hasn’t rated Tilw yet.",
+      "latest": "Latest rating",
+      "history": "All ratings",
+      "count": "{n} ratings",
+      "word": {
+        "1": "Poor",
+        "2": "Fair",
+        "3": "Good",
+        "4": "Very good",
+        "5": "Excellent"
+      }
     }
   }
 }

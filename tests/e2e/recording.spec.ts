@@ -47,8 +47,9 @@ test('records a video take with the prompter and keeps it in the browser', async
   await page.waitForTimeout(2000)
 
   await page.getByRole('button', { name: 'إيقاف وحفظ' }).click()
-  await expect(page).toHaveURL(/\/app\/recordings$/)
-  await expect(page.getByText(/حُفظت المحاولة 1/)).toBeVisible()
+  // The new take's details page, with the saved toast.
+  await expect(page).toHaveURL(/\/app\/recordings\/[^/]+$/)
+  await expect(page.getByText('حُفظ التسجيل بنجاح.')).toBeVisible()
   expect(await takeCount(page)).toBe(1)
 })
 

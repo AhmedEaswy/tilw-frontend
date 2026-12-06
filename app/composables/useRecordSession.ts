@@ -36,7 +36,7 @@ export function useRecordSession(opts: {
   settings: ComputedRef<ReadingSettings>
   limitMs: ComputedRef<number>
   minutesText: (n: number) => string
-  /** Runs once the take is stored, before the page hands over to the recordings list (a linked phone sees "saved"). */
+  /** Runs once the take is stored, before the page hands over to the take's details page (a linked phone sees "saved"). */
   afterSave: () => Promise<unknown>
 }) {
   const { t } = useI18n()
@@ -139,11 +139,14 @@ export function useRecordSession(opts: {
       saving.value = false // stored: the phone may show "saved" now
       // Auto sync: the take starts uploading once the studio is back on setup (R2-6).
       if (autoSync.value) void uploads.enqueue(meta.id)
+      // Feature 010: every saved take is a moment to ask for a rating (on its details page, until the person has rated).
+      ratingAfterTake()
       const toast = savedToast(take.reason, take.durationMs, meta.number)
       const msg = toast.minutes !== undefined ? t(toast.key, { time: opts.minutesText(toast.minutes) }) : t(toast.key, toast.params ?? {})
       show(msg, toast.tone, 7000, undefined, toast.tone === 'success' ? 'top' : undefined)
       await opts.afterSave().catch(() => {})
-      await navigateTo('/app/recordings')
+      // The new take's details page, so the person can review it at once.
+      await navigateTo(`/app/recordings/${encodeURIComponent(meta.id)}`)
     } catch {
       unsaved.value = { blob: take.blob, mimeType: take.mimeType }
       phase.value = 'setup'

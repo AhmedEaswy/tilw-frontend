@@ -31,6 +31,12 @@ All data goes through service ports. Which implementation the app uses is set by
   needed. `/__mock` has knobs for failure cases (network down, speech recognition unsupported, …).
 - **`http`**: the Laravel API at `NUXT_PUBLIC_API_BASE_URL` (cookie auth, so it must be the same site).
 
+**In-app rating** (feature 010) follows the `ratings.prompt` flag in Console → Settings (the API creates it off; the
+mock seeds it on). When on, the corner card asks for 1–5 stars and an optional review after every saved take (on its
+details page) until the person has rated once, and "Rate Tilw" sits in the profile menu and Settings → Account. Admins with the
+`feedback` permission read the results on `/admin/feedback` and a person's Feedback tab. `/__mock` has "always
+eligible" and "reset prompt state" knobs.
+
 **Own AI keys** are off. `NUXT_PUBLIC_OWN_KEYS=true` shows the own-key card on Settings → AI & credits; the API
 needs `AI_OWN_KEYS=true` too.
 
@@ -61,6 +67,7 @@ app/
     mock/         in-browser backend (db in localStorage, seed data, fake realtime and recognition)
     query/        TanStack Query client and query keys (keys.ts)
     ai/ drive/ link/   helpers for AI, Google Drive and the phone link
+    (ratings: RatingPort in ports.ts, mock/ratings.ts; the card's rules in composables/useRatingPrompt.ts)
   plugins/
     services.ts   picks mock or http and provides `$services` (read it with `useServices()`)
   middleware/     route guards (auth.global, admin)
