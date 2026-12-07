@@ -12,13 +12,13 @@ const plan = usePlanStore()
 const errorText = useErrorText()
 
 const open = computed({ get: () => upgrade.isOpen.value, set: v => (v ? upgrade.open() : upgrade.close()) })
-const period = ref<UpgradePeriod>('yearly')
+const period = ref<UpgradePeriod>('monthly')
 const error = ref('')
 
 watch(open, (v) => {
   if (!v) return
   error.value = ''
-  const p = plan.my?.pendingRequest?.period ?? (plan.my?.period === 'monthly' ? 'monthly' : 'yearly')
+  const p = plan.my?.pendingRequest?.period ?? (plan.my?.period === 'yearly' ? 'yearly' : 'monthly')
   period.value = p
   if (!plan.plans.length) void plan.loadPublic().catch(e => (error.value = errorText(e)))
   if (!plan.my) void plan.load()

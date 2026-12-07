@@ -9,18 +9,6 @@
     transform: none;
   }
 
-  & [dir="ltr"] .now .lbl small {
-    text-align: left;
-  }
-
-  & [dir="ltr"] .segs {
-    direction: ltr;
-  }
-
-  & [dir="ltr"] .segs i span {
-    inset: 0 auto 0 0;
-  }
-
   & [dir="ltr"] .copy h1 {
     font-size: clamp(30px,3.6vw,70px);
   }

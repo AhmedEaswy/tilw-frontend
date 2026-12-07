@@ -4,13 +4,14 @@
  * Strings in `faq.devices` and `how.views` are inserted as HTML by those scripts.
  */
 const ar = {
-  nav: { label: 'الرئيسية', features: 'المزايا', how: 'كيف يعمل', signin: 'دخول' },
+  nav: { label: 'الرئيسية', features: 'المزايا', how: 'كيف يعمل', signin: 'دخول', featuresCta: 'ما ستحصل عليه', howCta: 'ابدأ في ٣ خطوات', download: 'حمّل التطبيق' },
   hero: {
     title1: 'هاتفك يتحكم.',
     title2: 'وأنت تتحدث.',
     lede: 'ضع النص قرب العدسة، وتحكّم بالقراءة من مكانك. جهاز التحكم مشمول مجاناً.',
     cta: 'جرّب الملقّن مجاناً',
     all: 'كل المزايا',
+    more: 'شاهد الباقي',
     pause: 'إيقاف العرض',
     resume: 'تشغيل العرض',
     stage: 'حاسوب على مكتب خشبي وهاتف قابل للطي في اليد يعرضان ملقّن tilwprompter أثناء العمل',
@@ -194,13 +195,14 @@ const ar = {
 export type LandingCopy = typeof ar
 
 const en: LandingCopy = {
-  nav: { label: 'Main', features: 'Features', how: 'How it works', signin: 'Sign in' },
+  nav: { label: 'Main', features: 'Features', how: 'How it works', signin: 'Sign in', featuresCta: 'What you get', howCta: 'Start in 3 steps', download: 'Get the app' },
   hero: {
     title1: 'Your phone controls.',
     title2: 'You just talk.',
     lede: 'Keep the script next to the lens and control the reading from where you are. The remote is included free.',
     cta: 'Try the prompter free',
     all: 'All features',
+    more: 'See the rest',
     pause: 'Pause the demo',
     resume: 'Play the demo',
     stage: 'A laptop on a wooden desk and a foldable phone in hand, both showing the tilwprompter prompter at work',

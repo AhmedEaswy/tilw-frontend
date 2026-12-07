@@ -2,6 +2,7 @@
 import type { LandingCopy } from '~/content/landing'
 import { byId, prefersReducedMotion } from './dom'
 import { homography, type Quad } from './homography'
+import { BEAT_ICONS } from './beat-icons'
 
 /** Runs `fn` after `ms` milliseconds within the current beat (cancelled when the beat changes). */
 type Schedule = (ms: number, fn: () => void) => void
@@ -23,13 +24,16 @@ export default function initHero(copy: LandingCopy) {
   const reducedMotion = prefersReducedMotion()
 
   /* ---- map the virtual screens onto the desk image's white screens (image is 1376×768) ---- */
-  /* screen holes are cut out of hero/mockups@2x.webp; the films sit underneath, masked by hero/screens-mask.svg */
-  const laptopQuad: Quad = [[104, 178], [506, 139], [535, 427], [139, 489]]
-  const phoneQuad: Quad = [[113, 501], [256, 501], [256, 705], [113, 705]]
-  /* the opened phone (hero/fold@2x.webp, second slide): one quad per panel, each showing half of the same film */
+  /* screen holes are cut out of hero/mockups@2x.webp; the films sit underneath, masked by hero/screens-mask.svg.
+     Each quad reaches 3px past its hole and the mask edge lies between the two, under the opaque bezel, so only the
+     photo's own bezel edge shows. */
+  const laptopQuad: Quad = [[100.68, 175.31], [508.69, 135.73], [538.27, 429.52], [136.37, 492.45]]
+  const phoneQuad: Quad = [[110, 498], [259, 498], [259, 708], [110, 708]]
+  /* the opened phone (hero/fold@2x.webp, second slide): one quad per panel, each showing half of the same film;
+     hero/fold-mask.svg is clipped to these quads, since the hinge dips below the hole's outline */
   const foldQuads: Quad[] = [
-    [[105.95, 491.9], [228.1, 501.7], [228.1, 678.8], [113.3, 687.55]],
-    [[228.1, 501.7], [349.9, 491.55], [342.9, 688.6], [228.1, 678.8]],
+    [[102.83, 488.64], [228.1, 498.69], [228.1, 681.81], [110.42, 690.78]],
+    [[228.1, 498.69], [353.02, 488.28], [345.79, 691.86], [228.1, 681.81]],
   ]
   const stage = byId('stage')
   function placeScreens() {
@@ -274,15 +278,33 @@ export default function initHero(copy: LandingCopy) {
   const laptopSceneForBeat = [0, 1, 1, 3, 4, 5]
   const laptopScenes = [...document.querySelectorAll<HTMLElement>('.ls')]
   const phoneScenes = [...document.querySelectorAll<HTMLElement>('.ps')]
-  const progress = byId('segs')
-  progress.innerHTML = beats.map(() => '<i><span></span></i>').join('')
-  const segments = [...progress.children] as HTMLElement[]
-  const segmentFill = (segment: HTMLElement) => segment.firstChild as HTMLElement
+  /* circular progress: the arc fills one sixth per beat, the beat's icon sits inside */
+  const ring = byId('nowRing')
+  const arc = byId('nowArc')
+  const RING = 106.81 // 2π × r (17)
+  const arcAt = (done: number) => String(RING * (1 - done / beats.length))
 
   let beat = 0
   let timers: ReturnType<typeof setTimeout>[] = []
   let playing = !reducedMotion
   const clearTimers = () => timers.forEach(timer => clearTimeout(timer))
+
+  /* The demo stops after its first three beats, half told, and the card offers "see the rest" down the page, so the
+     hero doesn't tell the whole story. Play resumes from beat four and then loops as before. */
+  const STOP_AFTER = 3
+  const now = document.querySelector<HTMLElement>('.now')!
+  let ended = false
+  let toldOnce = false
+  function stopEarly() {
+    clearTimers()
+    timers = []
+    ended = true
+    toldOnce = true
+    playing = false
+    now.classList.add('end')
+    playPause.innerHTML = PLAY_ICON
+    playPause.setAttribute('aria-label', copy.hero.resume)
+  }
 
   /** Shows beat `i`. Playing: animates it and moves on when it ends. Paused: shows its final state at once. */
   function run(i: number) {
@@ -293,24 +315,22 @@ export default function initHero(copy: LandingCopy) {
     laptopScenes.forEach(scene => scene.classList.toggle('on', Number(scene.dataset.k) === laptopSceneForBeat[i]))
     phoneScenes.forEach(scene => scene.classList.toggle('on', Number(scene.dataset.k) === i))
     byId('nowT').textContent = title
-    byId('nowN').textContent = `0${i + 1} / 06`
-    segments.forEach((segment, j) => {
-      segment.classList.toggle('done', j < i)
-      const fill = segmentFill(segment)
-      fill.style.transition = 'none'
-      fill.style.width = j < i ? '100%' : '0'
-    })
+    byId('nowIc').setAttribute('d', BEAT_ICONS[i]!)
+    ring.setAttribute('aria-label', `${i + 1} / ${beats.length}`)
+    arc.style.transition = 'none'
+    arc.style.strokeDashoffset = arcAt(i)
     play((ms, fn) => timers.push(setTimeout(fn, ms)))
     if (playing) {
-      const fill = segmentFill(segments[i]!)
-      void fill.offsetWidth
-      fill.style.transition = `width ${duration}ms linear`
-      fill.style.width = '100%'
-      timers.push(setTimeout(() => run((i + 1) % beats.length), duration))
+      void arc.getBoundingClientRect()
+      arc.style.transition = `stroke-dashoffset ${duration}ms linear`
+      arc.style.strokeDashoffset = arcAt(i + 1)
+      const next = i + 1
+      timers.push(setTimeout(() => (!toldOnce && next === STOP_AFTER ? stopEarly() : run(next % beats.length)), duration))
     } else {
       clearTimers()
       timers = []
       beats[i]!.play((_ms, fn) => fn())
+      arc.style.strokeDashoffset = arcAt(i + 1)
     }
   }
 
@@ -319,13 +339,14 @@ export default function initHero(copy: LandingCopy) {
     playing = on
     playPause.innerHTML = on ? PAUSE_ICON : PLAY_ICON
     playPause.setAttribute('aria-label', on ? copy.hero.pause : copy.hero.resume)
+    if (on && ended) {
+      ended = false
+      now.classList.remove('end')
+      beat = STOP_AFTER
+    }
     run(beat)
   }
   playPause.onclick = () => setPlaying(!playing)
-  segments.forEach((segment, i) => {
-    segment.style.cursor = 'pointer'
-    segment.onclick = () => run(i)
-  })
 
   /* pause when the hero is off screen or the tab is hidden */
   let heroVisible = true

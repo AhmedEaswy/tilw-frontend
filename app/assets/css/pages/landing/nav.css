@@ -17,8 +17,60 @@
 
   & .nav nav {
     display: flex;
-    gap: 28px;
+    align-items: center;
+    gap: 6px;
     flex: 1;
+  }
+
+  /* menu items as pills: a clear hover and focus state, and a soft glow, one after another, shortly after load */
+  & .nav a.nv {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    transition: background-color .2s, color .2s, box-shadow .2s;
+    animation: navGlow 1.4s ease-out backwards;
+  }
+
+  & .nav a.nv:nth-child(1) {
+    animation-delay: 1.2s;
+  }
+
+  & .nav a.nv:nth-child(2) {
+    animation-delay: 1.5s;
+  }
+
+  & .nav a.nv:nth-child(3) {
+    animation-delay: 1.8s;
+  }
+
+  & .nav a.nv:hover,
+  & .nav a.nv:focus-visible {
+    background: rgba(247,242,233,.14);
+  }
+
+  & .nav a.nv:focus-visible {
+    outline: 2px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+
+  /* the download item stands out: an accent outline that fills on hover */
+  & .nav a.nv-dl {
+    color: var(--tilw-stage-cue);
+    box-shadow: inset 0 0 0 1px rgba(242,178,139,.6);
+  }
+
+  & .nav a.nv-dl:hover,
+  & .nav a.nv-dl:focus-visible {
+    background: var(--tilw-stage-cue);
+    color: #2a1a12;
+  }
+
+  & .nav a.nv-dl svg {
+    width: 17px;
+    height: 17px;
   }
 
   & .nav a {
@@ -49,12 +101,45 @@
     padding: 8px 20px;
   }
 
+  /* phones: only the download item stays, as a round icon button */
   @media (max-width: 700px) {
+    & .nav a.nv:not(.nv-dl) {
+      display: none;
+    }
     & .nav nav {
+      flex: none;
+    }
+    & .nav a.nv-dl {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      justify-content: center;
+    }
+    & .nav a.nv-dl span {
       display: none;
     }
     & .nav .in {
       justify-content: space-between;
+      gap: 10px;
     }
+    & .nav .ghost {
+      white-space: nowrap;
+      padding: 8px 14px;
+    }
+  }
+}
+
+@keyframes navGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(242,178,139,0);
+    background-color: transparent;
+  }
+  35% {
+    box-shadow: 0 0 0 6px rgba(242,178,139,.18);
+    background-color: rgba(247,242,233,.12);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(242,178,139,0);
+    background-color: transparent;
   }
 }

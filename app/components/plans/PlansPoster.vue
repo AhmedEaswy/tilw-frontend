@@ -21,7 +21,7 @@ const props = withDefaults(defineProps<{
   /** Landing only: the copy of the AI line-break demo. */
   ai?: { label: string; note: string; apply: string }
 }>(), { current: 'free', busy: false, ai: undefined })
-const period = defineModel<UpgradePeriod>('period', { default: 'yearly' })
+const period = defineModel<UpgradePeriod>('period', { default: 'monthly' })
 const emit = defineEmits<{ cta: [] }>()
 
 const { t, locale: lang } = useI18n()
@@ -77,6 +77,7 @@ const proCta = computed(() => {
     <div class="pl-half pl-free">
       <span class="pl-kick">{{ t('plansPoster.freeKick') }}</span>
       <span class="pl-big">{{ t('plansPoster.freeName') }}</span>
+      <p class="pl-forever">{{ t('plan.freeForever') }}</p>
       <ul>
         <li v-for="(l, i) in freeLines" :key="i" :style="{ '--i': i }"><span class="pl-ck" />{{ l.text }}</li>
       </ul>

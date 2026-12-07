@@ -7,6 +7,9 @@
 .pl-half>*{position:relative;z-index:1}
 .pl-kick{font-size:13px;font-weight:600;opacity:.85}
 .pl-big{font-size:clamp(44px,5.6vw,84px);font-weight:700;line-height:1.05}
+/* the free plan's line under its name, where Pro shows its price. Its extra margin comes out of the space the
+   column's flex gives the button (margin-top:auto), so the card's height doesn't change. */
+.pl-forever{margin:10px 0 12px;font-size:17px;font-weight:600;line-height:1.5;color:#F7F2E9;opacity:.92}
 .pl-free ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .pl-free li{display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,.14);border:1px solid rgba(247,242,233,.14);border-radius:14px;padding:9px 14px;font-size:15.5px;line-height:28px;animation:plUp .5s cubic-bezier(.3,.8,.2,1) backwards;animation-delay:calc(var(--i)*100ms + .25s)}
 @keyframes plUp{from{transform:translateY(10px)}}
