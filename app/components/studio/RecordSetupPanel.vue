@@ -1,15 +1,15 @@
 <script setup lang="ts">
 /**
- * Recording studio setup column (6:38 / 6:39 / 6:50 / 6:51, phone 6:40 / 6:41, denied 6:78): recording type, devices
- * once the preview is live, voice follow, and the ask (enable, start, retry, permission help).
+ * Recording studio setup column (6:38 / 6:39 / 6:50 / 6:51, phone 6:40 / 6:41, denied 6:78): the sources as layers
+ * (spec 011: screen, camera, microphone, screen audio, each with its device), voice follow, and the ask (enable, start,
+ * retry, permission help).
  * Styles: pages/record.css (`.rec-page__*`).
  */
-import type { MediaKind } from '~/composables/useMediaDevices'
 import type { DeviceProblem } from '~/composables/useRecordDevices'
-import type { GlyphName } from '~/components/ui/UiGlyph.vue'
+import type { ScreenTake } from '~/composables/useScreenTake'
 
-defineProps<{
-  modeOptions: { value: MediaKind; label: string; icon: GlyphName }[]
+const props = defineProps<{
+  take: ScreenTake
   requesting: boolean
   live: boolean
   problem: DeviceProblem | null
@@ -27,61 +27,39 @@ defineProps<{
   canStart: boolean
   rehearsePath: string
 }>()
-const kind = defineModel<MediaKind>('kind', { required: true })
 defineEmits<{ selectMic: [id: string]; selectCam: [id: string]; enable: []; start: []; closePreview: []; help: [] }>()
 const { t } = useI18n()
+/** The camera or the microphone is on, so the browser must be asked for them before recording. */
+const needDevices = computed(() => props.take.cameraOn.value || props.take.micOn.value)
+/** Something will be recorded: the asked devices are live, and there is a picture or a sound. */
+const recordable = computed(() => (needDevices.value ? props.live : true) && (props.take.screenOn.value || (props.live && needDevices.value)))
+const lede = computed(() => (props.take.screenOn.value ? t('studio.share.lede') : props.lede))
 </script>
 
 <template>
   <section class="rec-page__side" :aria-label="t('studio.setup')">
-    <div class="rec-page__type">
-      <p class="rec-page__label">{{ t('studio.type') }}</p>
-      <div class="rec-page__modes" role="radiogroup" :aria-label="t('studio.type')">
-        <button
-          v-for="o in modeOptions"
-          :key="o.value"
-          type="button"
-          class="rec-page__mode"
-          role="radio"
-          :aria-checked="kind === o.value"
-          :disabled="requesting"
-          @click="kind = o.value"
-        >
-          <UiGlyph :name="o.icon" :size="19" />{{ o.label }}
-        </button>
-      </div>
-    </div>
-
-    <div v-if="live" class="rec-page__devices">
-      <p class="rec-page__label">{{ t('studio.devices') }}</p>
-      <DeviceSelect
-        :model-value="micId"
-        :label="t('studio.mic')"
-        icon="mic"
-        :devices="mics"
-        :fallback="t('studio.defaultMic')"
-        @update:model-value="$emit('selectMic', $event)"
-      />
-      <DeviceSelect
-        v-if="kind === 'video'"
-        :model-value="camId"
-        :label="t('studio.cam')"
-        icon="video"
-        :devices="cams"
-        :fallback="t('studio.defaultCam')"
-        @update:model-value="$emit('selectCam', $event)"
-      />
-    </div>
+    <RecordSources
+      :take="take"
+      :live="live"
+      :requesting="requesting"
+      :mic-id="micId"
+      :cam-id="camId"
+      :mics="mics"
+      :cams="cams"
+      @select-mic="$emit('selectMic', $event)"
+      @select-cam="$emit('selectCam', $event)"
+    />
 
     <VoiceFollowSetting v-if="showVoice" class="rec-page__voice" :direction="direction" />
 
     <div class="rec-page__ask">
-      <h2 v-if="!live" class="rec-page__ask-title">{{ heading }}</h2>
+      <h2 v-if="!live && !take.screenOn.value" class="rec-page__ask-title">{{ heading }}</h2>
       <p class="rec-page__lede">{{ lede }}</p>
-      <template v-if="live">
+      <template v-if="recordable">
         <UiButton block :loading="!planSettled" :disabled="!canStart || !planSettled" @click="$emit('start')">{{ t('studio.start') }}</UiButton>
-        <button type="button" class="rec-page__link" @click="$emit('closePreview')">{{ t('studio.closePreview') }}</button>
+        <button v-if="live" type="button" class="rec-page__link" @click="$emit('closePreview')">{{ t('studio.closePreview') }}</button>
       </template>
+      <p v-else-if="!needDevices" class="rec-page__lede">{{ t('studio.share.needSource') }}</p>
       <template v-else-if="problem === 'denied'">
         <UiButton block @click="$emit('enable')">{{ t('studio.retry') }}</UiButton>
         <UiButton block tone="secondary" :to="rehearsePath">{{ t('studio.continueRehearsal') }}</UiButton>
@@ -89,7 +67,7 @@ const { t } = useI18n()
       </template>
       <template v-else>
         <UiButton block :loading="requesting" :disabled="problem === 'unavailable' && !supported" @click="$emit('enable')">
-          {{ problem ? t('studio.retry') : kind === 'video' ? t('studio.enableVideo') : t('studio.enableAudio') }}
+          {{ problem ? t('studio.retry') : take.cameraOn.value ? t('studio.enableVideo') : t('studio.enableAudio') }}
         </UiButton>
         <button type="button" class="rec-page__link" @click="$emit('help')">{{ t('studio.permissionHelp') }}</button>
       </template>

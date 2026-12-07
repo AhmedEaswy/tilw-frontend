@@ -27,3 +27,8 @@
     inset-inline-start: 25px;
   }
 }
+/* Spec 011: a switch that can't be used yet (Screen audio before a screen with sound is shared). */
+.ui-switch:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}

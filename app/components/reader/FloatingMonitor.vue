@@ -5,6 +5,10 @@
  * the creator makes the text bigger. The gear opens the reading settings as a popover (FloatingSettingsMenu, design S3).
  * A chip in the position row says the window shows in entire-screen shares and how to avoid it.
  *
+ * Spec 011: the window's background follows the opacity setting (text stays solid) and comes back to full for a moment
+ * when used. During a screen take the record bar docks at the bottom of the window and carries the prompter's actions, so the
+ * window keeps only the text.
+ *
  * Drives nothing itself: FloatingHost passes the floating session, and every change goes through it.
  */
 import type { FloatingSession } from '~/composables/useFloatingSession'
@@ -33,20 +37,35 @@ const total = computed(() => (engine.value.timeline.value.total / Math.max(1, wp
 const smooth = computed(() => props.session.studio.smooth.value)
 const said = computed(() => props.session.studio.voice.said.value)
 
-const shareOpen = ref(false)
+const shareOpen = computed({ get: () => props.session.shareOpen.value, set: v => props.session.setShareOpen(v) })
 const menuView = computed({ get: () => props.session.menuView.value, set: v => props.session.setMenuView(v) })
 
-function speed(d: number) {
-  props.session.updateSettings({ wpm: clampWpm(wpm.value + d) })
+// ---------- spec 011: opacity, waking to full while used ----------
+const awake = ref(false)
+let sleepTimer: ReturnType<typeof setTimeout> | undefined
+function wake() {
+  awake.value = true
+  clearTimeout(sleepTimer)
+  sleepTimer = setTimeout(() => (awake.value = false), 2500)
 }
+onBeforeUnmount(() => clearTimeout(sleepTimer))
+const opacity = computed(() => (awake.value || props.session.menuOpen.value ? 1 : props.session.opacity.value / 100))
+/** A screen take runs: the record bar docks below the text and carries the actions, so the window shows the text only. */
+const attached = computed(() => props.session.recording.value)
+const dock = ref<HTMLElement>()
+watch(dock, el => props.session.setDock(el ?? null), { immediate: true })
+onBeforeUnmount(() => props.session.setDock(null))
 </script>
 
 <template>
   <div
     class="floating-monitor"
-    :class="[`is-${session.style.value}`, { 'is-menu': session.menuOpen.value }]"
+    :class="[`is-${session.style.value}`, { 'is-menu': session.menuOpen.value, 'is-attached': attached }]"
     :dir="uiDir"
-    :style="{ '--float-pad': `${pad}px` }"
+    :style="{ '--float-pad': `${pad}px`, '--float-op': opacity }"
+    @pointerdown="wake"
+    @pointermove="wake"
+    @focusin="wake"
   >
     <div class="floating-monitor__main">
       <FloatingStrip
@@ -55,8 +74,11 @@ function speed(d: number) {
         :width="size.width"
         :height="size.height"
         :settings-open="session.menuOpen.value"
+        :share-open="shareOpen"
+        :bare="attached"
         @update="session.updateSettings"
         @settings="session.toggleMenu()"
+        @share="shareOpen = $event"
       />
       <template v-else>
         <ReaderSurface
@@ -74,7 +96,7 @@ function speed(d: number) {
           :settings="settings"
           :smooth="smooth"
         >
-          <template #row-end>
+          <template v-if="!attached" #row-end>
             <button
               type="button"
               class="floating-monitor__share"
@@ -111,10 +133,10 @@ function speed(d: number) {
         </ReaderSurface>
 
         <FloatingTransport
+          v-if="!attached"
           :playing="engine.playing.value"
           :counting="engine.countdown.value > 0"
           :manual="settings.mode === 'manual'"
-          :wpm="wpm"
           :can-prev="engine.phrase.value > 0 || engine.ended.value"
           :elapsed="elapsed"
           :total="total"
@@ -123,11 +145,11 @@ function speed(d: number) {
           @prev="engine.prev()"
           @next="engine.next()"
           @rewind="engine.restart()"
-          @slower="speed(-WPM_STEP)"
-          @faster="speed(WPM_STEP)"
           @settings="session.toggleMenu()"
         />
       </template>
+      <!-- Spec 011: the record page's bar is teleported here while it is attached to the window. -->
+      <div v-show="attached" ref="dock" class="floating-monitor__dock" />
     </div>
 
     <FloatingSettingsMenu
@@ -138,6 +160,8 @@ function speed(d: number) {
       :window-style="session.style.value"
       :script-direction="reader.script?.direction ?? 'auto'"
       :reading-direction="reader.direction"
+      :opacity="session.opacity.value"
+      @opacity="session.setOpacity($event)"
       @update="session.updateSettings"
       @direction="session.setDirection"
       @window-style="session.setStyle"

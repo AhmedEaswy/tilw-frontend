@@ -1,21 +1,20 @@
 <script setup lang="ts">
 /**
  * Feature 008: the floating window's actions bar (design A). Three zones: start = from the start + time read;
- * centre = previous / play / next; end = the speed pill and the reading settings button. Manual mode has no clock to
- * play, so play steps to the next line (as Space does) and the speed pill is hidden.
+ * centre = previous / play / next; end = the reading settings button (spec 011: speed is no longer set from the window). Manual mode has no clock
+ * to play, so play steps to the next line (as Space does).
  */
 const props = defineProps<{
   playing: boolean
   counting: boolean
   manual: boolean
-  wpm: number
   canPrev: boolean
   /** Seconds read and the script's length at this speed. */
   elapsed: number
   total: number
   settingsOpen: boolean
 }>()
-defineEmits<{ toggle: []; prev: []; next: []; rewind: []; slower: []; faster: []; settings: [] }>()
+defineEmits<{ toggle: []; prev: []; next: []; rewind: []; settings: [] }>()
 const { t } = useI18n()
 const active = computed(() => props.playing || props.counting)
 
@@ -56,11 +55,6 @@ const time = computed(() => `${clock(props.elapsed)} / ${clock(props.total)}`)
     </div>
 
     <div class="floating-transport__zone floating-transport__zone--end">
-      <span v-if="!manual" class="floating-transport__pill" dir="ltr" role="group" :aria-label="t('reader.settings.speed')">
-        <button type="button" class="floating-transport__pill-btn" :aria-label="t('reader.float.slower')" @click="$emit('slower')">−</button>
-        <span class="floating-transport__wpm" dir="ltr" :title="t('reader.wpmChip', { n: wpm })">{{ wpm }}</span>
-        <button type="button" class="floating-transport__pill-btn" :aria-label="t('reader.float.faster')" @click="$emit('faster')">+</button>
-      </span>
       <button
         type="button"
         class="floating-transport__btn floating-transport__gear"

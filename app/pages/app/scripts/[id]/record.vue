@@ -7,6 +7,8 @@
  * The take cycle lives in useRecordSession, devices in useRecordDevices, the plan's take length in useTakeLimit.
  * Feature 004 US3 (T037): a linked phone can Record and Stop through this page's own Start / Stop (Figma L5 recording
  * `286:424`); the link never stops a take by itself.
+ * Spec 011: sources are layers (screen, camera, microphone, screen audio). With the screen shared, the take records the
+ * merged picture and the script moves to the floating prompter, opened by Start.
  */
 definePageMeta({ layout: 'reader' })
 const { t } = useI18n()
@@ -23,11 +25,59 @@ useHead({ title: () => `${t('studio.setup')} · ${reader.script?.title ?? ''} ·
 const { plan, limitMs, minutesText, takeLimitText, lowStorageText } = useTakeLimit()
 const devices = useRecordDevices({ inSetup: () => phase.value === 'setup' })
 const { media, kind, live } = devices
+const { show } = useToast()
+
+// ---------- spec 011: screen share + camera ----------
+const floating = useFloatingSession()
+/** This take records the shared screen (decided when it begins). */
+const screenTaking = ref(false)
+const screen = useScreenTake({
+  media, kind, live,
+  onShareEnded: () => {
+    // The browser's "Stop sharing" during a take ends it and keeps what was captured.
+    if (phase.value === 'recording' && screenTaking.value) void stopTake()
+    else show(t('studio.share.ended'), 'info')
+  },
+})
+/** Something to record: the devices are live, or a screen is shared without them. */
+const canRecord = computed(() => live.value || (screen.screenOn.value && !screen.cameraOn.value && !screen.micOn.value))
+
 const session = useRecordSession({
-  scriptId: id, media, kind, live, engine, settings, limitMs, minutesText,
+  scriptId: id, media, kind, live: canRecord, engine, settings, limitMs, minutesText,
   afterSave: () => player.flush(),
+  takeSource: () => {
+    screenTaking.value = screen.screenOn.value
+    if (!screenTaking.value) return null
+    const f = floating.value
+    return { ...screen.recording(), engine: f?.active.value ? f.engine : engine }
+  },
+  keepWhenHidden: () => screenTaking.value,
 })
 const { phase, countdown, saving, takeSaved, unsaved, recorder, startCountdown, cancelCountdown, stopTake } = session
+
+/** Start (a click): a screen take first opens the floating prompter, which needs this click. */
+async function onStart() {
+  takeSaved.value = false
+  const f = floating.value
+  if (screen.screenOn.value && f?.float.supported.value) {
+    const ok = await f.start(id.value, { from: 0 })
+    // The record bar moves into the window for the take (spec 011).
+    if (ok) f.recording.value = true
+  }
+  startCountdown()
+}
+// The take is over (saved, failed or cancelled): the floating prompter closes with it.
+watch(phase, (p, prev) => {
+  if (p !== 'setup' || prev === 'setup') return
+  const f = floating.value
+  // Also after a cancelled countdown: Start opened the window before the take began.
+  if (f?.recording.value) {
+    f.recording.value = false
+    f.end()
+  }
+  screenTaking.value = false
+  screen.reset()
+})
 
 // ---------- load ----------
 onMounted(async () => {
@@ -66,7 +116,7 @@ const player = useLinkPlayer(() => ({
         // A take that failed to save waits in its download dialog: nothing new starts until it is dealt with here.
         saving: saving.value || !!unsaved.value,
         ready: scriptReady.value,
-        start: () => { takeSaved.value = false; startCountdown() },
+        start: () => void onStart(),
         stop: () => void stopTake(),
         cancelCountdown,
       })
@@ -111,6 +161,21 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
     :line="reader.paragraphs[0] ?? ''"
     :direction="reader.direction"
     @cancel="cancelCountdown"
+  />
+
+  <!-- Recording a screen (spec 011) -->
+  <ScreenTakeView
+    v-else-if="phase === 'recording' && screenTaking"
+    :title="reader.script?.title ?? ''"
+    :stream="screen.compositor.output.value"
+    :elapsed-ms="recorder.elapsedMs.value"
+    :limit-ms="limitMs"
+    :paused="recorder.paused.value"
+    :saving="saving"
+    :take="screen"
+    :session="floating"
+    @pause="recorder.togglePause()"
+    @stop="stopTake"
   />
 
   <!-- Recording (6:44 / 6:56) -->
@@ -175,8 +240,7 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
 
       <div class="rec-page__grid">
         <RecordSetupPanel
-          v-model:kind="kind"
-          :mode-options="devices.modeOptions.value"
+          :take="screen"
           :requesting="devices.requesting.value"
           :live="live"
           :problem="devices.problem.value"
@@ -195,12 +259,13 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
           @select-mic="media.selectMic"
           @select-cam="media.selectCam"
           @enable="devices.enable"
-          @start="startCountdown"
+          @start="onStart"
           @close-preview="devices.closePreview"
           @help="helpOpen = true"
         />
         <RecordPreview
           :kind="kind"
+          :composite="screen.screenOn.value ? screen.compositor.output.value : null"
           :stream="media.stream.value"
           :level="devices.level.value"
           :history="devices.history.value"

@@ -15,12 +15,17 @@ export interface FinishedTake {
 
 export function useRecorder(opts: { onAutoStop?: (take: FinishedTake) => void } = {}) {
   const recording = ref(false)
+  /** Spec 011: a paused take keeps its file open; paused time doesn't count toward the take's length. */
+  const paused = ref(false)
   const elapsedMs = ref(0)
   const bytes = ref(0)
 
   let recorder: MediaRecorder | null = null
   let chunks: Blob[] = []
   let startedAt = 0
+  /** Time spent paused so far, and when the current pause began. */
+  let pausedMs = 0
+  let pausedAt = 0
   let freeAtStart: number | null = null
   let limitMs = RECORD_LIMIT_MS
   let timer: ReturnType<typeof setInterval> | undefined
@@ -57,9 +62,13 @@ export function useRecorder(opts: { onAutoStop?: (take: FinishedTake) => void } 
 
     recorder.start(1000)
     startedAt = performance.now()
+    pausedMs = 0
+    pausedAt = 0
+    paused.value = false
     recording.value = true
     timer = setInterval(() => {
-      elapsedMs.value = performance.now() - startedAt
+      if (paused.value) return
+      elapsedMs.value = performance.now() - startedAt - pausedMs
       const why = mustStop(elapsedMs.value, bytes.value, freeAtStart, limitMs)
       if (why) void autoStop(why)
     }, 250)
@@ -79,7 +88,9 @@ export function useRecorder(opts: { onAutoStop?: (take: FinishedTake) => void } 
     if (timer) clearInterval(timer)
     timer = undefined
     recorder?.stream.getTracks().forEach(t => t.removeEventListener('ended', onTrackEnded))
-    const durationMs = Math.min(limitMs, performance.now() - startedAt)
+    if (paused.value) pausedMs += performance.now() - pausedAt
+    paused.value = false
+    const durationMs = Math.min(limitMs, performance.now() - startedAt - pausedMs)
     elapsedMs.value = durationMs
     recording.value = false
     const take: FinishedTake = { blob: new Blob(chunks, { type: mime }), mimeType: mime, durationMs, reason: stopReason ?? 'interrupted' }
@@ -109,9 +120,28 @@ export function useRecorder(opts: { onAutoStop?: (take: FinishedTake) => void } 
     })
   }
 
+  /** Pauses or resumes the take (spec 011). Returns the new paused state. */
+  function togglePause(): boolean {
+    if (!recorder || !recording.value) return false
+    try {
+      if (paused.value) {
+        recorder.resume()
+        pausedMs += performance.now() - pausedAt
+        paused.value = false
+      } else {
+        recorder.pause()
+        pausedAt = performance.now()
+        paused.value = true
+      }
+    } catch {
+      // Browsers without pause keep recording.
+    }
+    return paused.value
+  }
+
   onBeforeUnmount(() => {
     if (recording.value) void stop('interrupted')
   })
 
-  return { recording, elapsedMs, bytes, start, stop }
+  return { recording, paused, elapsedMs, bytes, start, stop, togglePause }
 }

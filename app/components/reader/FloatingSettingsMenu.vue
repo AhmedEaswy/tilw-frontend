@@ -10,6 +10,7 @@ import type { ReadingSettings, TextDirection } from '~/services/types'
 import type { FloatMenuView } from '~/composables/useFloatingSession'
 import type { FloatStyle } from '~/composables/useFloatingPrompter'
 import { FONT_STEPS } from '~/utils/reader'
+import { FLOAT_OPACITY_MIN } from '~/composables/useFloatingPrompter'
 
 const props = defineProps<{
   settings: ReadingSettings
@@ -17,12 +18,15 @@ const props = defineProps<{
   scriptDirection: TextDirection
   /** The script's reading direction (the voice follow language list depends on it). */
   readingDirection: 'rtl' | 'ltr'
+  /** Spec 011: the window's and the record bar's opacity, 30–100. */
+  opacity: number
 }>()
 const view = defineModel<FloatMenuView>('view', { default: 'main' })
 const emit = defineEmits<{
   update: [patch: Partial<ReadingSettings>]
   direction: [d: TextDirection]
   windowStyle: [s: FloatStyle]
+  opacity: [v: number]
   close: []
 }>()
 const { t } = useI18n()
@@ -109,15 +113,6 @@ onBeforeUnmount(() => root.value?.ownerDocument.removeEventListener('pointerdown
           </button>
         </div>
 
-        <div v-if="constant" class="float-menu__row">
-          <span>{{ t('reader.settings.wpm') }}</span>
-          <span class="floating-transport__pill" dir="ltr" role="group" :aria-label="t('reader.settings.speed')">
-            <button type="button" class="floating-transport__pill-btn" :aria-label="t('reader.float.slower')" @click="emit('update', { wpm: clampWpm(settings.wpm - WPM_STEP) })">−</button>
-            <span class="floating-transport__wpm">{{ settings.wpm }}</span>
-            <button type="button" class="floating-transport__pill-btn" :aria-label="t('reader.float.faster')" @click="emit('update', { wpm: clampWpm(settings.wpm + WPM_STEP) })">+</button>
-          </span>
-        </div>
-
         <div class="float-menu__row">
           <span>{{ t('reader.settings.fontSize') }}</span>
           <span class="float-menu__sizes" dir="ltr" role="radiogroup" :aria-label="t('reader.settings.fontSize')">
@@ -134,6 +129,22 @@ onBeforeUnmount(() => root.value?.ownerDocument.removeEventListener('pointerdown
           </span>
         </div>
 
+        <label class="float-menu__row">
+          <span>{{ t('reader.float.menu.opacity') }}</span>
+          <span class="float-menu__opacity" dir="ltr">
+            <input
+              type="range"
+              class="float-menu__range"
+              :min="FLOAT_OPACITY_MIN"
+              max="100"
+              step="5"
+              :value="opacity"
+              :aria-label="t('reader.float.menu.opacity')"
+              @input="emit('opacity', Number(($event.target as HTMLInputElement).value))"
+            >
+            <span class="float-menu__opacity-value">{{ opacity }}%</span>
+          </span>
+        </label>
         <div class="float-menu__toggles">
           <button
             type="button"

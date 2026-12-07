@@ -28,29 +28,30 @@ function create() {
   const active = computed(() => float.open.value && scriptId.value !== null)
 
   // ---------- the settings menu (design S3 "Quick panel + more") ----------
+  // Spec 011: the menu no longer grows the window. A browser's floating window can't draw outside its edges, so the
+  // menu overlays the window and scrolls when the window is short.
   const menuOpen = ref(false)
   const menuView = ref<FloatMenuView>('main')
-  /** What opening the menu added to the window's height, given back when it closes. */
-  let grewBy = 0
-  /** The menu needs this much window height; a shorter window grows while it is open. */
-  const MENU_HEIGHT = 400
 
-  async function toggleMenu() {
+  function toggleMenu() {
     if (menuOpen.value) return closeMenu()
     menuView.value = 'main'
     menuOpen.value = true
-    const need = MENU_HEIGHT - (float.win.value?.innerHeight ?? MENU_HEIGHT)
-    // Runs in the window's click, so the browser lets it resize the window.
-    if (need > 0 && (await float.resizeBy(0, need))) grewBy = need
   }
-  async function closeMenu() {
+  function closeMenu() {
     if (!menuOpen.value) return
     menuOpen.value = false
     menuView.value = 'main'
-    const dy = grewBy
-    grewBy = 0
-    if (dy) await float.resizeBy(0, -dy)
   }
+
+  // ---------- spec 011: opacity, the share note, and the record bar docked in the window ----------
+  const opacity = useFloatOpacity()
+  /** The "Visible when sharing" note (its button moves to the record bar when the bar is attached). */
+  const shareOpen = ref(false)
+  /** Where the record bar is teleported to, inside the window, during a screen take. */
+  const dockEl = shallowRef<HTMLElement | null>(null)
+  /** A screen take is running with the prompter (and its record bar) in this window. */
+  const recording = ref(false)
 
   /** Switching the look closes the menu and resizes the window to the new look's size (from the click in it). */
   async function setStyle(next: FloatStyle) {
@@ -58,7 +59,6 @@ function create() {
     style.value = next
     menuOpen.value = false
     menuView.value = 'main'
-    grewBy = 0
     await float.resizeTo(FLOAT_SIZES[next])
   }
 
@@ -130,7 +130,7 @@ function create() {
     savePosition()
     reader.flushSettings()
     menuOpen.value = false
-    grewBy = 0
+    shareOpen.value = false
     scriptId.value = null
     float.close()
     return at
@@ -143,7 +143,7 @@ function create() {
     savePosition()
     reader.flushSettings()
     menuOpen.value = false
-    grewBy = 0
+    shareOpen.value = false
     scriptId.value = null
   })
 
@@ -155,7 +155,7 @@ function create() {
       prev: () => engine.prev(),
       escape: () => {
         if (menuView.value !== 'main') menuView.value = 'main'
-        else void closeMenu()
+        else closeMenu()
       },
       faster: () => settings.value.mode === 'constant' && updateSettings({ wpm: clampWpm(settings.value.wpm + WPM_STEP) }),
       slower: () => settings.value.mode === 'constant' && updateSettings({ wpm: clampWpm(settings.value.wpm - WPM_STEP) }),
@@ -176,6 +176,13 @@ function create() {
     toggleMenu,
     closeMenu,
     setStyle,
+    opacity,
+    shareOpen,
+    dockEl,
+    recording,
+    setShareOpen: (v: boolean) => (shareOpen.value = v),
+    setDock: (el: HTMLElement | null) => (dockEl.value = el),
+    setOpacity: (v: number) => (opacity.value = v),
     updateSettings,
     setDirection,
     start,

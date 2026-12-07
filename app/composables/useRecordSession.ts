@@ -38,6 +38,13 @@ export function useRecordSession(opts: {
   minutesText: (n: number) => string
   /** Runs once the take is stored, before the page hands over to the take's details page (a linked phone sees "saved"). */
   afterSave: () => Promise<unknown>
+  /**
+   * Spec 011: a screen take records the merged picture and sound instead of the devices' own stream, and reads in the
+   * floating window's engine. Called when the take begins.
+   */
+  takeSource?: () => { stream: MediaStream | null; kind: MediaKind; engine: ReaderEngine } | null
+  /** Spec 011: a screen take goes on while the studio tab is hidden (the person is presenting another tab or app). */
+  keepWhenHidden?: () => boolean
 }) {
   const { t } = useI18n()
   const { show } = useToast()
@@ -55,6 +62,9 @@ export function useRecordSession(opts: {
   const saving = ref(false)
   const takeStartedAt = ref<string | null>(null)
   const takeSaved = ref(false)
+  /** What the running take records and reads with (spec 011: a screen take differs from the devices' own). */
+  let takeKind: MediaKind = 'video'
+  let takeEngine: ReaderEngine = engine
   /** A take whose save failed: kept here so it can still be downloaded. */
   const unsaved = shallowRef<{ blob: Blob; mimeType: string } | null>(null)
 
@@ -89,10 +99,13 @@ export function useRecordSession(opts: {
   }
 
   async function beginTake() {
-    const s = media.stream.value
+    const custom = opts.takeSource?.() ?? null
+    const s = custom ? custom.stream : media.stream.value
     if (!s) return cancelCountdown()
+    takeKind = custom?.kind ?? kind.value
+    takeEngine = custom?.engine ?? engine
     const free = await takes.refreshEstimate()
-    const ok = await recorder.start(s, kind.value, free, opts.limitMs.value)
+    const ok = await recorder.start(s, takeKind, free, opts.limitMs.value)
     if (!ok) {
       phase.value = 'setup'
       show(t('studio.recordFailed'), 'error')
@@ -101,8 +114,8 @@ export function useRecordSession(opts: {
     phase.value = 'recording'
     takeStartedAt.value = new Date().toISOString()
     takeSaved.value = false
-    engine.seek(0)
-    if (settings.value.mode === 'constant') engine.play({ countdown: false })
+    takeEngine.seek(0)
+    if (settings.value.mode === 'constant') takeEngine.play({ countdown: false })
   }
 
   async function stopTake() {
@@ -112,7 +125,7 @@ export function useRecordSession(opts: {
   }
 
   async function keep(take: FinishedTake) {
-    engine.stop()
+    takeEngine.stop()
     // Feature 007: a take is a practice run with a recording (logged in the background, never blocking the save).
     logPractice({
       scriptId: opts.scriptId.value,
@@ -127,7 +140,7 @@ export function useRecordSession(opts: {
       const meta = await takes.save({
         scriptId: opts.scriptId.value,
         scriptTitle: reader.script?.title ?? '',
-        kind: kind.value,
+        kind: takeKind,
         mimeType: take.mimeType,
         durationMs: take.durationMs,
         blob: take.blob,
@@ -170,7 +183,7 @@ export function useRecordSession(opts: {
 
   // Hidden tab or leaving mid-take: stop and keep what was captured (G8).
   useEventListener(document, 'visibilitychange', () => {
-    if (document.hidden && recorder.recording.value) void recorder.stop('interrupted').then(take => take && keep(take))
+    if (document.hidden && recorder.recording.value && !opts.keepWhenHidden?.()) void recorder.stop('interrupted').then(take => take && keep(take))
   })
   useEventListener(window, 'beforeunload', (e: BeforeUnloadEvent) => {
     if (recorder.recording.value || saving.value) e.preventDefault()

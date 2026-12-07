@@ -1,0 +1,216 @@
+/* RecordBar — spec 011: a screen take's record bar, one row. --dock sits at the bottom of the floating prompter's
+   window; --tab is the fallback at the bottom of the studio tab when that window couldn't open or was closed. .is-fold folds the sources into
+   one button (__fold, __count, __pop). Pause (__pause) is soft red and square, unlike the prompter's round __play. */
+.rec-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--tilw-stage-surface);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 0 1px #34474f;
+  color: var(--tilw-stage-text);
+  white-space: nowrap;
+  transition: opacity var(--tilw-duration-slow) var(--tilw-ease);
+  & > * {
+    flex: none;
+  }
+  &.rec-bar--tab {
+    position: absolute;
+    z-index: 5;
+    inset-block-end: 16px;
+    left: 50%;
+    max-inline-size: calc(100% - 24px);
+    transform: translateX(-50%);
+  }
+  &.rec-bar--dock {
+    justify-content: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-block-start: 1px solid #2c3e48;
+    border-radius: 0;
+    background: color-mix(in srgb, #18262e calc(var(--float-op, 1) * 100%), transparent);
+    box-shadow: none;
+  }
+  & .rec-bar__time {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding-inline: 8px;
+    font: 500 13px/1 var(--tilw-font-mono);
+    &.is-paused {
+      color: var(--tilw-stage-cue);
+    }
+  }
+  & .rec-bar__tally {
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: #e0565c;
+    animation: rec-bar-pulse 1.4s infinite;
+  }
+  & .rec-bar__sep {
+    inline-size: 1px;
+    block-size: 24px;
+    background: #34474f;
+  }
+  & .rec-bar__btn,
+  & .rec-bar__play,
+  & .rec-bar__pause,
+  & .rec-bar__stop {
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+    &:disabled {
+      cursor: default;
+      opacity: 0.5;
+    }
+  }
+  & .rec-bar__btn {
+    position: relative;
+    inline-size: 36px;
+    block-size: 36px;
+    border-radius: 10px;
+    background: none;
+    color: var(--tilw-stage-secondary);
+    &:hover,
+    &.is-on {
+      background: var(--tilw-stage-raised);
+      color: var(--tilw-stage-cue);
+    }
+  }
+  & .rec-bar__src {
+    background: var(--tilw-stage-raised);
+    color: var(--tilw-stage-text);
+    &[aria-pressed='false'] {
+      background: none;
+      color: #7f8d93;
+      &::after {
+        position: absolute;
+        inline-size: 22px;
+        block-size: 2px;
+        border-radius: 1px;
+        background: currentColor;
+        content: "";
+        transform: rotate(-45deg);
+      }
+    }
+  }
+  & .rec-bar__play {
+    inline-size: 40px;
+    block-size: 40px;
+    border-radius: var(--tilw-radius-pill);
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-surface);
+  }
+  & .rec-bar__pause,
+  & .rec-bar__stop {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    block-size: 36px;
+    padding-inline: 12px;
+    border-radius: 10px;
+    font: 600 13px/1 var(--tilw-font-ar);
+  }
+  & .rec-bar__pause {
+    border: 1px solid rgba(201, 71, 78, 0.55);
+    background: rgba(201, 71, 78, 0.14);
+    color: #f3a6a9;
+    &:hover {
+      background: rgba(201, 71, 78, 0.22);
+    }
+    &.is-paused {
+      border-color: rgba(242, 178, 139, 0.6);
+      background: rgba(242, 178, 139, 0.12);
+      color: var(--tilw-stage-cue);
+      & .studio-icon {
+        color: #e0565c;
+      }
+    }
+  }
+  & .rec-bar__stop {
+    background: var(--tilw-stage-rec);
+    color: #fff;
+  }
+  & .rec-bar__fold {
+    position: relative;
+  }
+  & .rec-bar__count {
+    position: absolute;
+    inset-block-start: 1px;
+    inset-inline-end: 1px;
+    min-inline-size: 14px;
+    block-size: 14px;
+    border-radius: 7px;
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-surface);
+    font: 600 9px/14px var(--tilw-font-lat);
+  }
+  & .rec-bar__pop {
+    position: absolute;
+    z-index: 2;
+    inset-block-end: calc(100% + 10px);
+    inset-inline-start: 50%;
+    display: grid;
+    inline-size: 240px;
+    padding: 6px 12px;
+    border-radius: var(--tilw-radius-panel);
+    background: var(--tilw-stage-surface);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px #34474f;
+    transform: translateX(-50%);
+    white-space: normal;
+  }
+  &.rec-bar--dock .rec-bar__pop {
+    position: fixed;
+    inset-block-end: 60px;
+    inset-inline: auto 8px;
+    transform: none;
+  }
+  & .rec-bar__pop-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-block-size: 42px;
+    border-block-end: 1px solid #2c3e48;
+    font: 500 13px/1.3 var(--tilw-font-ar);
+    &:last-child {
+      border: 0;
+    }
+  }
+  & .rec-bar__pop-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  &.is-fold.rec-bar--tab {
+    gap: 3px;
+    & .rec-bar__label {
+      display: none;
+    }
+    & .rec-bar__pause,
+    & .rec-bar__stop {
+      padding-inline: 10px;
+    }
+  }
+}
+@keyframes rec-bar-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-bar,
+  .rec-bar .rec-bar__tally {
+    transition: none;
+    animation: none;
+  }
+}

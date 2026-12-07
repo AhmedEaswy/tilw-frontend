@@ -6,6 +6,9 @@
   inset-block-start: 0;
   left: 0;
   display: grid;
+  /* One column no wider than the card: a long title (it never wraps) would otherwise widen the body past the card's
+     edge, and the controls and times on that side would be cut off. */
+  grid-template-columns: minmax(0, 1fr);
   inline-size: min(400px, calc(100vw - 24px));
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--tilw-stage-secondary) 45%, transparent);
@@ -57,7 +60,9 @@
 
   & .mini-player__body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
+    min-inline-size: 0;
     padding: 8px 14px 12px 18px;
   }
   & .mini-player__top {

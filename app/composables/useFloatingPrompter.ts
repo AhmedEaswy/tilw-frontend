@@ -57,6 +57,45 @@ export function useFloatStyle() {
   })
 }
 
+/**
+ * Spec 011: how solid the floating window's background and the record bar are, 30–100 %. Interacting brings them to
+ * 100 % for a moment. Kept on this device; 50 % by default.
+ */
+export const FLOAT_OPACITY_KEY = 'tilw:floatopacity'
+export const FLOAT_OPACITY_DEFAULT = 50
+export const FLOAT_OPACITY_MIN = 30
+const savedOpacity = ref<number | null>(null)
+
+export function clampOpacity(v: unknown): number {
+  const n = typeof v === 'number' ? v : Number(v)
+  if (!Number.isFinite(n)) return FLOAT_OPACITY_DEFAULT
+  return Math.round(Math.min(100, Math.max(FLOAT_OPACITY_MIN, n)))
+}
+
+export function useFloatOpacity() {
+  const value = computed<number>(() => {
+    if (savedOpacity.value !== null) return savedOpacity.value
+    if (typeof window === 'undefined') return FLOAT_OPACITY_DEFAULT
+    try {
+      const raw = localStorage.getItem(FLOAT_OPACITY_KEY)
+      return raw === null ? FLOAT_OPACITY_DEFAULT : clampOpacity(raw)
+    } catch {
+      return FLOAT_OPACITY_DEFAULT
+    }
+  })
+  return computed<number>({
+    get: () => value.value,
+    set: (v) => {
+      savedOpacity.value = clampOpacity(v)
+      try {
+        localStorage.setItem(FLOAT_OPACITY_KEY, String(savedOpacity.value))
+      } catch {
+        // Private mode: lasts for this visit.
+      }
+    },
+  })
+}
+
 function pipApi(): DocumentPictureInPicture | null {
   if (typeof window === 'undefined') return null
   return (window as Window & { documentPictureInPicture?: DocumentPictureInPicture }).documentPictureInPicture ?? null

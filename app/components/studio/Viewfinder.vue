@@ -10,6 +10,8 @@ const props = defineProps<{
   level: number
   history: number[]
   compact?: boolean
+  /** Spec 011: the merged screen picture is shown as recorded, not mirrored. */
+  mirror?: boolean
 }>()
 const { t } = useI18n()
 const video = ref<HTMLVideoElement>()
@@ -32,7 +34,7 @@ const bars = computed(() => {
 <template>
   <figure class="rec-viewfinder" :class="[`rec-viewfinder--${kind}`, { 'is-live': live, 'rec-viewfinder--compact': compact }]">
     <div class="rec-viewfinder__glass ui-glass ui-glass--clip">
-      <video v-if="kind === 'video' && live" ref="video" class="rec-viewfinder__cam" autoplay muted playsinline />
+      <video v-if="kind === 'video' && live" ref="video" class="rec-viewfinder__cam" :class="{ 'is-unmirrored': mirror === false }" autoplay muted playsinline />
       <template v-else-if="kind === 'video'">
         <span class="rec-viewfinder__cam-off" aria-hidden="true"><i class="rec-viewfinder__cam-body"><b class="rec-viewfinder__cam-hole" /></i><i class="rec-viewfinder__cam-lens" /></span>
         <span v-if="compact" class="rec-viewfinder__off-label">{{ t('studio.cameraOff') }}</span>

@@ -184,3 +184,23 @@
     outline-offset: 1px;
   }
 }
+
+/* Spec 011: the window opacity row. */
+.float-menu {
+  & .float-menu__opacity {
+    @apply inline-flex items-center gap-8;
+    flex: 1;
+    max-inline-size: 168px;
+  }
+  & .float-menu__range {
+    flex: 1;
+    min-inline-size: 0;
+    accent-color: var(--tilw-stage-cue);
+  }
+  & .float-menu__opacity-value {
+    @apply text-stage-secondary;
+    min-inline-size: 34px;
+    font: 500 11px/1 var(--tilw-font-mono);
+    text-align: end;
+  }
+}

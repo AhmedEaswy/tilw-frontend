@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Feature 008, design B "Cue strip": the floating window as a wide, short strip under the camera. The line to say now
- * (big) and the next line (dim), a cue mark, a progress line, and the controls at the end: play, speed, the share chip
+ * (big) and the next line (dim), a cue mark, a progress line, and the controls at the end: play, the share chip
  * and the reading settings. The controls fade while reading after two seconds without the pointer, and come back on
  * hover or focus. Text size follows the window's height. Drives nothing itself, like FloatingMonitor.
  */
@@ -13,8 +13,12 @@ const props = defineProps<{
   width: number
   height: number
   settingsOpen: boolean
+  /** Spec 011: the "Visible when sharing" note, shared with the record bar. */
+  shareOpen: boolean
+  /** Spec 011: the record bar is attached and carries the controls; the strip shows only the lines. */
+  bare?: boolean
 }>()
-const emit = defineEmits<{ update: [patch: Partial<ReadingSettings>]; settings: [] }>()
+const emit = defineEmits<{ update: [patch: Partial<ReadingSettings>]; settings: []; share: [open: boolean] }>()
 const { t } = useI18n()
 const reader = useReaderStore()
 const settings = computed(() => reader.settings)
@@ -48,10 +52,7 @@ const quiet = computed(() => idle.value && active.value && !props.settingsOpen &
 onMounted(wake)
 onBeforeUnmount(() => clearTimeout(timer))
 
-const shareOpen = ref(false)
-function speed(d: number) {
-  emit('update', { wpm: clampWpm(settings.value.wpm + d) })
-}
+const shareOpen = computed(() => props.shareOpen)
 </script>
 
 <template>
@@ -73,7 +74,7 @@ function speed(d: number) {
       </Transition>
     </div>
 
-    <div class="floating-strip__controls" role="toolbar" :aria-label="t('reader.transport')">
+    <div v-if="!bare" class="floating-strip__controls" role="toolbar" :aria-label="t('reader.transport')">
       <button
         v-if="engine.ended.value"
         type="button"
@@ -93,11 +94,6 @@ function speed(d: number) {
       >
         <UiGlyph :name="manual ? 'next' : active ? 'pause' : 'play'" :size="18" />
       </button>
-      <span v-if="!manual" class="floating-transport__pill" dir="ltr" role="group" :aria-label="t('reader.settings.speed')">
-        <button type="button" class="floating-transport__pill-btn" :aria-label="t('reader.float.slower')" @click="speed(-WPM_STEP)">−</button>
-        <span class="floating-transport__wpm" :title="t('reader.wpmChip', { n: settings.wpm })">{{ settings.wpm }}</span>
-        <button type="button" class="floating-transport__pill-btn" :aria-label="t('reader.float.faster')" @click="speed(WPM_STEP)">+</button>
-      </span>
       <button
         type="button"
         class="floating-transport__btn floating-strip__share"
@@ -105,7 +101,7 @@ function speed(d: number) {
         :aria-label="t('reader.float.share.visible')"
         :aria-expanded="shareOpen"
         aria-controls="floating-strip-note"
-        @click="shareOpen = !shareOpen"
+        @click="emit('share', !shareOpen)"
       >
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>
       </button>
@@ -124,7 +120,7 @@ function speed(d: number) {
 
     <p v-if="shareOpen" id="floating-strip-note" class="floating-monitor__note floating-strip__note" role="note">
       {{ t('reader.float.share.tip') }}
-      <button type="button" class="floating-monitor__note-close" :aria-label="t('reader.recovery.close')" @click="shareOpen = false">
+      <button type="button" class="floating-monitor__note-close" :aria-label="t('reader.recovery.close')" @click="emit('share', false)">
         <UiGlyph name="close" :size="14" />
       </button>
     </p>

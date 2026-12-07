@@ -432,3 +432,65 @@
     transition: none;
   }
 }
+
+/* Spec 011: opacity. The window's content fades as a whole with --float-op (set on .floating-monitor), as the record
+   bar does. Fading only the backgrounds showed no change: the reader keeps its own solid background, and a browser
+   window can't be see-through, so the page behind never shows. The settings menu stays solid (it is outside __main),
+   and the window comes back to full for a moment when used. */
+.floating-body {
+  color-scheme: dark;
+  background: #0b1418;
+}
+.floating-monitor {
+  background: transparent;
+  & .floating-monitor__main {
+    opacity: var(--float-op, 1);
+    transition: opacity var(--tilw-duration-slow) var(--tilw-ease);
+  }
+  & .floating-monitor__dock {
+    flex: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .floating-monitor .floating-monitor__main {
+    transition: none;
+  }
+}
+
+/* Spec 011: the record bar docked at the bottom of the window. */
+.floating-monitor {
+  /* The docked bar fits the window's width: labels go first, then the from-the-start button. */
+  & .floating-monitor__dock {
+    container-type: inline-size;
+  }
+}
+@container (max-width: 640px) {
+  .rec-bar.rec-bar--dock {
+    gap: 2px;
+    padding: 5px 6px;
+    & .rec-bar__label {
+      display: none;
+    }
+    & .rec-bar__btn {
+      inline-size: 32px;
+      block-size: 32px;
+    }
+    & .rec-bar__play {
+      inline-size: 36px;
+      block-size: 36px;
+    }
+    & .rec-bar__pause,
+    & .rec-bar__stop {
+      block-size: 32px;
+      padding-inline: 9px;
+    }
+    & .rec-bar__time {
+      padding-inline: 4px;
+    }
+  }
+}
+@container (max-width: 420px) {
+  .rec-bar.rec-bar--dock .rec-bar__rewind {
+    display: none;
+  }
+}

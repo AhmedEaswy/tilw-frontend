@@ -130,3 +130,8 @@
     transition: none;
   }
 }
+/* Spec 011: the merged screen picture, shown as recorded and whole. */
+.rec-viewfinder .rec-viewfinder__cam.is-unmirrored {
+  object-fit: contain;
+  transform: none;
+}
