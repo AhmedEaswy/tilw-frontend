@@ -12,10 +12,11 @@ import { PortError } from '~/services/types'
 // Feature 005 (T012): the framework-free AI logic.
 
 describe('costs and audio checks', () => {
-  it('charges 1 credit per started 1,000 words or minute, minimum 1', () => {
-    expect([0, 1, 1000, 1001, 1500].map(w => creditsForWords(w, 0))).toEqual([1, 1, 1, 2, 2])
+  it('charges 1 credit per 1,000 words in steps of 0.1 (100 words), and 1 per started minute', () => {
+    // Feature 012: fractional credits, at least 0.1.
+    expect([0, 1, 100, 101, 1000, 1001, 1500].map(w => creditsForWords(w, 0))).toEqual([0.1, 0.1, 0.1, 0.2, 1, 1.1, 1.5])
     // Long text with few spaces counts as one word per 6 characters.
-    expect([creditsForWords(10, 6000), creditsForWords(10, 6001), creditsForWords(1500, 600)]).toEqual([1, 2, 2])
+    expect([creditsForWords(10, 6000), creditsForWords(10, 6001), creditsForWords(1500, 600)]).toEqual([1, 1.1, 1.5])
     expect([1, 60, 61, 125].map(creditsForSeconds)).toEqual([1, 1, 2, 3])
     expect(declaredSeconds(12.01)).toBe(13)
     expect(declaredSeconds(0.2)).toBe(1)

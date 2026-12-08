@@ -1,7 +1,8 @@
 /* MarksToolbar — delivery marks toolbar (G7) floating over the selected words in EditorCanvas. Block .marks-toolbar;
    __row of __btn (with a __sw swatch: --emph / --pz / --note), the pause __menu, the __note form (__go, __off, __err). */
 .marks-toolbar {
-  @apply z-inline grid gap-6 bg-stage text-stage-text;
+  /* Above the sticky word count (z-inline) at the canvas foot, which comes later in the page. */
+  @apply z-local grid gap-6 bg-stage text-stage-text;
   position: absolute;
   translate: -50% calc(-100% - 10px);
   min-inline-size: 0;
@@ -39,6 +40,71 @@
   & .marks-toolbar__sw.marks-toolbar__sw--emph { @apply bg-stage-cue; }
   & .marks-toolbar__sw.marks-toolbar__sw--pz { @apply text-stage-cue; border: 1px dashed var(--tilw-stage-cue); }
   & .marks-toolbar__sw.marks-toolbar__sw--note { border-block-end: 2px dotted var(--tilw-stage-cue); border-radius: 0; }
+  /* Feature 012: bold (heavy ink) and the Block menu. */
+  & .marks-toolbar__sw.marks-toolbar__sw--bold { font-weight: 800; font-size: 14px; }
+  /* Elements: the button opens a dropdown that floats under it, out of the toolbar's flow. */
+  & .marks-toolbar__drop {
+    position: relative;
+    display: inline-flex;
+  }
+  & .marks-toolbar__chev {
+    @apply text-stage-secondary;
+    transition: rotate 0.15s;
+  }
+  & .marks-toolbar__chev.is-open {
+    rotate: 180deg;
+  }
+  & .marks-toolbar__pop {
+    @apply z-inline grid bg-stage text-stage-text;
+    position: absolute;
+    inset-block-start: calc(100% + 10px);
+    inset-inline-end: -5px;
+    gap: 2px;
+    min-inline-size: 210px;
+    margin: 0;
+    padding: 5px;
+    border-radius: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+    list-style: none;
+  }
+  & .marks-toolbar__pop button {
+    @apply flex items-center gap-10 px-12 rounded-sm;
+    inline-size: 100%;
+    min-block-size: 40px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: 400 15px/1.36 var(--tilw-font-ar);
+    text-align: start;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  & .marks-toolbar__pop button:hover,
+  & .marks-toolbar__pop button:focus-visible {
+    background: rgba(247, 242, 233, 0.1);
+    outline: none;
+  }
+  & .marks-toolbar__pop button[aria-checked='true'] {
+    background: rgba(247, 242, 233, 0.18);
+    font-weight: 500;
+  }
+  & .marks-toolbar__pop .element-icon {
+    @apply text-stage-cue;
+  }
+  & .marks-toolbar__pop .marks-toolbar__label {
+    flex: 1;
+  }
+  & .marks-toolbar__tick {
+    @apply text-stage-cue;
+  }
+  & .marks-toolbar__sep {
+    margin-block-start: 3px;
+    padding-block-start: 3px;
+    border-block-start: 1px solid rgba(247, 242, 233, 0.14);
+  }
+  & .marks-toolbar__sep .element-icon {
+    @apply text-stage-secondary;
+  }
   & .marks-toolbar__menu {
     @apply grid;
     margin: 0;

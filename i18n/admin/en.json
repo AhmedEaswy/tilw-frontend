@@ -506,13 +506,15 @@
         "provider": "By provider",
         "capability": "By capability",
         "day": "By day",
-        "user": "By person"
+        "user": "By person",
+        "style": "By style"
       },
       "col": {
         "provider": "Provider",
         "capability": "Capability",
         "day": "Day (UTC)",
-        "user": "Person"
+        "user": "Person",
+        "style": "Style"
       },
       "ok": "Ok",
       "failed": "Failed",
@@ -536,6 +538,26 @@
         "pending": "Running",
         "succeeded": "Ok",
         "failed": "Failed"
+      },
+      "style": "Style",
+      "ruleLength": "custom, {n} characters",
+      "ruleInvalid": "Custom styles refused",
+      "ruleInvalidNote": "Refused before any charge; the text is never kept",
+      "failedChecks": "Failed checks",
+      "failedChecksNote": "Answers that changed the words (refunded)",
+      "tries": {
+        "title": "Format tries by style",
+        "count": "Tries",
+        "applied": "Applied",
+        "rate": "Applied rate"
+      },
+      "styles": {
+        "natural": "Natural",
+        "short_lines": "Short lines",
+        "calm": "Calm",
+        "punchy": "Punchy",
+        "minimal": "Minimal",
+        "custom": "Custom style"
       }
     },
     "ledger": {

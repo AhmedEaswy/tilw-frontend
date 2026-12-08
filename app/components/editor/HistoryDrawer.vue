@@ -3,8 +3,12 @@
  * Script history (R2-9 `262:954`) in the reading-settings drawer style (6:28): a side panel on desktop, a bottom sheet
  * on phones. Lists versions newest first (relative time, word count, reason), previews one read-only (the editor's
  * text stays unchanged), and restores it after confirming. A read-only script can view but not restore (US5 #4).
+ *
+ * Feature 012: a format try reads "Format try · Short lines · 7 tools" with an Applied / Not applied badge, opens in
+ * the reader's look (MarkedPreview), and "Apply this try" applies it as a new version with no new charge. A try is
+ * never shown as the current script.
  */
-import type { ScriptVersion, ScriptVersionSummary } from '~/services/types'
+import { FORMAT_TOOLS, isPortError, type ScriptVersion, type ScriptVersionSummary } from '~/services/types'
 import { qk } from '~/services/query/keys'
 
 const props = defineProps<{ scriptId: string }>()
@@ -42,21 +46,30 @@ async function open(v: ScriptVersionSummary) {
   }
 }
 
+const isTry = (v: { reason: ScriptVersionSummary['reason'] }) => v.reason === 'format_try'
+/** "Format try · Short lines · 7 tools" for a try; the reason for any other version. */
+function reasonLine(v: ScriptVersionSummary) {
+  if (!isTry(v)) return t(`history.reason.${v.reason}`)
+  return t('history.tryLine', { style: t(`ai.format.styles.${v.style ?? 'natural'}.name`), n: (v.tools ?? FORMAT_TOOLS).length })
+}
+
 async function restore() {
   if (!preview.value) return
   restoring.value = true
   try {
-    const s = await editor.restoreVersion(preview.value.id)
+    // A format try is applied (its words must still match); any other version is restored.
+    const s = isTry(preview.value) ? await editor.applyTry(preview.value.id) : await editor.restoreVersion(preview.value.id)
     confirming.value = false
     if (s) {
-      show(t('history.restored'), 'success', 6000)
+      show(isTry(preview.value) ? t('ai.format.applied') : t('history.restored'), 'success', 6000)
       emit('close')
     } else {
       emit('close') // conflict: the release-1 conflict screen takes over
     }
   } catch (e) {
     confirming.value = false
-    if (!limitError.handle(e)) show(errorText(e), 'error')
+    if (isPortError(e, 'conflict') && e.fields?.reason === 'earlier_text') show(t('history.earlierText'), 'info', 8000)
+    else if (!limitError.handle(e)) show(errorText(e), 'error')
   } finally {
     restoring.value = false
   }
@@ -84,9 +97,11 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
     <div class="history-drawer__scroll">
       <!-- preview -->
       <template v-if="preview">
-        <span class="ui-chip history-drawer__chip">{{ t('history.previewChip') }}</span>
-        <p class="history-drawer__when">{{ relativeTime(preview.createdAt, locale) }} · {{ t(`history.reason.${preview.reason}`) }} · {{ preview.wordCount }} {{ unitFor(preview.wordCount, 'word', locale) }}</p>
-        <article class="history-drawer__text" :dir="preview.direction === 'auto' ? 'auto' : preview.direction">
+        <span class="ui-chip history-drawer__chip">{{ isTry(preview) ? t('history.tryChip') : t('history.previewChip') }}</span>
+        <p class="history-drawer__when">{{ relativeTime(preview.createdAt, locale) }} · {{ reasonLine(preview) }} · {{ preview.wordCount }} {{ unitFor(preview.wordCount, 'word', locale) }}</p>
+        <!-- A format try shows in the reader's look, with its marks. -->
+        <MarkedPreview v-if="isTry(preview)" :body="preview.body" :marks="preview.marks" :direction="preview.direction" data-testid="history-try" />
+        <article v-else class="history-drawer__text" :dir="preview.direction === 'auto' ? 'auto' : preview.direction">
           <h3 dir="auto">{{ preview.title }}</h3>
           <p v-for="(para, i) in paragraphs" :key="i" dir="auto">{{ para }}</p>
         </article>
@@ -103,8 +118,9 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
             <button type="button" :aria-busy="previewing === v.id || undefined" @click="open(v)">
               <span class="history-drawer__main">
                 <b>{{ relativeTime(v.createdAt, locale) }}</b>
-                <small>{{ t(`history.reason.${v.reason}`) }} · {{ v.wordCount }} {{ unitFor(v.wordCount, 'word', locale) }}</small>
+                <small>{{ reasonLine(v) }} · {{ v.wordCount }} {{ unitFor(v.wordCount, 'word', locale) }}</small>
               </span>
+              <span v-if="isTry(v)" class="history-drawer__badge" :class="{ 'is-applied': v.applied }">{{ v.applied ? t('history.applied') : t('history.notApplied') }}</span>
               <UiGlyph name="arr" :size="16" />
             </button>
           </li>
@@ -114,13 +130,13 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
     </div>
 
     <footer v-if="preview" class="ui-drawer__foot">
-      <UiButton block :disabled="editor.readOnly" @click="confirming = true">{{ t('history.restore') }}</UiButton>
+      <UiButton block :disabled="editor.readOnly" data-testid="history-restore" @click="confirming = true">{{ isTry(preview) ? t('history.applyTry') : t('history.restore') }}</UiButton>
     </footer>
 
-    <UiDialog v-model:open="confirming" :title="t('history.confirmTitle')">
-      <p>{{ t('history.confirmLede') }}</p>
+    <UiDialog v-model:open="confirming" :title="preview && isTry(preview) ? t('history.applyTryTitle') : t('history.confirmTitle')">
+      <p>{{ preview && isTry(preview) ? t('history.applyTryLede') : t('history.confirmLede') }}</p>
       <template #actions>
-        <UiButton :loading="restoring" @click="restore">{{ t('history.restore') }}</UiButton>
+        <UiButton :loading="restoring" @click="restore">{{ preview && isTry(preview) ? t('history.applyTry') : t('history.restore') }}</UiButton>
         <UiButton tone="secondary" @click="confirming = false">{{ t('library.back') }}</UiButton>
       </template>
     </UiDialog>

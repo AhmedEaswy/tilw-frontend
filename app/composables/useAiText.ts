@@ -1,12 +1,14 @@
 import { localeTag } from '~/utils/format'
 import { describeAiError, type AiErrorKind } from '~/services/ai/errors'
+import { roundCredits } from '~/services/ai/audio'
 
 /** Feature 005: shared wording for credits, dates and AI errors (`ai.errors.<kind>`). */
 export function useAiText() {
   const { t, locale } = useI18n()
   const ai = useAiStore()
 
-  const credits = (n: number) => t('ai.common.credits', { n }, n)
+  // Feature 012: credits can be fractional; shown with up to two decimals (18.9), never float noise.
+  const credits = (n: number) => t('ai.common.credits', { n: roundCredits(n) }, n)
 
   /** The 1st of next month (UTC), as the person's local date. */
   const renewDate = computed(() => {

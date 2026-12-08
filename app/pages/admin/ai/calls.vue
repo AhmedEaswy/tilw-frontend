@@ -69,7 +69,7 @@ const tone = (s: string) => (s === 'failed' ? 'error' : s === 'succeeded' ? 'suc
           <thead><tr>
             <th scope="col">{{ t('admin.audit.when') }}</th><th scope="col">{{ t('admin.users.person') }}</th><th scope="col">{{ t('admin.ai.capabilityLabel') }}</th>
             <th scope="col">{{ t('admin.ai.provider') }}</th><th scope="col">{{ t('admin.ai.paidWith') }}</th><th scope="col" class="n">{{ t('admin.ai.units') }}</th>
-            <th scope="col" class="n">{{ t('admin.ai.credits') }}</th><th scope="col">{{ t('admin.users.status') }}</th><th scope="col">{{ t('admin.ai.reason') }}</th>
+            <th scope="col" class="n">{{ t('admin.ai.credits') }}</th><th scope="col">{{ t('admin.ai.style') }}</th><th scope="col">{{ t('admin.users.status') }}</th><th scope="col">{{ t('admin.ai.reason') }}</th>
           </tr></thead>
           <tbody>
             <tr v-for="c in list.items.value" :key="c.id">
@@ -83,6 +83,7 @@ const tone = (s: string) => (s === 'failed' ? 'error' : s === 'succeeded' ? 'suc
               <td>{{ t(`admin.ai.paid.${c.paidWith}`) }}</td>
               <td class="n">{{ num(c.units) }} {{ t(`admin.ai.unit.${c.unit}`) }}</td>
               <td class="n">{{ num(c.credits) }}</td>
+              <td>{{ c.style ? t(`admin.ai.styles.${c.style}`) : '—' }}<small v-if="c.ruleLength" class="adm-muted"> · {{ t('admin.ai.ruleLength', { n: num(c.ruleLength) }) }}</small></td>
               <td><span class="adm-chip" :class="tone(c.status)">{{ t(`admin.ai.status.${c.status}`) }}</span></td>
               <td><span v-if="c.failure" class="adm-mono adm-calls__error">{{ c.failure }}</span><span v-else>—</span></td>
             </tr>

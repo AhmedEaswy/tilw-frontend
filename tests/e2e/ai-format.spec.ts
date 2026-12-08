@@ -20,11 +20,14 @@ test('shows the cost first, formats with the same words, and applies with an AI 
   const body = page.getByLabel('نص الحلقة')
   const before = await body.inputValue()
   await expect(page.getByTestId('tools-format')).toBeVisible()
-  await expect(page.locator('#format-hint')).toHaveText('1 رصيد · رصيدك 20')
+  // Feature 012: credits are fractional; 53 words cost 0.1 (per started 100 words).
+  await expect(page.getByTestId('format-cost-line')).toHaveText('0.1 رصيد · رصيدك 20')
+  await page.getByTestId('format-cost-line').hover()
+  await expect(page.getByRole('tooltip')).toHaveText('رصيد واحد = 1000 كلمة. يُحسب التنسيق لكل 100 كلمة (0.1 رصيد).')
 
   await page.getByTestId('tools-format').click()
   const drawer = page.getByTestId('format-drawer')
-  await expect(drawer.getByTestId('format-cost')).toContainText('1 رصيد')
+  await expect(drawer.getByTestId('format-cost')).toContainText('0.1 رصيد')
   await expect(drawer.getByTestId('format-balance')).toHaveText('رصيدك الآن: 20')
   const { violations } = await new AxeBuilder({ page }).include('[data-testid="format-drawer"]').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(violations.map(v => v.id)).toEqual([])
@@ -32,7 +35,7 @@ test('shows the cost first, formats with the same words, and applies with an AI 
   await drawer.getByTestId('format-go').click()
   const preview = drawer.getByTestId('format-preview')
   await expect(preview).toBeVisible()
-  await expect(drawer.getByText('خُصم 1 رصيد · رصيدك 19')).toBeVisible()
+  await expect(drawer.getByText('خُصم 0.1 رصيد · رصيدك 19.9')).toBeVisible()
   const previewWords = await preview.evaluate((el) => {
     const c = el.cloneNode(true) as HTMLElement
     c.querySelectorAll('.marked-preview__chip').forEach(x => x.remove())

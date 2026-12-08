@@ -56,6 +56,19 @@
   & .history-drawer__main b {
     font: 500 17px/1.36 var(--tilw-font-ar);
   }
+  /* Feature 012: a format try's Applied / Not applied badge. */
+  & .history-drawer__badge {
+    @apply rounded-pill text-muted;
+    margin-inline-start: auto;
+    padding: 2px 10px;
+    border: 1px solid var(--tilw-border-subtle);
+    font: 500 12px/1.6 var(--tilw-font-ar);
+    white-space: nowrap;
+  }
+  & .history-drawer__badge.is-applied {
+    @apply bg-selected text-primary;
+    border-color: transparent;
+  }
   & .history-drawer__main small,
   & .history-drawer__when,
   & .history-drawer__keep,

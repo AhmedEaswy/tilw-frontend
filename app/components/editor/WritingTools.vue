@@ -17,8 +17,10 @@ const props = defineProps<{
   /** Release 2 (R2-3): marks and undo are dimmed; search, download and History stay. */
   readOnly?: boolean
   /** The cost line under "Format for reading", or the waiting/working state (spec 005 US1). */
-  formatHint?: string
   formatState?: 'idle' | 'waiting' | 'working'
+  formatHint?: string
+  /** Feature 012: what a credit covers, shown as a tooltip on the cost line (empty: no tooltip). */
+  formatRule?: string
 }>()
 const query = defineModel<string>('query', { required: true })
 const emit = defineEmits<{ marks: []; undo: []; redo: []; download: []; next: []; prev: []; history: []; format: [] }>()
@@ -62,11 +64,18 @@ defineExpose({ openSearch: () => !searchOpen.value && toggleSearch() })
     <ul class="writing-tools__list">
       <!-- Feature 005 (A1): AI tools first. -->
       <li class="writing-tools__ai">
-        <button type="button" aria-describedby="format-hint" data-testid="tools-format" @click="emit('format')">
-          <UiGlyph name="edit" :size="18" />{{ t('ai.tools.format') }}
+        <!-- The AI button: the stage-cue colour, the AI mark from the logo, and a light sweep now and then. -->
+        <button type="button" class="writing-tools__ai-btn" :class="{ 'is-working': formatState === 'working' }" aria-describedby="format-hint" data-testid="tools-format" @click="emit('format')">
+          <AiMark :size="20" animate />{{ t('ai.tools.format') }}
         </button>
         <p id="format-hint" class="writing-tools__hint" :class="{ 'is-live': formatState && formatState !== 'idle' }">
-          {{ formatState === 'working' ? t('ai.tools.formatting') : formatState === 'waiting' ? t('ai.tools.waiting') : formatHint }}
+          <template v-if="formatState === 'working'">{{ t('ai.tools.formatting') }}</template>
+          <template v-else-if="formatState === 'waiting'">{{ t('ai.tools.waiting') }}</template>
+          <!-- The cost line explains itself: how many words a credit covers (hover, focus or tap). -->
+          <UiTooltip v-else-if="formatRule" v-slot="{ describedby }" :text="formatRule">
+            <span class="writing-tools__cost" tabindex="0" :aria-describedby="describedby" data-testid="format-cost-line">{{ formatHint }}<svg class="writing-tools__info" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.4" /><path d="M8 7.2v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /><circle cx="8" cy="4.9" r="0.95" fill="currentColor" /></svg></span>
+          </UiTooltip>
+          <template v-else>{{ formatHint }}</template>
         </p>
       </li>
       <li class="writing-tools__sep" aria-hidden="true" />

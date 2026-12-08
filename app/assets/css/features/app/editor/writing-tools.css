@@ -72,6 +72,67 @@
   & .writing-tools__pair > .ui-glyph {
     @apply text-ink;
   }
+  /* Feature 012: "Format for reading" is the AI button: stage-cue, the AI mark, and a light that sweeps across it every
+     few seconds (faster while it formats; none when motion is reduced). */
+  & li > button.writing-tools__ai-btn {
+    position: relative;
+    justify-content: center;
+    gap: 8px;
+    min-block-size: 46px;
+    padding-inline: 16px;
+    overflow: hidden;
+    isolation: isolate;
+    border-radius: var(--tilw-radius-control, 10px);
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    font-weight: 600;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--tilw-stage-cue) 40%, transparent);
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+  & li > button.writing-tools__ai-btn::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    /* Physical left: the light crosses from off one edge to off the other, in Arabic and English alike. */
+    left: 0;
+    z-index: -1;
+    inline-size: 45%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    translate: -120% 0;
+    animation: writing-tools-shine 4.5s ease-in-out infinite;
+  }
+  & li > button.writing-tools__ai-btn.is-working::after {
+    animation-duration: 1.4s;
+  }
+  & li > button.writing-tools__ai-btn:hover {
+    color: var(--tilw-stage-background);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--tilw-stage-cue) 60%, transparent);
+    transform: translateY(-1px);
+  }
+  & li > button.writing-tools__ai-btn:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
+  & li > button.writing-tools__ai-btn .ai-mark {
+    color: inherit;
+  }
+  & .writing-tools__ai .writing-tools__hint {
+    margin-block-start: 4px;
+    padding-inline-start: 0;
+    text-align: center;
+  }
+  /* Feature 012: the cost line has a tooltip with what a credit covers. */
+  & .writing-tools__cost {
+    @apply inline-flex items-center gap-4;
+    border-radius: 4px;
+    cursor: help;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+  }
+  & .writing-tools__cost:focus-visible {
+    outline: 2px solid var(--tilw-focus-ring);
+    outline-offset: 2px;
+  }
   & .writing-tools__hint.is-live {
     @apply text-primary;
     font-weight: 500;
@@ -139,5 +200,25 @@
   }
   & .writing-tools__mini:not(:disabled):hover {
     @apply bg-quiet;
+  }
+}
+
+/* The AI button's light: a quick sweep, then a rest. */
+@keyframes writing-tools-shine {
+  0% {
+    translate: -120% 0;
+  }
+  35%,
+  100% {
+    translate: 340% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .writing-tools li > button.writing-tools__ai-btn::after {
+    animation: none;
+    opacity: 0;
+  }
+  .writing-tools li > button.writing-tools__ai-btn:hover {
+    transform: none;
   }
 }

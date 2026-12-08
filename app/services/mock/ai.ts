@@ -18,17 +18,19 @@ import {
   type CreditEntry,
   type Credits,
   type DeliveryMark,
+  type FormatStyle,
   type FormatSuggestion,
+  type FormatTool,
   type OwnKey,
   type Script,
   type SpeechPurpose,
   type Transcription,
   type TranscriptionPermission,
 } from '../types'
-import { AI_RULES } from '../types'
+import { AI_RULES, FORMAT_TOOLS, TOOL_MARK } from '../types'
 import { modelChoices, validModel } from './models'
 import { countWords } from '../../utils/text'
-import { creditsForSeconds, creditsForWords, isAllowedAudioType } from '../ai/audio'
+import { creditsForSeconds, creditsForWords, isAllowedAudioType, roundCredits } from '../ai/audio'
 import { fakeLive, fakeSpeech, type FakeSpeechMode } from '../ai/speech'
 import type { KV } from './db'
 import type { RawLimit } from './plans'
@@ -45,8 +47,13 @@ export interface MockAiKnobs {
   speech: FakeSpeechMode
   /** Stands for "a Deepgram key is added and Speech to text is on for the plans". */
   cloudSpeech: boolean
+  /**
+   * Feature 012: the fake model answers with every reading tool (bold, a quote, a list), even where the text doesn't
+   * call for it and even for tools that are off, which the service must then drop.
+   */
+  everyTool: boolean
 }
-export const DEFAULT_AI_KNOBS: MockAiKnobs = { format: 'ok', keyRefused: false, speech: 'ok', cloudSpeech: false }
+export const DEFAULT_AI_KNOBS: MockAiKnobs = { format: 'ok', keyRefused: false, speech: 'ok', cloudSpeech: false, everyTool: false }
 
 interface MockEntry extends CreditEntry {
   userId: string
@@ -79,6 +86,10 @@ export interface MockAiDeps {
   script: (userId: string, scriptId: string) => Script | null
   /** Versioned save of a suggestion: `conflict` (+ current) when stale, `limit_reached` when read-only. Keeps an `ai` version. */
   applyFormatted: (userId: string, scriptId: string, body: string, marks: DeliveryMark[], baseVersion: number) => Script
+  /** Feature 012: keep a format run as a `format_try` history version; returns its id. */
+  keepTry: (userId: string, scriptId: string, t: { body: string; marks: DeliveryMark[]; style: FormatStyle; tools: FormatTool[] }) => string
+  /** Feature 012: mark a format try applied. */
+  markTryApplied: (scriptId: string, versionId: string) => void
 }
 
 const uid = (p: string) => `${p}_${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 6)}`
@@ -122,7 +133,7 @@ export function fakeFormat(body: string, locale: 'ar' | 'en' = 'ar'): { body: st
       const sStart = start + text.length
       text += s.join(' ')
       if (i === 0 && j === 0) marks.push({ id: mid(), type: 'note', start: sStart, end: start + text.length, note: locale === 'en' ? 'Slow down' : 'أبطئ هنا' })
-      if (j < group.length - 1) marks.push({ id: mid(), type: 'pause', start: start + text.length, end: start + text.length, pauseSec: 0.8 })
+      if (j < group.length - 1) marks.push({ id: mid(), type: 'pause', start: start + text.length, end: start + text.length, pauseSec: 1 })
     })
     // Emphasis on the paragraph's longest word.
     let best = { at: -1, len: 0 }
@@ -137,6 +148,61 @@ export function fakeFormat(body: string, locale: 'ar' | 'en' = 'ar'): { body: st
     offset += text.length + 2
   }
   return { body: paragraphs.join('\n\n'), marks: marks.sort((a, b) => a.start - b.start) }
+}
+
+/**
+ * Feature 012: the fake model's reading tools. Bold on the first number (or, with `every`, the first word); a quote on
+ * a line that quotes («…», "…", “…”); a poem on lines with a tab inside; with `every`, the first free line as a quote
+ * and the last free line as a bulleted list. Blocks never share a line.
+ */
+export function fakeReadingTools(body: string, every = false): DeliveryMark[] {
+  const marks: DeliveryMark[] = []
+  const mid = () => `ai_${Math.random().toString(36).slice(2, 10)}`
+  const num = /\p{N}+/u.exec(body) ?? (every ? /[\p{L}\p{N}]+/u.exec(body) : null)
+  if (num) marks.push({ id: mid(), type: 'bold', start: num.index, end: num.index + num[0].length })
+
+  const lines: { start: number; end: number; text: string }[] = []
+  let at = 0
+  for (const text of body.split('\n')) {
+    if (text.trim()) lines.push({ start: at, end: at + text.length, text })
+    at += text.length + 1
+  }
+  const used = new Set<number>()
+  lines.forEach((l, i) => {
+    if (l.text.includes('\t')) {
+      marks.push({ id: mid(), type: 'poem', start: l.start, end: l.end })
+      used.add(i)
+    } else if (/[«"“].+[»"”]/u.test(l.text)) {
+      marks.push({ id: mid(), type: 'quote', start: l.start, end: l.end })
+      used.add(i)
+    }
+  })
+  if (every) {
+    const free = lines.map((_, i) => i).filter(i => !used.has(i))
+    if (free.length && !marks.some(m => m.type === 'quote')) {
+      const l = lines[free[0]!]!
+      marks.push({ id: mid(), type: 'quote', start: l.start, end: l.end })
+      free.shift()
+    }
+    if (free.length) {
+      const l = lines[free.at(-1)!]!
+      marks.push({ id: mid(), type: 'list', start: l.start, end: l.end, listStyle: 'ul' })
+    }
+  }
+  return marks
+}
+
+/** Feature 012: a custom style's text, cleaned and checked like the service does; null when it is fine. */
+export function customRuleProblem(rule: string): string | null {
+  const clean = rule.normalize('NFC').replace(/[ \t\r\n\u00A0]+/g, ' ').trim()
+  const n = [...clean].length
+  if (n < 8) return 'too_short'
+  if (n > 300) return 'too_long'
+  if (/[<>`]/.test(clean)) return 'markup'
+  if (/[\p{Cc}\p{Cf}\p{Co}]/u.test(clean)) return 'hidden_characters'
+  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(clean)) return 'email'
+  if (/(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|io|ai|app|dev|me|co|info|xyz|ly)\b)/i.test(clean)) return 'link'
+  return null
 }
 
 export const sameWords = (a: string, b: string) => a.split(/\s+/).filter(Boolean).join(' ') === b.split(/\s+/).filter(Boolean).join(' ')
@@ -182,7 +248,7 @@ export function createMockAi(d: MockAiDeps) {
   // ---------- ledger ----------
   const mine = (s: AiState, userId: string) => s.entries.filter(e => e.userId === userId)
   function grantRemainder(s: AiState, g: MockEntry) {
-    return g.amount + s.entries.reduce((n, e) => n + (e.draws?.[g.id] ?? 0), 0)
+    return roundCredits(g.amount + s.entries.reduce((n, e) => n + (e.draws?.[g.id] ?? 0), 0))
   }
   function activeGrants(s: AiState, userId: string) {
     const t = d.now()
@@ -190,12 +256,13 @@ export function createMockAi(d: MockAiDeps) {
       .filter(e => e.kind === 'grant' && (!e.endsAt || Date.parse(e.endsAt) > t))
       .sort((a, b) => (a.endsAt ? Date.parse(a.endsAt) : Infinity) - (b.endsAt ? Date.parse(b.endsAt) : Infinity) || a.createdAt.localeCompare(b.createdAt))
   }
+  // Feature 012: credits can be fractional; every sum is rounded to hundredths, like the service keeps them.
   const pool = (s: AiState, userId: string, month = monthOf(d.now())) =>
-    mine(s, userId).filter(e => e.month === month).reduce((n, e) => n + e.monthlyAmount, 0)
-  const granted = (s: AiState, userId: string) => activeGrants(s, userId).reduce((n, g) => n + Math.max(0, grantRemainder(s, g)), 0)
+    roundCredits(mine(s, userId).filter(e => e.month === month).reduce((n, e) => n + e.monthlyAmount, 0))
+  const granted = (s: AiState, userId: string) => roundCredits(activeGrants(s, userId).reduce((n, g) => n + Math.max(0, grantRemainder(s, g)), 0))
   function balance(s: AiState, userId: string) {
     ensureMonth(s, userId)
-    return pool(s, userId) + granted(s, userId)
+    return roundCredits(pool(s, userId) + granted(s, userId))
   }
   function add(s: AiState, userId: string, e: Partial<MockEntry> & Pick<MockEntry, 'kind' | 'amount' | 'monthlyAmount'>): MockEntry {
     const entry: MockEntry = {
@@ -210,6 +277,8 @@ export function createMockAi(d: MockAiDeps) {
       createdAt: iso(),
       ...e,
     }
+    entry.amount = roundCredits(entry.amount)
+    entry.monthlyAmount = roundCredits(entry.monthlyAmount)
     s.entries.push(entry)
     return entry
   }
@@ -247,7 +316,7 @@ export function createMockAi(d: MockAiDeps) {
       const take = Math.min(left, Math.max(0, grantRemainder(s, g)))
       if (take > 0) {
         draws[g.id] = -take
-        left -= take
+        left = roundCredits(left - take)
       }
     }
     return add(s, userId, { kind, amount: -cost, monthlyAmount: -left, draws, capability, status: 'pending' })
@@ -265,7 +334,7 @@ export function createMockAi(d: MockAiDeps) {
       const back = Math.min(left, -v)
       if (back > 0) {
         draws[g] = back
-        left -= back
+        left = roundCredits(left - back)
       }
     }
     return add(s, c.userId, { kind: 'refund', amount: n, monthlyAmount: left, draws, refundOf: c.id, capability: c.capability, status: 'succeeded', month: c.month })
@@ -389,6 +458,10 @@ export function createMockAi(d: MockAiDeps) {
         if (sc.readOnly) throw new PortError('limit_reached', undefined, undefined, { key: 'scripts.max_active', value: d.limit(userId, 'scripts.max_active'), usage: null })
         const words = countWords(sc.body)
         if (!words) throw new PortError('validation', { body: 'required' })
+        if (opts.style === 'custom') {
+          const problem = customRuleProblem(opts.customRule ?? '')
+          if (problem) throw new PortError('validation', { customRule: problem })
+        }
         const cost = creditsForWords(words, [...sc.body].length)
         const key = keyOf(s, userId)
         const own = !!key?.usable && !opts.useCredits
@@ -411,13 +484,19 @@ export function createMockAi(d: MockAiDeps) {
           entry.status = 'failed'
           throw new PortError('ai_unavailable', undefined, undefined, undefined, mode === 'changed_words' ? { reason: 'changed_words' } : { reason: 'provider_error', retryAfter: 30 })
         }
+        const style = opts.style ?? 'natural'
+        const tools = opts.tools ?? [...FORMAT_TOOLS]
         const out = fakeFormat(sc.body)
+        // Tags for tools that are off are dropped, never failed (the provider was already paid).
+        const on = new Set(tools.map(t => TOOL_MARK[t]))
+        out.marks = [...out.marks, ...fakeReadingTools(out.body, s.knobs.everyTool)].filter(m => on.has(m.type)).sort((a, b) => a.start - b.start)
         if (!sameWords(out.body, sc.body)) {
           if (!own) refund(s, entry.id)
           entry.status = 'failed'
           throw new PortError('ai_unavailable', undefined, undefined, undefined, { reason: 'changed_words' })
         }
         entry.status = 'succeeded'
+        const versionId = d.keepTry(userId, scriptId, { body: out.body, marks: out.marks, style, tools })
         const sg: FormatSuggestion & { userId: string } = {
           id: uid('fs'),
           userId,
@@ -431,6 +510,10 @@ export function createMockAi(d: MockAiDeps) {
           balance: 0,
           expiresAt: iso(d.now() + AI_RULES.suggestionHours * 3_600_000),
           createdAt: iso(),
+          style,
+          tools,
+          customRule: style === 'custom' ? (opts.customRule ?? '').normalize('NFC').replace(/[ \t\r\n\u00A0]+/g, ' ').trim() : null,
+          versionId,
         }
         s.suggestions[scriptId] = sg
         return publicSuggestion(sg, balance(s, userId))
@@ -455,6 +538,7 @@ export function createMockAi(d: MockAiDeps) {
       const sg = liveSuggestion(s, userId, scriptId)
       if (!sg) throw new PortError('not_found')
       const out = d.applyFormatted(userId, scriptId, sg.body, sg.marks, sg.baseVersion)
+      if (sg.versionId) d.markTryApplied(scriptId, sg.versionId)
       delete s.suggestions[scriptId]
       return out
     })),

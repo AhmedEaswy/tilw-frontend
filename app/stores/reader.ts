@@ -46,7 +46,14 @@ export const useReaderStore = defineStore('reader', () => {
       const notes = all
         .filter(m => m.type === 'note' && m.note && m.start >= r.start && m.start <= r.end)
         .map(m => ({ start: rel(m.start), text: m.note! }))
-      return splitPhrases(plain[i]!, here, { emphasis, notes })
+      // Feature 012: bold, and the list, quote and poem blocks (clipped to this paragraph).
+      const bold = all
+        .filter(m => m.type === 'bold' && m.end > r.start && m.start < r.end)
+        .map(m => ({ start: rel(m.start), end: rel(m.end) }))
+      const blocks = all
+        .filter(m => (m.type === 'list' || m.type === 'quote' || m.type === 'poem') && m.end > r.start && m.start < r.end)
+        .map(m => ({ start: Math.max(0, rel(m.start)), end: rel(Math.min(m.end, r.end)), kind: m.type as 'list' | 'quote' | 'poem', style: m.listStyle }))
+      return splitPhrases(plain[i]!, here, { emphasis, notes, bold, blocks })
     })
   })
   const paragraphWords = computed(() => units.value.map(u => u.reduce((n, p) => n + p.words, 0)))

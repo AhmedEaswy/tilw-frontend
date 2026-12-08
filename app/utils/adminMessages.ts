@@ -7,6 +7,7 @@
 type Lang = 'ar' | 'en'
 interface MessageHost {
   mergeLocaleMessage: (locale: string, messages: Record<string, unknown>) => void
+  setLocaleMessage?: (locale: string, messages: Record<string, unknown>) => void
 }
 
 const loaders: Record<Lang, () => Promise<{ default: Record<string, unknown> }>> = {
@@ -29,6 +30,16 @@ export async function ensureAdminMessages(nuxtApp: { $i18n: unknown; hook: (name
   await loadAdminMessages(i18n)
   if (hooked) return
   hooked = true
+  // The dev server's hot reload of a locale file replaces that language's messages (no language switch happens), so
+  // merge the admin strings back in as soon as they are replaced.
+  const set = i18n.setLocaleMessage?.bind(i18n)
+  if (set) {
+    i18n.setLocaleMessage = (locale, messages) => {
+      set(locale, messages)
+      const admin = cache[locale as Lang]
+      if (admin) i18n.mergeLocaleMessage(locale, admin)
+    }
+  }
   nuxtApp.hook('i18n:localeSwitched' as never, (() => {
     void loadAdminMessages(i18n)
   }) as never)

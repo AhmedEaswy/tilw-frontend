@@ -1,8 +1,47 @@
 /**
- * Delivery marks (emphasis / pause / note) are character ranges in the script body.
- * When the body is edited, `shiftMarks` moves them so they keep pointing at the same words.
+ * Delivery marks (emphasis / pause / note / bold, and the blocks list / quote / poem) are character ranges in the
+ * script body. When the body is edited, `shiftMarks` moves them so they keep pointing at the same words; blocks then
+ * grow or shrink to the whole lines they touch (feature 012).
  */
-import type { DeliveryMark } from '~/services/types'
+import { BLOCK_TYPES, type DeliveryMark } from '~/services/types'
+
+export const isBlock = (m: Pick<DeliveryMark, 'type'>) => (BLOCK_TYPES as readonly string[]).includes(m.type)
+
+/** The whole lines a range touches: from the start of its first line to the end of its last (before the newline). */
+export function lineSpan(body: string, start: number, end: number): { start: number; end: number } {
+  const s = start > 0 ? body.lastIndexOf('\n', start - 1) + 1 : 0
+  const lastChar = Math.max(s, end > start ? end - 1 : start)
+  const nl = body.indexOf('\n', lastChar)
+  return { start: s, end: nl < 0 ? body.length : nl }
+}
+
+/**
+ * Blocks cover whole lines of `body` and never overlap: each is snapped to the lines it touches, an empty one is
+ * dropped, and a block that would cross an earlier one goes.
+ */
+export function snapBlocks(marks: DeliveryMark[], body: string): DeliveryMark[] {
+  const blocks: DeliveryMark[] = []
+  const rest: DeliveryMark[] = []
+  for (const m of marks) {
+    if (!isBlock(m)) {
+      rest.push(m)
+      continue
+    }
+    if (m.end <= m.start) continue
+    const span = lineSpan(body, m.start, m.end)
+    if (!body.slice(span.start, span.end).trim()) continue
+    blocks.push({ ...m, ...span })
+  }
+  blocks.sort((a, b) => a.start - b.start)
+  const kept: DeliveryMark[] = []
+  let reach = -1
+  for (const b of blocks) {
+    if (b.start < reach) continue
+    kept.push(b)
+    reach = b.end
+  }
+  return [...rest, ...kept].sort((a, b) => a.start - b.start || a.end - b.end)
+}
 
 export interface TextEdit {
   /** Start of the changed region (same in old and new text). */
@@ -24,7 +63,43 @@ export function diffEdit(before: string, after: string): TextEdit | null {
   return { at: p, removed: before.length - p - s, inserted: after.length - p - s }
 }
 
-export function shiftMarks(marks: DeliveryMark[], edit: TextEdit | null): DeliveryMark[] {
+/** A change to the marks: ids to remove, then marks to add. */
+export interface MarkChange {
+  remove: string[]
+  add: Omit<DeliveryMark, 'id'>[]
+}
+
+const overlaps = (m: { start: number; end: number }, s: { start: number; end: number }) => m.start < s.end && m.end > s.start
+
+/** Feature 012: bold on the selection, or off when bold already touches it (Ctrl/⌘+B and the toolbar). */
+export function toggleBold(marks: DeliveryMark[], sel: { start: number; end: number }): MarkChange {
+  const on = marks.filter(m => m.type === 'bold' && overlaps(m, sel))
+  if (on.length) return { remove: on.map(m => m.id), add: [] }
+  return sel.end > sel.start ? { remove: [], add: [{ type: 'bold', start: sel.start, end: sel.end }] } : { remove: [], add: [] }
+}
+
+export type BlockChoice = { type: 'list'; listStyle: 'ul' | 'ol' } | { type: 'quote' } | { type: 'poem' } | null
+
+/** The block already covering the selection's lines (the first one), if any. */
+export function blockOn(marks: DeliveryMark[], body: string, sel: { start: number; end: number }): DeliveryMark | undefined {
+  const span = lineSpan(body, sel.start, sel.end)
+  return marks.find(m => isBlock(m) && overlaps(m, span.start === span.end ? { start: span.start, end: span.end + 1 } : span))
+}
+
+/**
+ * Feature 012: make every whole line the selection touches one block (`null` removes the blocks there). Blocks the
+ * lines overlap are replaced, so blocks never overlap.
+ */
+export function setBlock(marks: DeliveryMark[], body: string, sel: { start: number; end: number }, choice: BlockChoice): MarkChange {
+  const span = lineSpan(body, sel.start, sel.end)
+  const probe = span.start === span.end ? { start: span.start, end: span.end + 1 } : span
+  const remove = marks.filter(m => isBlock(m) && overlaps(m, probe)).map(m => m.id)
+  if (!choice || !body.slice(span.start, span.end).trim()) return { remove, add: [] }
+  return { remove, add: [{ ...choice, ...span }] }
+}
+
+/** `body`, when given, is the text after the edit: blocks are then kept on its whole lines. */
+export function shiftMarks(marks: DeliveryMark[], edit: TextEdit | null, body?: string): DeliveryMark[] {
   if (!edit) return marks
   const { at, removed, inserted } = edit
   const oldEnd = at + removed
@@ -45,15 +120,19 @@ export function shiftMarks(marks: DeliveryMark[], edit: TextEdit | null): Delive
     const end = moveEnd(m.end)
     if (end > start) out.push({ ...m, start, end })
   }
-  return out
+  return body === undefined ? out : snapBlocks(out, body)
 }
 
-/** Clamp marks to a body length and drop broken ones (used when loading or after undo). */
-export function cleanMarks(marks: DeliveryMark[], length: number): DeliveryMark[] {
-  return marks
+/**
+ * Clamp marks to a body length and drop broken ones (used when loading or after undo). With the body, blocks are
+ * also kept on whole lines.
+ */
+export function cleanMarks(marks: DeliveryMark[], length: number, body?: string): DeliveryMark[] {
+  const out = marks
     .map(m => ({ ...m, start: Math.max(0, Math.min(m.start, length)), end: Math.max(0, Math.min(m.end, length)) }))
     .filter(m => (m.type === 'pause' ? true : m.end > m.start))
     .sort((a, b) => a.start - b.start || a.end - b.end)
+  return body === undefined ? out : snapBlocks(out, body)
 }
 
 /** Paragraph ranges [start, end) in the body, matching splitParagraphs(). */

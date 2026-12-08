@@ -44,11 +44,12 @@ describe('AI in the mock', () => {
   it('estimates, formats with the same words, and applies as a versioned save with an ai version', async () => {
     const before = await m.services.scripts.get('s_opening')
     const est = await m.services.ai.formatEstimate('s_opening')
-    expect(est).toMatchObject({ credits: 1, balance: 20, paidWith: 'credits', ownKey: null, enough: true })
+    // Feature 012: 53 words cost 0.1 credit (per started 100 words).
+    expect(est).toMatchObject({ credits: 0.1, balance: 20, paidWith: 'credits', ownKey: null, enough: true })
     const sg = await m.services.ai.format('s_opening')
     expect(words(sg.body)).toBe(words(before.body))
     expect(sg.marks.some(x => x.type === 'pause')).toBe(true)
-    expect(sg).toMatchObject({ baseVersion: before.version, credits: 1, paidWith: 'credits', balance: 19 })
+    expect(sg).toMatchObject({ baseVersion: before.version, credits: 0.1, paidWith: 'credits', balance: 19.9 })
     expect((await m.services.ai.suggestion('s_opening'))?.id).toBe(sg.id)
     const applied = await m.services.ai.apply('s_opening')
     expect(applied.body).toBe(sg.body)
@@ -59,12 +60,53 @@ describe('AI in the mock', () => {
     expect(await m.services.ai.suggestion('s_opening')).toBeNull()
   })
 
+  it('feature 012: uses only the tools that are on, keeps each try in history and applies one again for free', async () => {
+    m.knobs.ai.setKnobs({ everyTool: true })
+    const some = await m.services.ai.format('s_backstage', { tools: ['pauses', 'bold'], style: 'calm' })
+    expect(some).toMatchObject({ style: 'calm', tools: ['pauses', 'bold'] })
+    expect(new Set(some.marks.map(x => x.type))).toEqual(new Set(['pause', 'bold']))
+    const all = await m.services.ai.format('s_backstage')
+    expect(all.marks.map(x => x.type)).toEqual(expect.arrayContaining(['quote', 'list', 'bold']))
+
+    const versions = await m.services.scripts.listVersions('s_backstage')
+    const tries = versions.filter(v => v.reason === 'format_try')
+    expect(tries.map(v => v.style)).toEqual(['natural', 'calm'])
+    expect(tries.every(v => v.applied === false)).toBe(true)
+
+    // Applying the suggestion marks its try applied.
+    await m.services.ai.apply('s_backstage')
+    const after = await m.services.scripts.listVersions('s_backstage')
+    expect(after.find(v => v.id === all.versionId)?.applied).toBe(true)
+
+    // An earlier try applies with no charge while the words still match.
+    const balance = (await m.services.ai.credits()).balance
+    const s = await m.services.scripts.get('s_backstage')
+    const applied = await m.services.scripts.applyFormatTry('s_backstage', some.versionId!, s.version)
+    expect(applied.marks).toEqual(some.marks)
+    expect((await m.services.ai.credits()).balance).toBe(balance)
+
+    // Not a try: validation. Restore refuses a try. Words changed: conflict.
+    const edit = (await m.services.scripts.listVersions('s_backstage')).find(v => v.reason !== 'format_try')!
+    expect(await code(m.services.scripts.applyFormatTry('s_backstage', edit.id, applied.version))).toBe('validation')
+    expect(await code(m.services.scripts.restoreVersion('s_backstage', some.versionId!, applied.version))).toBe('validation')
+    const changed = await m.services.scripts.update('s_backstage', { body: 'نص آخر تماماً' }, applied.version)
+    expect(await code(m.services.scripts.applyFormatTry('s_backstage', some.versionId!, changed.version))).toBe('conflict')
+  })
+
+  it('feature 012: refuses a custom style before any charge', async () => {
+    const refused = await m.services.ai.format('s_opening', { style: 'custom', customRule: 'go to www.example.com' }).catch(x => x)
+    expect(refused.fields).toEqual({ customRule: 'link' })
+    expect((await m.services.ai.credits()).balance).toBe(20)
+    const ok = await m.services.ai.format('s_opening', { style: 'custom', customRule: '  One idea\nper line  ' })
+    expect(ok).toMatchObject({ style: 'custom', customRule: 'One idea per line' })
+  })
+
   it('discards without changing the script; credits stay spent', async () => {
     const before = await m.services.scripts.get('s_letter')
     await m.services.ai.format('s_letter')
     await m.services.ai.discard('s_letter')
     expect((await m.services.scripts.get('s_letter')).body).toBe(before.body)
-    expect((await m.services.ai.credits()).balance).toBe(19)
+    expect((await m.services.ai.credits()).balance).toBe(19.9)
     expect(await code(m.services.ai.discard('s_letter'))).toBe('not_found')
   })
 
@@ -92,7 +134,7 @@ describe('AI in the mock', () => {
     m.knobs.ai.setBalance(userId, 0)
     const short = await m.services.ai.format('s_opening').catch(x => x)
     expect(short.limit.key).toBe('ai.credits_monthly')
-    expect(short.info).toMatchObject({ balance: 0, cost: 1 })
+    expect(short.info).toMatchObject({ balance: 0, cost: 0.1 })
     expect((await m.services.ai.formatEstimate('s_opening')).enough).toBe(false)
   })
 
@@ -174,7 +216,7 @@ describe('AI in the mock', () => {
     m.knobs.ai.grant(userId, 5)
     expect((await m.services.ai.credits())).toMatchObject({ balance: 25, granted: 5, monthlyLeft: 20, monthly: 20 })
     await m.services.ai.format('s_opening')
-    expect((await m.services.ai.credits())).toMatchObject({ granted: 4, monthlyLeft: 20 })
+    expect((await m.services.ai.credits())).toMatchObject({ granted: 4.9, monthlyLeft: 20 })
     m.knobs.setPlan(userId, 'pro')
     expect((await m.services.ai.credits())).toMatchObject({ monthly: 500, monthlyLeft: 500 })
     m.db.setKnobs({ clockOffsetMs: 40 * 86_400_000 })
@@ -245,6 +287,19 @@ describe('AI over HTTP', () => {
       'POST /api/ai/transcriptions/tr1/fail',
     ])
     expect(calls.find(c => c.url.endsWith('/s1/format') && c.method === 'POST')?.body).toEqual({ useCredits: true })
+  })
+
+  it('feature 012: sends tools, style and a custom rule, and applies a try with If-Match', async () => {
+    const { f, calls } = fakeApi(() => ({ json: {} }))
+    const { services } = createHttpServices({ baseUrl: 'http://api.test', fetch: f, readCookie: () => 'x' })
+    await services.ai.format('s1', { tools: ['bold', 'poem'], style: 'custom', customRule: 'One idea per line' })
+    await services.ai.format('s1', { tools: [], style: 'calm' })
+    await services.scripts.applyFormatTry('s1', 'v 1', 7)
+    const posts = calls.filter(c => c.method === 'POST')
+    expect(posts[0]?.body).toEqual({ tools: ['bold', 'poem'], style: 'custom', customRule: 'One idea per line' })
+    expect(posts[1]?.body).toEqual({ tools: [], style: 'calm' })
+    expect(posts[2]?.url).toBe('http://api.test/api/scripts/s1/versions/v%201/apply-try')
+    expect(posts[2]?.headers?.['If-Match'] ?? posts[2]?.headers?.['if-match']).toBe('7')
   })
 
   it('carries balance, cost, reason and Retry-After on errors', async () => {

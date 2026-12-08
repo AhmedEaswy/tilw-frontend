@@ -82,8 +82,8 @@ test('a refused key asks before using credits, and a refused key is not saved', 
   await page.getByTestId('format-go').click()
   await expect(page.getByTestId('format-error')).toContainText('رفض المزوّد مفتاحك')
   await expect(page.getByTestId('format-error')).toContainText('لم يُخصم أي رصيد')
-  await page.getByRole('button', { name: 'استخدم رصيد Tilw هذه المرة · 1 رصيد' }).click()
-  await expect(page.getByText('خُصم 1 رصيد · رصيدك 19')).toBeVisible()
+  await page.getByRole('button', { name: 'استخدم رصيد Tilw هذه المرة', exact: true }).click()
+  await expect(page.getByText('خُصم 0.1 رصيد · رصيدك 19.9')).toBeVisible()
 
   await page.goto('/app/settings/ai')
   const card = page.getByTestId('own-key')

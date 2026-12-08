@@ -6,8 +6,17 @@
 import { AI_RULES, type SpeechPurpose } from '../types'
 
 /** `characters` counts code points: long "words", or text without spaces, are billed by length (backend 008). */
-export const creditsForWords = (words: number, characters: number): number =>
-  Math.max(1, Math.ceil(Math.max(words, Math.ceil(characters / AI_RULES.charactersPerWord)) / AI_RULES.wordsPerCredit))
+/** Credits to hundredths and back, so sums of fractional credits stay exact (18.9, not 18.900000000000002). */
+export const roundCredits = (n: number): number => Math.round(n * 100) / 100
+/**
+ * Feature 012: 1 credit per 1,000 words, charged per started 0.1 credit (100 words), at least 0.1. Very long "words"
+ * count as one word per 6 characters.
+ */
+export function creditsForWords(words: number, characters: number): number {
+  const billable = Math.max(words, Math.ceil(characters / AI_RULES.charactersPerWord))
+  const stepWords = Math.round(AI_RULES.wordsPerCredit * AI_RULES.creditStep)
+  return roundCredits(Math.max(1, Math.ceil(billable / stepWords)) * AI_RULES.creditStep)
+}
 export const creditsForSeconds = (seconds: number): number => Math.max(1, Math.ceil(seconds / AI_RULES.secondsPerCredit))
 
 const VIDEO_OK = ['video/webm', 'video/mp4', 'video/quicktime']

@@ -94,6 +94,8 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
       getVersion: (id, versionId) => api.get<ScriptVersion>(`/api/scripts/${seg(id)}/versions/${seg(versionId)}`),
       restoreVersion: (id, versionId, baseVersion) =>
         api.post<Script>(`/api/scripts/${seg(id)}/versions/${seg(versionId)}/restore`, undefined, { headers: { 'If-Match': String(baseVersion) } }),
+      applyFormatTry: (id, versionId, baseVersion) =>
+        api.post<Script>(`/api/scripts/${seg(id)}/versions/${seg(versionId)}/apply-try`, undefined, { headers: { 'If-Match': String(baseVersion) } }),
     },
 
     account: {
@@ -192,7 +194,12 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
     // Only lengths, sizes, types and the provider's request id go to the API; audio goes to the provider (speech).
     ai: {
       formatEstimate: id => api.get<FormatEstimate>(`/api/scripts/${seg(id)}/format/estimate`),
-      format: (id, o = {}) => api.post<FormatSuggestion>(`/api/scripts/${seg(id)}/format`, o.useCredits ? { useCredits: true } : {}),
+      format: (id, o = {}) => api.post<FormatSuggestion>(`/api/scripts/${seg(id)}/format`, {
+        ...(o.useCredits ? { useCredits: true } : {}),
+        ...(o.tools ? { tools: o.tools } : {}),
+        ...(o.style ? { style: o.style } : {}),
+        ...(o.style === 'custom' ? { customRule: o.customRule ?? '' } : {}),
+      }),
       suggestion: async (id) => {
         try {
           return await api.get<FormatSuggestion>(`/api/scripts/${seg(id)}/format`)

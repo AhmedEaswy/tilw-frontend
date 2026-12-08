@@ -145,6 +145,8 @@ export function useRecordSession(opts: {
         durationMs: take.durationMs,
         blob: take.blob,
         ...(take.reason === 'user' ? {} : { endedBy: take.reason }),
+        // Feature 012: the take keeps the script it was read from, so its layout can be shown the same way later.
+        ...(reader.script ? { script: { version: reader.script.version, body: reader.script.body, marks: [...reader.script.marks] } } : {}),
       })
       media.stop()
       phase.value = 'setup'

@@ -149,7 +149,7 @@
   }
 }
 .rec-page .rec-page__ask-summary {
-  @apply text-muted;
+  @apply text-muted text-center;
   margin: 0;
   font: 500 14px/1.43 var(--tilw-font-ar);
 

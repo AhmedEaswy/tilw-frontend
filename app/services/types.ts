@@ -72,13 +72,42 @@ export interface Verification {
 
 export type VerifyInput = { method: 'password'; password: string } | { method: 'email_code'; code: string }
 
+/**
+ * Feature 012 adds `bold` (words) and the blocks `list`, `quote` and `poem`: whole lines (start at 0 or after a
+ * newline, end at the text end or before one) that never overlap one another. Inline marks may sit inside a block.
+ * Offsets are UTF-16 code units.
+ */
+export type MarkType = 'emphasis' | 'pause' | 'note' | 'bold' | 'list' | 'quote' | 'poem'
+export type BlockMarkType = 'list' | 'quote' | 'poem'
+export const BLOCK_TYPES: readonly BlockMarkType[] = ['list', 'quote', 'poem']
+export type ListStyle = 'ul' | 'ol'
+
 export interface DeliveryMark {
   id: string
-  type: 'emphasis' | 'pause' | 'note'
+  type: MarkType
   start: number
   end: number
   pauseSec?: number
   note?: string
+  /** `list` only. */
+  listStyle?: ListStyle
+}
+
+/** Feature 012: the reading tools the formatter may use, in the order the tool strip shows them. */
+export type FormatTool = 'pauses' | 'emphasis' | 'notes' | 'bold' | 'lists' | 'quote' | 'poem'
+export const FORMAT_TOOLS: readonly FormatTool[] = ['pauses', 'emphasis', 'notes', 'bold', 'lists', 'quote', 'poem']
+/** The mark type each tool makes. */
+export const TOOL_MARK: Record<FormatTool, MarkType> = { pauses: 'pause', emphasis: 'emphasis', notes: 'note', bold: 'bold', lists: 'list', quote: 'quote', poem: 'poem' }
+export type FormatStyle = 'natural' | 'short_lines' | 'calm' | 'punchy' | 'minimal' | 'custom'
+export const FORMAT_STYLES: readonly FormatStyle[] = ['natural', 'short_lines', 'calm', 'punchy', 'minimal', 'custom']
+
+export interface FormatOptions {
+  useCredits?: boolean
+  /** Missing = all seven; [] = line breaks only. */
+  tools?: FormatTool[]
+  style?: FormatStyle
+  /** Required for `custom`: 8–300 characters, no markup, links, emails or hidden characters. */
+  customRule?: string | null
 }
 
 export interface ReadingPosition {
@@ -284,8 +313,13 @@ export interface UploadToken {
 export interface ScriptVersionSummary {
   id: string
   createdAt: string
-  reason: 'edit' | 'restore' | 'ai'
+  /** Feature 012: `format_try` is a format run's suggested text, kept in history whether or not it was applied. */
+  reason: 'edit' | 'restore' | 'ai' | 'format_try'
   wordCount: number
+  /** Format tries only. */
+  style?: FormatStyle | null
+  tools?: FormatTool[] | null
+  applied?: boolean
 }
 
 export interface ScriptVersion extends ScriptVersionSummary {
@@ -576,6 +610,13 @@ export interface FormatSuggestion {
   balance: number
   expiresAt: string
   createdAt: string
+  /** Feature 012 (older answers may lack them: natural, every tool). */
+  style?: FormatStyle
+  tools?: FormatTool[]
+  /** A custom style's text, to its owner while the suggestion lives. */
+  customRule?: string | null
+  /** The format try kept in history for this run. */
+  versionId?: string | null
 }
 
 export type CreditKind = 'monthly' | 'plan_change' | 'grant' | 'charge' | 'refund' | 'correction' | 'own_key' | 'overrun'
@@ -687,6 +728,8 @@ export interface CaptionCue {
 /** Backend 004 starting values (config/tilw.php `ai`). */
 export const AI_RULES = {
   wordsPerCredit: 1000,
+  /** Feature 012: credits can be fractional; formatting is charged per started step (0.1 credit = 100 words). */
+  creditStep: 0.1,
   charactersPerWord: 6,
   secondsPerCredit: 60,
   audioMaxBytes: 200 * 1024 * 1024,
@@ -965,7 +1008,7 @@ export interface PaymentsPage extends Page<Payment> {
   currency: 'USD'
 }
 
-export type UsageGroupBy = 'provider' | 'capability' | 'day' | 'user'
+export type UsageGroupBy = 'provider' | 'capability' | 'day' | 'user' | 'style'
 
 export interface UsageFigures {
   calls: number
@@ -976,6 +1019,9 @@ export interface UsageFigures {
   words: number
   seconds: number
   ownKeyCalls: number
+  /** Feature 012: formats refused for a custom style's text (no charge), and answers that failed the word checks. */
+  ruleInvalid?: number
+  failedChecks?: number
 }
 
 export interface UsageGroup extends UsageFigures {
@@ -989,6 +1035,8 @@ export interface AiUsage {
   groupBy: UsageGroupBy
   totals: UsageFigures
   groups: UsageGroup[]
+  /** Feature 012: format tries made in the period and how many were applied, per style. */
+  formatTries?: { style: string; tries: number; applied: number; appliedRate: number }[]
 }
 
 export interface AdminAiCall {
@@ -1002,6 +1050,9 @@ export interface AdminAiCall {
   credits: number
   status: 'pending' | 'succeeded' | 'failed'
   failure: string | null
+  /** Feature 012: a format's style, and a custom style's length (never its text). */
+  style?: string | null
+  ruleLength?: number | null
   elapsedMs: number | null
   durationSeconds: number | null
   overrun: boolean

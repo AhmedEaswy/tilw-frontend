@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Admin · AI usage (feature 006 US5, Figma D8 `312:1564`): totals for a period and groups by provider, capability,
- * day (with a chart, every UTC day, zeros included) or person (top 100 by credits, linking to the person).
+ * day (with a chart, every UTC day, zeros included) or person (top 100 by credits, linking to the person). Feature 012:
+ * grouping by format style, the refused custom styles and failed checks, and format tries applied per style.
  */
 import type { UsageGroupBy } from '~/services/types'
 import { dayToIso, num } from '~/utils/admin'
@@ -10,7 +11,7 @@ import { qk } from '~/services/query/keys'
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 const { t } = useI18n()
 useHead({ title: () => `${t('admin.nav.usage')} · ${t('admin.title')}` })
-const GROUPS: UsageGroupBy[] = ['provider', 'capability', 'day', 'user']
+const GROUPS: UsageGroupBy[] = ['provider', 'capability', 'day', 'user', 'style']
 
 const services = useServices()
 const { filters, applied } = useListQuery(['groupBy', 'from', 'to'] as const, { allowed: { groupBy: GROUPS } })
@@ -27,7 +28,7 @@ const usage = useResource({
 })
 const { data, error, loading, reload: load } = usage
 const chart = computed(() => (groupBy.value === 'day' ? (data.value?.groups ?? []).map(g => ({ label: g.key, value: g.credits })) : []))
-const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capability.${k}`) : k)
+const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capability.${k}`) : groupBy.value === 'style' ? (k ? t(`admin.ai.styles.${k}`) : '—') : k)
 </script>
 
 <template>
@@ -50,6 +51,8 @@ const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capab
         <AdminStat :label="t('admin.ai.words')" :value="num(data.totals.words)" :note="t('admin.capability.format')" />
         <AdminStat :label="t('admin.ai.seconds')" :value="num(data.totals.seconds)" :note="t('admin.ai.secondsNote')" />
         <AdminStat :label="t('admin.dash.ownKey')" :value="num(data.totals.ownKeyCalls)" :note="t('admin.dash.noCredits')" />
+        <AdminStat :label="t('admin.ai.ruleInvalid')" :value="num(data.totals.ruleInvalid ?? 0)" :note="t('admin.ai.ruleInvalidNote')" />
+        <AdminStat :label="t('admin.ai.failedChecks')" :value="num(data.totals.failedChecks ?? 0)" :note="t('admin.ai.failedChecksNote')" />
       </div>
 
       <section class="adm-card">
@@ -84,6 +87,25 @@ const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capab
           </table>
         </div>
         <p v-if="!data.groups.length" class="adm-empty">{{ t('admin.ai.noCalls') }}</p>
+      </section>
+
+      <!-- Feature 012: format tries per style and how many were applied -->
+      <section v-if="data.formatTries?.length" class="adm-card">
+        <div class="adm-scroll">
+          <table class="adm-tbl">
+            <caption>{{ t('admin.ai.tries.title') }}</caption>
+            <thead><tr>
+              <th scope="col">{{ t('admin.ai.style') }}</th><th scope="col" class="n">{{ t('admin.ai.tries.count') }}</th>
+              <th scope="col" class="n">{{ t('admin.ai.tries.applied') }}</th><th scope="col" class="n">{{ t('admin.ai.tries.rate') }}</th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="r in data.formatTries" :key="r.style">
+                <td>{{ t(`admin.ai.styles.${r.style}`) }}</td><td class="n">{{ num(r.tries) }}</td><td class="n">{{ num(r.applied) }}</td>
+                <td class="n">{{ num(Math.round(r.appliedRate * 100)) }}%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
     </template>
   </div>

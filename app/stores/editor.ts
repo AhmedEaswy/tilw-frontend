@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import type { DeliveryMark, Script } from '~/services/types'
-import { isPortError } from '~/services/types'
+import type { BlockChoice, MarkChange } from '~/utils/marks'
+import { isPortError, PortError } from '~/services/types'
 
 /**
  * Script editor state (US4, T050).
@@ -117,7 +118,7 @@ export const useEditorStore = defineStore('editor', () => {
     applying = true
     title.value = s.title
     body.value = s.body
-    marks.value = cleanMarks(s.marks, s.body.length)
+    marks.value = cleanMarks(s.marks, s.body.length, s.body)
     applying = false
     lastSnap = snap()
   }
@@ -127,11 +128,11 @@ export const useEditorStore = defineStore('editor', () => {
   function setContent(next: Partial<Snapshot>, opts: { history?: boolean } = {}) {
     if (readOnly.value) return
     if (next.body !== undefined && next.marks === undefined) {
-      marks.value = shiftMarks(marks.value, diffEdit(body.value, next.body))
+      marks.value = shiftMarks(marks.value, diffEdit(body.value, next.body), next.body)
     }
     if (next.title !== undefined) title.value = next.title
     if (next.body !== undefined) body.value = next.body
-    if (next.marks !== undefined) marks.value = cleanMarks(next.marks, body.value.length)
+    if (next.marks !== undefined) marks.value = cleanMarks(next.marks, body.value.length, body.value)
     if (opts.history !== false) recordHistory()
     changed()
   }
@@ -194,7 +195,7 @@ export const useEditorStore = defineStore('editor', () => {
   function restore(s: Snapshot) {
     title.value = s.title
     body.value = s.body
-    marks.value = cleanMarks(s.marks, s.body.length)
+    marks.value = cleanMarks(s.marks, s.body.length, s.body)
     lastSnap = snap()
     changed()
   }
@@ -210,6 +211,51 @@ export const useEditorStore = defineStore('editor', () => {
     if (readOnly.value) return
     flushHistory()
     setContent({ marks: marks.value.filter(m => m.id !== id) })
+  }
+  /** Feature 012: remove and add marks as one step of undo (bold toggles, block changes). */
+  function changeMarks(change: MarkChange) {
+    if (readOnly.value || (!change.remove.length && !change.add.length)) return
+    flushHistory()
+    const gone = new Set(change.remove)
+    setContent({ marks: [...marks.value.filter(m => !gone.has(m.id)), ...change.add.map(m => ({ ...m, id: newId() }))] })
+  }
+  /**
+   * Feature 012: add an empty verse (an empty first half, its separator, an empty second half) on a new line after the
+   * verse line ending at `lineEnd`. The poem grows to include it, also when that verse was its last line.
+   */
+  function addVerseAfter(lineEnd: number) {
+    if (readOnly.value) return
+    const poem = marks.value.find(m => m.type === 'poem' && m.start <= lineEnd && m.end >= lineEnd)
+    if (!poem) return
+    flushHistory()
+    const insert = '\n\t'
+    const next = body.value.slice(0, lineEnd) + insert + body.value.slice(lineEnd)
+    const moved = shiftMarks(marks.value, { at: lineEnd, removed: 0, inserted: insert.length }, next)
+      .map(m => (m.id === poem.id ? { ...m, end: Math.max(m.end, lineEnd + insert.length) } : m))
+    setContent({ body: next, marks: moved })
+  }
+  /**
+   * Feature 012: make the whole lines a selection touches one block (null removes it). For a poem, each verse's
+   * separator becomes one tab (a run of spaces as typed, or spaces around a tab), so the halves line up in columns;
+   * only whitespace changes, never a word.
+   */
+  function setBlockAt(sel: { start: number; end: number }, choice: BlockChoice) {
+    if (readOnly.value) return
+    let range = sel
+    if (choice?.type === 'poem') {
+      const span = lineSpan(body.value, sel.start, sel.end)
+      const lines = body.value.slice(span.start, span.end)
+      const fixed = lines.split('\n').map((l) => {
+        const gap = verseSplit(l)
+        return gap ? `${l.slice(0, gap.start)}\t${l.slice(gap.end)}` : l
+      }).join('\n')
+      if (fixed !== lines) {
+        flushHistory()
+        setContent({ body: body.value.slice(0, span.start) + fixed + body.value.slice(span.end) })
+        range = { start: span.start, end: span.start + fixed.length }
+      }
+    }
+    changeMarks(setBlock(marks.value, body.value, range, choice))
   }
 
   // ---------- saving ----------
@@ -316,6 +362,33 @@ export const useEditorStore = defineStore('editor', () => {
     }
   }
 
+  /**
+   * Feature 012: apply a format try from history, with no new charge. Saves pending edits first. `conflict` puts the
+   * editor in the conflict flow when the script changed elsewhere; when only the words differ from the try's, the
+   * error is passed on (`earlier_text`) and nothing changes.
+   */
+  async function applyTry(versionId: string) {
+    if (!script.value) return null
+    if (dirty.value) await save()
+    if (saveState.value === 'conflict') return null
+    const base = script.value.version
+    try {
+      const s = await api().applyFormatTry(script.value.id, versionId, base)
+      adoptRestored(s)
+      return s
+    } catch (e) {
+      if (isPortError(e, 'conflict')) {
+        const current = e.current as Script | undefined
+        if (current && current.version === base) throw new PortError('conflict', { reason: 'earlier_text' }, current)
+        serverCopy.value = current ?? null
+        saveState.value = 'conflict'
+        reviewing.value = false
+        return null
+      }
+      throw e
+    }
+  }
+
   // ---------- conflict resolution (6:72 / 6:73) ----------
   /** Keep the account copy; local edits are discarded (the user confirmed in 6:73). */
   function acceptServerCopy() {
@@ -368,6 +441,6 @@ export const useEditorStore = defineStore('editor', () => {
   return {
     script, title, body, marks, status, loadError, saveState, serverCopy, restoredDraft, reviewing,
     dirty, readOnly, words, paragraphs, canUndo, canRedo,
-    load, setContent, undo, redo, addMark, removeMark, save, acceptServerCopy, saveMineAsNew, adoptRestored, reloadScript, restoreVersion, reset,
+    load, setContent, undo, redo, addMark, removeMark, changeMarks, setBlockAt, addVerseAfter, save, acceptServerCopy, saveMineAsNew, adoptRestored, reloadScript, restoreVersion, applyTry, reset,
   }
 })

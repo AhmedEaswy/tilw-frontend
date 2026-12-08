@@ -48,11 +48,11 @@ const summary = computed(() => {
     </div>
     <div class="rec-page__ask-actions">
       <template v-if="recordable">
-        <p class="rec-page__ask-summary"><span>{{ t('studio.share.willRecord') }}</span> {{ summary }}</p>
+        <!-- <p class="rec-page__ask-summary"><span>{{ t('studio.share.willRecord') }}</span> {{ summary }}</p> -->
         <UiButton block :loading="!planSettled" :disabled="!canStart || !planSettled" @click="$emit('start')">{{ t('studio.start') }}</UiButton>
         <button v-if="live" type="button" class="rec-page__link rec-page__link--sm" @click="$emit('closePreview')">{{ t('studio.closePreview') }}</button>
       </template>
-      <p v-else-if="!needDevices" class="rec-page__ask-summary">{{ t('studio.share.needSource') }}</p>
+      <p v-else-if="!needDevices" class="rec-page__ask-summary text-stage-cue">{{ t('studio.share.needSource') }}</p>
       <template v-else-if="problem === 'denied'">
         <UiButton block @click="$emit('enable')">{{ t('studio.retry') }}</UiButton>
         <UiButton block tone="secondary" :to="rehearsePath">{{ t('studio.continueRehearsal') }}</UiButton>

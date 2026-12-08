@@ -5,6 +5,7 @@
  */
 import type { CreditEntry } from '~/services/types'
 import { dayToIso, newIdempotencyKey } from '~/utils/admin'
+import { roundCredits } from '~/services/ai/audio'
 
 const open = defineModel<boolean>('open', { default: false })
 const props = defineProps<{ userId: string; name: string; balance?: number }>()
@@ -30,7 +31,9 @@ watch(open, (v) => {
   error.value = ''
 })
 const n = computed(() => Number(amount.value))
-const valid = computed(() => Number.isInteger(n.value) && n.value !== 0 && Math.abs(n.value) <= 100_000 && (kind.value === 'correction' || n.value >= 1) && reason.value.trim().length > 0)
+/** Feature 012: credits can be fractional, with up to two decimals (2.5, 0.25). */
+const twoDecimals = computed(() => Number.isFinite(n.value) && Math.abs(Math.round(n.value * 100) - n.value * 100) < 1e-6)
+const valid = computed(() => twoDecimals.value && n.value !== 0 && Math.abs(n.value) <= 100_000 && (kind.value === 'correction' || n.value > 0) && reason.value.trim().length > 0)
 
 async function submit() {
   if (!valid.value || busy.value) return
@@ -39,7 +42,7 @@ async function submit() {
   try {
     const entry = await useServices().admin.addCredits(props.userId, {
       kind: kind.value,
-      amount: n.value,
+      amount: roundCredits(n.value),
       endsAt: kind.value === 'grant' ? (dayToIso(ends.value, true) ?? null) : undefined,
       reason: reason.value.trim(),
     }, key)
@@ -66,7 +69,7 @@ const uid = useId()
       </div>
       <label class="adm-label">
         {{ t('admin.credits.amount') }}
-        <input v-model="amount" class="adm-input adm-ltr" type="number" :min="kind === 'grant' ? 1 : -100000" max="100000" step="1" required>
+        <input v-model="amount" class="adm-input adm-ltr" type="number" :min="kind === 'grant' ? 0.01 : -100000" max="100000" step="0.01" inputmode="decimal" required>
         <span class="adm-hint">{{ kind === 'grant' ? t('admin.credits.amountHintGrant') : t('admin.credits.amountHintCorrection') }}</span>
       </label>
       <div v-if="kind === 'grant'" class="adm-label">
@@ -77,11 +80,11 @@ const uid = useId()
         {{ t('admin.credits.reason') }}
         <textarea v-model="reason" class="adm-input" dir="auto" maxlength="500" required />
       </label>
-      <p v-if="balance !== undefined && Number.isInteger(n)" class="adm-note">{{ t('admin.credits.after', { n: balance + n }) }}</p>
+      <p v-if="balance !== undefined && twoDecimals" class="adm-note">{{ t('admin.credits.after', { n: roundCredits(balance + n) }) }}</p>
       <p v-if="error" class="adm-note error" role="alert">{{ error }}</p>
       <div class="adm-dialog-actions">
         <button type="button" class="adm-btn" @click="open = false">{{ t('common.cancel') }}</button>
-        <button type="submit" class="adm-btn primary" :disabled="!valid || busy">{{ kind === 'grant' ? t('admin.credits.submitGrant', { n: Number.isInteger(n) ? n : 0 }) : t('admin.credits.submitCorrection') }}</button>
+        <button type="submit" class="adm-btn primary" :disabled="!valid || busy">{{ kind === 'grant' ? t('admin.credits.submitGrant', { n: twoDecimals ? roundCredits(n) : 0 }) : t('admin.credits.submitCorrection') }}</button>
       </div>
     </form>
   </UiDialog>

@@ -67,6 +67,8 @@
   & .reader-surface__mirror {
     position: absolute;
     inset: 0;
+    /* Feature 012: verses measure the glass, so they can be wider than the prose line width. */
+    container-type: inline-size;
     /* The lines fade out toward the glass edges so the eye stays on the block being read. */
     mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
   }
@@ -97,6 +99,75 @@
   }
   & .reader-surface__column .reader-surface__ph:not(.is-now) {
     opacity: 0.5;
+  }
+  /* Feature 012 reading tools. Bold is heavy ink (emphasis stays the cue colour). */
+  & .reader-surface__column .reader-surface__b {
+    font-weight: 700;
+  }
+  /* List item: the number or bullet in the margin, with a hanging indent (later phrases of the item line up). */
+  & .reader-surface__column .reader-surface__ph.is-li {
+    position: relative;
+    padding-inline-start: 1.6em;
+  }
+  & .reader-surface__column .reader-surface__li {
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: 1.3em;
+    text-align: end;
+    color: var(--tilw-stage-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  /* Quote: a bar on the inline-start side and a softer ink. */
+  & .reader-surface__column .reader-surface__ph.is-quote {
+    padding-inline-start: 0.8em;
+    border-inline-start: 3px solid var(--tilw-stage-secondary);
+    color: var(--tilw-stage-secondary);
+  }
+  & .reader-surface__column .reader-surface__ph.is-quote.is-now {
+    border-inline-start-color: var(--tilw-stage-cue);
+  }
+  /* Poem, wide: each verse is a row of two equal columns (صدر · * · عجز), so the halves of every verse line up under
+     one another; each half starts at its column's start edge, like printed verse. */
+  & .reader-surface__column .reader-surface__ph.is-poem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 1.1em;
+    align-items: baseline;
+    text-align: start;
+    /* A verse has its own measure, like printed verse: about 24 letters' width (two columns of ~11em each, the size
+       of a typical half), never wider than the glass less the side room, centred on the column (it may be wider than
+       the prose line width so halves rarely wrap). */
+    --verse-w: min(24em, 100cqi - 96px);
+    inline-size: var(--verse-w);
+    margin-inline: calc((100% - var(--verse-w)) / 2);
+  }
+  /* Each half is centred in its own (equal) column, so the * is on the middle of every verse whatever its length, and
+     the verses line up like a printed poem. */
+  & .reader-surface__column .reader-surface__ph.is-poem .reader-surface__half {
+    text-align: center;
+  }
+  & .reader-surface__column .reader-surface__ph.is-poem .reader-surface__half.is-whole {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  & .reader-surface__column .reader-surface__sep {
+    color: var(--tilw-stage-secondary);
+    font-size: 0.7em;
+  }
+  /* Poem, narrow (and the floating window): the halves stacked, the second towards the inline end. */
+  &.reader-surface--compact .reader-surface__column .reader-surface__ph.is-poem {
+    grid-template-columns: minmax(0, 1fr);
+    inline-size: auto;
+    margin-inline: 0;
+  }
+  &.reader-surface--compact .reader-surface__column .reader-surface__ph.is-poem .reader-surface__half {
+    text-align: start;
+  }
+  &.reader-surface--compact .reader-surface__column .reader-surface__sep {
+    display: none;
+  }
+  &.reader-surface--compact .reader-surface__column .reader-surface__ph.is-poem .reader-surface__half ~ .reader-surface__half {
+    text-align: end;
   }
   & .reader-surface__column .reader-surface__ph.is-past {
     opacity: 0.32;
@@ -195,6 +266,21 @@
     padding: 0 6px 6px;
     border-radius: 26px;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.19);
+
+    & .reader-surface__column .reader-surface__ph.is-poem {
+      grid-template-columns: minmax(0, 1fr);
+      inline-size: auto;
+      margin-inline: 0;
+    }
+    & .reader-surface__column .reader-surface__ph.is-poem .reader-surface__half {
+      text-align: start;
+    }
+    & .reader-surface__column .reader-surface__sep {
+      display: none;
+    }
+    & .reader-surface__column .reader-surface__ph.is-poem .reader-surface__half ~ .reader-surface__half {
+      text-align: end;
+    }
 
     & .reader-surface__row {
       block-size: 53px;

@@ -77,11 +77,11 @@ describe('the heard word on the reading surface', () => {
 
   it('cuts it out, keeping emphasis', () => {
     expect(markedPieces('one two three', [[4, 13]], [8, 13])).toEqual([
-      { text: 'one ', emph: false, said: false },
-      { text: 'two ', emph: true, said: false },
-      { text: 'three', emph: true, said: true },
+      { text: 'one ', emph: false, said: false, bold: false },
+      { text: 'two ', emph: true, said: false, bold: false },
+      { text: 'three', emph: true, said: true, bold: false },
     ])
-    expect(markedPieces('one two')).toEqual([{ text: 'one two', emph: false, said: false }])
+    expect(markedPieces('one two')).toEqual([{ text: 'one two', emph: false, said: false, bold: false }])
   })
 })
 

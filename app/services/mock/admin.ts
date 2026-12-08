@@ -815,7 +815,27 @@ export function createMockAdmin(d: MockAdminDeps) {
       pending: calls.filter(c => c.status === 'pending').length, credits: calls.reduce((n, c) => n + c.credits, 0),
       words: calls.filter(c => c.capability === 'format').reduce((n, c) => n + c.units, 0),
       seconds: calls.filter(c => c.capability !== 'format').reduce((n, c) => n + c.units, 0), ownKeyCalls: calls.filter(c => c.paidWith === 'own_key').length,
+      ruleInvalid: calls.filter(c => c.failure === 'rule_invalid').length,
+      failedChecks: calls.filter(c => c.failure === 'changed_words' || c.failure === 'failed_checks').length,
     }
+  }
+  /** Feature 012: a format call's style (seeded calls get one from their id, so the figures are stable). */
+  const STYLES = ['natural', 'short_lines', 'calm', 'punchy', 'minimal', 'custom'] as const
+  const styleOf = (c: SeedCall) => (c.capability === 'format' ? STYLES[[...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % STYLES.length]! : null)
+  /** Feature 012: format tries kept in history in the period, and how many were applied, per style. */
+  function formatTries(from: string, to: string) {
+    const by = new Map<string, { tries: number; applied: number }>()
+    for (const list of Object.values(db.s.versions)) {
+      for (const v of list) {
+        if (v.reason !== 'format_try' || !inRange(Date.parse(v.createdAt), from, to)) continue
+        const k = v.style ?? 'natural'
+        const row = by.get(k) ?? { tries: 0, applied: 0 }
+        row.tries++
+        if (v.applied) row.applied++
+        by.set(k, row)
+      }
+    }
+    return [...by.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([style, r]) => ({ style, ...r, appliedRate: r.tries ? Math.round((r.applied / r.tries) * 1000) / 1000 : 0 }))
   }
   const keyState = (provider: AiKeyState['provider']): AiKeyState => {
     const k = st.keys[provider]
@@ -1048,7 +1068,9 @@ export function createMockAdmin(d: MockAdminDeps) {
     addCredits: (id, input, key) => adminWrite((a) => {
       findUser(id)
       if (input.kind !== 'grant' && input.kind !== 'correction') throw new PortError('validation', { kind: 'invalid' })
-      if (!Number.isInteger(input.amount) || input.amount === 0 || Math.abs(input.amount) > 100_000 || (input.kind === 'grant' && input.amount < 1)) throw new PortError('validation', { amount: 'invalid' })
+      // Feature 012: credits with up to two decimals, as the service accepts.
+      const cents = input.amount * 100
+      if (!Number.isFinite(cents) || Math.abs(Math.round(cents) - cents) > 1e-6 || input.amount === 0 || Math.abs(input.amount) > 100_000 || (input.kind === 'grant' && input.amount <= 0)) throw new PortError('validation', { amount: 'invalid' })
       if (!input.reason?.trim()) throw new PortError('validation', { reason: 'required' })
       if (input.endsAt && Date.parse(input.endsAt) <= d.now()) throw new PortError('validation', { endsAt: 'future' })
       st = read()
@@ -1247,20 +1269,20 @@ export function createMockAdmin(d: MockAdminDeps) {
         groups = []
         for (let x = Date.parse(dayOf(Date.parse(from))); x < Date.parse(to); x += DAY) groups.push({ key: dayOf(x), ...figures(calls.filter(c => dayOf(c.createdAt) === dayOf(x))) })
       } else {
-        const keyOf = (c: SeedCall) => groupBy === 'provider' ? c.provider : groupBy === 'capability' ? c.capability : c.userId
+        const keyOf = (c: SeedCall) => groupBy === 'provider' ? c.provider : groupBy === 'capability' ? c.capability : groupBy === 'style' ? (styleOf(c) ?? '') : c.userId
         const keys = [...new Set(calls.map(keyOf))]
         groups = keys.map(k => ({ key: k, ...figures(calls.filter(c => keyOf(c) === k)), ...(groupBy === 'user' ? { user: personOrGone(k) } : {}) }))
         if (groupBy === 'user') groups = groups.sort((a, b) => b.credits - a.credits || b.calls - a.calls).slice(0, 100)
         else groups.sort((a, b) => b.calls - a.calls)
       }
-      return { from, to, groupBy, totals: figures(calls), groups }
+      return { from, to, groupBy, totals: figures(calls), groups, formatTries: formatTries(from, to) }
     }),
     aiCalls: (f, cursor) => adminRead(() => {
       const all = callsAll()
         .filter(c => (!f.status || c.status === f.status) && (!f.userId || c.userId === f.userId) && (!f.provider || c.provider === f.provider) && (!f.capability || c.capability === f.capability) && inRange(c.createdAt, f.from, f.to))
         .map((c): AdminAiCall => ({
           id: c.id, user: personOrGone(c.userId), capability: c.capability, provider: c.provider, paidWith: c.paidWith, units: c.units, unit: c.capability === 'format' ? 'words' : 'seconds',
-          credits: c.credits, status: c.status, failure: c.failure, elapsedMs: c.status === 'pending' ? null : 1800 + (c.units % 900), durationSeconds: c.capability === 'format' ? null : c.units,
+          credits: c.credits, status: c.status, failure: c.failure, style: styleOf(c), ruleLength: styleOf(c) === 'custom' ? 42 : null, elapsedMs: c.status === 'pending' ? null : 1800 + (c.units % 900), durationSeconds: c.capability === 'format' ? null : c.units,
           overrun: c.overrun, createdAt: iso(c.createdAt), finishedAt: c.status === 'pending' ? null : iso(c.createdAt + 2000),
         }))
       return paged(all, cursor)

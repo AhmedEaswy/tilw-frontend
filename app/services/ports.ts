@@ -9,7 +9,7 @@ import type {
   UploadToken, User, WaitlistEntry,
   ConnectionState, LinkAck, LinkAuth, LinkCommand, LinkEvent, LinkParty, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode,
   PresenceMember, RealtimeSettings, StudioState,
-  AiProvider, Credits, ModelChoices, FormatEstimate, FormatSuggestion, OwnKey, SpeechLanguage, SpeechPurpose, SpeechResult, SpeechUpload,
+  AiProvider, Credits, ModelChoices, FormatEstimate, FormatOptions, FormatSuggestion, OwnKey, SpeechLanguage, SpeechPurpose, SpeechResult, SpeechUpload,
   Transcription, TranscriptionEstimate, TranscriptionPermission,
   AddCreditsInput, AdminDashboard, AdminPeriodQuery, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
   AdminUpgradeRequest, AdminUserDetail, AdminUserFilters, AdminUserRow, AdminAiCall, AiCallFilters, AiKeyState, AiUsage, AuditAction,
@@ -76,6 +76,11 @@ export interface ScriptsPort {
   getVersion(id: string, versionId: string): Promise<ScriptVersion>
   /** Versioned save: the current text is kept as a `restore` version. `conflict` when `baseVersion` is stale. */
   restoreVersion(id: string, versionId: string, baseVersion: number): Promise<Script>
+  /**
+   * Feature 012: apply a format try from history, with no new charge. `conflict` when the script changed or its words
+   * differ from the try's; `validation` for a version that is not a try.
+   */
+  applyFormatTry(id: string, versionId: string, baseVersion: number): Promise<Script>
 }
 
 export interface AccountPort {
@@ -340,7 +345,7 @@ export interface AiPort {
   /** What formatting this script costs, and how it would be paid. */
   formatEstimate(scriptId: string): Promise<FormatEstimate>
   /** Charges, formats and stores the suggestion (replacing any older one). Can take up to about 60 s. */
-  format(scriptId: string, opts?: { useCredits?: boolean }): Promise<FormatSuggestion>
+  format(scriptId: string, opts?: FormatOptions): Promise<FormatSuggestion>
   /** The waiting suggestion, or null when there is none (or it expired). */
   suggestion(scriptId: string): Promise<FormatSuggestion | null>
   /** Credits stay spent. */

@@ -142,7 +142,18 @@ defineExpose({ measure })
             <p v-if="p.note" class="reader-surface__nt" :class="{ 'is-on': i === current }">
               <UiGlyph name="edit" :size="14" /><span class="reader-surface__nt-text" dir="auto">{{ p.note }}</span>
             </p>
-            <p class="reader-surface__ph" :class="{ 'is-now': i === current, 'is-past': i < current, 'is-end': p.last }" :aria-current="i === current ? 'true' : undefined"><template v-for="(piece, k) in markedPieces(p.text, p.emph, saidIn(i))" :key="k"><mark v-if="piece.emph" class="reader-surface__em" :class="{ 'reader-surface__said': piece.said }">{{ piece.text }}</mark><span v-else-if="piece.said" class="reader-surface__said">{{ piece.text }}</span><template v-else>{{ piece.text }}</template></template></p>
+            <p
+              class="reader-surface__ph"
+              :class="{
+                'is-now': i === current,
+                'is-past': i < current,
+                'is-end': p.last,
+                'is-li': p.block?.kind === 'li',
+                'is-quote': p.block?.kind === 'quote',
+                'is-poem': p.block?.kind === 'poem',
+              }"
+              :aria-current="i === current ? 'true' : undefined"
+            ><span v-if="p.block?.kind === 'li' && p.block.first" class="reader-surface__li" aria-hidden="true">{{ p.block.style === 'ol' ? `${nf.format(p.block.n)}.` : '•' }}</span><template v-if="p.block?.kind === 'poem'"><template v-for="(half, h) in versePieces(p.text, p.emph, saidIn(i), p.bold)" :key="h"><span v-if="h === 1" class="reader-surface__sep" aria-hidden="true">*</span><span class="reader-surface__half" :class="{ 'is-whole': !verseSplit(p.text) }"><template v-for="(piece, k) in half" :key="k"><mark v-if="piece.emph" class="reader-surface__em" :class="{ 'reader-surface__said': piece.said, 'reader-surface__b': piece.bold }">{{ piece.text }}</mark><span v-else-if="piece.said || piece.bold" :class="{ 'reader-surface__said': piece.said, 'reader-surface__b': piece.bold }">{{ piece.text }}</span><template v-else>{{ piece.text }}</template></template></span></template></template><template v-else><template v-for="(piece, k) in markedPieces(p.text, p.emph, saidIn(i), p.bold)" :key="k"><mark v-if="piece.emph" class="reader-surface__em" :class="{ 'reader-surface__said': piece.said, 'reader-surface__b': piece.bold }">{{ piece.text }}</mark><span v-else-if="piece.said || piece.bold" :class="{ 'reader-surface__said': piece.said, 'reader-surface__b': piece.bold }">{{ piece.text }}</span><template v-else>{{ piece.text }}</template></template></template></p>
             <p v-if="p.pause" class="reader-surface__pz" :class="{ 'is-hold': holdAt === p.end }" aria-hidden="true">
               <UiGlyph name="pause" :size="14" />{{ t('reader.pauseMark', { s: nf.format(p.pause) }) }}
             </p>

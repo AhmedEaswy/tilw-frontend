@@ -22,6 +22,9 @@ import {
   type Script,
   type ScriptDetails, type ScriptPage, type TakePage, type ScriptSummary,
   type ScriptVersion,
+  type DeliveryMark,
+  type FormatStyle,
+  type FormatTool,
   type SyncMode,
   type UpgradeRequest,
   type User,
@@ -49,6 +52,8 @@ const CODE_TTL = 10 * 60_000
 const CODE_TRIES = 5
 /** At most one `edit` snapshot per this much editing (backend tilw.version_min_gap_minutes). */
 export const VERSION_GAP_MS = 10 * 60_000
+/** Feature 012: format tries kept per script, apart from `history.versions` (newest kept). */
+export const MAX_TRIES = 20
 /** The sales number the mock puts in wa.me links. */
 
 const clone = <T>(v: T): T => (v === undefined ? v : JSON.parse(JSON.stringify(v)))
@@ -282,14 +287,29 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
   function versionsOf(scriptId: string) {
     return db.s.versions[scriptId] ?? (db.s.versions[scriptId] = [])
   }
+  /** Keep the newest `keep` versions for which `pick` holds; the others are untouched. */
+  function trim(scriptId: string, keep: number, pick: (v: ScriptVersion) => boolean) {
+    const list = versionsOf(scriptId)
+    const mine = list.filter(pick)
+    if (mine.length <= keep) return
+    const drop = new Set(mine.slice(0, mine.length - keep))
+    db.s.versions[scriptId] = list.filter(v => !drop.has(v))
+  }
   function snapshot(userId: string, s: Script, reason: ScriptVersion['reason']) {
-    const list = versionsOf(s.id)
-    list.push({ id: uid('v'), createdAt: iso(), reason, wordCount: countWords(s.body), title: s.title, body: s.body, marks: clone(s.marks), direction: s.direction })
+    versionsOf(s.id).push({ id: uid('v'), createdAt: iso(), reason, wordCount: countWords(s.body), title: s.title, body: s.body, marks: clone(s.marks), direction: s.direction })
+    // Feature 012: format tries count apart, so formatting can't push edits out of history.
     const keep = limit(userId, 'history.versions')
-    if (typeof keep === 'number' && list.length > keep) list.splice(0, list.length - keep)
+    if (typeof keep === 'number') trim(s.id, keep, v => v.reason !== 'format_try')
+  }
+  /** Feature 012: a format run kept as a `format_try` (newest 20 per script). */
+  function keepTry(s: Script, t: { body: string; marks: DeliveryMark[]; style: FormatStyle; tools: FormatTool[] }) {
+    const v: ScriptVersion = { id: uid('v'), createdAt: iso(), reason: 'format_try', wordCount: countWords(t.body), title: s.title, body: t.body, marks: clone(t.marks), direction: s.direction, style: t.style, tools: [...t.tools], applied: false }
+    versionsOf(s.id).push(v)
+    trim(s.id, MAX_TRIES, x => x.reason === 'format_try')
+    return v.id
   }
   function snapshotIfDue(userId: string, s: Script) {
-    const newest = versionsOf(s.id).at(-1)
+    const newest = versionsOf(s.id).filter(v => v.reason !== 'format_try').at(-1)
     if (!newest || Date.parse(newest.createdAt) <= now() - VERSION_GAP_MS) snapshot(userId, s, 'edit')
   }
   function visibleVersions(userId: string, scriptId: string) {
@@ -367,6 +387,17 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
       return s ? clone(withReadOnly(s, readOnlyIds(userId))) : null
     },
     // A suggestion's apply is a versioned save against its base version that keeps an `ai` history version.
+    keepTry: (userId, scriptId, t) => {
+      const s = userScripts(userId).find(x => x.id === scriptId)
+      if (!s) throw new PortError('not_found')
+      return db.write(() => keepTry(s, t))
+    },
+    markTryApplied: (scriptId, versionId) => {
+      db.write(() => {
+        const v = versionsOf(scriptId).find(x => x.id === versionId)
+        if (v) v.applied = true
+      })
+    },
     applyFormatted: (userId, scriptId, body, marks, baseVersion) => {
       const s = userScripts(userId).find(x => x.id === scriptId)
       if (!s) throw new PortError('not_found')
@@ -752,7 +783,7 @@ ${s.body}`).includes(fq))
         const u = currentUser()
         findScript(id)
         return visibleVersions(u.id, id)
-          .map(({ id: vid, createdAt, reason, wordCount }) => ({ id: vid, createdAt, reason, wordCount }))
+          .map(({ id: vid, createdAt, reason, wordCount, style, tools, applied }) => ({ id: vid, createdAt, reason, wordCount, style: style ?? null, tools: tools ?? null, applied: !!applied }))
           .reverse()
       }),
       getVersion: (id, versionId) => call(() => {
@@ -767,6 +798,7 @@ ${s.body}`).includes(fq))
         const s = findScript(id)
         const v = visibleVersions(u.id, id).find(x => x.id === versionId)
         if (!v) throw new PortError('not_found')
+        if (v.reason === 'format_try') throw new PortError('validation', { versionId: 'format_try' })
         if (readOnlyIds(u.id).has(s.id)) throw limitError('scripts.max_active', limit(u.id, 'scripts.max_active'), usage(u.id, 'scripts.max_active'))
         if (s.version !== baseVersion) throw new PortError('conflict', undefined, clone(withReadOnly(s, readOnlyIds(u.id))))
         checkWords(u.id, v.body)
@@ -775,6 +807,28 @@ ${s.body}`).includes(fq))
           Object.assign(s, { title: v.title, body: v.body, marks: clone(v.marks), direction: v.direction })
           s.version += 1
           s.updatedAt = new Date().toISOString()
+          return withReadOnly(s, readOnlyIds(u.id))
+        })
+      }),
+      // Feature 012: no charge; the try's words must still match the script's.
+      applyFormatTry: (id, versionId, baseVersion) => call(() => {
+        const u = currentUser()
+        const s = findScript(id)
+        const v = visibleVersions(u.id, id).find(x => x.id === versionId)
+        if (!v) throw new PortError('not_found')
+        if (v.reason !== 'format_try') throw new PortError('validation', { versionId: 'not_a_try' })
+        if (readOnlyIds(u.id).has(s.id)) throw limitError('scripts.max_active', limit(u.id, 'scripts.max_active'), usage(u.id, 'scripts.max_active'))
+        const current = () => clone(withReadOnly(s, readOnlyIds(u.id)))
+        if (s.version !== baseVersion) throw new PortError('conflict', undefined, current())
+        if (s.body.split(/\s+/).filter(Boolean).join(' ') !== v.body.split(/\s+/).filter(Boolean).join(' ')) throw new PortError('conflict', undefined, current())
+        checkWords(u.id, v.body)
+        return db.write(() => {
+          snapshot(u.id, s, 'ai')
+          s.body = v.body
+          s.marks = clone(v.marks)
+          s.version += 1
+          s.updatedAt = new Date().toISOString()
+          v.applied = true
           return withReadOnly(s, readOnlyIds(u.id))
         })
       }),

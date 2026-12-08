@@ -14,6 +14,71 @@
     @apply text-primary;
     font-weight: 700;
   }
+  & .marked-preview__line {
+    margin: 0;
+  }
+  /* Feature 012: bold in heavy ink (emphasis keeps the accent colour). */
+  & .marked-preview__bold {
+    @apply text-ink;
+    font-weight: 800;
+  }
+  & .marked-preview__emph.marked-preview__bold {
+    @apply text-primary;
+  }
+  & .marked-preview__line.is-li {
+    position: relative;
+    padding-inline-start: 1.6em;
+  }
+  & .marked-preview__li {
+    @apply text-primary;
+    position: absolute;
+    inset-inline-start: 0;
+    inline-size: 1.3em;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  & .marked-preview__line.is-quote {
+    @apply text-muted;
+    padding-inline-start: 0.8em;
+    border-inline-start: 3px solid var(--tilw-action-primary);
+  }
+  /* Verse: two equal columns (صدر · * · عجز), so every verse's halves line up; each half starts at its column's start. */
+  & .marked-preview__line.is-poem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 1em;
+    align-items: baseline;
+    text-align: start;
+    /* Its own measure, like printed verse, centred. */
+    max-inline-size: 24em;
+    margin-inline: auto;
+  }
+  /* Each half is centred in its own (equal) column, so the * is on the middle of every verse. */
+  & .marked-preview__line.is-poem .marked-preview__half {
+    text-align: center;
+  }
+  & .marked-preview__line.is-poem .marked-preview__half.is-whole {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+  & .marked-preview__sep {
+    @apply text-muted;
+    font-size: 0.75em;
+  }
+  @media (max-width: 760px) {
+    & .marked-preview__line.is-poem {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    & .marked-preview__line.is-poem .marked-preview__half {
+      text-align: start;
+    }
+    & .marked-preview__sep {
+      display: none;
+    }
+    & .marked-preview__line.is-poem .marked-preview__half ~ .marked-preview__half {
+      text-align: end;
+    }
+  }
   & .marked-preview__noted {
     text-decoration: underline dotted var(--tilw-action-primary);
     text-underline-offset: 5px;

@@ -7,7 +7,7 @@
  * reading every file: `tilw:take-meta:<id>` and `tilw:take:<id>`.
  */
 import { createStore, del, get, getMany, keys, set, type UseStore } from 'idb-keyval'
-import type { RemoteTakeState } from './types'
+import type { DeliveryMark, RemoteTakeState } from './types'
 
 export interface TakeMeta {
   id: string
@@ -34,6 +34,11 @@ export interface TakeMeta {
   remote?: { id: string; state: RemoteTakeState; providerFileId: string | null }
   /** UI only: a take whose only copy is in Drive (made on another device, or this browser was cleared). */
   driveOnly?: boolean
+  /**
+   * Feature 012: the script as it was read for this take (its version, text and marks), so take review and the
+   * recording reader show the same layout later, even after edits. Missing on takes made before.
+   */
+  script?: { version: number; body: string; marks: DeliveryMark[] }
 }
 
 export interface Take extends TakeMeta {

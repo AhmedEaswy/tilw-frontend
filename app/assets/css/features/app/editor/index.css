@@ -1,6 +1,7 @@
 /* editor: one file per component, imported here. */
 @import "./editor-canvas.css";
 @import "./marks-toolbar.css";
+@import "./element-icon.css";
 @import "./marks-dialog.css";
 @import "./dictation-control.css";
 @import "./writing-tools.css";

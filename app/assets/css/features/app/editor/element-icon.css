@@ -1,0 +1,19 @@
+/* ElementIcon — icons of the editor's Elements menu (feature 012). Block .element-icon; parts __dot, __bar. */
+.element-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.element-icon rect {
+  stroke-width: 1.5;
+}
+.element-icon .element-icon__dot {
+  fill: currentColor;
+  stroke: none;
+}
+.element-icon .element-icon__bar {
+  stroke-width: 2.4;
+}

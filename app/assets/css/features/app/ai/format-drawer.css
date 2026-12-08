@@ -1,52 +1,813 @@
-/* FormatDrawer — format for reading. Uses .ui-scrim + .ui-drawer (__head, __foot); the cost/progress panels are .ui-card;
-   small print is .ui-note. Block .format-drawer; elements __title, __scroll, __skel, __card (--progress), __label, __big
-   (--sm), __rule, __bal, __link, __note-strong, __foot. */
+/* FormatDrawer — the format window (design canvas M). Full screen on the stage colours, the same in both themes; the
+   cards on it are always light. Wide: __script → __pick → __stage. Phone (max 760px): __pick, or __stage once there is
+   something to show (root .is-preview / .is-working / .is-error / .is-loading). */
 .format-drawer {
-  & .format-drawer__title {
-    margin: 0;
-    font: 700 25px/1.36 var(--tilw-font-ar);
-  }
-  & .format-drawer__scroll {
-    @apply grid gap-16;
-    align-content: start;
-    padding: 18px 24px 24px;
-    overflow-y: auto;
-  }
-  & .format-drawer__note-strong {
-    @apply text-ink;
-    font-weight: 500;
-  }
-  & .format-drawer__card {
-    @apply gap-8 rounded-field;
-    padding: 18px;
-  }
-  & .format-drawer__rule {
-    margin: 4px 0;
-    border: 0;
-    border-block-start: 1px solid var(--tilw-border-subtle);
-  }
-  & .format-drawer__label {
-    @apply text-muted;
-    font: 500 14px/1.4 var(--tilw-font-ar);
-  }
-  & .format-drawer__big {
-    font: 700 32px/1.3 var(--tilw-font-ar);
+  --fd-ivory: var(--tilw-stage-text);
+  --fd-ink: #243943;
+  --fd-muted: #53636b;
+  --fd-soft: #a9bbc0;
+  --fd-line: #3d5360;
+  --fd-rule: #ccc7bf;
+  --fd-selected: #e9e2d6;
+  --fd-solid: #9a4f31;
+  --fd-clay: var(--tilw-brand-clay);
 
-    &.format-drawer__big--sm {
-      font-size: 20px;
-    }
+  @apply z-drawer;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--tilw-stage-surface);
+  color: var(--fd-ivory);
+  font-family: var(--tilw-font-ar);
+  outline: none;
+
+  & button:focus-visible,
+  & textarea:focus-visible,
+  & [tabindex='0']:focus-visible {
+    outline: 3px solid var(--tilw-stage-cue);
+    outline-offset: 2px;
+  }
+
+  /* "Back" points to where it came from: left, or right in Arabic. */
+  & .format-drawer__chev::before {
+    content: '‹';
+    font-size: 1.4em;
+    line-height: 1;
+  }
+  [dir='rtl'] & .format-drawer__chev::before {
+    content: '›';
+  }
+
+  /* ---------- header ---------- */
+  & .format-drawer__head {
+    @apply flex items-center gap-12;
+    flex: none;
+    min-block-size: 60px;
+    padding: 8px 24px;
+  }
+  & .format-drawer__back {
+    @apply inline-flex items-center gap-6 rounded-pill;
+    min-block-size: 40px;
+    padding-inline: 16px;
+    border: 1px solid var(--fd-line);
+    background: var(--tilw-stage-raised);
+    color: inherit;
+    font: 500 14px/1 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .format-drawer__name {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--tilw-stage-secondary);
+    font-weight: 500;
+    font-size: 15px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   & .format-drawer__bal {
-    font: 500 15px/1.5 var(--tilw-font-ar);
+    @apply rounded-pill;
+    padding: 6px 12px;
+    border: 1px solid var(--fd-line);
+    color: var(--tilw-stage-secondary);
+    font-size: 13px;
   }
-  & .format-drawer__link {
-    @apply text-primary;
-    font: 500 15px/1.4 var(--tilw-font-ar);
+  & .format-drawer__phone-title,
+  & .format-drawer__x,
+  & .format-drawer__go-note,
+  & .format-drawer__round,
+  & .format-drawer__when,
+  & .format-drawer__result-title,
+  & .format-drawer__phone-only,
+  & .format-drawer__tries--more {
+    display: none;
+  }
+  & .format-drawer__hero {
+    flex: none;
+    padding: 4px 16px 18px;
+    text-align: center;
+
+    & h2 {
+      margin: 0;
+      font: 700 30px/1.4 var(--tilw-font-ar);
+    }
+    & p {
+      margin: 6px 0 0;
+      color: var(--fd-soft);
+      font-size: 15px;
+    }
+  }
+
+  /* ---------- the three panels ---------- */
+  & .format-drawer__main {
+    display: flex;
+    flex: 1;
+    min-block-size: 0;
+    inline-size: 100%;
+    max-inline-size: 1360px;
+    margin-inline: auto;
+    padding: 0 40px 24px;
+  }
+  & .format-drawer__script,
+  & .format-drawer__pick,
+  & .format-drawer__stage {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 0;
+    border-radius: 20px;
+  }
+  & .format-drawer__script {
+    @apply gap-12;
+    flex: none;
+    inline-size: 290px;
+    padding: 20px 22px;
+    background: var(--tilw-stage-raised);
+  }
+  & .format-drawer__over {
+    color: var(--fd-soft);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  & .format-drawer__orig {
+    flex: 1;
+    min-block-size: 0;
+    margin: 0;
+    overflow-y: auto;
+    color: var(--tilw-stage-secondary);
+    font-size: 15px;
+    line-height: 1.75;
+    white-space: pre-wrap;
+  }
+  & .format-drawer__meta {
+    display: grid;
+    gap: 4px;
+    padding-block-start: 10px;
+    border-block-start: 1px solid var(--fd-line);
+    color: var(--fd-soft);
+    font-size: 12px;
+  }
+  /* The dotted line between panels, with a dot at each end. */
+  & .format-drawer__link-line {
+    position: relative;
+    flex: none;
+    align-self: center;
+    inline-size: 44px;
+    border-block-start: 2px dotted var(--fd-muted);
+
+    &::before,
+    &::after {
+      content: '';
+      position: absolute;
+      inset-block-start: -5px;
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: var(--tilw-stage-cue);
+    }
+    &::before {
+      inset-inline-start: 8px;
+    }
+    &::after {
+      inset-inline-end: 8px;
+    }
+  }
+
+  /* ---------- what Tilw adds + style ---------- */
+  & .format-drawer__pick {
+    @apply gap-10;
+    color-scheme: light;
+    flex: none;
+    inline-size: 370px;
+    padding: 18px 16px 16px;
+    background: var(--fd-ivory);
+    color: var(--fd-ink);
+  }
+  & .format-drawer__pick-scroll {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+    min-block-size: 0;
+    overflow-y: auto;
+
+    & > * {
+      flex: none;
+    }
+  }
+  & .format-drawer__h3 {
+    inline-size: fit-content;
+    margin: 0 auto 8px;
+    padding: 0 0 3px;
+    border-block-end: 2px solid var(--fd-clay);
+    font: 700 13px/1.4 var(--tilw-font-ar);
+  }
+  & .format-drawer__adds {
+    @apply grid gap-6;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+  }
+  /* The badge row scrolls sideways; a fade at its end edge (left in Arabic) hints there is more. A mask, so it works on
+     any background. */
+  & .format-drawer__strip-wrap {
+    min-inline-size: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+
+    &.is-end {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+  [dir='rtl'] & .format-drawer__strip-wrap:not(.is-end) {
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+  }
+  & .format-drawer__strip {
+    display: flex;
+    gap: 8px;
+    padding: 2px 2px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    /* A slider for the mouse too: it can be dragged sideways. */
+    cursor: grab;
+    touch-action: pan-x pan-y;
+
+    /* While dragged: no snapping fighting the pointer, no text selection. */
+    &.is-dragging {
+      cursor: grabbing;
+      scroll-snap-type: none;
+      user-select: none;
+    }
+    &.is-dragging .format-drawer__tool {
+      cursor: grabbing;
+    }
+  }
+  & .format-drawer__tool {
+    @apply inline-flex items-center rounded-pill;
+    flex: none;
+    gap: 7px;
+    min-block-size: 40px;
+    padding-inline: 8px 14px;
+    border: 1px solid var(--fd-rule);
+    background: transparent;
+    color: var(--fd-muted);
+    font: 500 14px/1 var(--tilw-font-ar);
+    white-space: nowrap;
+    scroll-snap-align: start;
+    cursor: pointer;
+  }
+  & .format-drawer__tick {
+    @apply inline-flex items-center justify-center;
+    box-sizing: border-box;
+    inline-size: 20px;
+    block-size: 20px;
+    border: 1.5px solid #77858a;
+    border-radius: 50%;
+  }
+  & .format-drawer__tool[aria-pressed='true'] {
+    border-color: var(--fd-ink);
+    background: var(--fd-ink);
+    color: var(--fd-ivory);
+    font-weight: 700;
+
+    & .format-drawer__tick {
+      border-color: var(--tilw-stage-cue);
+      background: var(--tilw-stage-cue);
+      color: var(--tilw-stage-surface);
+    }
+  }
+  & .format-drawer__tools-row {
+    @apply flex items-center justify-between gap-8;
+    color: var(--fd-muted);
+    font-size: 12px;
+  }
+  & .format-drawer__text-btn {
+    min-block-size: 32px;
+    padding-inline: 4px;
+    border: 0;
+    background: transparent;
+    color: var(--fd-clay);
+    font: 500 13px/1 var(--tilw-font-ar);
+    cursor: pointer;
+  }
+  & .format-drawer__help {
+    min-block-size: 38px;
+    margin: 0;
+    padding-inline: 6px;
+    color: var(--fd-muted);
+    font-size: 13px;
+    line-height: 1.45;
+    text-align: center;
+  }
+  & .format-drawer__styles {
+    display: grid;
+    gap: 2px;
+  }
+  & .format-drawer__style {
+    @apply flex items-center gap-10;
+    position: relative;
+    min-block-size: 46px;
+    padding: 4px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+
+    /* The radio covers its row, so the whole row is the control. */
+    & input {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+    & small {
+      display: none;
+      color: var(--fd-muted);
+      font-weight: 400;
+      font-size: 12px;
+    }
+    & > :last-child:not(.format-drawer__style-text) {
+      color: var(--fd-clay);
+    }
+    &.is-on {
+      background: var(--fd-selected);
+      font-weight: 700;
+    }
+    &:has(input:focus-visible) {
+      outline: 3px solid var(--tilw-stage-cue);
+    }
+    &.is-add .format-drawer__style-text {
+      color: var(--fd-clay);
+    }
+  }
+  & .format-drawer__style-text {
+    display: grid;
+    flex: 1;
+    font-size: 15px;
+  }
+  & .format-drawer__custom {
+    @apply grid gap-6;
+    padding-inline: 4px;
+
+    & textarea {
+      box-sizing: border-box;
+      inline-size: 100%;
+      padding: 9px 11px;
+      border: 1px solid #77858a;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--fd-ink);
+      font: 400 15px/1.5 var(--tilw-font-ar);
+      resize: none;
+    }
+    & textarea[aria-invalid='true'] {
+      border-color: var(--tilw-status-error);
+    }
+  }
+  & .format-drawer__count {
+    color: var(--fd-muted);
+    font-size: 12px;
+    text-align: end;
+  }
+  & .format-drawer__err {
+    margin: 0;
+    color: var(--tilw-status-error);
+    font: 500 14px/1.4 var(--tilw-font-ar);
+  }
+  & .format-drawer__go {
+    @apply grid gap-8;
+    flex: none;
+
+    & > button {
+      min-block-size: 52px;
+      border-radius: 999px;
+    }
+  }
+
+  /* ---------- earlier tries ---------- */
+  & .format-drawer__tries ul {
+    @apply grid gap-6;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .format-drawer__tries button {
+    @apply flex flex-wrap items-center gap-8 rounded-field;
+    inline-size: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--fd-rule);
+    background: none;
+    color: var(--fd-ink);
+    font: 500 14px/1.4 var(--tilw-font-ar);
+    text-align: start;
+    cursor: pointer;
+
+    & small {
+      flex: 1;
+      color: var(--fd-muted);
+    }
+    &[aria-current='true'] {
+      border-color: var(--fd-clay);
+    }
+  }
+
+  /* ---------- preview and result ---------- */
+  & .format-drawer__stage {
+    @apply gap-12;
+    color-scheme: light;
+    flex: 1;
+    min-inline-size: 0;
+    padding: 20px 28px;
+    background: #fff;
+    color: var(--fd-ink);
+
+    & .format-drawer__over {
+      color: var(--fd-muted);
+    }
+    & .marked-preview {
+      padding: 0;
+      background: transparent;
+      color: var(--fd-ink);
+    }
+  }
+  & .format-drawer__stage-head {
+    @apply flex items-baseline gap-10;
+
+    & small {
+      color: var(--fd-muted);
+      font-size: 12px;
+    }
+  }
+  & .format-drawer__sample {
+    flex: 1;
+    min-block-size: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
+    mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
   }
   & .format-drawer__skel {
     @apply grid gap-12;
   }
+  & .format-drawer__working {
+    display: grid;
+    flex: 1;
+    gap: 10px;
+    place-content: center;
+    justify-items: center;
+    text-align: center;
+
+    & b {
+      font-size: 20px;
+    }
+    & span {
+      max-inline-size: 34ch;
+      color: var(--fd-muted);
+      font-size: 14px;
+    }
+  }
+  & .format-drawer__problem {
+    @apply grid gap-12;
+    align-content: start;
+    min-block-size: 0;
+    overflow-y: auto;
+    color: var(--fd-muted);
+  }
+  & .format-drawer__bar {
+    @apply flex items-center gap-10;
+    flex: none;
+  }
+  & .format-drawer__seg {
+    display: flex;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--fd-ink);
+
+    & button {
+      min-block-size: 38px;
+      padding-inline: 16px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fd-soft);
+      font: 500 14px/1 var(--tilw-font-ar);
+      cursor: pointer;
+    }
+    & button[aria-pressed='true'] {
+      background: var(--fd-line);
+      color: var(--fd-ivory);
+      font-weight: 700;
+    }
+  }
+  & .format-drawer__result {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 8px;
+    min-block-size: 0;
+  }
+  & .format-drawer__tags {
+    @apply flex flex-wrap gap-6;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .format-drawer__tag {
+    @apply rounded-pill;
+    padding: 3px 10px;
+    background: #f2eee7;
+    color: var(--fd-muted);
+    font: 500 12px/1.6 var(--tilw-font-ar);
+    white-space: nowrap;
+  }
+  & .format-drawer__text {
+    flex: 1;
+    min-block-size: 0;
+    overflow-y: auto;
+  }
   & .format-drawer__foot {
-    @apply grid gap-10;
+    @apply flex flex-wrap items-center justify-end gap-8;
+    flex: none;
+    padding: 6px;
+    padding-inline-start: 18px;
+    border-radius: 26px;
+    background: var(--tilw-stage-surface);
+    color: var(--fd-ivory);
+  }
+  & .format-drawer__same {
+    display: grid;
+    flex: 1 1 0;
+    min-inline-size: 130px;
+    margin: 0;
+    color: var(--tilw-stage-secondary);
+    font-size: 12px;
+  }
+  & .format-drawer__acts {
+    @apply flex items-center gap-8;
+
+    & .format-drawer__apply {
+      min-block-size: 44px;
+      padding-inline: 24px;
+      border-radius: 999px;
+      background: var(--fd-solid);
+      color: var(--fd-ivory);
+    }
+  }
+  & .format-drawer__minor {
+    @apply flex gap-4;
+
+    & button {
+      min-block-size: 44px;
+      padding-inline: 16px;
+      border: 1px solid var(--fd-line);
+      border-radius: 999px;
+      background: var(--tilw-stage-raised);
+      color: var(--fd-ivory);
+      font: 500 14px/1 var(--tilw-font-ar);
+      cursor: pointer;
+    }
+    & button:disabled {
+      opacity: 0.45;
+    }
+  }
+}
+
+/* Narrower than three panels: your script goes, and its cost moves under the Format button. */
+@media (max-width: 1080px) {
+  .format-drawer {
+    & .format-drawer__main {
+      padding-inline: 20px;
+    }
+    & .format-drawer__script,
+    & .format-drawer__link-line--first {
+      display: none;
+    }
+    & .format-drawer__go-note {
+      display: block;
+      color: var(--fd-muted);
+      font-size: 12px;
+      text-align: center;
+    }
+    & .format-drawer__pick {
+      inline-size: 320px;
+    }
+    & .format-drawer__link-line {
+      inline-size: 20px;
+    }
+  }
+}
+
+/* Phone: one screen at a time. Badges are 40 px high with 44 px of touch area including the gap. */
+@media (max-width: 760px) {
+  .format-drawer {
+    & .format-drawer__back,
+    & .format-drawer__name,
+    & .format-drawer__bal,
+    & .format-drawer__hero,
+    & .format-drawer__link-line {
+      display: none;
+    }
+    & .format-drawer__head {
+      position: relative;
+      justify-content: center;
+      min-block-size: 68px;
+      padding-inline: 52px;
+    }
+    & .format-drawer__phone-title {
+      display: block;
+      margin: 0;
+      font: 700 24px/1.4 var(--tilw-font-ar);
+    }
+    & .format-drawer__x {
+      @apply inline-flex items-center justify-center;
+      position: absolute;
+      inset-inline-end: 8px;
+      inline-size: 44px;
+      block-size: 44px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+    & .format-drawer__main {
+      flex-direction: column;
+      padding: 0;
+    }
+    & .format-drawer__pick,
+    & .format-drawer__stage {
+      flex: 1;
+      inline-size: auto;
+      padding: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--fd-ivory);
+    }
+    & .format-drawer__stage {
+      display: none;
+    }
+    &:is(.is-preview, .is-working, .is-error, .is-loading) .format-drawer__pick {
+      display: none;
+    }
+    &:is(.is-preview, .is-working, .is-error, .is-loading) .format-drawer__stage {
+      display: flex;
+    }
+    &.is-preview .format-drawer__head {
+      display: none;
+    }
+    & .format-drawer__pick-scroll {
+      gap: 10px;
+      padding: 0 14px 12px;
+    }
+    /* The cards of the setup screen. */
+    & .format-drawer__adds,
+    & .format-drawer__styles,
+    & .format-drawer__tries:not(.format-drawer__tries--more) {
+      padding: 16px 14px 14px;
+      border-radius: 20px;
+      background: var(--fd-ivory);
+      color: var(--fd-ink);
+    }
+    & .format-drawer__strip {
+      gap: 4px;
+    }
+    & .format-drawer__style {
+      min-block-size: 50px;
+      padding-inline: 2px;
+      border-block-end: 1px solid #e3ddd2;
+      border-radius: 0;
+
+      &.is-on {
+        background: transparent;
+      }
+      &.is-add {
+        border-block-end: 0;
+      }
+      & small {
+        display: block;
+      }
+    }
+    & .format-drawer__style-text {
+      font-size: 16px;
+    }
+    & .format-drawer__custom textarea {
+      font-size: 16px;
+    }
+    & .format-drawer__go {
+      padding: 10px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+
+      & > button {
+        min-block-size: 56px;
+      }
+    }
+    & .format-drawer__go-note {
+      color: var(--fd-soft);
+    }
+    & .format-drawer__skel,
+    & .format-drawer__problem {
+      margin: 0 12px 16px;
+      padding: 20px;
+      border-radius: 22px;
+      background: var(--fd-ivory);
+    }
+    & .format-drawer__working span {
+      color: var(--fd-soft);
+    }
+
+    /* The result screen. */
+    & .format-drawer__bar {
+      justify-content: space-between;
+      padding: 14px 12px 0;
+    }
+    & .format-drawer__round {
+      @apply inline-flex items-center justify-center;
+      inline-size: 48px;
+      block-size: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: var(--tilw-stage-raised);
+      color: var(--fd-ivory);
+      cursor: pointer;
+
+      &.is-hidden {
+        visibility: hidden;
+      }
+    }
+    & .format-drawer__seg {
+      background: var(--tilw-stage-raised);
+    }
+    & .format-drawer__result {
+      margin: 0 12px;
+      padding: 20px 20px 0;
+      overflow: hidden;
+      border-radius: 22px;
+      background: var(--fd-ivory);
+      color: var(--fd-ink);
+      text-align: center;
+    }
+    & .format-drawer__when,
+    & .format-drawer__result-title {
+      display: block;
+    }
+    & .format-drawer__when {
+      color: var(--fd-clay);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    & .format-drawer__result-title {
+      font-size: 23px;
+      line-height: 1.25;
+    }
+    & .format-drawer__tags {
+      justify-content: center;
+    }
+    & .format-drawer__result .format-drawer__tag {
+      background: var(--fd-selected);
+    }
+    & .format-drawer__text {
+      margin-block-start: 6px;
+      padding-block-end: 16px;
+      text-align: start;
+    }
+    & .format-drawer__tries--more {
+      display: block;
+      margin-block-start: 18px;
+    }
+    & .format-drawer__foot {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      justify-content: stretch;
+      padding: 0 12px calc(16px + env(safe-area-inset-bottom, 0px));
+      border-radius: 0;
+      background: transparent;
+    }
+    & .format-drawer__same {
+      color: var(--fd-soft);
+      text-align: center;
+    }
+    & .format-drawer__phone-only {
+      display: inline-block;
+    }
+    & .format-drawer__minor {
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--tilw-stage-raised);
+
+      & button {
+        min-block-size: 48px;
+        padding-inline: 14px;
+        border: 0;
+        background: transparent;
+        font-size: 15px;
+      }
+    }
+    & .format-drawer__acts .format-drawer__apply {
+      flex: 1;
+      min-block-size: 56px;
+      padding-inline: 12px;
+    }
   }
 }

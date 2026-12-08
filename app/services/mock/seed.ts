@@ -37,6 +37,30 @@ function script(id: string, title: string, body: string, updatedAgoMs: number, n
   }
 }
 
+/**
+ * Feature 012: this script carries every reading tool, so the editor, the preview and the prompter can be checked
+ * with each one: a quoted first line, bold on a word, a numbered list (paragraph 3, one line per item) and a verse
+ * with a tab between its halves.
+ */
+const BACKSTAGE = [
+  'قبل أن نفتح الكاميرا، لنتوقف لحظة ونختار ما نريد قوله.',
+  'وراء كل دقيقة على الشاشة ساعات من التحضير: نص يُكتب ويُعاد، إضاءة تُضبط، ومحاولات لا يراها أحد. اليوم أريد أن أريكم جزءاً من هذا الطريق، لأن الطريق نفسه جزء من الحكاية.',
+  'سنبدأ من المكتب، حيث يولد السؤال الأول،\nثم ننتقل إلى الزاوية التي نسجل فيها،\nوننتهي بالمحاولة التي اخترناها من بين كثيرات.',
+  'هنا تبدأ الحكاية،\tومن هنا نكمل الطريق.',
+].join('\n\n')
+
+function backstageMarks(): Script['marks'] {
+  const at = (s: string) => BACKSTAGE.indexOf(s)
+  const range = (s: string) => ({ start: at(s), end: at(s) + s.length })
+  const list = { start: at('سنبدأ من المكتب'), end: at('من بين كثيرات.') + 'من بين كثيرات.'.length }
+  return [
+    { id: 'm_seed_quote', type: 'quote', ...range('قبل أن نفتح الكاميرا، لنتوقف لحظة ونختار ما نريد قوله.') },
+    { id: 'm_seed_bold', type: 'bold', ...range('ساعات') },
+    { id: 'm_seed_list', type: 'list', listStyle: 'ol', ...list },
+    { id: 'm_seed_poem', type: 'poem', ...range('هنا تبدأ الحكاية،\tومن هنا نكمل الطريق.') },
+  ]
+}
+
 export function seedScripts(now: number): Script[] {
   return [
     script(
@@ -55,18 +79,7 @@ export function seedScripts(now: number): Script[] {
         marks: [{ id: 'm_seed_pause', type: 'pause', start: 'كل حكاية تبدأ بسؤال صغير.'.length, end: 'كل حكاية تبدأ بسؤال صغير.'.length, pauseSec: 2 }],
       },
     ),
-    script(
-      's_backstage',
-      'وراء الكواليس',
-      [
-        'قبل أن نفتح الكاميرا، لنتوقف لحظة ونختار ما نريد قوله.',
-        'وراء كل دقيقة على الشاشة ساعات من التحضير: نص يُكتب ويُعاد، إضاءة تُضبط، ومحاولات لا يراها أحد. اليوم أريد أن أريكم جزءاً من هذا الطريق، لأن الطريق نفسه جزء من الحكاية.',
-        'سنبدأ من المكتب، حيث يولد السؤال الأول، ثم ننتقل إلى الزاوية التي نسجل فيها، وننتهي بالمحاولة التي اخترناها من بين كثيرات.',
-        'هنا تبدأ الحكاية.',
-      ].join('\n\n'),
-      day + 5 * 3_600_000,
-      now,
-    ),
+    script('s_backstage', 'وراء الكواليس', BACKSTAGE, day + 5 * 3_600_000, now, { marks: backstageMarks() }),
     script(
       's_letter',
       'رسالة إلى المستمع',

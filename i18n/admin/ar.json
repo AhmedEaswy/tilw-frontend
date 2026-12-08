@@ -506,13 +506,15 @@
         "provider": "حسب المزوّد",
         "capability": "حسب القدرة",
         "day": "حسب اليوم",
-        "user": "حسب الشخص"
+        "user": "حسب الشخص",
+        "style": "حسب الأسلوب"
       },
       "col": {
         "provider": "المزوّد",
         "capability": "القدرة",
         "day": "اليوم (UTC)",
-        "user": "الشخص"
+        "user": "الشخص",
+        "style": "الأسلوب"
       },
       "ok": "نجح",
       "failed": "فشل",
@@ -536,6 +538,26 @@
         "pending": "جارٍ",
         "succeeded": "نجح",
         "failed": "فشل"
+      },
+      "style": "الأسلوب",
+      "ruleLength": "خاص، {n} حرف",
+      "ruleInvalid": "أساليب خاصة مرفوضة",
+      "ruleInvalidNote": "رُفضت قبل أي خصم، ولا يُحفظ النص",
+      "failedChecks": "فحوص فاشلة",
+      "failedChecksNote": "إجابات غيّرت الكلمات (استُرد الرصيد)",
+      "tries": {
+        "title": "محاولات التنسيق حسب الأسلوب",
+        "count": "المحاولات",
+        "applied": "المطبّقة",
+        "rate": "نسبة التطبيق"
+      },
+      "styles": {
+        "natural": "طبيعي",
+        "short_lines": "أسطر قصيرة",
+        "calm": "هادئ",
+        "punchy": "حماسي",
+        "minimal": "أقل تغيير",
+        "custom": "أسلوب خاص"
       }
     },
     "ledger": {

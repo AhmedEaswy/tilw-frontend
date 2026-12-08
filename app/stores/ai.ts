@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { isPortError, type AiProvider, type Credits, type FormatSuggestion, type ModelChoices, type OwnKey, type Script } from '~/services/types'
+import { isPortError, type AiProvider, type Credits, type FormatOptions, type FormatSuggestion, type ModelChoices, type OwnKey, type Script } from '~/services/types'
 
 /**
  * Feature 005: AI writing tools state (data-model `useAiStore`). Server state only: the own key is never kept here in
@@ -77,7 +77,7 @@ export const useAiStore = defineStore('ai', () => {
     return s
   }
 
-  async function format(scriptId: string, opts: { useCredits?: boolean } = {}) {
+  async function format(scriptId: string, opts: FormatOptions = {}) {
     formatting.value = { ...formatting.value, [scriptId]: true }
     try {
       const s = await api().format(scriptId, opts)

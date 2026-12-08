@@ -1,0 +1,41 @@
+/* AiMark — the AI mark from the logo (bowl + two sparkles). Block .ai-mark (--animate twinkles); __spark. Drawn in the
+   text colour around it. */
+.ai-mark {
+  flex: none;
+  fill: currentColor;
+  overflow: visible;
+
+  & .ai-mark__spark {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+.ai-mark--animate .ai-mark__spark {
+  animation: ai-mark-twinkle 2.8s ease-in-out infinite;
+}
+.ai-mark--animate .ai-mark__spark + .ai-mark__spark {
+  animation-delay: 1.4s;
+}
+
+@keyframes ai-mark-twinkle {
+  0%,
+  70%,
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.55) rotate(45deg);
+    opacity: 0.6;
+  }
+  90% {
+    transform: scale(1.15) rotate(90deg);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-mark--animate .ai-mark__spark {
+    animation: none;
+  }
+}

@@ -112,6 +112,9 @@ const { dictation } = dictate
           @keys="onKeys"
           @add-mark="addMark"
           @remove-mark="editor.removeMark"
+          @change-marks="editor.changeMarks"
+          @set-block="b => editor.setBlockAt(b.sel, b.choice)"
+          @add-verse="at => editor.addVerseAfter(at)"
         >
           <template #tools>
             <DictationControl
@@ -142,8 +145,9 @@ const { dictation } = dictate
           :marks-count="editor.marks.length"
           :has-selection="hasSelection"
           :read-only="editor.readOnly"
-          :format-hint="format.hint.value"
           :format-state="format.state.value"
+          :format-hint="format.hint.value"
+          :format-rule="format.rule.value"
           @format="formatOpen = true"
           @history="historyOpen = true"
           @marks="openMarks"

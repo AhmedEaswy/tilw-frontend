@@ -4,7 +4,8 @@
  * cost hint.
  */
 import type { Ref } from 'vue'
-import { creditsForWords } from '~/services/ai/audio'
+import { creditsForWords, roundCredits } from '~/services/ai/audio'
+import { AI_RULES } from '~/services/types'
 
 export function useFormatTool(id: Ref<string>) {
   const { t } = useI18n()
@@ -25,7 +26,9 @@ export function useFormatTool(id: Ref<string>) {
   const hint = computed(() => {
     if (ai.key?.usable) return t('ai.tools.formatOwnKey')
     const cost = credits(creditsForWords(editor.words, [...editor.body].length))
-    return ai.balance === null ? cost : t('ai.tools.formatHint', { cost, balance: ai.balance })
+    return ai.balance === null ? cost : t('ai.tools.formatHint', { cost, balance: roundCredits(ai.balance) })
   })
-  return { state, hint }
+  /** Feature 012: what a credit covers, for the tooltip on the cost line (none when the person's own key pays). */
+  const rule = computed(() => (ai.key?.usable ? '' : t('ai.tools.creditRule', { words: AI_RULES.wordsPerCredit, step: AI_RULES.creditStep, stepWords: Math.round(AI_RULES.wordsPerCredit * AI_RULES.creditStep) })))
+  return { state, hint, rule }
 }

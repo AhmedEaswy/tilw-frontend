@@ -8,6 +8,9 @@
   border: 1px solid var(--tilw-border-subtle);
   min-block-size: 635px;
   grid-template-rows: auto 1fr auto;
+  /* The size container for the verse tab stops (100cqi = the sheet's width, as the content box). Kept here, not on
+     the sheet: a container is a stacking context, which would keep the marks toolbar under the sticky word count. */
+  container-type: inline-size;
 
   & .editor-canvas__title {
     @apply text-ink;
@@ -27,11 +30,16 @@
     position: relative;
     margin-block: 34px 24px;
   }
-  /* Shared text metrics: both layers must wrap identically. */
+  /* Shared text metrics: every layer must wrap identically. */
   & .editor-canvas__backdrop,
+  & .editor-canvas__ink,
   & .editor-canvas__area {
+    /* Feature 012: --pad-s / --pad-e are the inline paddings (start, end); --vgap the gap between a verse's halves. */
+    --pad-s: 10px;
+    --pad-e: 10px;
+    --vgap: 40px;
     margin: 0;
-    padding: 2px 10px;
+    padding: 2px var(--pad-e) 2px var(--pad-s);
     border: 0;
     font: 400 25px/42px var(--tilw-font-ar);
     letter-spacing: 0;
@@ -40,24 +48,148 @@
     word-break: normal;
     tab-size: 4;
   }
+  /* Three layers: the backdrop draws the highlights (its text is transparent), the ink layer draws the visible letters
+     above them (so a mark can change how letters look, as bold does, and no highlight covers a neighbouring letter),
+     and the textarea on top keeps the caret, selection and typing, with its own text transparent. */
   & .editor-canvas__backdrop {
     color: transparent;
     min-block-size: 280px;
   }
+  & .editor-canvas__ink {
+    @apply text-ink;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+
+    /* Letters only: highlights, outlines and underlines stay in the backdrop, markers too. */
+    & span {
+      background: none;
+      box-shadow: none;
+      outline: none;
+      text-decoration: none;
+    }
+    & span::before,
+    & span::after {
+      content: none;
+    }
+  }
   & .editor-canvas__area {
-    @apply bg-transparent text-ink;
+    @apply bg-transparent;
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
     resize: none;
     overflow: hidden;
+    color: transparent;
     caret-color: var(--tilw-action-primary);
     outline: none;
 
     &::placeholder {
       @apply text-muted;
     }
+    /* A see-through selection, so the letters drawn underneath stay readable. */
+    &::selection {
+      background: color-mix(in srgb, var(--tilw-action-primary) 26%, transparent);
+      color: transparent;
+    }
+  }
+  /* Feature 012: list and quote lines need room for their marker, so a script with them gets a start gutter (every
+     layer, so they still wrap the same). */
+  & .editor-canvas__sheet.has-gutter .editor-canvas__backdrop,
+  & .editor-canvas__sheet.has-gutter .editor-canvas__ink,
+  & .editor-canvas__sheet.has-gutter .editor-canvas__area {
+    --pad-s: 46px;
+  }
+  /* Verses: a tab jumps to one column (11em, the prompter's verse measure; half the text width on a narrow screen)
+     plus half a gap, so every verse's second half starts in the same column (every layer, so the caret stays on the
+     letters). The canvas is the size container. */
+  & .editor-canvas__sheet.has-poem .editor-canvas__backdrop,
+  & .editor-canvas__sheet.has-poem .editor-canvas__ink,
+  & .editor-canvas__sheet.has-poem .editor-canvas__area {
+    tab-size: calc(min(11em, (100cqi - var(--pad-s) - var(--pad-e)) / 2) + var(--vgap) / 2);
+  }
+  /* While the selection is on a centred verse, the textarea's own caret and selection (where its hidden letters are)
+     are hidden, and drawn over the centred letters instead. */
+  & .editor-canvas__area.is-drawn {
+    caret-color: transparent;
+
+    &::selection {
+      background: transparent;
+    }
+  }
+  & .editor-canvas__drawn {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  & .editor-canvas__dsel {
+    position: absolute;
+    background: color-mix(in srgb, var(--tilw-action-primary) 26%, transparent);
+    border-radius: 2px;
+  }
+  & .editor-canvas__dcaret {
+    position: absolute;
+    inline-size: 2px;
+    margin-inline-start: -1px;
+    background: var(--tilw-action-primary);
+    animation: editor-canvas-blink 1.06s steps(1) infinite;
+  }
+  /* A verse drawn centred (every verse, also the one being edited): two equal columns around a *, each half centred in
+     its column, so the * is on the middle of every verse whatever its length, like the prompter. It is as tall as the
+     verse's typing layout (set inline), so the lines below stay where the textarea has them. */
+  & .editor-canvas__ink .editor-canvas__verse {
+    display: inline-grid;
+    inline-size: 100%;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    column-gap: 0.6em;
+    align-content: center;
+    vertical-align: top;
+    text-align: center;
+  }
+  & .editor-canvas__ink .editor-canvas__vhalf {
+    min-inline-size: 0;
+  }
+  & .editor-canvas__ink .editor-canvas__vstar {
+    color: var(--tilw-action-primary);
+    font-weight: 600;
+  }
+  /* Its highlights are drawn here (the backdrop leaves them out, as its letters sit elsewhere). */
+  & .editor-canvas__ink .editor-canvas__verse.is-para {
+    @apply bg-selected;
+    border-radius: 5px;
+    box-shadow: 0 0 0 6px var(--tilw-surface-selected);
+  }
+  & .editor-canvas__ink .editor-canvas__verse .editor-canvas__emph {
+    @apply bg-stage-cue;
+    border-radius: 4px;
+  }
+  & .editor-canvas__ink .editor-canvas__verse .editor-canvas__hit {
+    outline: 2px solid color-mix(in srgb, var(--tilw-action-primary) 45%, transparent);
+    border-radius: 3px;
+  }
+  & .editor-canvas__ink .editor-canvas__verse .editor-canvas__hit.is-active {
+    background: color-mix(in srgb, var(--tilw-stage-cue) 70%, transparent);
+  }
+  & .editor-canvas__ink .editor-canvas__verse .editor-canvas__note {
+    text-decoration: underline dotted var(--tilw-action-primary) 2px;
+    text-underline-offset: 8px;
+  }
+  /* The verse separator: the gap between a verse's halves (in the highlight layer, under the letters) draws a * in
+     its middle, so the * sits between the two halves with the same room on each side. A plain textarea can't stretch
+     part of a line, so each half keeps its natural width: the second half starts in a column, the first at the line
+     start. */
+  & .editor-canvas__backdrop .editor-canvas__vsep {
+    position: relative;
+  }
+  & .editor-canvas__backdrop .editor-canvas__vsep::after {
+    content: '*';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    color: var(--tilw-action-primary);
+    font-weight: 600;
+    text-align: center;
   }
   & .editor-canvas__para {
     @apply bg-selected;
@@ -76,6 +208,46 @@
     text-underline-offset: 8px;
     /* the backdrop text is transparent; make the underline itself visible */
     -webkit-text-decoration-color: var(--tilw-action-primary);
+  }
+  /* Feature 012: bold letters. A heavier weight would make the drawn text wider than the textarea's and move the
+     caret off the letters, so the glyphs are thickened with a stroke instead: they look bold and keep their width. */
+  & .editor-canvas__bold {
+    -webkit-text-stroke: 0.045em currentColor;
+    paint-order: stroke fill;
+  }
+  /* List and quote lines: a zero-width box one line high at the line start; its marker sits in the gutter on
+     the inline-start side, on the line's baseline (same font and line height as the text). */
+  & .editor-canvas__gut {
+    position: relative;
+    display: inline-block;
+    inline-size: 0;
+    block-size: 1lh;
+    vertical-align: top;
+  }
+  & .editor-canvas__gut::before {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 12px;
+    color: var(--tilw-action-primary);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  /* Bullet and number: right-aligned against the text (left in Arabic), so dots and numbers line up in a column. */
+  & .editor-canvas__gut--li::before {
+    content: attr(data-label);
+    min-inline-size: 26px;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Quote: one bar down the lines. Each line's piece meets the next one. */
+  & .editor-canvas__gut--quote::before {
+    content: '';
+    inset-block: 0;
+    inset-inline-end: 18px;
+    inline-size: 4px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--tilw-action-primary) 70%, transparent);
   }
   & .editor-canvas__hit {
     outline: 2px solid color-mix(in srgb, var(--tilw-action-primary) 45%, transparent);
@@ -106,13 +278,7 @@
     white-space: nowrap;
     translate: 50% 0;
   }
-  /* Waiting dictation: the backdrop draws the text so part of it can be gray. */
-  & .is-dictating .editor-canvas__backdrop {
-    @apply text-ink;
-  }
-  & .is-dictating .editor-canvas__area {
-    color: transparent;
-  }
+  /* Waiting dictation: the backdrop already draws the text, so part of it can be gray. */
   & .editor-canvas__pending {
     @apply text-muted;
     scroll-margin-block: 90px;
@@ -142,10 +308,27 @@
       line-height: 46px;
     }
     & .editor-canvas__backdrop,
+    & .editor-canvas__ink,
     & .editor-canvas__area {
       font-size: 19px;
       line-height: 33px;
-      padding-inline: 6px;
+      --pad-s: 6px;
+      --pad-e: 6px;
+      --vgap: 28px;
+    }
+    & .editor-canvas__sheet.has-gutter .editor-canvas__backdrop,
+    & .editor-canvas__sheet.has-gutter .editor-canvas__ink,
+    & .editor-canvas__sheet.has-gutter .editor-canvas__area {
+      --pad-s: 34px;
+    }
+    & .editor-canvas__gut::before {
+      inset-inline-end: 8px;
+    }
+    & .editor-canvas__gut--li::before {
+      min-inline-size: 20px;
+    }
+    & .editor-canvas__gut--quote::before {
+      inset-inline-end: 12px;
     }
     & .editor-canvas__backdrop {
       min-block-size: 200px;
@@ -154,5 +337,17 @@
     & .editor-canvas__count {
       inset-block-end: calc(86px + env(safe-area-inset-bottom, 0px));
     }
+  }
+}
+
+/* The drawn caret blinks like the native one (steady when motion is reduced). */
+@keyframes editor-canvas-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .editor-canvas .editor-canvas__dcaret {
+    animation: none;
   }
 }

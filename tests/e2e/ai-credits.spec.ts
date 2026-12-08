@@ -27,15 +27,15 @@ test('shows the balance, the month entries after a format and a refund, and the 
   await expect(page.getByTestId('format-error')).toBeVisible()
 
   await page.goto('/app/settings/ai')
-  await expect(page.getByTestId('credits-balance')).toHaveText('19 رصيد')
+  await expect(page.getByTestId('credits-balance')).toHaveText('19.9 رصيد')
   const entries = page.getByTestId('credit-entries').getByRole('listitem')
   await expect(entries).toHaveCount(4)
   await expect(entries.nth(0)).toContainText('إعادة رصيد · تنسيق نص')
-  await expect(entries.nth(0)).toContainText('+1')
+  await expect(entries.nth(0)).toContainText('+0.1')
   await expect(entries.nth(0)).toContainText('عن خصم')
   await expect(entries.nth(1)).toContainText('فشل')
   await expect(entries.nth(2)).toContainText('تنسيق نص')
-  await expect(entries.nth(2)).toContainText('-1')
+  await expect(entries.nth(2)).toContainText('-0.1')
   await expect(entries.nth(3)).toContainText('+20')
 
   await page.goto('/app/settings/plan')

@@ -285,7 +285,20 @@
       "note": "Note",
       "remove": "Remove {mark}",
       "added": "Mark added.",
-      "secondsUnit": "seconds"
+      "secondsUnit": "seconds",
+      "addBold": "Bold",
+      "block": "Elements",
+      "blocks": {
+        "bulleted": "Bulleted list",
+        "numbered": "Numbered list",
+        "quote": "Quote",
+        "poem": "Poem",
+        "remove": "Remove element"
+      },
+      "bold": "Bold",
+      "list": "List",
+      "quote": "Quote",
+      "poem": "Poem"
     },
     "conflict": {
       "title": "This script changed somewhere else",
@@ -997,7 +1010,8 @@
     "reason": {
       "edit": "Edit",
       "restore": "Before restore",
-      "ai": "AI change"
+      "ai": "AI change",
+      "format_try": "Format try"
     },
     "keepN": "Your plan keeps the last {n} versions of each script.",
     "keepDays": "Your plan keeps versions for {n} days.",
@@ -1007,7 +1021,15 @@
     "confirmTitle": "Restore this version?",
     "confirmLede": "This version's text will replace the current text. The current text stays in History as \"Before restore\".",
     "restored": "Version restored. The previous text is in History.",
-    "readOnly": "You can view the history, but restoring isn't available because this script is read only."
+    "readOnly": "You can view the history, but restoring isn't available because this script is read only.",
+    "tryLine": "Format try · {style} · {n} tools",
+    "tryChip": "A format try",
+    "applied": "Applied",
+    "notApplied": "Not applied",
+    "applyTry": "Apply this try",
+    "applyTryTitle": "Apply this try?",
+    "applyTryLede": "This try's layout and marks will replace the current ones. Your words don't change, nothing is charged, and the current text stays in History as an \"AI change\".",
+    "earlierText": "This try was made for an earlier text. Format again to get a try for the current text."
   },
   "email": {
     "hint": "Used to sign in.",
@@ -1246,10 +1268,25 @@
       "waiting": "A suggestion is waiting",
       "formatting": "Formatting…",
       "dictate": "Dictate",
-      "dictateRecordHint": "Dictate (uses credits: 1 per minute)"
+      "dictateRecordHint": "Dictate (uses credits: 1 per minute)",
+      "creditRule": "1 credit = {words} words. Formatting is counted per {stepWords} words ({step} credit)."
     },
     "format": {
       "title": "Format for reading",
+      "editor": "Editor",
+      "heroTitle": "Make your script easy to read aloud",
+      "heroSub": "Every word stays yours. Tilw only adds line breaks and reading marks.",
+      "yourScript": "Your script",
+      "scriptMeta": "{words} words · {cost}",
+      "previewLabel": "Preview",
+      "previewSub": "Your first lines",
+      "goAgain": "Restyle",
+      "writeRule": "Write a rule to format",
+      "pickStyle": "Pick a style",
+      "addCustom": "+ Custom style",
+      "formattedAt": "Formatted {when}",
+      "sameShort": "Same words as your script · expires {when}",
+      "more": "More",
       "previewTitle": "Preview",
       "lede": "Splits the text into short paragraphs and adds pauses, emphasis and delivery notes. Your words stay your words: not one word changes.",
       "cost": "Cost",
@@ -1285,6 +1322,77 @@
       "saveFailed": {
         "title": "Your latest edits aren't saved",
         "text": "We stopped so your edits aren't lost and older text isn't formatted. Check your connection and save, then try again."
+      },
+      "goPlain": "Format",
+      "useCreditsPlain": "Use Tilw credits this time",
+      "addsTitle": "What Tilw adds",
+      "toolsCount": "{n} of {total} tools on · scroll for more",
+      "allOn": "Turn all on",
+      "allOff": "Turn all off",
+      "toolsAllHelp": "Every tool is on. Tilw uses each one only where your script fits it.",
+      "toolsSomeHelp": "Tilw may use: {tools}. Only where your script fits them.",
+      "toolsNoneHelp": "Every tool is off. Tilw only breaks the text into lines and paragraphs.",
+      "listSep": ", ",
+      "tools": {
+        "pauses": "Pauses",
+        "emphasis": "Emphasis",
+        "notes": "Notes",
+        "bold": "Bold",
+        "lists": "Lists",
+        "quote": "Quote",
+        "poem": "Poem"
+      },
+      "styleTitle": "Style",
+      "styles": {
+        "natural": {
+          "name": "Natural",
+          "hint": "Breaks where you would breathe, with a light hand."
+        },
+        "short_lines": {
+          "name": "Short lines",
+          "hint": "A few words per line, easy to keep your place."
+        },
+        "calm": {
+          "name": "Calm",
+          "hint": "A slower read with more room and longer pauses."
+        },
+        "punchy": {
+          "name": "Punchy",
+          "hint": "Short lines and short pauses for an energetic read."
+        },
+        "minimal": {
+          "name": "Minimal",
+          "hint": "Changes as little as possible."
+        },
+        "custom": {
+          "name": "Custom style",
+          "hint": "Describe the layout you want in your own words."
+        }
+      },
+      "rule": {
+        "label": "Your custom style",
+        "placeholder": "For example: one idea per line, a pause before each question",
+        "count": "{n} / 300",
+        "length": "Write 8 to 300 characters.",
+        "too_short": "Write at least 8 characters.",
+        "too_long": "Keep it to 300 characters.",
+        "markup": "Don't use <, > or backticks.",
+        "hidden_characters": "Remove hidden characters (they can come with pasted text).",
+        "link": "Links can't be used in a custom style.",
+        "email": "Email addresses can't be used in a custom style."
+      },
+      "tagsLabel": "Style and tools",
+      "allTools": "All tools",
+      "noTools": "Line breaks only",
+      "restyle": "Restyle",
+      "earlierTries": "Earlier tries",
+      "earlierTry": "Earlier try",
+      "tryLine": "Format try · {style} · {n} tools",
+      "tryNoCharge": "Applying an earlier try costs nothing.",
+      "applyTry": "Apply this try",
+      "earlierText": {
+        "title": "This try was made for an earlier text",
+        "text": "Your words changed since this try. Format again to get a try for the current text."
       }
     },
     "errors": {

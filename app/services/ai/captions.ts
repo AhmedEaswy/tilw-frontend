@@ -14,6 +14,8 @@ export const CAPTION_RULES = { maxChars: 42, maxLines: 2, maxSeconds: 7, minSeco
 
 /** One or two balanced lines, or null when the text needs more than two lines. A text without spaces is one line. */
 export function wrapCaption(text: string, maxChars: number = CAPTION_RULES.maxChars): string[] | null {
+  // Feature 012: captions are text only; a poem's tab between its halves is a space.
+  text = text.replace(/\t/g, ' ')
   if (text.length <= maxChars || !text.includes(' ')) return [text]
   const mid = text.length / 2
   let best = -1
