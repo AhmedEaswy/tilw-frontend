@@ -1,0 +1,88 @@
+/* RecordLayoutBar — spec 011: the camera's place on the shared screen, a bar right above the record page's preview.
+   Block .rec-layout: __seg groups of __opt (aria-pressed), the size __range in __size, and the 3 × 3 __grid of __spot
+   (its middle __spot-mid left empty). */
+.rec-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--tilw-surface-quiet);
+  font: 500 14px/1.36 var(--tilw-font-ar);
+
+  & .rec-layout__seg {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--tilw-surface-paper);
+  }
+  & .rec-layout__opt {
+    min-block-size: 34px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--tilw-text-muted);
+    font: 500 13px/1 var(--tilw-font-ar);
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      background: var(--tilw-surface-white);
+      box-shadow: inset 0 0 0 1.5px var(--tilw-action-primary);
+      color: var(--tilw-action-primary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+  & .rec-layout__size {
+    display: flex;
+    flex: 1;
+    min-inline-size: 100px;
+  }
+  & .rec-layout__range {
+    inline-size: 100%;
+    accent-color: var(--tilw-action-solid);
+  }
+  & .rec-layout__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 26px);
+    grid-template-rows: repeat(3, 18px);
+    gap: 3px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--tilw-surface-paper);
+  }
+  & .rec-layout__spot {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--tilw-surface-white);
+    cursor: pointer;
+    & i {
+      inline-size: 7px;
+      block-size: 7px;
+      border-radius: 50%;
+      background: var(--tilw-border-subtle);
+    }
+    &[aria-checked='true'] {
+      background: var(--tilw-surface-selected);
+      & i {
+        background: var(--tilw-action-primary);
+      }
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 1px;
+    }
+  }
+  & .rec-layout__spot-mid {
+    border-radius: 4px;
+    background: repeating-linear-gradient(45deg, transparent 0 3px, var(--tilw-border-subtle) 3px 4px);
+    opacity: 0.6;
+  }
+}

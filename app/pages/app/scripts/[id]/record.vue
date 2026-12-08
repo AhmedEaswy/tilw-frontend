@@ -243,25 +243,14 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
           :take="screen"
           :requesting="devices.requesting.value"
           :live="live"
-          :problem="devices.problem.value"
-          :supported="media.supported.value"
-          :heading="devices.copy.value.heading"
-          :lede="devices.copy.value.lede"
           :mic-id="media.micId.value"
           :cam-id="media.camId.value"
           :mics="media.mics.value"
           :cams="media.cams.value"
           :show-voice="settings.mode === 'constant'"
           :direction="reader.direction"
-          :plan-settled="plan.settled"
-          :can-start="scriptReady"
-          :rehearse-path="rehearsePath"
           @select-mic="media.selectMic"
           @select-cam="media.selectCam"
-          @enable="devices.enable"
-          @start="onStart"
-          @close-preview="devices.closePreview"
-          @help="helpOpen = true"
         />
         <RecordPreview
           :kind="kind"
@@ -271,7 +260,25 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
           :history="devices.history.value"
           :title="reader.script?.title"
           :loading="scriptLoading"
-        />
+          :take="screen"
+        >
+          <RecordAsk
+            :take="screen"
+            :requesting="devices.requesting.value"
+            :live="live"
+            :problem="devices.problem.value"
+            :supported="media.supported.value"
+            :heading="devices.copy.value.heading"
+            :lede="devices.copy.value.lede"
+            :plan-settled="plan.settled"
+            :can-start="scriptReady"
+            :rehearse-path="rehearsePath"
+            @enable="devices.enable"
+            @start="onStart"
+            @close-preview="devices.closePreview"
+            @help="helpOpen = true"
+          />
+        </RecordPreview>
       </div>
 
       <footer class="rec-page__foot">

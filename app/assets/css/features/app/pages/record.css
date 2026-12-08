@@ -56,12 +56,12 @@
 }
 .rec-page .rec-page__head {
   @apply flex items-center justify-between gap-16;
-  padding-block-end: 20px;
+  padding-block-end: 14px;
   border-block-end: 1px solid var(--tilw-border-subtle);
 }
 .rec-page .rec-page__title {
   margin: 0;
-  font: 700 37px/1.36 var(--tilw-font-ar);
+  font: 700 30px/1.36 var(--tilw-font-ar);
 }
 .rec-page .rec-page__link {
   @apply bg-transparent text-primary;
@@ -87,7 +87,7 @@
   @apply grid justify-between;
   grid-template-columns: minmax(0, 451px) minmax(0, 690px);
   gap: 31px;
-  padding-block: 30px;
+  padding-block: 22px 30px;
 }
 .rec-page .rec-page__side {
   @apply grid content-start;
@@ -128,26 +128,81 @@
 .rec-page .rec-page__devices .rec-page__label {
   margin-block-end: 6px;
 }
+/* RecordAsk: under the viewfinder, the copy at the start and the actions at the end, so Start is on screen. */
 .rec-page .rec-page__ask {
-  @apply grid gap-16;
-  margin-block-start: 18px;
+  @apply grid gap-16 bg-white;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
+  align-items: center;
+  padding: 16px 20px;
+  border-radius: var(--tilw-radius-card);
+  box-shadow: 0 0 0 1px var(--tilw-border-subtle);
+}
+.rec-page .rec-page__ask-copy {
+  @apply grid gap-4;
+}
+.rec-page .rec-page__ask-actions {
+  @apply grid gap-8;
+  justify-items: stretch;
+
+  & .rec-page__link {
+    justify-self: center;
+  }
+}
+.rec-page .rec-page__ask-summary {
+  @apply text-muted;
+  margin: 0;
+  font: 500 14px/1.43 var(--tilw-font-ar);
+
+  & span {
+    @apply text-ink;
+  }
 }
 .rec-page .rec-page__ask-title {
   margin: 0;
-  font: 700 27px/1.36 var(--tilw-font-ar);
+  font: 700 22px/1.36 var(--tilw-font-ar);
 }
 .rec-page .rec-page__lede {
   @apply text-muted;
-  margin: 0 0 8px;
-  font: 400 18px/28px var(--tilw-font-ar);
+  margin: 0;
+  font: 400 16px/26px var(--tilw-font-ar);
 }
+/* The preview column stays in view while the sources scroll, so the ask under the viewfinder stays on screen. */
 .rec-page .rec-page__preview {
   @apply grid content-start;
-  gap: 19px;
+  position: sticky;
+  inset-block-start: 16px;
+  align-self: start;
+  gap: 14px;
 }
-/* Viewfinder */
+/* Viewfinder: shorter on short screens, so the ask under it fits. */
+.rec-page .rec-page__frame {
+  position: relative;
+
+  &.is-draggable {
+    cursor: grab;
+    touch-action: none;
+  }
+  &.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+}
 .rec-page .rec-page__vf {
-  block-size: 391px;
+  block-size: clamp(280px, calc(100dvh - 440px), 391px);
+}
+.rec-page .rec-page__drag-hint {
+  @apply text-stage-text;
+  position: absolute;
+  /* above the viewfinder's 57px level strip, clear of the live badge at the top */
+  inset-block-end: 69px;
+  inset-inline: 0;
+  inline-size: fit-content;
+  margin: 0 auto;
+  padding: 4px 12px;
+  border-radius: var(--tilw-radius-pill);
+  background: rgba(28, 44, 53, 0.82);
+  font: 500 13px/1.43 var(--tilw-font-ar);
+  pointer-events: none;
 }
 .rec-page .rec-page__script {
   @apply flex items-center justify-between gap-12 bg-quiet;
@@ -200,6 +255,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .rec-page .rec-page__preview {
+    position: static;
     order: -1;
   }
 }
@@ -239,22 +295,26 @@
   .rec-page .rec-page__preview {
     display: contents;
   }
+  .rec-page .rec-page__ask {
+    display: contents;
+  }
   .rec-page .rec-page__script { order: 1; }
-  .rec-page .rec-page__type { order: 2; }
-  .rec-page .rec-page__vf { order: 3; block-size: 230px; }
-  .rec-page .rec-page__devices { order: 4; }
-  .rec-page .rec-page__voice { order: 5; }
-  .rec-page .rec-page__ask { order: 6; margin: 0; }
-  .rec-page .rec-page__type .rec-page__label,
-  .rec-page .rec-page__devices .rec-page__label {
-    display: none;
-  }
-  .rec-page .rec-page__ask-title {
-    font-size: 24px;
-  }
-  .rec-page .rec-page__lede {
-    font-size: 16px;
-    line-height: 26px;
+  .rec-page .rec-page__layout { order: 2; }
+  .rec-page .rec-page__frame { order: 3; }
+  .rec-page .rec-page__vf { block-size: 230px; }
+  .rec-page .rec-page__ask-copy { order: 4; }
+  .rec-page .rec-src { order: 5; }
+  .rec-page .rec-page__voice { order: 6; }
+  /* Phone: the actions are a bar pinned to the bottom of the screen while the sources scroll under it. */
+  .rec-page .rec-page__ask-actions {
+    @apply z-local bg-white;
+    position: sticky;
+    inset-block-end: 0;
+    order: 7;
+    margin-inline: -16px;
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid var(--tilw-border-subtle);
+    box-shadow: 0 -8px 24px rgba(36, 57, 67, 0.08);
   }
   .rec-page .rec-page__foot {
     flex-direction: column;

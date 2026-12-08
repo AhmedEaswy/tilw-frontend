@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   DEFAULT_COMPOSE, SIZE_MAX, SIZE_MIN, clampSize, composeRects, containIn, coverCrop, parseCompose, placeAt,
-  shareSurface, surfaceCanCarryAudio,
+  shareSurface, spotAt, surfaceCanCarryAudio,
 } from '~/utils/screenLayout'
 
 const W = 1920
@@ -82,5 +82,22 @@ describe('helpers', () => {
     expect(shareSurface('x')).toBe('unknown')
     expect(surfaceCanCarryAudio('window')).toBe(false)
     expect(surfaceCanCarryAudio('browser')).toBe(true)
+  })
+})
+
+describe('spotAt', () => {
+  it('maps a point on the preview to the spot in that third of the frame', () => {
+    expect(spotAt(0.1, 0.1)).toBe('tl')
+    expect(spotAt(0.5, 0.05)).toBe('tc')
+    expect(spotAt(0.9, 0.5)).toBe('mr')
+    expect(spotAt(0.2, 0.9)).toBe('bl')
+    expect(spotAt(0.95, 0.95)).toBe('br')
+  })
+
+  it('sends the empty middle to the nearer edge and keeps odd input inside the frame', () => {
+    expect(spotAt(0.4, 0.5)).toBe('ml')
+    expect(spotAt(0.5, 0.62)).toBe('bc')
+    expect(spotAt(-3, 9)).toBe('bl')
+    expect(spotAt(Number.NaN, 0.1)).toBe('tc')
   })
 })

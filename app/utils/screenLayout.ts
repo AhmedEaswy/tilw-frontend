@@ -63,6 +63,23 @@ export function placeAt(spot: Spot, w: number, h: number, W: number, H: number, 
   return { x, y }
 }
 
+/**
+ * The spot nearest to a point on the frame, `x` and `y` as shares of its width and height (0 … 1), so the camera can
+ * be dragged on the preview. The frame is cut in thirds; the middle cell has no spot, so a point there goes to the
+ * nearer edge.
+ */
+export function spotAt(x: number, y: number): Spot {
+  const nx = Math.min(1, Math.max(0, Number.isFinite(x) ? x : 0.5))
+  const ny = Math.min(1, Math.max(0, Number.isFinite(y) ? y : 0.5))
+  let col = nx < 1 / 3 ? 'l' : nx > 2 / 3 ? 'r' : 'c'
+  let row = ny < 1 / 3 ? 't' : ny > 2 / 3 ? 'b' : 'm'
+  if (col === 'c' && row === 'm') {
+    if (Math.abs(nx - 0.5) * 16 / 9 > Math.abs(ny - 0.5)) col = nx < 0.5 ? 'l' : 'r'
+    else row = ny < 0.5 ? 't' : 'b'
+  }
+  return `${row}${col}` as Spot
+}
+
 /** The rectangles for this frame size and these choices. */
 export function composeRects(o: { screen: boolean; camera: boolean } & ComposeOptions, W: number, H: number): Composition {
   const full: Rect = { x: 0, y: 0, w: W, h: H, radius: 0 }

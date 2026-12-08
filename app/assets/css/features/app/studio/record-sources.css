@@ -1,6 +1,6 @@
 /* RecordSources — spec 011 "Layer stack": the record page's sources as layers. Block .rec-src: __layers of __layer
-   (.is-on) with a __head (__icon, __name with its <small> state, the switch), then the layer's device (__device),
-   __row (what is shared, Change) and __opts rows (layout, shape, size __range, the 3 × 3 __grid of __spot). */
+   (.is-on) with a __head (__icon, __name with its <small> state, Change for the screen, the switch), then the layer's
+   device (__device). The camera's place on the screen is RecordLayoutBar (record-layout.css). */
 .rec-src {
   & .rec-src__layers {
     display: grid;
@@ -55,96 +55,5 @@
     margin-inline: 6px;
     margin-block-end: 2px;
     background: var(--tilw-surface-paper);
-  }
-  & .rec-src__row,
-  & .rec-src__opts {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 8px;
-    margin-inline: 6px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: var(--tilw-surface-paper);
-    font: 500 14px/1.36 var(--tilw-font-ar);
-  }
-  & .rec-src__row {
-    min-block-size: 46px;
-    margin-block-end: 2px;
-  }
-  & .rec-src__row-label,
-  & .rec-src__opts-label {
-    color: var(--tilw-text-muted);
-  }
-  & .rec-src__row-value {
-    flex: 1;
-    min-inline-size: 0;
-    overflow: hidden;
-    color: var(--tilw-text-ink);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  & .rec-src__opt {
-    min-block-size: 34px;
-    padding-inline: 11px;
-    border: 1px solid var(--tilw-border-subtle);
-    border-radius: 8px;
-    background: var(--tilw-surface-white);
-    color: var(--tilw-text-ink);
-    font: 500 13px/1 var(--tilw-font-ar);
-    cursor: pointer;
-    &[aria-pressed='true'] {
-      border-color: var(--tilw-action-primary);
-      color: var(--tilw-action-primary);
-    }
-    &:focus-visible {
-      outline: 2px solid var(--tilw-focus-ring);
-      outline-offset: 2px;
-    }
-  }
-  & .rec-src__range {
-    flex: 1;
-    min-inline-size: 90px;
-    accent-color: var(--tilw-action-solid);
-  }
-  & .rec-src__grid {
-    display: grid;
-    grid-template-columns: repeat(3, 32px);
-    grid-template-rows: repeat(3, 24px);
-    gap: 3px;
-    padding: 4px;
-    border: 1px solid var(--tilw-border-subtle);
-    border-radius: 8px;
-    background: var(--tilw-surface-white);
-  }
-  & .rec-src__spot {
-    display: grid;
-    place-items: center;
-    padding: 0;
-    border: 0;
-    border-radius: 4px;
-    background: var(--tilw-surface-quiet);
-    cursor: pointer;
-    & i {
-      inline-size: 8px;
-      block-size: 8px;
-      border-radius: 50%;
-      background: var(--tilw-border-subtle);
-    }
-    &[aria-checked='true'] {
-      background: var(--tilw-surface-selected);
-      & i {
-        background: var(--tilw-action-primary);
-      }
-    }
-    &:focus-visible {
-      outline: 2px solid var(--tilw-focus-ring);
-      outline-offset: 1px;
-    }
-  }
-  & .rec-src__spot-mid {
-    border-radius: 4px;
-    background: repeating-linear-gradient(45deg, transparent 0 3px, var(--tilw-border-subtle) 3px 4px);
-    opacity: 0.6;
   }
 }
