@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tilw format styles plan</title>
-<meta name="claude:search" content="A UI/UX impact plan for letting people choose a formatting style, or write their own short formatting rule, when an AI formats a teleprompter script. It opens with a working mock of the Format drawer with style presets, a custom rule field with a live character counter and validation, and a preview. Below are the guard pipeline against prompt injection, the screen-by-screen changes, error states, API contract changes, phases and open decisions.">
+<meta name="claude:search" content="A UI/UX impact plan for letting people choose a formatting style, or write their own short formatting rule, when an AI formats a teleprompter script. It opens with a working mock of the Format drawer with style presets, a custom rule field with a live character counter and validation, and a preview. Below are an AI engineering review of the current formatter and the plan, the guard pipeline against prompt injection, the screen-by-screen changes, error states, API contract changes, phases and open decisions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
 <style>
@@ -52,7 +52,14 @@ textarea[aria-invalid=true]{border-color:var(--err)}
 .count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .count.over{color:var(--err);font-weight:700}
 .msg{font-size:14px;min-height:1.4em}
-.msg.bad{color:var(--err)}.msg.good{color:var(--ok)}
+.msg.bad{color:var(--err)}.msg.good{color:var(--ok)}.msg.warn{color:var(--clay)}
+.pri{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:1px 9px;white-space:nowrap}
+.p1{background:var(--err);color:#fff}.p2{background:var(--clay);color:light-dark(#fff,#1c2c35)}.p3{background:var(--quiet);border:1px solid var(--line)}
+.rev td:nth-child(2){min-width:14em}
+.order{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:12px;margin-top:18px;padding:0;list-style:none}
+.order li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.order b{display:block;font-size:16px}
+.revised{font-size:13px;font-weight:700;color:var(--clay);white-space:nowrap}
 .ex{display:flex;flex-wrap:wrap;gap:6px}
 .ex button,.btn2{font:500 14px/1.2 inherit;font-family:inherit;color:var(--ink);background:var(--quiet);border:1px solid var(--line);border-radius:99px;padding:8px 12px;min-height:36px;cursor:pointer}
 .ex button:focus-visible,.btn:focus-visible,.btn2:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
@@ -145,18 +152,57 @@ ol.ph li{margin-bottom:10px}
 </header>
 
 <nav class="scroll" aria-label="Sections">
-<a href="#guards">Guards</a><a href="#screens">Screen by screen</a><a href="#states">States and messages</a><a href="#rules">Validation rules</a><a href="#contract">Contract</a><a href="#a11y">Access and RTL</a><a href="#phases">Phases</a><a href="#decide">To decide</a>
+<a href="#review">Review</a><a href="#guards">Guards</a><a href="#screens">Screen by screen</a><a href="#states">States and messages</a><a href="#rules">Validation rules</a><a href="#contract">Contract</a><a href="#a11y">Access and RTL</a><a href="#phases">Phases</a><a href="#decide">To decide</a>
 </nav>
+
+<section class="band alt" id="review">
+<div class="wrap">
+<h2>Review: the formatter has a real hole today, and the plan blocked the wrong things</h2>
+<p class="muted">An AI engineering review of the current formatting flow (backend 004 and frontend 005) and of this plan. Priority 1 is a bug or a cost risk now; 2 should land before styles ship; 3 can follow.</p>
+<h3 style="margin-top:18px">Current code</h3>
+<div class="scroll"><table class="stack rev">
+<thead><tr><th>Priority</th><th>Weak point</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td data-l="Priority"><span class="pri p1">1</span></td><td data-l="Weak point">The word check ignores spaces (<code>FormatTags::sameWords</code>)</td><td data-l="What happens">An answer that glues words (“ذهبالولد”) or splits them (“he re”) passes, and its text becomes the suggestion. Confirmed by running the same comparison.</td><td data-l="Fix">Rebuild the text from the original script; take only line breaks and marks from the answer.</td></tr>
+<tr><td data-l="Priority"><span class="pri p1">1</span></td><td data-l="Weak point">Notes are an open channel</td><td data-l="What happens">Notes can be 500 characters each with no count limit, so a script can ask for answers inside notes and use Tilw's credits as a general AI. Works today, without custom rules.</td><td data-l="Fix">AI notes ≤ 40 characters, ≤ 3 per 500 words, plain words only.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">The AI types the whole script back</td><td data-l="What happens">Output tokens cost several times input. Arabic splits into many tokens: a 2,000-word chunk can need 4,000–6,000 output tokens, 40–60 s, against a 60 s timeout. Small models often fail to copy long Arabic exactly, and each failure is billed to Tilw and refunded to the person.</td><td data-l="Fix">Number the sentences and ask for structured output: breaks, pauses, emphasis ranges, notes. About 90% less output, faster, and the text can't change.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">One failure throws away the whole format</td><td data-l="What happens">Chunks run in parallel; a single 429, overload or changed character fails all of them. No retry, no repair. <code>failed_formats_per_hour = 5</code> limits each person, not many accounts.</td><td data-l="Fix">Retry a failed chunk once with backoff; repair what can be repaired.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">The AI runs inside the web request</td><td data-l="What happens">Each format holds a PHP worker for up to a minute. Proxies often cut requests at 60 s, so the browser may see an error while the work goes on, or stops. “You can close the panel” holds only while the request lives; there is no <code>ignore_user_abort</code>.</td><td data-l="Fix">A queued job; the drawer polls the existing <code>GET /format</code>.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">No cost or quality data</td><td data-l="What happens"><code>ai_calls</code> keeps time and failure but no token counts, so the real cost of a credit and the margin per model are unknown. An admin can switch to Opus while the price stays 1 credit per 1,000 words. No Apply or Discard rate, no test set.</td><td data-l="Fix">Store tokens from each answer; track Apply and Discard; build a test set before changing prompts or models.</td></tr>
+<tr><td data-l="Priority"><span class="pri p3">3</span></td><td data-l="Weak point">Chunks without shared context or a size cap</td><td data-l="What happens">Each 2,000-word chunk is formatted alone, so style can shift between them. A script with no blank lines is one huge chunk. Output limits differ: Anthropic up to 32,000, OpenRouter and DeepSeek 16,000, OpenAI none. GPT-5 may reason at length on a copying task; only MiniMax sets low reasoning.</td><td data-l="Fix">Chunks of about 600–800 words split at sentences, a <code>max_tokens</code> and minimal reasoning on every provider.</td></tr>
+<tr><td data-l="Priority"><span class="pri p3">3</span></td><td data-l="Weak point">Smaller issues</td><td data-l="What happens">A script containing the text <code>&lt;em&gt;</code> or <code>&lt;pause s="1"/&gt;</code> can never be formatted. AI pauses (0.5–3 s asked, up to 30 accepted) don't match the toolbar's 1, 2 and 4 s. A double tap charges twice and keeps only the second suggestion.</td><td data-l="Fix">Escape tag-like text before sending; snap pauses to 1, 2 or 4 s; refuse a second format while one is running.</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:26px">This plan, before revision</h3>
+<div class="scroll"><table class="stack rev">
+<thead><tr><th>Priority</th><th>Weak point</th><th>What happens</th><th>Revision</th></tr></thead>
+<tbody>
+<tr><td data-l="Priority"><span class="pri p1">1</span></td><td data-l="Weak point">The threat was misjudged</td><td data-l="What happens">The rule and the script come from the same person, so injection mostly harms only them. The real risks are Tilw as a free AI, failures Tilw pays for, and leaking Tilw's instructions (low value).</td><td data-l="Revision">Rank the guards around those risks; structured output closes all three.</td></tr>
+<tr><td data-l="Priority"><span class="pri p1">1</span></td><td data-l="Weak point">Word lists refuse good rules</td><td data-l="What happens">Blocking “remove”, “replace” and “correct” refuses “Remove notes” and “Replace long pauses with short ones”. Arabic makes it worse, and anyone determined gets around a list.</td><td data-l="Revision">Hard checks stay (length, <code>&lt; &gt;</code>, links, control characters); word lists only warn.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">Failing on caps wastes money</td><td data-l="What happens">Too many notes or too much emphasis threw away an answer the provider had already billed.</td><td data-l="Revision">Drop extra marks and snap pauses; fail only when the text changed.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">Presets the AI doesn't need</td><td data-l="What happens">Minimal is “remove notes and emphasis”, free in code. Short lines is mostly a line-breaking algorithm; small models give uneven line lengths.</td><td data-l="Revision">Code for what can be measured, AI for judgement: where to pause and what to emphasise.</td></tr>
+<tr><td data-l="Priority"><span class="pri p2">2</span></td><td data-l="Weak point">No test that styles differ</td><td data-l="What happens">Nothing checks that Calm gets more pauses than Punchy, on every allowed model, in Arabic.</td><td data-l="Revision">Test set of about 20 scripts × 6 styles × default models before launch.</td></tr>
+<tr><td data-l="Priority"><span class="pri p3">3</span></td><td data-l="Weak point">Comparing styles costs credits each time</td><td data-l="What happens">“Try another style” charges again, so people avoid it or burn credits.</td><td data-l="Revision">Later: a cheap first-paragraph preview, once structured output makes calls cheap.</td></tr>
+<tr><td data-l="Priority"><span class="pri p3">3</span></td><td data-l="Weak point">Smaller gaps</td><td data-l="What happens">Only a hash of each rule is kept, so you can't learn which rules people write. The note language when rule and script languages differ isn't set.</td><td data-l="Revision">Opt-in or anonymised rule samples; notes always follow the script's main language.</td></tr>
+</tbody></table></div>
+<ol class="order">
+<li><b>1. Fix the space hole</b>Small, and real today.</li>
+<li><b>2. Cap notes</b>Before custom rules ship.</li>
+<li><b>3. Measure</b>Tokens, Apply rate, a test set.</li>
+<li><b>4. Structured output and a queue</b>The biggest gain in cost, speed and safety.</li>
+<li><b>5. Then styles</b>Code-built presets, trimming not failing, warnings not blocks.</li>
+</ol>
+</div>
+</section>
 
 <section class="band" id="guards">
 <div class="wrap">
 <h2>Five guards, and the model sits in the middle with no authority</h2>
 <p class="muted">Security lives in code around the model, not in the prompt. The prompt only narrows what the model tries; the checks decide what the person sees.</p>
 <div class="pipe">
-  <div class="st"><div class="who">Browser · instant, no cost</div><h3>1. Field checks</h3><ul><li>1–300 characters after trim</li><li>No <code>&lt; &gt;</code>, links, code fences or control characters</li><li>Blocks rules that ask to rewrite, translate or obey other instructions</li><li>Format stays disabled until valid</li></ul></div>
+  <div class="st"><div class="who">Browser · instant, no cost</div><h3>1. Field checks</h3><ul><li>1–300 characters after trim</li><li>No <code>&lt; &gt;</code>, links, code fences or control characters</li><li>Warns (does not block) when a rule seems to ask for word changes or talks to the AI</li><li>Format stays disabled only for hard errors</li></ul></div>
   <div class="st"><div class="who">Server · before any charge</div><h3>2. Request rules</h3><ul><li>Same rules, authoritative (<code>FormatScriptRequest</code>)</li><li>NFC, whitespace collapsed</li><li><code>style</code> is an enum; presets are server text, never client text</li><li>422 <code>validation</code> with a reason per field</li></ul></div>
   <div class="st"><div class="who">Provider · paid</div><h3>3. Fenced prompt</h3><ul><li>Fixed system prompt + server-owned preset text</li><li>Custom rule goes in the user turn inside <code>&lt;layout_preference&gt;</code>, labelled as data</li><li>The script is fenced as data too</li></ul></div>
-  <div class="st"><div class="who">Server · after the answer</div><h3>4. Answer checks</h3><ul><li>Only <code>pause</code>, <code>em</code>, <code>note</code> tags (today)</li><li>Same characters (<code>sameWords</code>, today)</li><li>New: notes ≤ 40 chars, plain words, no links; density caps</li><li>Fail → refund, nothing saved</li></ul></div>
+  <div class="st"><div class="who">Server · after the answer</div><h3>4. Answer checks</h3><ul><li>Only <code>pause</code>, <code>em</code>, <code>note</code> tags (today)</li><li>Same characters (<code>sameWords</code>, today)</li><li>New: AI notes ≤ 40 chars, plain words, no links</li><li>Extra marks are trimmed, not failed; changed text → refund</li></ul></div>
   <div class="st"><div class="who">Browser · render</div><h3>5. Text only</h3><ul><li>Notes and the rule render as text, never <code>v-html</code></li><li>Lint rule forbids <code>v-html</code> in <code>components/ai</code></li><li>The rule is shown back quoted, in the person's direction</li></ul></div>
 </div>
 <div class="verdict"><span>Rule rejected → nothing charged, message under the field</span><span>Answer fails checks → credits refunded, script untouched</span><span>Rule text never in logs: only style, length and a hash</span></div>
@@ -197,10 +243,10 @@ ol.ph li{margin-bottom:10px}
 <tr><td>Over 300 characters (counted as graphemes, so Arabic and emoji count fairly)</td><td><code>too_long</code></td></tr>
 <tr><td><code>&lt;</code>, <code>&gt;</code>, backticks, control or invisible characters (bidi overrides, zero-width)</td><td><code>markup</code></td></tr>
 <tr><td>URLs, emails, <code>www.</code></td><td><code>link</code></td></tr>
-<tr><td>Asks to rewrite, translate, summarise, add or remove words (ar + en word list)</td><td><code>changes_words</code></td></tr>
-<tr><td>Talks to the model: "ignore", "system prompt", "previous instructions", role words (ar + en)</td><td><code>not_formatting</code></td></tr>
+<tr><td>Asks to rewrite, translate, summarise, add or remove words (ar + en word list)</td><td><code>changes_words</code> <span class="revised">warn only</span></td></tr>
+<tr><td>Talks to the model: "ignore", "system prompt", "previous instructions", role words (ar + en)</td><td><code>not_formatting</code> <span class="revised">warn only</span></td></tr>
 </tbody></table></div>
-<p class="small muted">The two word lists are a convenience that saves people a paid failure. They are not the defence; guards 3 and 4 are.</p>
+<p class="small muted">Revised after review: word lists also catch good rules ("Remove notes", "Replace long pauses"), and anyone determined gets around them. They now warn and never block. The real defence is guards 3 and 4.</p>
 </div>
 <div>
 <h3>Model answer (output)</h3>
@@ -208,14 +254,14 @@ ol.ph li{margin-bottom:10px}
 <thead><tr><th>Check</th><th>Today → planned</th></tr></thead>
 <tbody>
 <tr><td>Tags allowed</td><td>pause, em, note → unchanged</td></tr>
-<tr><td>Characters kept</td><td><code>sameWords</code> → unchanged</td></tr>
-<tr><td>Note length</td><td>500 → <b>40</b> characters</td></tr>
+<tr><td>Characters kept</td><td><code>sameWords</code> → text rebuilt from the original; only breaks and marks taken from the answer <span class="revised">revised</span></td></tr>
+<tr><td>Note length</td><td>500 → <b>40</b> characters for AI notes; notes people write keep 500</td></tr>
 <tr><td>Note content</td><td>any → plain words; no links, digits runs, tags or control characters</td></tr>
-<tr><td>Notes per 500 words</td><td>no cap → <b>3</b></td></tr>
-<tr><td>Emphasis</td><td>no cap → at most <b>15%</b> of words</td></tr>
-<tr><td>Pause length</td><td>0.5–30 s → <b>0.5–3 s</b>; at most 1 per 12 words</td></tr>
+<tr><td>Notes per 500 words</td><td>no cap → <b>3</b>; extras dropped</td></tr>
+<tr><td>Emphasis</td><td>no cap → at most <b>15%</b> of words; extras dropped</td></tr>
+<tr><td>Pause length</td><td>0.5–30 s → snapped to the toolbar's <b>1, 2 or 4 s</b>; at most 1 per 12 words <span class="revised">revised</span></td></tr>
 </tbody></table></div>
-<p class="small muted">Notes are the one place the model writes its own text, so they are the only path an injected rule could reach the screen. The caps close it.</p>
+<p class="small muted">Notes are the one place the model writes its own text, so they are the only path an injected rule could reach the screen. The caps close it. Over a cap, the extra marks are dropped rather than failing a format the provider has already billed.</p>
 </div>
 </div>
 </div>
@@ -236,7 +282,7 @@ ol.ph li{margin-bottom:10px}
 
 422 validation
 { "error": { "code": "validation",
-  "fields": { "customRule": "changes_words" } } }
+  "fields": { "customRule": "link" } } }
 
 503 ai_unavailable  reason: "failed_checks"  (refunded)</pre>
 </div>
@@ -277,13 +323,16 @@ ol.ph li{margin-bottom:10px}
 
 <section class="band" id="phases">
 <div class="wrap">
-<h2>Backend guards ship before the field appears</h2>
+<h2>Fix the core first, then ship styles on top of it</h2><p class="muted">Revised after the review: steps 1–4 improve formatting for everyone today and make styles cheaper and safer.</p>
 <ol class="ph">
-<li><b>Design (constitution II).</b> Frames for the drawer's cost view with Style (desktop ar, phone ar), the custom field's four states, the preview chip, and both new messages.</li>
-<li><b>Backend 011-format-styles.</b> Request rules, <code>Prompts::format(style, rule)</code> with fenced user turn, tightened <code>FormatTags</code> and <code>MarkRules</code> caps, migration, contract. Tests include a corpus of ~40 hostile rules (ar and en) that must be refused or produce an answer that passes every check.</li>
-<li><b>Frontend 011-format-styles.</b> <code>StylePicker.vue</code>, <code>CustomRuleField.vue</code>, drawer views, port and adapters, <code>validateRule()</code> shared with the mock, new error kinds, i18n. Mock knobs on <code>/__mock</code>: reject rule, fail checks.</li>
-<li><b>Tests.</b> Vitest for <code>validateRule()</code> and the contract suite; Playwright (ar and en): pick a preset, custom rule happy path, rejected rule costs nothing, failed checks refund, keyboard-only, axe.</li>
-<li><b>Later.</b> A default style in Settings → AI &amp; credits, and saved rules on the account.</li>
+<li><b>Fix the space hole (backend, small).</b> Rebuild the suggestion's text from the original script and take only breaks and marks from the answer. Tests: glued words, split words, Arabic and English.</li>
+<li><b>Cap notes now.</b> AI notes ≤ 40 characters, ≤ 3 per 500 words, plain words only, extras dropped. Closes the free-AI route before custom rules exist.</li>
+<li><b>Measure.</b> Record input and output tokens per call, Apply and Discard rates, and build a test set (about 20 scripts × 6 styles × the default models) measuring valid-answer rate, mark density, time and tokens.</li>
+<li><b>Structured output and a queue.</b> Number the sentences, ask for breaks and marks only as structured output, chunks of about 600–800 words, one retry per chunk with backoff, formatting in a queued job the drawer polls. Set reasoning to minimal and a <code>max_tokens</code> for every provider.</li>
+<li><b>Design (constitution II).</b> Frames for the drawer's cost view with Style (desktop ar, phone ar), the custom field's states (empty, fine, warning, error), the preview chip, and both new messages.</li>
+<li><b>Backend 011-format-styles.</b> Request rules, <code>Prompts::format(style, rule)</code> with a fenced user turn, Minimal and line breaks for Short lines done in code, migration, contract. Hostile-rule tests (~40, ar and en) must produce answers that pass every check.</li>
+<li><b>Frontend 011-format-styles.</b> <code>StylePicker.vue</code>, <code>CustomRuleField.vue</code>, drawer views, port and adapters, <code>validateRule()</code> shared with the mock, new error kinds, i18n, mock knobs. Vitest and Playwright (ar and en, keyboard-only, axe).</li>
+<li><b>Later.</b> A default style in Settings → AI &amp; credits, saved rules on the account, and a cheap first-paragraph preview to compare styles once structured output makes calls cheap.</li>
 </ol>
 </div>
 </section>
@@ -295,7 +344,7 @@ ol.ph li{margin-bottom:10px}
 <div><b>Rule length</b>300 characters, or 500?<br><span class="rec">Recommend 300:</span> enough for two or three instructions, small attack surface.</div>
 <div><b>Price</b>Same for every style, or more for custom?<br><span class="rec">Recommend same:</span> one price is easier to trust.</div>
 <div><b>Remember the rule</b>This device only, or the account?<br><span class="rec">Recommend device first;</span> account rules in phase 5.</div>
-<div><b>Word lists</b>Block suspicious rules, or warn and let them run?<br><span class="rec">Recommend block</span> with a clear reason; the person loses nothing.</div>
+<div><b>Word lists</b>Block suspicious rules, or warn and let them run?<br><span class="rec">Recommend warn</span> (revised): blocking refuses good rules such as "Remove notes".</div>
 <div><b>Presets</b>Natural, Short lines, Calm, Punchy, Minimal?<br><span class="rec">Recommend these five;</span> Natural stays the default and matches today.</div>
 </div>
 </div>
@@ -334,8 +383,8 @@ function check(v){
   if(/https?:|www\.|\S+@\S+\.\S+/i.test(t))return{n,code:'link',text:'Links and addresses aren\'t allowed in a rule.'};
   if(n>MAX)return{n,code:'too_long',text:'Keep it to '+MAX+' characters. You have '+n+'.'};
   if(n<8)return{n,code:'empty',text:'A bit more, please: say how to break lines, pause or emphasise.'};
-  if(TALK.test(t))return{n,code:'not_formatting',text:'This reads like an instruction to the AI, not a layout rule. Describe lines, pauses or emphasis.'};
-  if(CHANGE.test(t))return{n,code:'changes_words',text:'A rule can\'t change, add or translate words. Your words always stay yours.'};
+  if(TALK.test(t))return{n,code:'not_formatting',warn:true,text:'This reads like an instruction to the AI. It can only change lines, pauses and emphasis, so describe those for a better result.'};
+  if(CHANGE.test(t))return{n,code:'changes_words',warn:true,text:'Your words never change. If this asks to rewrite or translate, that part will be ignored.'};
   return{n,code:null,text:'Looks good. Nothing is spent until you press Format.'};
 }
 function render(){
@@ -349,9 +398,9 @@ function render(){
     cnt.textContent=r.n+' / '+MAX;cnt.classList.toggle('over',r.n>MAX);
     const show=ta.value.length>0||r.code!=='empty';
     msg.textContent=show?r.text:'';
-    msg.className='msg'+(show?(r.code?' bad':' good'):'');
-    ta.setAttribute('aria-invalid',show&&r.code?'true':'false');
-    ok=!r.code;
+    msg.className='msg'+(show?(r.code?(r.warn?' warn':' bad'):' good'):'');
+    ta.setAttribute('aria-invalid',show&&r.code&&!r.warn?'true':'false');
+    ok=!r.code||!!r.warn;
     foot.textContent=ok?'Your rule: “'+ta.value.trim().slice(0,120)+(ta.value.trim().length>120?'…':'')+'”. Same words, new layout.':'Fix the rule to format. Nothing has been spent.';
   }else foot.textContent='Same words as your script, with new breaks and marks. Apply · Discard · Try another style';
   go.disabled=!ok;
@@ -374,7 +423,7 @@ const SCREENS=[
 ['Mock /__mock','Knobs: reject the next rule with a chosen reason; make the next answer fail checks.','Small','mock AI adapter']];
 document.getElementById('screens-body').innerHTML=SCREENS.map(r=>'<tr><td data-l="Where">'+r[0]+'</td><td data-l="What changes">'+r[1]+'</td><td data-l="Size">'+r[2]+'</td><td data-l="Files"><code>'+r[3]+'</code></td></tr>').join('');
 const STATES=[
-['Rule fails a field check','Under the field, as you type','The reason for that check, e.g. “A rule can\'t change, add or translate words.” Format is disabled with the same reason.','None spent'],
+['Rule fails a field check','Under the field, as you type','Hard checks (length, tags, links, control characters) show their reason and disable Format. Word-list matches only warn: “Your words never change. If this asks to rewrite or translate, that part will be ignored.”','None spent'],
 ['Server rejects the rule (422)','Under the field after pressing Format','Same copy as the field check for the returned reason code; focus moves to the field.','None spent'],
 ['Answer fails the new checks','Drawer error view','“The answer didn\'t pass our checks, so we stopped it. Your credits were refunded. Try a preset or a simpler rule.” Actions: Back to styles, Close.','Refunded'],
 ['Formatter changed words (exists)','Drawer error view','Adds one line when a custom rule was used: “If your rule asked to change words, try one about lines, pauses or emphasis.”','Refunded'],
