@@ -4,4 +4,4 @@
 - [x] T002 Google button, divider, finishing page, guard unchanged
 - [x] T003 Sign-in methods, verify dialog, sensitive screens
 - [x] T004 i18n ar/en, Vitest, Playwright (ar, en, axe)
-- [ ] T005 Owner: staging smoke test after the API is configured
+- [x] T005 Owner: staging smoke test after the API is configured
