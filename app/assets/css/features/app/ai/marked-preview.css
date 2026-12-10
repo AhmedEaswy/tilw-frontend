@@ -2,6 +2,7 @@
    __noted (words under a note), __chip (--pause / --note). Not the shared .ui-chip: an inline-in-text mark tag. */
 .marked-preview {
   @apply grid rounded-field bg-white text-ink;
+  position: relative;
   gap: 14px;
   padding: 18px;
 
@@ -27,10 +28,76 @@
       color: var(--tilw-action-primary);
       border-bottom-style: dashed;
     }
+    /* A change the person did not ask for, left after the retries. */
+    &.is-unasked {
+      color: var(--tilw-warning-ink);
+      border-bottom-style: wavy;
+    }
+    /* A change put back to the original: the original word, dotted in grey, to switch to the change again. */
+    &.is-undone {
+      color: inherit;
+      border-bottom-color: color-mix(in srgb, currentColor 35%, transparent);
+    }
+    &.is-marker {
+      margin-inline: 0.15em;
+      padding-inline: 0.3em;
+      border: 1px dashed color-mix(in srgb, currentColor 40%, transparent);
+      border-radius: 6px;
+      font-size: 0.8em;
+      line-height: 1.2;
+    }
+    /* Words the formatter removed, shown where they were. */
+    &.is-removed {
+      margin-inline: 0.15em;
+      text-decoration: line-through;
+      opacity: 0.75;
+      font-size: 0.9em;
+    }
     &:focus-visible {
       outline: 2px solid currentColor;
       outline-offset: 2px;
       border-radius: 3px;
+    }
+  }
+  /* The tooltip on a changed word: the other version, and the action that switches to it. */
+  & .marked-preview__tip {
+    position: absolute;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 280px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--tilw-ink, #1d2433);
+    color: #fff;
+    font: 400 13px/1.5 var(--tilw-font-ar);
+    white-space: nowrap;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 18%);
+    transform: translate(-50%, -100%);
+
+    &.is-below {
+      transform: translate(-50%, 0);
+    }
+    & .marked-preview__tip-label {
+      opacity: 0.75;
+    }
+    & b {
+      font-weight: 700;
+    }
+    & button {
+      padding: 2px 8px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--tilw-brand-peach, #f2b48c);
+      color: #1d2433;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    & button:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
     }
   }
   & .marked-preview__emph {

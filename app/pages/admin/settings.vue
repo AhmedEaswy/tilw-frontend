@@ -410,6 +410,14 @@ async function removeFlag() {
         </div>
       </section>
 
+      <section v-if="shows('ai')" class="adm-group" aria-labelledby="routing-h">
+        <div class="adm-ghead stack">
+          <h2 id="routing-h">{{ t('admin.settings.routing.title') }}</h2>
+          <p class="adm-gsub">{{ t('admin.settings.routing.explain') }}</p>
+        </div>
+        <FormatRouting :settings="data" @saved="settings.set($event)" />
+      </section>
+
       <section v-if="shows('flags')" class="adm-group" aria-labelledby="flags-h">
         <div class="adm-ghead">
           <h2 id="flags-h">{{ t('admin.settings.flags.title') }}</h2>

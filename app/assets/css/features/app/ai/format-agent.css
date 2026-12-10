@@ -223,6 +223,17 @@
     color: var(--fa-ivory);
     font-size: 14px;
     line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    & .fa__me-meta {
+      font-size: 12px;
+      opacity: 0.75;
+    }
+    & .fa__me-note {
+      margin-block-start: 4px;
+    }
   }
   & .fa__try {
     @apply flex items-center gap-12;
@@ -614,12 +625,28 @@
     & b.is-reword {
       color: var(--tilw-brand-clay);
     }
+    & b.is-unasked {
+      color: var(--tilw-warning-ink);
+    }
+    & .fa__unasked {
+      margin-inline-start: 6px;
+      color: var(--tilw-warning-ink);
+      font-size: 12px;
+    }
     & .fa__text-btn {
       color: var(--tilw-brand-clay);
     }
   }
 
   /* ---------- the text ---------- */
+  & .fa__warning {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--tilw-warning-bg);
+    color: var(--tilw-warning-ink);
+    font-size: 14px;
+  }
   & .fa__doc-head {
     @apply flex flex-wrap items-center gap-10;
     padding: 14px 20px;

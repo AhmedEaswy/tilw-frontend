@@ -24,6 +24,7 @@ import {
   type ScriptVersion,
   type DeliveryMark,
   type FormatStyle,
+  type FormatTryRequest,
   type FormatTool,
   type SyncMode,
   type UpgradeRequest,
@@ -302,8 +303,8 @@ export function createMockServices(kv: KV, opts: MockOptions = {}) {
     if (typeof keep === 'number') trim(s.id, keep, v => v.reason !== 'format_try')
   }
   /** Feature 012: a format run kept as a `format_try` (newest 20 per script). */
-  function keepTry(s: Script, t: { body: string; marks: DeliveryMark[]; style: FormatStyle; tools: FormatTool[] }) {
-    const v: ScriptVersion = { id: uid('v'), createdAt: iso(), reason: 'format_try', wordCount: countWords(t.body), title: s.title, body: t.body, marks: clone(t.marks), direction: s.direction, style: t.style, tools: [...t.tools], applied: false }
+  function keepTry(s: Script, t: { body: string; marks: DeliveryMark[]; style: FormatStyle; tools: FormatTool[]; request?: FormatTryRequest }) {
+    const v: ScriptVersion = { id: uid('v'), createdAt: iso(), reason: 'format_try', wordCount: countWords(t.body), title: s.title, body: t.body, marks: clone(t.marks), direction: s.direction, style: t.style, tools: [...t.tools], applied: false, request: t.request ?? null }
     versionsOf(s.id).push(v)
     trim(s.id, MAX_TRIES, x => x.reason === 'format_try')
     return v.id
@@ -783,7 +784,7 @@ ${s.body}`).includes(fq))
         const u = currentUser()
         findScript(id)
         return visibleVersions(u.id, id)
-          .map(({ id: vid, createdAt, reason, wordCount, style, tools, applied }) => ({ id: vid, createdAt, reason, wordCount, style: style ?? null, tools: tools ?? null, applied: !!applied }))
+          .map(({ id: vid, createdAt, reason, wordCount, style, tools, applied, request }) => ({ id: vid, createdAt, reason, wordCount, style: style ?? null, tools: tools ?? null, applied: !!applied, request: request ?? null }))
           .reverse()
       }),
       getVersion: (id, versionId) => call(() => {

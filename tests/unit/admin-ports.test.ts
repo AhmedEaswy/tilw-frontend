@@ -235,6 +235,34 @@ describe('admin port · mock', () => {
     expect(of(await api().setFormatModel('openrouter', null))).toBeNull()
   })
 
+  it('keeps the model list and the two routes, each route from listed models with a key', async () => {
+    const fast = { provider: 'openrouter' as const, model: 'vendor/fast' }
+    const strong = { provider: 'anthropic' as const, model: 'claude-sonnet-5-5' }
+    const empty = await api().settings()
+    expect(empty.formatModelList).toEqual([])
+    expect(empty.formatRoutes).toEqual({ basic: [], words: [] })
+
+    expect(await code(api().setFormatRouting({ models: [{ provider: 'openrouter', model: 'vendor/unpriced' }] }))).toBe('validation')
+    expect(await code(api().setFormatRouting({ models: [{ ...fast, input: 1, output: 2 }, { ...fast, input: 1, output: 2 }] }))).toBe('validation')
+    const listed = await api().setFormatRouting({ models: [{ ...fast, input: 0.1, output: 0.4 }, strong] })
+    expect(listed.formatModelList).toEqual([fast, strong])
+    expect(listed.modelPrices['vendor/fast']).toEqual({ input: 0.1, output: 0.4 })
+
+    // OpenRouter has no key yet; a model not in the list can't be routed.
+    expect(await code(api().setFormatRouting({ routes: { basic: [fast] } }))).toBe('validation')
+    expect(await code(api().setFormatRouting({ routes: { words: [{ provider: 'openrouter', model: 'vendor/other' }] } }))).toBe('validation')
+    await api().setAiKey('openrouter', { key: 'sk-or-123456' })
+    const routed = await api().setFormatRouting({ routes: { basic: [fast, strong], words: [strong] } })
+    expect(routed.formatRoutes).toEqual({ basic: [fast, strong], words: [strong] })
+    expect((await api().setFormatRouting({ routes: { basic: [strong, fast] } })).formatRoutes).toEqual({ basic: [strong, fast], words: [strong] })
+
+    // A routed model stays in the list until it leaves the route.
+    expect(await code(api().setFormatRouting({ models: [strong] }))).toBe('validation')
+    const cleared = await api().setFormatRouting({ models: [], routes: { basic: [], words: [] } })
+    expect([cleared.formatModelList, cleared.formatRoutes]).toEqual([[], { basic: [], words: [] }])
+    expect((await audit()).filter(e => e.action === 'settings.format_model').length).toBeGreaterThanOrEqual(4)
+  })
+
   it('settings: sign-up mode, keys never echoed, flags in the public settings', async () => {
     expect((await m.services.settings.public()).signupMode).toBe('invite_only')
     await m.services.auth.signOut()
@@ -341,6 +369,16 @@ describe('admin port · http', () => {
     const p2 = await services.admin.users({}, 'c2', 20)
     expect(p2.nextCursor).toBeNull()
     expect(calls().map(c => c.url)).toEqual(['/api/admin/users?q=la&status=suspended', '/api/admin/users?cursor=c2&limit=20'])
+  })
+
+  it('sends the model list and routes in one settings patch', async () => {
+    const { services, calls } = setup([{ json: {} }, { json: {} }])
+    const fast = { provider: 'openrouter' as const, model: 'vendor/fast' }
+    await services.admin.setFormatRouting({ models: [{ ...fast, input: 1, output: 2 }], routes: { basic: [fast], words: [] } })
+    await services.admin.setFormatRouting({ routes: { words: [fast] } })
+    expect(calls().map(c => `${c.method} ${c.url}`)).toEqual(['PATCH /api/admin/settings', 'PATCH /api/admin/settings'])
+    expect(calls()[0]!.body).toEqual({ formatModelList: [{ ...fast, input: 1, output: 2 }], formatRoutes: { basic: [fast], words: [] } })
+    expect(calls()[1]!.body).toEqual({ formatRoutes: { words: [fast] } })
   })
 
   it('maps every action to its route', async () => {

@@ -14,7 +14,7 @@ import type {
   AddCreditsInput, AdminDashboard, AdminPeriodQuery, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
   AdminUpgradeRequest, AdminAiCallDetail, AdminScriptContent, ModelPrice, AdminUserDetail, AdminUserFilters, AdminUserRow, AdminAiCall, AiCallFilters, AiKeyState, AiUsage, AuditAction,
   AuditEntry, AuditFilters, ChangePlanInput, CreditEntry, FeatureFlag, GrantSubscriptionInput, LedgerEntry, LedgerFilters,
-  FormatProvider, LandingSeo, LimitDefinition, OverrideInput, Page, PaymentsPage, Period, PlanInput, PublicSettings, SignupMode, SubscriptionFilters,
+  FormatModelEntryInput, FormatProvider, FormatRoutes, LandingSeo, LimitDefinition, OverrideInput, Page, PaymentsPage, Period, PlanInput, PublicSettings, SignupMode, SubscriptionFilters,
   SubscriptionPatch, UsageGroupBy, AdminLimitValue, Locale,
   AdminAnalytics, AdminConnections, AdminLink, AdminList, AdminPermissionsInput, AdminPreferences, AdminRow, AdminScript, AdminTake,
   PracticeInput, PracticeSession,
@@ -234,6 +234,11 @@ export interface AdminPort {
   setLandingSeo(seo: LandingSeo): Promise<AdminSettings>
   /** The model used on credits with this provider; null = default. */
   setFormatModel(provider: FormatProvider, model: string | null): Promise<AdminSettings>
+  /**
+   * Format reliability 2c: the model list and/or the routes (a route left out stays as it is). Every model needs a
+   * price (sent here or saved before); a route may only use listed models whose provider has a key (validation).
+   */
+  setFormatRouting(input: { models?: FormatModelEntryInput[]; routes?: Partial<FormatRoutes> }): Promise<AdminSettings>
   /** The key is sent once and never comes back; only last4 does. */
   setAiKey(provider: AiKeyState['provider'], input: { key: string; project?: string }): Promise<AiKeyState>
   removeAiKey(provider: AiKeyState['provider']): Promise<AiKeyState>

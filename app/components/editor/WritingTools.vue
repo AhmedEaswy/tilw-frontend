@@ -16,9 +16,8 @@ const props = defineProps<{
   hasSelection: boolean
   /** Release 2 (R2-3): marks and undo are dimmed; search, download and History stay. */
   readOnly?: boolean
-  /** The cost line under "Format for reading", or the waiting/working state (spec 005 US1). */
+  /** The waiting/working state under "Format for reading" (spec 005 US1); no cost is shown before a run. */
   formatState?: 'idle' | 'waiting' | 'working'
-  formatHint?: string
   /** The script has no words: there is nothing to format. */
   formatDisabled?: boolean
 }>()
@@ -71,7 +70,6 @@ defineExpose({ openSearch: () => !searchOpen.value && toggleSearch() })
         <p id="format-hint" class="writing-tools__hint" :class="{ 'is-live': formatState && formatState !== 'idle' }">
           <template v-if="formatState === 'working'">{{ t('ai.tools.formatting') }}</template>
           <template v-else-if="formatState === 'waiting'">{{ t('ai.tools.waiting') }}</template>
-          <span v-else data-testid="format-cost-line">{{ formatHint }}</span>
         </p>
       </li>
       <li class="writing-tools__sep" aria-hidden="true" />

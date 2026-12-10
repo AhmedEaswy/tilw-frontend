@@ -98,16 +98,24 @@ export type FormatTool = 'pauses' | 'emphasis' | 'notes' | 'bold' | 'lists' | 'q
 export const FORMAT_TOOLS: readonly FormatTool[] = ['pauses', 'emphasis', 'notes', 'bold', 'lists', 'quote', 'poem']
 /** The mark type each tool makes. */
 export const TOOL_MARK: Record<FormatTool, MarkType> = { pauses: 'pause', emphasis: 'emphasis', notes: 'note', bold: 'bold', lists: 'list', quote: 'quote', poem: 'poem' }
-export type FormatStyle = 'natural' | 'short_lines' | 'calm' | 'punchy' | 'minimal' | 'custom'
-export const FORMAT_STYLES: readonly FormatStyle[] = ['natural', 'short_lines', 'calm', 'punchy', 'minimal', 'custom']
+export type FormatStyle = 'natural' | 'short_lines' | 'long_lines' | 'calm' | 'punchy' | 'minimal' | 'custom'
+export const FORMAT_STYLES: readonly FormatStyle[] = ['natural', 'short_lines', 'long_lines', 'calm', 'punchy', 'minimal', 'custom']
 
-/** Where a running format is, as the server tells it (one step after another; `retrying` only when a part changed words). */
-export type FormatStep = 'reading' | 'writing' | 'retrying' | 'checking' | 'saving'
-export const FORMAT_STEPS: readonly FormatStep[] = ['reading', 'writing', 'retrying', 'checking', 'saving']
+/**
+ * Where a running format is, as the server tells it (one step after another). `fixing` only when a part broke a rule
+ * and is sent back with the problem (try 2 or 3 of 3); `retrying` is kept for older servers.
+ */
+export type FormatStep = 'reading' | 'writing' | 'waiting' | 'retrying' | 'checking' | 'fixing' | 'saving'
+export const FORMAT_STEPS: readonly FormatStep[] = ['reading', 'writing', 'waiting', 'retrying', 'checking', 'fixing', 'saving']
 export interface FormatProgress {
   step: FormatStep
-  /** Parts of the script sent together (`writing`), or asked again (`retrying`). */
+  /** Parts of the script sent together (`writing`), or sent back (`retrying`, `fixing`). */
   parts?: number
+  /** `fixing`, `waiting`: which try this is, and of how many. */
+  try?: number
+  of?: number
+  /** `waiting`: the provider was busy or failed, and the next try asks another model when `switched`. */
+  switched?: boolean
 }
 
 export interface FormatOptions {
@@ -122,6 +130,8 @@ export interface FormatOptions {
   fixSpelling?: boolean
   /** The formatter may swap a word or short phrase that is hard to say aloud. */
   allowRewording?: boolean
+  /** The formatter may add diacritics (tashkeel). Off: words keep the script's own diacritics. */
+  addDiacritics?: boolean
 }
 
 /** A custom style the person saved to use again: formatting with it sends `rule` as `customRule`. */
@@ -349,6 +359,18 @@ export interface ScriptVersionSummary {
   applied?: boolean
   /** Format tries: how many words the run changed. */
   editCount?: number
+  /** Format tries: the request that made it, for the format panel's conversation (null for older tries). */
+  request?: FormatTryRequest | null
+}
+
+/** What the person asked for in a format run: a custom style's saved name, the note, and the word-change options. */
+export interface FormatTryRequest {
+  styleName: string | null
+  note: string | null
+  fixSpelling: boolean
+  allowRewording: boolean
+  /** Missing on tries made before the option existed. */
+  addDiacritics?: boolean
 }
 
 export interface ScriptVersion extends ScriptVersionSummary {
@@ -634,8 +656,10 @@ export interface FormatSuggestion {
   customRule?: string | null
   /** The format try kept in history for this run. */
   versionId?: string | null
-  /** Word changes the person allowed (spelling fixes, rewording), each undoable before applying. */
+  /** Word changes (spelling fixes, rewording, and any left that were not asked for), each undoable before applying. */
   edits?: FormatEdit[]
+  /** `many_changes`: a large share of the words changed; review before applying. */
+  warning?: 'many_changes' | null
 }
 
 /** One word change in a formatted text: where the new words are (UTF-16 offsets) and what they replaced. */
@@ -644,7 +668,8 @@ export interface FormatEdit {
   start: number
   end: number
   original: string
-  kind: 'spelling' | 'reword'
+  /** `unasked`: a change the person did not allow, left after the retries (undoable like the others). */
+  kind: 'spelling' | 'reword' | 'unasked'
 }
 
 export type CreditKind = 'monthly' | 'plan_change' | 'grant' | 'charge' | 'refund' | 'correction' | 'own_key' | 'overrun'
@@ -1169,6 +1194,24 @@ export interface FormatModel extends ModelChoices {
   model: string | null
 }
 
+/** Format reliability 2c: one model the admin added (several from one provider are allowed). */
+export interface FormatModelEntry {
+  provider: FormatProvider
+  model: string
+}
+
+/** A model to add, with its token price (USD per million) when it has none yet. */
+export interface FormatModelEntryInput extends FormatModelEntry {
+  input?: number | null
+  output?: number | null
+}
+
+/** `basic`: line breaks and marks only. `words`: spelling fixes or rewording on. */
+export type FormatRouteName = 'basic' | 'words'
+
+/** Each route in order: the first model is used, the next ones are its fallbacks. Empty = the chosen provider and its model. */
+export type FormatRoutes = Record<FormatRouteName, FormatModelEntry[]>
+
 export interface FeatureFlag {
   key: string
   enabled: boolean
@@ -1183,6 +1226,9 @@ export interface AdminSettings {
   /** Feature 013: provider dollars in one credit, and the token price of each priced model. */
   creditUsd: number
   modelPrices: Record<string, ModelPrice>
+  /** Format reliability 2c: the models the admin added, and the two routes taken from them. */
+  formatModelList: FormatModelEntry[]
+  formatRoutes: FormatRoutes
   aiKeys: AiKeyState[]
   flags: FeatureFlag[]
   /** Null until an admin saves it; the web app then uses its own wording (utils/seo.ts). */

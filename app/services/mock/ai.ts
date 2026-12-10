@@ -18,6 +18,7 @@ import {
   type Credits,
   type DeliveryMark,
   type FormatStyle,
+  type FormatTryRequest,
   type FormatSuggestion,
   type FormatTool,
   type SavedFormatStyle,
@@ -82,7 +83,7 @@ export interface MockAiDeps {
   /** Versioned save of a suggestion: `conflict` (+ current) when stale, `limit_reached` when read-only. Keeps an `ai` version. */
   applyFormatted: (userId: string, scriptId: string, body: string, marks: DeliveryMark[], baseVersion: number) => Script
   /** Feature 012: keep a format run as a `format_try` history version; returns its id. */
-  keepTry: (userId: string, scriptId: string, t: { body: string; marks: DeliveryMark[]; style: FormatStyle; tools: FormatTool[] }) => string
+  keepTry: (userId: string, scriptId: string, t: { body: string; marks: DeliveryMark[]; style: FormatStyle; tools: FormatTool[]; request?: FormatTryRequest }) => string
   /** Feature 012: mark a format try applied. */
   markTryApplied: (scriptId: string, versionId: string) => void
 }
@@ -428,7 +429,8 @@ export function createMockAi(d: MockAiDeps) {
       const words = countWords(sc.body)
       const credits = creditsForWords(words, [...sc.body].length)
       const b = balance(s, userId)
-      return { words, credits, balance: b, enough: b >= credits }
+      // Plan 1: a run is paid at its real cost, so any balance above zero may start one.
+      return { words, credits, balance: b, enough: b > 0 }
     })),
 
     format: async (scriptId, opts = {}, onStep) => {
@@ -439,9 +441,9 @@ export function createMockAi(d: MockAiDeps) {
       await pause(500)
       onStep?.({ step: 'writing', parts: 1 })
       await pause(2500)
-      if (mode === 'changed_words') onStep?.({ step: 'retrying', parts: 1 })
       onStep?.({ step: 'checking' })
       await pause(600)
+      if (mode === 'changed_words') onStep?.({ step: 'fixing', parts: 1, try: 2, of: 3 })
       onStep?.({ step: 'saving' })
       await pause(400)
       return d.call(() => tx((s) => {
@@ -478,7 +480,8 @@ export function createMockAi(d: MockAiDeps) {
           throw new PortError('ai_unavailable', undefined, undefined, undefined, { reason: 'changed_words' })
         }
         entry.status = 'succeeded'
-        const versionId = d.keepTry(userId, scriptId, { body: out.body, marks: out.marks, style, tools })
+        const request: FormatTryRequest = { styleName: null, note: opts.note ?? null, fixSpelling: !!opts.fixSpelling, allowRewording: !!opts.allowRewording, addDiacritics: !!opts.addDiacritics }
+        const versionId = d.keepTry(userId, scriptId, { body: out.body, marks: out.marks, style, tools, request })
         const sg: FormatSuggestion & { userId: string } = {
           id: uid('fs'),
           userId,

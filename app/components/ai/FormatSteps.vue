@@ -16,18 +16,25 @@ const MOTION: Record<FormatStep, { motion: LogoMotionName; every: number; erase?
   writing: { motion: 'pen', every: 0.3, erase: true },
   retrying: { motion: 'talk', every: 0 },
   checking: { motion: 'blink', every: 0.4 },
+  fixing: { motion: 'talk', every: 0 },
+  waiting: { motion: 'blink', every: 0.6 },
   saving: { motion: 'drop', every: 0.4 },
 }
 
 const current = computed<FormatProgress>(() => props.steps.at(-1) ?? { step: 'reading' })
 const rows = computed(() => {
-  const order: FormatStep[] = ['reading', 'writing', ...(props.steps.some(s => s.step === 'retrying') ? ['retrying' as const] : []), 'checking', 'saving']
+  const has = (step: FormatStep) => props.steps.some(s => s.step === step)
+  // The server checks after writing, then fixes what broke a rule (older servers retry before checking).
+  const order: FormatStep[] = ['reading', 'writing', ...(has('waiting') ? ['waiting' as const] : []), ...(has('retrying') ? ['retrying' as const] : []), 'checking', ...(has('fixing') ? ['fixing' as const] : []), 'saving']
   const at = order.indexOf(current.value.step)
   return order.map((step, i) => ({ step, state: i < at ? 'done' : i === at ? 'now' : 'todo' }))
 })
 function label(step: FormatStep) {
-  const parts = props.steps.findLast(s => s.step === step)?.parts ?? 0
+  const last = props.steps.findLast(s => s.step === step)
+  const parts = last?.parts ?? 0
   if (step === 'writing' && parts > 1) return t('ai.format.steps.writingParts', { n: parts })
+  if (step === 'fixing' && last?.try && last.of) return t('ai.format.steps.fixingTry', { n: last.try, of: last.of })
+  if (step === 'waiting' && last?.try && last.of) return t(last.switched ? 'ai.format.steps.switching' : 'ai.format.steps.waitingTry', { n: last.try, of: last.of })
   return t(`ai.format.steps.${step}`)
 }
 

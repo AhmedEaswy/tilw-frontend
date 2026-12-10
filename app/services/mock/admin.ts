@@ -17,7 +17,7 @@ import {
   type AnalyticsAiRow, type DashboardHeadlines, type DurationBucket, type PracticeSession, type PracticeVia, type RemoteTake, type Script,
   type AddCreditsInput, type AdminAiCall, type AdminAiCallDetail, type AdminScriptContent, type ModelPrice, type AdminDashboard, type AdminPeriodQuery, type AdminLimitValue, type AdminOverride, type AdminPlan, type AdminSettings, type LandingSeo,
   type AdminStatus, type AdminSubscription, type AdminSubscriptionRow, type AdminUpgradeRequest, type AdminUserDetail, type AdminUserRow,
-  type AiCapability, type AiKeyState, type FormatProvider, type AiUsage, type AuditAction, type AuditEntry, type CreditEntry, type CreditKind, type FeatureFlag,
+  type AiCapability, type AiKeyState, type FormatModelEntry, type FormatProvider, type FormatRoutes, type AiUsage, type AuditAction, type AuditEntry, type CreditEntry, type CreditKind, type FeatureFlag,
   type Invitation, type LedgerEntry, type Page, type PaymentsPage, type PendingRequestRef, type PersonRef, type SignupMode, type UsageFigures,
   type UsageGroup, type User, type WaitlistEntry, FLAG_KEY,
   RATING_SCORES, type AdminRating, type Rating, type RatingScore, type RatingSummary,
@@ -79,7 +79,7 @@ export const ADMIN_ACCESS: Record<keyof AdminPort, Access> = {
   limitDefinitions: R('plans'), defineLimit: W('plans'),
   subscriptions: R('money'), updateSubscription: W('money'), requests: R('money'), fulfilRequest: W('money'), rejectRequest: W('money'), payments: R('money'),
   aiUsage: R('ai'), aiCalls: R('ai'), aiCall: R('ai'), ledger: R('ai'), userScript: R('content'), setCreditUsd: W('settings'), setModelPrice: W('settings'),
-  settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setLandingSeo: W('settings'), setFormatModel: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
+  settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setLandingSeo: W('settings'), setFormatModel: W('settings'), setFormatRouting: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
   auditLog: R('audit'), auditActions: R('audit'),
   analytics: R('users'), userTakes: R('users'), userScripts: R('users'), userLinks: R('users'), userConnections: R('users'), userPreferences: R('users'),
   // Every /admin/admins route needs admins: edit, reads too.
@@ -125,6 +125,9 @@ interface AdminState {
   formatModels: Partial<Record<FormatProvider, string>>
   creditUsd?: number
   modelPrices?: Record<string, ModelPrice>
+  /** Format reliability 2c */
+  formatModelList?: FormatModelEntry[]
+  formatRoutes?: FormatRoutes
   seo: LandingSeo | null
   flags: FeatureFlag[]
   keys: Partial<Record<AiKeyState['provider'], { last4: string; updatedAt: string; project: string | null }>>
@@ -206,6 +209,8 @@ export function createMockAdmin(d: MockAdminDeps) {
       signupMode: s?.signupMode ?? 'invite_only',
       formatProvider: s?.formatProvider ?? 'anthropic',
       formatModels: s?.formatModels ?? {},
+      formatModelList: s?.formatModelList ?? [],
+      formatRoutes: s?.formatRoutes ?? { basic: [], words: [] },
       seo: s?.seo ?? null,
       flags: s?.flags ?? [],
       keys: s?.keys ?? {},
@@ -807,7 +812,7 @@ export function createMockAdmin(d: MockAdminDeps) {
     }
   }
   /** Feature 012: a format call's style (seeded calls get one from their id, so the figures are stable). */
-  const STYLES = ['natural', 'short_lines', 'calm', 'punchy', 'minimal', 'custom'] as const
+  const STYLES = ['natural', 'short_lines', 'long_lines', 'calm', 'punchy', 'minimal', 'custom'] as const
   const styleOf = (c: SeedCall) => (c.capability === 'format' ? STYLES[[...c.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % STYLES.length]! : null)
   /** Feature 012: format tries kept in history in the period, and how many were applied, per style. */
   function formatTries(from: string, to: string) {
@@ -830,7 +835,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       ? { provider, set: true, source: 'stored', last4: k.last4, updatedAt: k.updatedAt, ...(provider === 'deepgram' ? { project: k.project } : {}) }
       : { provider, set: false, source: 'none', last4: null, updatedAt: null, ...(provider === 'deepgram' ? { project: null } : {}) }
   }
-  const settingsOf = (): AdminSettings => ({ creditUsd: st.creditUsd ?? 0.002, modelPrices: { ...MODEL_PRICES, ...st.modelPrices }, signupMode: st.signupMode, formatProvider: st.formatProvider, formatModels: (['anthropic', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ ...modelChoices(p), model: st.formatModels[p] ?? null })), aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
+  const settingsOf = (): AdminSettings => ({ creditUsd: st.creditUsd ?? 0.002, modelPrices: { ...MODEL_PRICES, ...st.modelPrices }, signupMode: st.signupMode, formatProvider: st.formatProvider, formatModels: (['anthropic', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ ...modelChoices(p), model: st.formatModels[p] ?? null })), formatModelList: [...(st.formatModelList ?? [])], formatRoutes: { basic: [...(st.formatRoutes?.basic ?? [])], words: [...(st.formatRoutes?.words ?? [])] }, aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
 
   // ---------- the port ----------
   const admin: AdminPort = {
@@ -1367,6 +1372,38 @@ export function createMockAdmin(d: MockAdminDeps) {
           if (model === null) delete s.formatModels[provider]
           else s.formatModels[provider] = model
         }
+        st = s
+        return settingsOf()
+      })
+    }),
+    setFormatRouting: ({ models, routes }) => adminWrite((a) => {
+      st = read()
+      const key = (e: FormatModelEntry) => `${e.provider} ${e.model}`
+      const providers: FormatProvider[] = ['anthropic', 'minimax', 'deepseek', 'openrouter']
+      const prices = { ...MODEL_PRICES, ...st.modelPrices }
+      const list: FormatModelEntry[] = models ? [] : [...(st.formatModelList ?? [])]
+      ;(models ?? []).forEach((m, i) => {
+        if (!providers.includes(m.provider)) throw new PortError('validation', { [`formatModelList.${i}.provider`]: 'invalid' })
+        if (!m.model || !validModel(m.model)) throw new PortError('validation', { [`formatModelList.${i}.model`]: 'regex' })
+        if (list.some(e => key(e) === key(m))) throw new PortError('validation', { [`formatModelList.${i}.model`]: 'duplicate' })
+        if (m.input != null && m.output != null) prices[m.model] = { input: m.input, output: m.output }
+        if (!prices[m.model]) throw new PortError('validation', { [`formatModelList.${i}.model`]: 'unpriced' })
+        list.push({ provider: m.provider, model: m.model })
+      })
+      const nextRoutes: FormatRoutes = { basic: [...(st.formatRoutes?.basic ?? [])], words: [...(st.formatRoutes?.words ?? [])], ...routes }
+      for (const name of ['basic', 'words'] as const) {
+        nextRoutes[name].forEach((e, i) => {
+          if (!list.some(m => key(m) === key(e))) throw new PortError('validation', { [routes?.[name] ? `formatRoutes.${name}.${i}.model` : 'formatModelList']: 'not_listed' })
+          if (routes?.[name] && e.provider !== 'anthropic' && !st.keys[e.provider]) throw new PortError('validation', { [`formatRoutes.${name}.${i}.provider`]: 'key_missing' })
+        })
+      }
+      return tx((s) => {
+        const extra = Object.fromEntries((models ?? []).filter(m => m.input != null && m.output != null).map(m => [m.model, { input: m.input!, output: m.output! }]))
+        if (Object.keys(extra).length) s.modelPrices = { ...s.modelPrices, ...extra }
+        if (JSON.stringify(s.formatModelList ?? []) !== JSON.stringify(list)) audit(s, a.id, 'settings.format_model', 'Setting', 'ai.format_model_list', { formatModelList: s.formatModelList ?? [] }, { formatModelList: list })
+        if (JSON.stringify(s.formatRoutes ?? { basic: [], words: [] }) !== JSON.stringify(nextRoutes)) audit(s, a.id, 'settings.format_model', 'Setting', 'ai.format_routes', { formatRoutes: s.formatRoutes ?? null }, { formatRoutes: nextRoutes })
+        s.formatModelList = list
+        s.formatRoutes = nextRoutes
         st = s
         return settingsOf()
       })

@@ -203,6 +203,7 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
         ...(o.note ? { note: o.note } : {}),
         ...(o.fixSpelling ? { fixSpelling: true } : {}),
         ...(o.allowRewording ? { allowRewording: true } : {}),
+        ...(o.addDiacritics ? { addDiacritics: true } : {}),
       }, { as: 'response', headers: { Accept: 'application/x-ndjson, application/json' } }), onStep),
       suggestion: async (id) => {
         try {

@@ -11,9 +11,9 @@
  * Word changes (spelling fixes, rewording) happen only when the person allows them before the run. Each one is
  * underlined in the result; pressing it, or its row in the changes list, undoes it before applying.
  */
-import { FORMAT_STYLES, FORMAT_TOOLS, MAX_SAVED_STYLES, isPortError, PortError, type FormatEdit, type FormatEstimate, type FormatStyle, type FormatSuggestion, type FormatTool, type SavedFormatStyle, type ScriptVersion, type ScriptVersionSummary } from '~/services/types'
+import { FORMAT_STYLES, FORMAT_TOOLS, MAX_SAVED_STYLES, isPortError, type FormatEdit, type FormatEstimate, type FormatStyle, type FormatSuggestion, type FormatTool, type SavedFormatStyle, type ScriptVersion, type ScriptVersionSummary } from '~/services/types'
 import type { AiErrorKind } from '~/services/ai/errors'
-import { revertEdits } from '~/utils/formatEdits'
+import { revertEdits, type UndoneEdit } from '~/utils/formatEdits'
 
 const props = defineProps<{ scriptId: string; direction: 'rtl' | 'ltr' }>()
 const emit = defineEmits<{ close: [] }>()
@@ -23,7 +23,7 @@ const editor = useEditorStore()
 const plan = usePlanStore()
 const upgrade = useUpgrade()
 const { show } = useToast()
-const { credits, errorCopy, dateTime } = useAiText()
+const { credits, errorCopy, dateTime, renewDate } = useAiText()
 const panel = ref<HTMLElement>()
 
 type View = 'loading' | 'cost' | 'working' | 'preview' | 'error'
@@ -109,6 +109,7 @@ async function removeStyle() {
 const changeChips = computed(() => [
   { key: 'spelling', label: t('ai.format.changes.spelling'), on: choice.fixSpelling.value, toggle: () => (choice.fixSpelling.value = !choice.fixSpelling.value) },
   { key: 'reword', label: t('ai.format.changes.reword'), on: choice.allowRewording.value, toggle: () => (choice.allowRewording.value = !choice.allowRewording.value) },
+  { key: 'diacritics', label: t('ai.format.changes.diacritics'), on: choice.addDiacritics.value, toggle: () => (choice.addDiacritics.value = !choice.addDiacritics.value) },
 ])
 
 /**
@@ -217,7 +218,7 @@ const base = computed(() => (viewing.value
 const shown = computed(() => {
   const b = base.value
   if (!b) return null
-  if (viewing.value || !reverted.value.size) return b
+  if (viewing.value || !reverted.value.size) return { ...b, undone: [] as UndoneEdit[] }
   return { ...b, ...revertEdits(b.body, b.marks, b.edits, reverted.value) }
 })
 const allEdits = computed<FormatEdit[]>(() => base.value?.edits ?? [])
@@ -267,11 +268,13 @@ onMounted(async () => {
   }
   if (working.value) {
     view.value = 'working'
+    seedRuns()
     void refreshEstimate()
     return
   }
   if (suggestion.value) {
     view.value = 'preview'
+    seedRuns()
     void refreshEstimate()
     return
   }
@@ -279,6 +282,7 @@ onMounted(async () => {
     const s = await ai.loadSuggestion(props.scriptId).catch(() => null)
     if (s) {
       view.value = 'preview'
+      seedRuns()
       void refreshEstimate()
       return
     }
@@ -288,6 +292,9 @@ onMounted(async () => {
 // A request started before the panel opened finishes while it is open.
 watch(working, (w) => {
   if (!w && view.value === 'working' && suggestion.value) {
+    const r = localRuns.value.at(-1)
+    if (r?.state === 'working') finishRun(r)
+    void loadTries()
     view.value = 'preview'
     live.value = t('ai.format.ready')
   }
@@ -314,7 +321,8 @@ const empty = computed(() => !editor.body.trim())
 const shortCopy = computed(() => {
   const e = estimate.value
   if (!e || e.enough) return null
-  return errorCopy(new PortError('limit_reached', undefined, undefined, { key: 'ai.credits_monthly', value: null, usage: null }, { balance: e.balance, cost: e.credits }))
+  // Plan 1: the estimate is hidden, so the message names the balance only.
+  return { title: t('ai.errors.credits.title'), text: t('ai.errors.credits.textEmpty', { balance: credits(e.balance), date: renewDate.value }) }
 })
 const canFormat = computed(() => !!estimate.value?.enough && !empty.value && !editor.readOnly && !busy.value)
 
@@ -343,17 +351,73 @@ function back() {
   else void loadCost()
 }
 
-/** The request behind the run shown in the thread (this panel's last run, or the waiting suggestion's). */
-const lastAsk = ref<{ style: string; note: string } | null>(null)
-const askLine = computed(() => {
-  if (lastAsk.value) return lastAsk.value
-  const s = suggestion.value
-  if (!s) return null
-  return { style: s.style === 'custom' ? (savedName(choice.savedId.value) ?? styleName('custom')) : styleName(s.style ?? 'natural'), note: '' }
+/**
+ * The conversation: each format request as the person's message, followed by the formatter's answer. It is rebuilt
+ * from the script's format tries, which keep their request, so it is saved with them and trimmed with them (the
+ * newest 20, and the plan's history days). A request still running, or one that failed, lives here until the panel
+ * closes.
+ */
+interface Run { id: string; style: string; rule?: string; tools: number; spelling: boolean; reword: boolean; diacritics: boolean; note: string; state: 'working' | 'done' | 'failed'; versionId?: string | null; tryText?: string; summary?: string }
+const localRuns = ref<Run[]>([])
+let runSeq = 0
+const savedRuns = computed<Run[]>(() => [...tries.value].reverse().map((v) => {
+  const n = v.editCount ?? 0
+  return {
+    id: `v-${v.id}`,
+    style: v.style === 'custom' ? (v.request?.styleName ?? styleName('custom')) : styleName(v.style ?? 'natural'),
+    tools: (v.tools ?? FORMAT_TOOLS).length,
+    spelling: !!v.request?.fixSpelling,
+    reword: !!v.request?.allowRewording,
+    diacritics: !!v.request?.addDiacritics,
+    note: v.request?.note ?? '',
+    state: 'done',
+    versionId: v.id,
+    tryText: tryLine(v),
+    summary: n ? t('ai.format.agent.changed', { n }) : t('ai.format.agent.kept'),
+  }
+}))
+/** Saved requests first; then this panel's, until their try shows in the saved list. */
+const runs = computed<Run[]>(() => {
+  const saved = new Set(tries.value.map(v => v.id))
+  return [...savedRuns.value, ...localRuns.value.filter(r => !r.versionId || !saved.has(r.versionId))]
 })
+const thread = ref<HTMLElement>()
+function scrollThread() {
+  void nextTick(() => thread.value?.scrollTo({ top: thread.value.scrollHeight, behavior: 'smooth' }))
+}
+watch(() => runs.value.length, scrollThread)
+const styleLabel = (style: FormatStyle, savedId: string | null) => (style === 'custom' ? (savedName(savedId) ?? styleName('custom')) : styleName(style))
+function runFromChoice(): Run {
+  return { id: `l-${++runSeq}`, style: styleLabel(choice.style.value, choice.savedId.value), tools: choice.tools.value.length, spelling: choice.fixSpelling.value, reword: choice.allowRewording.value, diacritics: choice.addDiacritics.value, note: cleanNote.value, state: 'working' }
+}
+/** The finished run's card: the try it made and how many words changed. */
+function finishRun(run: Run) {
+  const s = suggestion.value
+  run.state = 'done'
+  run.versionId = s?.versionId ?? null
+  run.tryText = s ? tryLine(s) : ''
+  const n = s?.edits?.length ?? 0
+  run.summary = n ? t('ai.format.agent.changed', { n }) : t('ai.format.agent.kept')
+}
+/** A request started before the panel opened is still running: show it until its try is saved. */
+function seedRuns() {
+  if (working.value && !localRuns.value.length) localRuns.value.push(runFromChoice())
+}
+/** A custom style's run shows the saved style's name once the saved styles have loaded. */
+const runStyle = (r: Run) => (r.rule ? savedList.value.find(x => x.rule === r.rule)?.name ?? r.style : r.style)
+const runToolsText = (n: number) => (n === FORMAT_TOOLS.length ? t('ai.format.allTools') : n ? t('ai.format.agent.toolsN', { n }) : t('ai.format.noTools'))
+/** Whether the result shows this run's try. */
+const runShown = (r: Run) => !!r.versionId && (viewing.value ? viewing.value.id === r.versionId : suggestion.value?.versionId === r.versionId)
+function openRun(r: Run) {
+  if (!r.versionId) return
+  if (r.versionId === suggestion.value?.versionId) closeTry()
+  else void openTry({ id: r.versionId } as ScriptVersionSummary)
+}
 
 async function format() {
   if (busy.value) return
+  let run: Run | null = null
+  let sentNote = ''
   ruleError.value = ''
   if (!choice.ruleOk.value) {
     ruleError.value = t('ai.format.rule.length')
@@ -369,7 +433,13 @@ async function format() {
   try {
     // The suggestion is made from the saved text.
     if (!(await savedFirst())) return
-    lastAsk.value = { style: choice.style.value === 'custom' ? (savedName(choice.savedId.value) ?? styleName('custom')) : styleName(choice.style.value), note: cleanNote.value }
+    run = runFromChoice()
+    localRuns.value.push(run)
+    scrollThread()
+    // The note goes with this request, as a sent message: the box is empty for the next one.
+    sentNote = note.value
+    const sending = cleanNote.value
+    note.value = ''
     view.value = 'working'
     mobilePane.value = 'text'
     live.value = t('ai.format.working')
@@ -378,17 +448,31 @@ async function format() {
       tools: [...choice.tools.value],
       style: choice.style.value,
       ...(choice.style.value === 'custom' ? { customRule: rule } : {}),
-      ...(cleanNote.value ? { note: cleanNote.value } : {}),
+      ...(sending ? { note: sending } : {}),
       ...(choice.fixSpelling.value ? { fixSpelling: true } : {}),
       ...(choice.allowRewording.value ? { allowRewording: true } : {}),
+      ...(choice.addDiacritics.value ? { addDiacritics: true } : {}),
     })
     mode.value = 'formatted'
     void refreshEstimate()
     viewing.value = null
     view.value = 'preview'
+    finishRun(localRuns.value.find(r => r.id === run?.id) ?? run!)
+    scrollThread()
     live.value = t('ai.format.ready')
     void loadTries()
   } catch (e) {
+    // A refused style or note was never sent: the message goes, and the note comes back to be fixed.
+    const refused = isPortError(e, 'validation') && !!(e.fields?.customRule || e.fields?.note)
+    if (run) {
+      if (refused) {
+        localRuns.value = localRuns.value.filter(r => r.id !== run!.id)
+        if (!note.value) note.value = sentNote
+      } else {
+        const r = localRuns.value.find(x => x.id === run!.id)
+        if (r) r.state = 'failed'
+      }
+    }
     // A refused custom style or note costs nothing: say why next to the field.
     if (isPortError(e, 'validation') && e.fields?.customRule) {
       ruleError.value = t(`ai.format.rule.${e.fields.customRule}`)
@@ -462,10 +546,6 @@ const ruleMissing = computed(() => writingCustom.value && !choice.cleanRule.valu
 const goText = computed(() => (ruleMissing.value ? t('ai.format.writeRule') : shown.value ? t('ai.format.goAgain') : t('ai.format.goPlain')))
 // Formatting again with the same choice is allowed: each run can come out differently.
 const goDisabled = computed(() => !canFormat.value || ruleMissing.value || view.value === 'working')
-const resultSummary = computed(() => {
-  const n = allEdits.value.length
-  return n ? t('ai.format.agent.changed', { n }) : t('ai.format.agent.kept')
-})
 
 // ---------- the divider: drag (or arrow keys) to share the width; each side keeps at least 25% ----------
 const MIN = 25
@@ -553,16 +633,22 @@ watch(view, (v) => {
           </div>
         </div>
 
-        <div class="fa__thread">
+        <div ref="thread" class="fa__thread" data-testid="format-thread">
           <p class="fa__say"><AiMark :size="16" />{{ t('ai.format.agent.hello') }}</p>
 
-          <template v-if="askLine && (view === 'working' || suggestion)">
-            <div class="fa__me" dir="auto">{{ askLine.style }}<template v-if="askLine.note"> · «{{ askLine.note }}»</template></div>
-            <p v-if="view === 'working'" class="fa__say fa__say--quiet"><AiMark :size="16" animate />{{ t('ai.format.agent.working') }}</p>
-            <button v-else-if="suggestion" type="button" class="fa__try" :class="{ 'is-shown': !viewing }" @click="closeTry">
-              <span><b>{{ tryLine(suggestion) }}</b><small>{{ resultSummary }}</small></span>
-              <em>{{ viewing ? t('ai.format.agent.view') : t('ai.format.agent.shown') }}</em>
+          <!-- each request as the person's message, then the formatter's answer -->
+          <template v-for="r in runs" :key="r.id">
+            <div class="fa__me" dir="auto" data-testid="format-ask">
+              <b>{{ runStyle(r) }}</b>
+              <span class="fa__me-meta">{{ runToolsText(r.tools) }}<template v-if="r.spelling"> · {{ t('ai.format.changes.spelling') }}</template><template v-if="r.reword"> · {{ t('ai.format.agent.rewordShort') }}</template><template v-if="r.diacritics"> · {{ t('ai.format.changes.diacritics') }}</template></span>
+              <span v-if="r.note" class="fa__me-note">«{{ r.note }}»</span>
+            </div>
+            <p v-if="r.state === 'working'" class="fa__say fa__say--quiet"><AiMark :size="16" animate />{{ t('ai.format.agent.working') }}</p>
+            <button v-else-if="r.state === 'done' && r.versionId" type="button" class="fa__try" :class="{ 'is-shown': runShown(r) }" @click="openRun(r)">
+              <span><b>{{ r.tryText }}</b><small>{{ r.summary }}</small></span>
+              <em>{{ runShown(r) ? t('ai.format.agent.shown') : t('ai.format.agent.view') }}</em>
             </button>
+            <p v-else-if="r.state === 'failed'" class="fa__say fa__say--quiet"><AiMark :size="16" />{{ t('ai.format.agent.failed') }}</p>
           </template>
 
           <AiMessage v-if="view === 'error' && error" :title="error.title" :text="error.text" :tone="errorTone" data-testid="format-error">
@@ -697,11 +783,11 @@ watch(view, (v) => {
           <div class="fa__flex" />
           <div v-if="allEdits.length" class="fa__pop-wrap">
             <button type="button" class="fa__pill fa__pill--light fa__pill--edits" :aria-expanded="changesOpen" aria-haspopup="dialog" data-testid="format-changes" @click="changesOpen = !changesOpen">{{ t('ai.format.changes.count', { n: allEdits.length - (viewing ? 0 : reverted.size) }) }}</button>
-            <div v-if="changesOpen" class="fa__pop fa__pop--light" role="dialog" :aria-label="t('ai.format.changes.listTitle')">
+            <div v-if="changesOpen" class="fa__pop fa__pop--light fa__pop--end" role="dialog" :aria-label="t('ai.format.changes.listTitle')">
               <div class="fa__pop-head"><b>{{ t('ai.format.changes.listTitle') }}</b><button v-if="!viewing" type="button" class="fa__text-btn" @click="undoAll">{{ t('ai.format.changes.undoAll') }}</button></div>
               <ul class="fa__edit-list">
                 <li v-for="e in allEdits" :key="e.id" :class="{ 'is-undone': reverted.has(e.id) }">
-                  <span dir="auto"><b :class="`is-${e.kind}`">{{ editWord(e) }}</b> ← {{ e.original }}</span>
+                  <span dir="auto"><b :class="`is-${e.kind}`">{{ editWord(e) || t('ai.format.changes.none') }}</b> ← {{ e.original || t('ai.format.changes.none') }}<small v-if="e.kind === 'unasked'" class="fa__unasked">{{ t('ai.format.changes.unasked') }}</small></span>
                   <button v-if="!viewing" type="button" class="fa__text-btn" @click="toggleEdit(e.id)">{{ reverted.has(e.id) ? t('ai.format.changes.redo') : t('ai.format.changes.undo') }}</button>
                 </li>
               </ul>
@@ -741,8 +827,9 @@ watch(view, (v) => {
           </template>
           <template v-else>
             <div class="fa__col">
+              <p v-if="!viewing && suggestion?.warning === 'many_changes'" class="fa__warning" role="status" data-testid="format-warning">{{ t('ai.format.changes.manyWarning') }}</p>
               <span v-if="mode === 'both'" class="fa__col-label">{{ t('ai.format.formatted') }}</span>
-              <MarkedPreview :body="shown.body" :marks="shown.marks" :edits="viewing ? shown.edits : shown.edits.filter(e => !reverted.has(e.id))" :direction="direction" data-testid="format-preview" @edit="toggleEdit" />
+              <MarkedPreview :body="shown.body" :marks="shown.marks" :edits="viewing ? shown.edits : shown.edits.filter(e => !reverted.has(e.id))" :undone="viewing ? [] : shown.undone" :toggle="!viewing" :direction="direction" data-testid="format-preview" @edit="toggleEdit" />
             </div>
             <div v-if="mode === 'both'" class="fa__col fa__col--original">
               <span class="fa__col-label">{{ t('ai.format.original') }}</span>

@@ -1259,12 +1259,10 @@
     "tools": {
       "group": "AI",
       "format": "Format for reading",
-      "formatHint": "Up to {cost} · you have {balance}",
       "waiting": "A suggestion is waiting",
       "formatting": "Formatting…",
       "dictate": "Dictate",
-      "dictateRecordHint": "Dictate (uses credits: 1 per minute)",
-      "formatHintShort": "Up to {cost}"
+      "dictateRecordHint": "Dictate (uses credits: 1 per minute)"
     },
     "format": {
       "title": "Format for reading",
@@ -1307,7 +1305,10 @@
         "changed": "Changed words ({n}); you can undo any of them",
         "kept": "Your words as you wrote them",
         "shown": "Showing",
-        "view": "View"
+        "view": "View",
+        "toolsN": "{n} tools",
+        "rewordShort": "Rewording when needed",
+        "failed": "This request did not finish. Your text did not change."
       },
       "changes": {
         "label": "The formatter changes:",
@@ -1321,7 +1322,15 @@
         "redo": "Redo",
         "undoAll": "Undo all",
         "was": "Was: {word}",
-        "undoOne": "{word}, was {was}. Press to undo"
+        "undoOne": "{word}, was {was}. Press for options",
+        "unasked": "not asked for",
+        "none": "nothing",
+        "removed": "Removed. Press to put it back",
+        "added": "Added. Press to remove it",
+        "undoRemoved": "{word}, removed by the formatter. Press for options",
+        "undoAdded": "{word}, added by the formatter. Press for options",
+        "manyWarning": "The formatter changed many words. Review the changes before applying.",
+        "diacritics": "Diacritics"
       },
       "tries": {
         "button": "Tries ({n})",
@@ -1360,7 +1369,12 @@
         "retrying": "A part changed a word, asking again",
         "checking": "Checking every word is still yours",
         "saving": "Saving the suggestion",
-        "seconds": "{n}s"
+        "seconds": "{n}s",
+        "fixingTry": "Fixing what broke the rules, try {n} of {of}",
+        "fixing": "Fixing what broke the rules",
+        "waiting": "The provider is busy, trying again",
+        "waitingTry": "The provider is busy, try {n} of {of}",
+        "switching": "Trying another model, try {n} of {of}"
       },
       "original": "Original",
       "formatted": "Formatted",
@@ -1407,6 +1421,10 @@
           "name": "Short lines",
           "hint": "A few words per line, easy to keep your place."
         },
+        "long_lines": {
+          "name": "Long lines",
+          "hint": "A whole sentence per line, for fast reading."
+        },
         "calm": {
           "name": "Calm",
           "hint": "A slower read with more room and longer pauses."
@@ -1447,12 +1465,23 @@
       "earlierText": {
         "title": "This try was made for an earlier text",
         "text": "Your words changed since this try. Format again to get a try for the current text."
+      },
+      "edit": {
+        "was": "Was",
+        "suggested": "The formatter suggests",
+        "revert": "Back to the original",
+        "reapply": "Use the change again",
+        "added": "Added by the formatter",
+        "removed": "Removed by the formatter",
+        "addedBack": "Words the formatter added",
+        "reapplyOne": "{word}, the original. The formatter suggests {next}. Press for options"
       }
     },
     "errors": {
       "credits": {
         "title": "Not enough credits",
-        "text": "This needs {cost} and you have {balance}. Credits renew on {date}."
+        "text": "This needs {cost} and you have {balance}. Credits renew on {date}.",
+        "textEmpty": "Your balance is {balance}. Credits renew on {date}."
       },
       "negative": {
         "title": "Your balance is negative: {balance}",

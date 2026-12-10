@@ -18,13 +18,14 @@ interface Saved {
   /** What else the formatter may change: spelling fixes, and rewording where a phrase is hard to say. Off by default. */
   fixSpelling: boolean
   allowRewording: boolean
+  addDiacritics: boolean
 }
 
 function read(): Saved {
   const all = [...FORMAT_TOOLS]
   try {
     const raw = import.meta.client ? JSON.parse(localStorage.getItem(KEY) ?? 'null') : null
-    if (!raw || typeof raw !== 'object') return { tools: all, known: all, style: 'natural', rule: '', savedId: null, fixSpelling: false, allowRewording: false }
+    if (!raw || typeof raw !== 'object') return { tools: all, known: all, style: 'natural', rule: '', savedId: null, fixSpelling: false, allowRewording: false, addDiacritics: false }
     const known = Array.isArray(raw.known) ? raw.known.filter((x: string) => FORMAT_TOOLS.includes(x as FormatTool)) : []
     const kept = Array.isArray(raw.tools) ? raw.tools.filter((x: string) => FORMAT_TOOLS.includes(x as FormatTool)) : all
     const fresh = all.filter(x => !known.includes(x))
@@ -36,9 +37,10 @@ function read(): Saved {
       savedId: raw.style === 'custom' && typeof raw.savedId === 'string' ? raw.savedId : null,
       fixSpelling: raw.fixSpelling === true,
       allowRewording: raw.allowRewording === true,
+      addDiacritics: raw.addDiacritics === true,
     }
   } catch {
-    return { tools: all, known: all, style: 'natural', rule: '', savedId: null, fixSpelling: false, allowRewording: false }
+    return { tools: all, known: all, style: 'natural', rule: '', savedId: null, fixSpelling: false, allowRewording: false, addDiacritics: false }
   }
 }
 
@@ -50,13 +52,14 @@ export function useFormatChoice() {
   const savedId = ref<string | null>(saved.savedId)
   const fixSpelling = ref(saved.fixSpelling)
   const allowRewording = ref(saved.allowRewording)
+  const addDiacritics = ref(saved.addDiacritics)
   // Any other style leaves the saved one.
   watch(style, s => s !== 'custom' && (savedId.value = null))
 
-  watch([tools, style, rule, savedId, fixSpelling, allowRewording], () => {
+  watch([tools, style, rule, savedId, fixSpelling, allowRewording, addDiacritics], () => {
     if (!import.meta.client) return
     try {
-      localStorage.setItem(KEY, JSON.stringify({ tools: tools.value, known: [...FORMAT_TOOLS], style: style.value, rule: rule.value, savedId: savedId.value, fixSpelling: fixSpelling.value, allowRewording: allowRewording.value }))
+      localStorage.setItem(KEY, JSON.stringify({ tools: tools.value, known: [...FORMAT_TOOLS], style: style.value, rule: rule.value, savedId: savedId.value, fixSpelling: fixSpelling.value, allowRewording: allowRewording.value, addDiacritics: addDiacritics.value }))
     } catch {
       // Private mode or a full store: the choice just isn't remembered.
     }
@@ -89,5 +92,5 @@ export function useFormatChoice() {
     style.value = 'custom'
   }
 
-  return { tools, style, rule, savedId, fixSpelling, allowRewording, useSaved, newCustom, isOn, toggle, allOn, setAll, cleanRule, ruleLength, ruleOk }
+  return { tools, style, rule, savedId, fixSpelling, allowRewording, addDiacritics, useSaved, newCustom, isOn, toggle, allOn, setAll, cleanRule, ruleLength, ruleOk }
 }

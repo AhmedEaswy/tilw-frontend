@@ -6,7 +6,7 @@ import { FORMAT_STEPS, PortError, type FormatProgress, type FormatStep, type For
 import { toPortError } from './client'
 
 type Line
-  = | { type: 'step'; step: string; parts?: number }
+  = | { type: 'step'; step: string; parts?: number; try?: number; of?: number; switched?: boolean }
     | { type: 'result'; status: number; body: FormatSuggestion }
     | { type: 'error'; status: number; body: unknown; retryAfter?: string | null }
 
@@ -30,7 +30,12 @@ export async function readFormatStream(res: Response, onStep?: (p: FormatProgres
       return
     }
     if (line.type === 'step') {
-      if ((FORMAT_STEPS as readonly string[]).includes(line.step)) onStep?.({ step: line.step as FormatStep, ...(typeof line.parts === 'number' ? { parts: line.parts } : {}) })
+      if ((FORMAT_STEPS as readonly string[]).includes(line.step)) onStep?.({
+        step: line.step as FormatStep,
+        ...(typeof line.parts === 'number' ? { parts: line.parts } : {}),
+        ...(typeof line.try === 'number' && typeof line.of === 'number' ? { try: line.try, of: line.of } : {}),
+        ...(typeof line.switched === 'boolean' ? { switched: line.switched } : {}),
+      })
       return
     }
     if (line.type === 'result') return line.body

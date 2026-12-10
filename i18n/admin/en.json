@@ -550,6 +550,7 @@
       "styles": {
         "natural": "Natural",
         "short_lines": "Short lines",
+        "long_lines": "Long lines",
         "calm": "Calm",
         "punchy": "Punchy",
         "minimal": "Minimal",
@@ -787,6 +788,34 @@
         "saved": "Pricing saved",
         "multiple": "People will spend about {n}× the credits with this model.",
         "needed": "Save a token price for {model} before choosing it."
+      },
+      "routing": {
+        "title": "Models and routes",
+        "explain": "Add the models that can format on credits, then choose which ones each kind of request uses. In a route the first model is used; when it is busy or fails, the next one is tried.",
+        "models": "Models",
+        "modelsExplain": "A provider and a model id, with its token price. One provider can have several models.",
+        "noModels": "No models added yet.",
+        "provider": "Provider",
+        "modelId": "Model id",
+        "add": "Add model",
+        "remove": "Remove",
+        "up": "Move up",
+        "down": "Move down",
+        "duplicate": "This model is in the list already.",
+        "needsPrice": "Enter the input and output price of this model.",
+        "route": {
+          "basic": "Line breaks and marks only",
+          "basicExplain": "A fast, low-cost model is enough.",
+          "words": "Spelling fixes or rewording on",
+          "wordsExplain": "A stronger model."
+        },
+        "first": "Used first",
+        "fallback": "Fallback {n}",
+        "emptyRoute": "No route: the provider chosen above and its model are used.",
+        "pick": "Choose a model",
+        "addToRoute": "Add to route",
+        "saved": "Models and routes saved",
+        "invalid": "Check the models: each needs a price, and a route can only use listed models whose provider has a key."
       }
     },
     "analytics": {

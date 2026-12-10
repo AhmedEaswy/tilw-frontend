@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { aiKnobs, mockState, setFreeLimit, signIn } from './r2'
 
-// Feature 005 US1 (T014): format for reading, from the cost line to apply or discard (quickstart 1).
+// Feature 005 US1 (T014): format for reading, from the tool to apply or discard (quickstart 1).
 
 const words = (s: string) => s.split(/\s+/).filter(Boolean).join(' ')
 
@@ -14,14 +14,15 @@ async function openDrawer(page: Page, id = 's_opening') {
   return drawer
 }
 
-test('shows the cost first, formats with the same words, and applies with an AI version in History', async ({ page }) => {
+test('shows no cost before a run, formats with the same words, and applies with an AI version in History', async ({ page }) => {
   await signIn(page)
   await page.goto('/app/scripts/s_opening')
   const body = page.getByLabel('نص الحلقة')
   const before = await body.inputValue()
   await expect(page.getByTestId('tools-format')).toBeVisible()
-  // Feature 012: credits are fractional; 53 words cost 0.1 (per started 100 words).
-  await expect(page.getByTestId('format-cost-line')).toHaveText('0.1 رصيد · رصيدك 20')
+  // Format reliability §1: no estimate under the tool; a run is charged what it cost.
+  await expect(page.getByTestId('format-cost-line')).toHaveCount(0)
+  await expect(page.locator('#format-hint')).toHaveText('')
 
   await page.getByTestId('tools-format').click()
   const drawer = page.getByTestId('format-drawer')
