@@ -37,9 +37,6 @@ details page) until the person has rated once, and "Rate Tilw" sits in the profi
 `feedback` permission read the results on `/admin/feedback` and a person's Feedback tab. `/__mock` has "always
 eligible" and "reset prompt state" knobs.
 
-**Own AI keys** are off. `NUXT_PUBLIC_OWN_KEYS=true` shows the own-key card on Settings → AI & credits; the API
-needs `AI_OWN_KEYS=true` too.
-
 **Build guard.** An inline module in `nuxt.config.ts` fails any release build (`build` / `generate`) when
 `NUXT_PUBLIC_SERVICES_MODE` is not set, so a missing env var can never ship the mock by accident. It also refuses
 `NUXT_PUBLIC_ENVIRONMENT=production` or `staging` with any mode other than `http`. Dev, `nuxt prepare` and tests

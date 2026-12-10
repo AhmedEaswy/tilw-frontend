@@ -45,7 +45,7 @@ describe('AI in the mock', () => {
     const before = await m.services.scripts.get('s_opening')
     const est = await m.services.ai.formatEstimate('s_opening')
     // Feature 012: 53 words cost 0.1 credit (per started 100 words).
-    expect(est).toMatchObject({ credits: 0.1, balance: 20, paidWith: 'credits', ownKey: null, enough: true })
+    expect(est).toMatchObject({ credits: 0.1, balance: 20, enough: true })
     const sg = await m.services.ai.format('s_opening')
     expect(words(sg.body)).toBe(words(before.body))
     expect(sg.marks.some(x => x.type === 'pause')).toBe(true)
@@ -138,42 +138,8 @@ describe('AI in the mock', () => {
     expect((await m.services.ai.formatEstimate('s_opening')).enough).toBe(false)
   })
 
-  it('keeps the own key masked, formats on it with an own_key entry, and never falls back to credits', async () => {
-    expect(await code(m.services.ai.saveKey({ provider: 'anthropic', key: 'short' }))).toBe('validation')
-    const k = await m.services.ai.saveKey({ provider: 'anthropic', key: 'sk-ant-1234567890-abcdefghij-1a2b' })
-    expect(k).toMatchObject({ provider: 'anthropic', last4: '1a2b', checkOk: true, usable: true })
-    const mm = await m.services.ai.saveKey({ provider: 'minimax', key: 'sk-mm-1234567890-abcdefghij-3c4d' })
-    expect(mm).toMatchObject({ provider: 'minimax', last4: '3c4d' })
-    const ds = await m.services.ai.saveKey({ provider: 'deepseek', key: 'sk-ds-1234567890-abcdefghij-5e6f' })
-    expect(ds).toMatchObject({ provider: 'deepseek', last4: '5e6f' })
-    const or = await m.services.ai.saveKey({ provider: 'openrouter', key: 'sk-or-1234567890-abcdefghij-7a8b' })
-    expect(or.model).toBeNull()
-    expect((await m.services.ai.setKeyModel('meta-llama/llama-4:free')).model).toBe('meta-llama/llama-4:free')
-    expect(await code(m.services.ai.setKeyModel('two words'))).toBe('validation')
-    expect((await m.services.ai.setKeyModel(null)).model).toBeNull()
-    expect((await m.services.ai.models()).map(c => c.provider)).toContain('openrouter')
-    expect(or).toMatchObject({ provider: 'openrouter', last4: '7a8b' })
-    expect(JSON.stringify(await m.services.ai.keys())).not.toContain('abcdefghij')
-    expect((await m.services.ai.formatEstimate('s_opening')).paidWith).toBe('own_key')
-    const sg = await m.services.ai.format('s_opening')
-    expect(sg).toMatchObject({ paidWith: 'own_key', credits: 0, balance: 20 })
-    expect((await m.services.ai.credits()).entries[0]).toMatchObject({ kind: 'own_key', amount: 0 })
-    m.knobs.ai.setKnobs({ keyRefused: true })
-    expect(await code(m.services.ai.format('s_opening'))).toBe('own_key_refused')
-    expect((await m.services.ai.credits()).balance).toBe(20)
-    // The person chooses credits for this call.
-    expect((await m.services.ai.format('s_opening', { useCredits: true })).paidWith).toBe('credits')
-    expect((await m.services.ai.checkKey()).checkOk).toBe(false)
-    await m.services.ai.deleteKey()
-    expect(await m.services.ai.keys()).toEqual([])
-    expect(await code(m.services.ai.saveKey({ provider: 'openai', key: 'sk-proj-12345678901234567890' }))).toBe('own_key_refused')
-    m.knobs.setOverride(userId, 'byok.allowed', false)
-    const locked = await m.services.ai.saveKey({ provider: 'openai', key: 'sk-proj-12345678901234567890' }).catch(x => x)
-    expect(locked.limit.key).toBe('byok.allowed')
-  })
-
   it('issues a permission, settles on the real length, refuses untagged ids, and refunds nothing on fail', async () => {
-    expect(await m.services.ai.transcriptionEstimate({ seconds: 125, bytes: 1000, mimeType: 'audio/webm' })).toEqual({ credits: 3, balance: 20, enough: true, ownKeyApplies: false })
+    expect(await m.services.ai.transcriptionEstimate({ seconds: 125, bytes: 1000, mimeType: 'audio/webm' })).toEqual({ credits: 3, balance: 20, enough: true })
     expect(await code(m.services.ai.transcriptionEstimate({ seconds: 10, bytes: 1000, mimeType: 'text/plain' }))).toBe('validation')
     const long = await m.services.ai.startTranscription({ seconds: 61 * 60, bytes: 1000, mimeType: 'audio/webm' }).catch(x => x)
     expect(long.limit.key).toBe('ai.audio_max_minutes')
@@ -254,20 +220,15 @@ describe('AI over HTTP', () => {
   it('maps the routes and reads the suggestion 404 as none', async () => {
     const { f, calls } = fakeApi((c) => {
       if (c.url.endsWith('/format') && c.method === 'GET') return { status: 404, json: { code: 'not_found', message: '' } }
-      if (c.url.endsWith('/api/ai/keys')) return { json: [] }
       return { json: {} }
     })
     const { services } = createHttpServices({ baseUrl: 'http://api.test', fetch: f, readCookie: () => 'x' })
     expect(await services.ai.suggestion('s 1')).toBeNull()
     await services.ai.formatEstimate('s1')
-    await services.ai.format('s1', { useCredits: true })
+    await services.ai.format('s1')
     await services.ai.apply('s1')
     await services.ai.discard('s1')
     await services.ai.credits()
-    expect(await services.ai.keys()).toEqual([])
-    await services.ai.saveKey({ provider: 'openai', key: 'sk-12345678901234567890' })
-    await services.ai.checkKey()
-    await services.ai.deleteKey()
     await services.ai.transcriptionEstimate({ seconds: 90, bytes: 100, mimeType: 'audio/webm;codecs=opus' })
     await services.ai.complete('tr1', 'req-1')
     await services.ai.fail('tr1', 'network')
@@ -278,15 +239,11 @@ describe('AI over HTTP', () => {
       'POST /api/scripts/s1/format/apply',
       'DELETE /api/scripts/s1/format',
       'GET /api/ai/credits',
-      'GET /api/ai/keys',
-      'PUT /api/ai/keys/text',
-      'POST /api/ai/keys/text/check',
-      'DELETE /api/ai/keys/text',
       'GET /api/ai/transcriptions/estimate?seconds=90&bytes=100&mimeType=audio%2Fwebm%3Bcodecs%3Dopus',
       'POST /api/ai/transcriptions/tr1/complete',
       'POST /api/ai/transcriptions/tr1/fail',
     ])
-    expect(calls.find(c => c.url.endsWith('/s1/format') && c.method === 'POST')?.body).toEqual({ useCredits: true })
+    expect(calls.find(c => c.url.endsWith('/s1/format') && c.method === 'POST')?.body).toEqual({})
   })
 
   it('feature 012: sends tools, style and a custom rule, and applies a try with If-Match', async () => {
@@ -307,7 +264,6 @@ describe('AI over HTTP', () => {
       { status: 403, json: { code: 'limit_reached', message: '', limit: { key: 'ai.credits_monthly', value: 20, usage: null }, balance: 1, cost: 2 } },
       { status: 503, json: { code: 'ai_unavailable', message: '', reason: 'changed_words' } },
       { status: 503, json: { code: 'ai_unavailable', message: '', reason: 'timeout' }, headers: { 'Retry-After': '30' } },
-      { status: 422, json: { code: 'own_key_refused', message: '' } },
     ]
     const { f } = fakeApi(() => replies.shift()!)
     const { services } = createHttpServices({ baseUrl: 'http://api.test', fetch: f, readCookie: () => 'x' })
@@ -316,7 +272,6 @@ describe('AI over HTTP', () => {
     expect(a.info).toEqual({ balance: 1, cost: 2 })
     expect((await services.ai.format('s1').catch(x => x)).info).toEqual({ reason: 'changed_words' })
     expect((await services.ai.format('s1').catch(x => x)).info).toEqual({ reason: 'timeout', retryAfter: 30 })
-    expect(await code(services.ai.format('s1'))).toBe('own_key_refused')
   })
 
   it('sends audio only to the provider URL and only metadata to the API (SC-002)', async () => {

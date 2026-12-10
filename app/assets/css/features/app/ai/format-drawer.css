@@ -117,7 +117,6 @@
   }
   & .format-drawer__phone-title,
   & .format-drawer__x,
-  & .format-drawer__go-note,
   & .format-drawer__round,
   & .format-drawer__when,
   & .format-drawer__result-title,
@@ -395,6 +394,88 @@
     flex: 1;
     font-size: 15px;
   }
+  /* Saved styles: a heading, then each style with a delete button beside it. */
+  & .format-drawer__h4 {
+    margin: 10px 4px 2px;
+    color: var(--fd-muted);
+    font: 500 12px/1.4 var(--tilw-font-ar);
+  }
+  & .format-drawer__saved {
+    @apply flex items-center gap-4;
+
+    & .format-drawer__style {
+      flex: 1;
+      min-inline-size: 0;
+    }
+    & .format-drawer__style-text small {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 1;
+    }
+  }
+  & .format-drawer__saved-x {
+    @apply flex items-center justify-center;
+    flex: none;
+    inline-size: 32px;
+    block-size: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fd-muted);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      background: var(--fd-selected);
+      color: var(--fd-ink);
+    }
+  }
+  & .format-drawer__save-row {
+    @apply flex items-center gap-8;
+
+    & input {
+      flex: 1;
+      min-inline-size: 0;
+      box-sizing: border-box;
+      block-size: 36px;
+      padding: 0 11px;
+      border: 1px solid #77858a;
+      border-radius: 10px;
+      background: #fff;
+      color: var(--fd-ink);
+      font: 400 14px/1.4 var(--tilw-font-ar);
+    }
+    & .format-drawer__text-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+  /* A note to the formatter, with any style. */
+  & .format-drawer__note {
+    @apply grid gap-6;
+    margin-block-start: 14px;
+    padding-inline: 4px;
+
+    & .format-drawer__h3 small {
+      color: var(--fd-muted);
+      font-weight: 400;
+    }
+    & textarea {
+      box-sizing: border-box;
+      inline-size: 100%;
+      padding: 9px 11px;
+      border: 1px solid #77858a;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--fd-ink);
+      font: 400 15px/1.5 var(--tilw-font-ar);
+      resize: none;
+    }
+    & textarea[aria-invalid='true'] {
+      border-color: var(--tilw-status-error);
+    }
+  }
   & .format-drawer__custom {
     @apply grid gap-6;
     padding-inline: 4px;
@@ -490,12 +571,10 @@
       font-size: 12px;
     }
   }
-  & .format-drawer__sample {
+  & .format-drawer__waiting {
+    display: grid;
     flex: 1;
-    min-block-size: 0;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
-    mask-image: linear-gradient(#000 calc(100% - 90px), transparent);
+    place-content: center;
   }
   & .format-drawer__skel {
     @apply grid gap-12;
@@ -586,13 +665,12 @@
     background: var(--tilw-stage-surface);
     color: var(--fd-ivory);
   }
-  & .format-drawer__same {
-    display: grid;
-    flex: 1 1 0;
-    min-inline-size: 130px;
+  & .format-drawer__spent {
+    flex: none;
     margin: 0;
-    color: var(--tilw-stage-secondary);
+    color: var(--fd-muted);
     font-size: 12px;
+    text-align: end;
   }
   & .format-drawer__acts {
     @apply flex items-center gap-8;
@@ -633,12 +711,6 @@
     & .format-drawer__script,
     & .format-drawer__link-line--first {
       display: none;
-    }
-    & .format-drawer__go-note {
-      display: block;
-      color: var(--fd-muted);
-      font-size: 12px;
-      text-align: center;
     }
     & .format-drawer__pick {
       inline-size: 320px;
@@ -757,9 +829,6 @@
         min-block-size: 56px;
       }
     }
-    & .format-drawer__go-note {
-      color: var(--fd-soft);
-    }
     & .format-drawer__skel,
     & .format-drawer__problem {
       margin: 0 12px 16px;
@@ -838,9 +907,9 @@
       border-radius: 0;
       background: transparent;
     }
-    & .format-drawer__same {
+    & .format-drawer__spent {
+      padding: 0 16px calc(12px + env(safe-area-inset-bottom, 0px));
       color: var(--fd-soft);
-      text-align: center;
     }
     & .format-drawer__phone-only {
       display: inline-block;
@@ -865,3 +934,13 @@
     }
   }
 }
+
+/* Feature 013: the left panel's Formatted / Original switch. The result keeps its own line breaks. */
+.format-drawer__seg--script {
+  align-self: flex-start;
+}
+
+.format-drawer__orig--result {
+  white-space: normal;
+}
+

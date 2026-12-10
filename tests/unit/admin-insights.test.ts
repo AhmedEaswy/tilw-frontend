@@ -112,17 +112,14 @@ describe('admin insights · mock', () => {
     expect(a.practice.recordedShare).toBeGreaterThan(0)
     expect(a.practice.recordedShare).toBeLessThan(1)
     expect(a.phoneLinks.byHostKind.web + a.phoneLinks.byHostKind.app).toBe(a.phoneLinks.started)
-    expect(a.ownKeys.byProvider.anthropic).toBeGreaterThan(0)
-    expect(a.ownKeys.byProvider.openai).toBeGreaterThan(0)
     expect(a.drives.byProvider.google_drive).toBe(a.drives.linked)
     const keys = a.aiUsage.map(r => `${r.provider}|${r.paidWith}|${r.unit}`)
     expect(new Set(keys).size).toBe(keys.length)
-    expect(a.aiUsage.some(r => r.paidWith === 'own_key')).toBe(true)
-    expect(a.aiUsage.filter(r => r.paidWith === 'own_key').every(r => r.credits === 0)).toBe(true)
+    expect(a.aiUsage.every(r => r.paidWith === 'credits')).toBe(true)
     expect(await code(api().analytics(0))).toBe('validation')
     expect(await code(api().analytics(366))).toBe('validation')
     const d = await api().dashboard(90)
-    expect(d.headlines).toEqual({ takes: a.takes.count, minutes: a.takes.totalMinutes, scripts: a.scripts.createdInPeriod, practiceSessions: a.practice.sessions, phoneLinks: a.phoneLinks.started, ownKeyUsers: a.ownKeys.users })
+    expect(d.headlines).toEqual({ takes: a.takes.count, minutes: a.takes.totalMinutes, scripts: a.scripts.createdInPeriod, practiceSessions: a.practice.sessions, phoneLinks: a.phoneLinks.started })
   })
 
   it('empty dashboard knob: zeros and null averages', async () => {
@@ -153,10 +150,7 @@ describe('admin insights · mock', () => {
     expect(JSON.stringify(links.items)).not.toMatch(/credential|secret/)
     const c = await api().userConnections(id)
     expect(c.storage[0]?.provider).toBe('google_drive')
-    expect(c.aiKeys).toEqual([])
-    const k = await api().userConnections('u_seed02')
-    expect(k.aiKeys[0]?.last4).toHaveLength(4)
-    expect(JSON.stringify(k)).not.toMatch(/secret|token/i)
+    expect(JSON.stringify(c)).not.toMatch(/secret|token/i)
     const p = await api().userPreferences(id)
     expect(p.reading.wpm).toBeGreaterThan(0)
     expect(await code(api().userTakes('nobody'))).toBe('not_found')
@@ -164,11 +158,11 @@ describe('admin insights · mock', () => {
 
   it('admins: list (super first), add with permissions, replace, remove; every change audited once', async () => {
     const list = await api().admins()
-    expect(list.sections).toEqual(['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins', 'feedback'])
+    expect(list.sections).toEqual(['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins', 'feedback', 'content'])
     expect(list.admins[0]!.adminRole).toBe('super')
     const auditCount = async () => (await api().auditLog({ targetId: 'u_layan' }, null)).items.length
     const row = await api().addAdmin({ email: 'LAYAN@example.com', permissions: { users: 'view' } })
-    expect(row.adminPermissions).toEqual({ users: 'view', money: 'none', ai: 'none', plans: 'none', settings: 'none', audit: 'none', admins: 'none', feedback: 'none' })
+    expect(row.adminPermissions).toEqual({ users: 'view', money: 'none', ai: 'none', plans: 'none', settings: 'none', audit: 'none', admins: 'none', feedback: 'none', content: 'none' })
     expect(await auditCount()).toBe(1)
     expect(await code(api().addAdmin({ userId: 'u_layan', permissions: {} }))).toBe('conflict')
     expect(await code(api().addAdmin({ userId: 'u_seed09', permissions: {} }))).toBe('conflict') // suspended
@@ -244,7 +238,7 @@ describe('admin insights · http', () => {
       { json: { takes: [{ id: 't1' }], nextCursor: 'c2' } },
       { json: { scripts: [], nextCursor: null } },
       { json: { links: [{ id: 'L1' }], nextCursor: null } },
-      { json: { storage: [], aiKeys: [], devices: [], webSessions: 0 } },
+      { json: { storage: [], devices: [], webSessions: 0 } },
       { json: { locale: 'ar' } },
       { json: { admins: [], sections: [] } },
       { status: 201, json: { id: 'u1' } },

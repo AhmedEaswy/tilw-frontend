@@ -104,7 +104,14 @@
   & li > button.writing-tools__ai-btn.is-working::after {
     animation-duration: 1.4s;
   }
-  & li > button.writing-tools__ai-btn:hover {
+  & li > button.writing-tools__ai-btn:disabled {
+    color: var(--tilw-stage-background);
+    box-shadow: none;
+  }
+  & li > button.writing-tools__ai-btn:disabled::after {
+    animation: none;
+  }
+  & li > button.writing-tools__ai-btn:not(:disabled):hover {
     color: var(--tilw-stage-background);
     box-shadow: 0 4px 16px color-mix(in srgb, var(--tilw-stage-cue) 60%, transparent);
     transform: translateY(-1px);
@@ -120,18 +127,6 @@
     margin-block-start: 4px;
     padding-inline-start: 0;
     text-align: center;
-  }
-  /* Feature 012: the cost line has a tooltip with what a credit covers. */
-  & .writing-tools__cost {
-    @apply inline-flex items-center gap-4;
-    border-radius: 4px;
-    cursor: help;
-    text-decoration: underline dotted;
-    text-underline-offset: 3px;
-  }
-  & .writing-tools__cost:focus-visible {
-    outline: 2px solid var(--tilw-focus-ring);
-    outline-offset: 2px;
   }
   & .writing-tools__hint.is-live {
     @apply text-primary;

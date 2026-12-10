@@ -6,7 +6,7 @@
 import type { AdminPort, PracticePort, SettingsPort } from '../ports'
 import type {
   AdminAnalytics, AdminConnections, AdminLink, AdminList, AdminPreferences, AdminRow, AdminScript, AdminTake, PracticeSession,
-  AdminAiCall, AdminDashboard, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
+  AdminAiCall, AdminAiCallDetail, AdminScriptContent, AdminDashboard, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
   AdminUpgradeRequest, AdminUserDetail, AdminUserRow, AiKeyState, AiUsage, AuditAction, AuditEntry, CreditEntry, FeatureFlag,
   Invitation, LedgerEntry, LimitDefinition, Page, PaymentsPage, PublicSettings, WaitlistEntry,
   AdminRating, Rating, RatingSummary,
@@ -94,6 +94,10 @@ export function createHttpAdmin(api: HttpClient): AdminPort {
     aiCalls: async (f, cursor) => page<AdminAiCall>('calls')(await api.get(`/api/admin/ai/calls${query({ ...f, cursor })}`)),
     ledger: async (f, cursor) => page<LedgerEntry>('entries')(await api.get(`/api/admin/credits/ledger${query({ ...f, cursor })}`)),
 
+    aiCall: id => api.get<AdminAiCallDetail>(`/api/admin/ai/calls/${seg(id)}`),
+    userScript: (id, scriptId) => api.get<AdminScriptContent>(`/api/admin/users/${seg(id)}/scripts/${seg(scriptId)}`),
+    setCreditUsd: creditUsd => api.patch<AdminSettings>('/api/admin/settings', { creditUsd }),
+    setModelPrice: (model, price) => api.patch<AdminSettings>('/api/admin/settings', { modelPrice: { model, input: price?.input ?? null, output: price?.output ?? null } }),
     settings: () => api.get<AdminSettings>('/api/admin/settings'),
     setSignupMode: mode => api.patch<AdminSettings>('/api/admin/settings', { signupMode: mode }),
     setFormatProvider: formatProvider => api.patch<AdminSettings>('/api/admin/settings', { formatProvider }),

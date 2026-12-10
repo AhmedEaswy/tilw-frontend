@@ -339,7 +339,6 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
                 <div><dt>{{ t('admin.dash.calls') }}</dt><dd>{{ d.ai.calls }}</dd></div>
                 <div><dt>{{ t('admin.detail.failed') }}</dt><dd>{{ d.ai.failed }}</dd></div>
                 <div><dt>{{ t('admin.dash.creditsUsed') }}</dt><dd>{{ d.ai.credits }}</dd></div>
-                <div><dt>{{ t('admin.detail.ownKey') }}</dt><dd class="adm-ltr">{{ d.ai.ownKey ? `${d.ai.ownKey.provider} · …${d.ai.ownKey.last4}` : t('admin.detail.none') }}</dd></div>
               </dl>
             </div>
           </section>

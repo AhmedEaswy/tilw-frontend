@@ -13,13 +13,18 @@ interface Saved {
   known: FormatTool[]
   style: FormatStyle
   rule: string
+  /** The saved style in use (its text is `rule`), or null for a built-in style or a new custom one. */
+  savedId: string | null
+  /** What else the formatter may change: spelling fixes, and rewording where a phrase is hard to say. Off by default. */
+  fixSpelling: boolean
+  allowRewording: boolean
 }
 
 function read(): Saved {
   const all = [...FORMAT_TOOLS]
   try {
     const raw = import.meta.client ? JSON.parse(localStorage.getItem(KEY) ?? 'null') : null
-    if (!raw || typeof raw !== 'object') return { tools: all, known: all, style: 'natural', rule: '' }
+    if (!raw || typeof raw !== 'object') return { tools: all, known: all, style: 'natural', rule: '', savedId: null, fixSpelling: false, allowRewording: false }
     const known = Array.isArray(raw.known) ? raw.known.filter((x: string) => FORMAT_TOOLS.includes(x as FormatTool)) : []
     const kept = Array.isArray(raw.tools) ? raw.tools.filter((x: string) => FORMAT_TOOLS.includes(x as FormatTool)) : all
     const fresh = all.filter(x => !known.includes(x))
@@ -28,9 +33,12 @@ function read(): Saved {
       known: all,
       style: FORMAT_STYLES.includes(raw.style) ? raw.style : 'natural',
       rule: typeof raw.rule === 'string' ? raw.rule.slice(0, 600) : '',
+      savedId: raw.style === 'custom' && typeof raw.savedId === 'string' ? raw.savedId : null,
+      fixSpelling: raw.fixSpelling === true,
+      allowRewording: raw.allowRewording === true,
     }
   } catch {
-    return { tools: all, known: all, style: 'natural', rule: '' }
+    return { tools: all, known: all, style: 'natural', rule: '', savedId: null, fixSpelling: false, allowRewording: false }
   }
 }
 
@@ -39,11 +47,16 @@ export function useFormatChoice() {
   const tools = ref<FormatTool[]>(saved.tools)
   const style = ref<FormatStyle>(saved.style)
   const rule = ref(saved.rule)
+  const savedId = ref<string | null>(saved.savedId)
+  const fixSpelling = ref(saved.fixSpelling)
+  const allowRewording = ref(saved.allowRewording)
+  // Any other style leaves the saved one.
+  watch(style, s => s !== 'custom' && (savedId.value = null))
 
-  watch([tools, style, rule], () => {
+  watch([tools, style, rule, savedId, fixSpelling, allowRewording], () => {
     if (!import.meta.client) return
     try {
-      localStorage.setItem(KEY, JSON.stringify({ tools: tools.value, known: [...FORMAT_TOOLS], style: style.value, rule: rule.value }))
+      localStorage.setItem(KEY, JSON.stringify({ tools: tools.value, known: [...FORMAT_TOOLS], style: style.value, rule: rule.value, savedId: savedId.value, fixSpelling: fixSpelling.value, allowRewording: allowRewording.value }))
     } catch {
       // Private mode or a full store: the choice just isn't remembered.
     }
@@ -63,5 +76,18 @@ export function useFormatChoice() {
   const ruleLength = computed(() => [...cleanRule.value].length)
   const ruleOk = computed(() => style.value !== 'custom' || (ruleLength.value >= 8 && ruleLength.value <= 300))
 
-  return { tools, style, rule, isOn, toggle, allOn, setAll, cleanRule, ruleLength, ruleOk }
+  /** Use a saved style: its text becomes the custom rule. */
+  function useSaved(s: { id: string; rule: string }) {
+    style.value = 'custom'
+    rule.value = s.rule
+    savedId.value = s.id
+  }
+  /** Write a new custom style (leaves any saved one). */
+  function newCustom() {
+    if (savedId.value) rule.value = ''
+    savedId.value = null
+    style.value = 'custom'
+  }
+
+  return { tools, style, rule, savedId, fixSpelling, allowRewording, useSaved, newCustom, isOn, toggle, allOn, setAll, cleanRule, ruleLength, ruleOk }
 }

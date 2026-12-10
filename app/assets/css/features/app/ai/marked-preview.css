@@ -10,6 +10,29 @@
     font: 400 18px/1.9 var(--tilw-font-ar);
     white-space: pre-wrap;
   }
+  /* A word the formatter changed with permission: underlined, pressing it undoes the change. */
+  & .marked-preview__edit {
+    display: inline;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px dotted currentColor;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+
+    &.is-spelling {
+      color: var(--tilw-status-success);
+    }
+    &.is-reword {
+      color: var(--tilw-action-primary);
+      border-bottom-style: dashed;
+    }
+    &:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+  }
   & .marked-preview__emph {
     @apply text-primary;
     font-weight: 700;

@@ -85,3 +85,6 @@ export function newIdempotencyKey(): string {
 
 /** `user.suspend` → `user_suspend` (the i18n key of an audit action). */
 export const actionKey = (action: string) => action.replace(/[^a-z0-9]+/gi, '_')
+
+/** Feature 013: provider costs are small, so up to six decimals. */
+export const usd = (n: number): string => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`

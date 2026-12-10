@@ -2,7 +2,7 @@
 /**
  * Plan & usage (R2-1 `252:179` Free, R2-5 `252:297` request pending, `252:381` Pro ending soon). Plan card in the
  * account-card style, the pending request, and one row per limit the app knows (unknown kinds stay hidden). Feature
- * 005: AI credits, own keys and the audio length are real limits, with a link to AI & credits. `?upgrade=1` opens the upgrade sheet (landing CTA, US4).
+ * 005: AI credits and the audio length are real limits, with a link to AI & credits. `?upgrade=1` opens the upgrade sheet (landing CTA, US4).
  */
 import { KNOWN_LIMITS } from '~/utils/limits'
 
@@ -22,8 +22,7 @@ onMounted(async () => {
   }
 })
 
-const ownKeys = useOwnKeys()
-const shownLimits = KNOWN_LIMITS.filter(k => ownKeys || k !== 'byok.allowed')
+const shownLimits = KNOWN_LIMITS
 const meterWidths = shownLimits.map((_, i) => ['34%', '26%', '41%', '30%', '37%'][i % 5]!)
 const rows = computed(() => {
   const limits = plan.my?.limits ?? []

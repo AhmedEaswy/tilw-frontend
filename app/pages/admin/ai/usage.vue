@@ -5,7 +5,7 @@
  * grouping by format style, the refused custom styles and failed checks, and format tries applied per style.
  */
 import type { UsageGroupBy } from '~/services/types'
-import { dayToIso, num } from '~/utils/admin'
+import { dayToIso, num, usd } from '~/utils/admin'
 import { qk } from '~/services/query/keys'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -27,6 +27,11 @@ const usage = useResource({
   staleTime: 0,
 })
 const { data, error, loading, reload: load } = usage
+/** Feature 013: what the credits used sell for on Pro monthly, less what the providers cost. */
+const margin = computed(() => {
+  const d = data.value
+  return d?.creditSaleUsd ? Math.round((d.totals.credits * d.creditSaleUsd - (d.totals.costUsd ?? 0)) * 100) / 100 : null
+})
 const chart = computed(() => (groupBy.value === 'day' ? (data.value?.groups ?? []).map(g => ({ label: g.key, value: g.credits })) : []))
 const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capability.${k}`) : groupBy.value === 'style' ? (k ? t(`admin.ai.styles.${k}`) : '—') : k)
 </script>
@@ -48,9 +53,10 @@ const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capab
       <div class="adm-stats">
         <AdminStat :label="t('admin.ai.calls')" :value="num(data.totals.calls)" :note="t('admin.ai.callsNote', { ok: num(data.totals.succeeded), failed: num(data.totals.failed), pending: num(data.totals.pending) })" />
         <AdminStat :label="t('admin.ai.credits')" :value="num(data.totals.credits)" :note="t('admin.ai.creditsNote')" />
+        <AdminStat :label="t('admin.ai.cost')" :value="usd(data.totals.costUsd ?? 0)" :note="t('admin.ai.tokensLine', { input: num(data.totals.inputTokens ?? 0), output: num(data.totals.outputTokens ?? 0) })" />
+        <AdminStat v-if="margin !== null" :label="t('admin.ai.margin')" :value="usd(margin)" :note="t('admin.ai.marginNote', { price: usd(data.creditSaleUsd ?? 0) })" />
         <AdminStat :label="t('admin.ai.words')" :value="num(data.totals.words)" :note="t('admin.capability.format')" />
         <AdminStat :label="t('admin.ai.seconds')" :value="num(data.totals.seconds)" :note="t('admin.ai.secondsNote')" />
-        <AdminStat :label="t('admin.dash.ownKey')" :value="num(data.totals.ownKeyCalls)" :note="t('admin.dash.noCredits')" />
         <AdminStat :label="t('admin.ai.ruleInvalid')" :value="num(data.totals.ruleInvalid ?? 0)" :note="t('admin.ai.ruleInvalidNote')" />
         <AdminStat :label="t('admin.ai.failedChecks')" :value="num(data.totals.failedChecks ?? 0)" :note="t('admin.ai.failedChecksNote')" />
       </div>
@@ -71,7 +77,7 @@ const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capab
             <thead><tr>
               <th scope="col">{{ t(`admin.ai.col.${groupBy}`) }}</th>
               <th scope="col" class="n">{{ t('admin.ai.calls') }}</th><th scope="col" class="n">{{ t('admin.ai.ok') }}</th><th scope="col" class="n">{{ t('admin.ai.failed') }}</th>
-              <th scope="col" class="n">{{ t('admin.ai.credits') }}</th><th scope="col" class="n">{{ t('admin.ai.words') }}</th><th scope="col" class="n">{{ t('admin.ai.seconds') }}</th><th scope="col" class="n">{{ t('admin.dash.ownKey') }}</th>
+              <th scope="col" class="n">{{ t('admin.ai.credits') }}</th><th scope="col" class="n">{{ t('admin.ai.cost') }}</th><th scope="col" class="n">{{ t('admin.ai.words') }}</th><th scope="col" class="n">{{ t('admin.ai.seconds') }}</th>
             </tr></thead>
             <tbody>
               <tr v-for="g in data.groups" :key="g.key">
@@ -81,7 +87,7 @@ const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capab
                   <b v-else class="adm-ltr">{{ keyLabel(g.key) }}</b>
                 </td>
                 <td class="n">{{ num(g.calls) }}</td><td class="n">{{ num(g.succeeded) }}</td><td class="n">{{ num(g.failed) }}</td>
-                <td class="n"><b>{{ num(g.credits) }}</b></td><td class="n">{{ num(g.words) }}</td><td class="n">{{ num(g.seconds) }}</td><td class="n">{{ num(g.ownKeyCalls) }}</td>
+                <td class="n"><b>{{ num(g.credits) }}</b></td><td class="n adm-ltr">{{ usd(g.costUsd ?? 0) }}</td><td class="n">{{ num(g.words) }}</td><td class="n">{{ num(g.seconds) }}</td>
               </tr>
             </tbody>
           </table>

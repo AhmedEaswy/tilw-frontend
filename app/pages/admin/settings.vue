@@ -105,6 +105,44 @@ async function setModel() {
   }
 }
 
+// ---------- feature 013: what a credit is worth, and the chosen model's token price ----------
+/** The model the draft stands for: the provider's default when none is chosen. */
+const draftModel = computed(() => modelDraft.value ?? formatModel.value?.default ?? '')
+const savedModel = computed(() => formatModel.value?.model ?? formatModel.value?.default ?? '')
+/** About how many times more credits the draft model uses than the saved one (a typical 4,000 in, 3,500 out). */
+const costMultiple = computed(() => {
+  const prices = data.value?.modelPrices ?? {}
+  const cost = (m: string) => {
+    const p = prices[m]
+    return p ? 4000 * p.input + 3500 * p.output : null
+  }
+  const [next, now] = [cost(draftModel.value), cost(savedModel.value)]
+  return next !== null && now ? Math.round((next / now) * 10) / 10 : null
+})
+const creditDraft = ref<number | null>(null)
+watch(() => data.value?.creditUsd, v => (creditDraft.value = v ?? null), { immediate: true })
+const priceIn = ref<number | null>(null)
+const priceOut = ref<number | null>(null)
+watch(() => [draftModel.value, data.value?.modelPrices] as const, ([m]) => {
+  priceIn.value = data.value?.modelPrices?.[m]?.input ?? null
+  priceOut.value = data.value?.modelPrices?.[m]?.output ?? null
+}, { immediate: true })
+const priceBusy = ref(false)
+async function savePricing(send: () => Promise<AdminSettings>) {
+  if (priceBusy.value) return
+  priceBusy.value = true
+  try {
+    settings.set(await send())
+    show(t('admin.settings.pricing.saved'), 'success')
+  } catch (e) {
+    show(errorText(e), 'error')
+  } finally {
+    priceBusy.value = false
+  }
+}
+const saveCredit = () => savePricing(() => services.admin.setCreditUsd(Number(creditDraft.value)))
+const savePrice = () => savePricing(() => services.admin.setModelPrice(draftModel.value, { input: Number(priceIn.value), output: Number(priceOut.value) }))
+
 // ---------- platform keys ----------
 const editing = ref<AiKeyState['provider'] | null>(null)
 const keyText = ref('')
@@ -319,6 +357,23 @@ async function removeFlag() {
             <span class="adm-ctl adm-settings__model-ctl">
               <ModelPicker v-model="modelDraft" class="adm-settings__model" :choices="formatModel" :aria-labelledby="modelLabelId" :disabled="modelBusy" size="sm" />
               <button v-if="modelChanged" type="submit" class="adm-btn primary" :disabled="modelBusy || !modelNameOk(modelDraft)">{{ t('common.save') }}</button>
+            </span>
+          </form>
+          <p v-if="modelChanged && costMultiple !== null" class="adm-note" data-testid="model-cost-warning">{{ t('admin.settings.pricing.multiple', { n: costMultiple }) }}</p>
+          <p v-else-if="modelChanged && !data.modelPrices?.[draftModel]" class="adm-note">{{ t('admin.settings.pricing.needed', { model: draftModel }) }}</p>
+          <form class="adm-line" data-testid="model-price" @submit.prevent="savePrice">
+            <span class="adm-lab"><b>{{ t('admin.settings.pricing.price') }}</b><small><span class="adm-ltr">{{ draftModel }}</span> · {{ t('admin.settings.pricing.perMillion') }}</small></span>
+            <span class="adm-ctl">
+              <label class="adm-fcol"><span class="adm-flab">{{ t('admin.settings.pricing.input') }}</span><input v-model.number="priceIn" class="adm-input adm-ltr" type="number" min="0" max="1000" step="any" required></label>
+              <label class="adm-fcol"><span class="adm-flab">{{ t('admin.settings.pricing.output') }}</span><input v-model.number="priceOut" class="adm-input adm-ltr" type="number" min="0" max="1000" step="any" required></label>
+              <button type="submit" class="adm-btn primary" :disabled="priceBusy">{{ t('common.save') }}</button>
+            </span>
+          </form>
+          <form class="adm-line" data-testid="credit-price" @submit.prevent="saveCredit">
+            <span class="adm-lab"><b>{{ t('admin.settings.pricing.credit') }}</b><small>{{ t('admin.settings.pricing.creditExplain') }}</small></span>
+            <span class="adm-ctl">
+              <input v-model.number="creditDraft" class="adm-input adm-ltr" type="number" min="0.0001" max="1" step="any" required :aria-label="t('admin.settings.pricing.credit')">
+              <button type="submit" class="adm-btn primary" :disabled="priceBusy || creditDraft === data.creditUsd">{{ t('common.save') }}</button>
             </span>
           </form>
           <div v-for="k in data.aiKeys" :key="k.provider" class="adm-line" :data-testid="`key-${k.provider}`">

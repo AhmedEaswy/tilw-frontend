@@ -8,7 +8,6 @@
  *
  * Adoption (component → classes · remaining local overrides):
  *   AiMessage            → --stack --gap-8                     · margin-block-start: 4px
- *   OwnKeyCard           → --gap-8                             · none (exact)
  *   TranscribePanel      → --stack --gap-10                    · none (exact)
  *   ConflictCompare      → --center                            · gap 22px; margin-block-start 43px; :deep btn min-widths;
  *                                                                .confirm: --between + mt 140px; ≤760: column + stretch, mt 48px

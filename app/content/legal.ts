@@ -23,7 +23,7 @@ export type LegalDocs = Record<'ar' | 'en', LegalDoc>
 
 const PRIVACY_AR: LegalDoc = {
   title: 'سياسة الخصوصية',
-  updated: '23 نوفمبر 2026',
+  updated: '10 ديسمبر 2026',
   intro:
     'توضح هذه السياسة البيانات التي يجمعها تِلو برومبتر (تِلو أو نحن) عند استخدامك الموقع والتطبيق، وكيف نستخدمها ونحميها. كتبناها بلغة بسيطة، وإن كان لديك أي سؤال فراسلنا.',
   sections: [
@@ -79,7 +79,9 @@ const PRIVACY_AR: LegalDoc = {
             'حماية الخدمة من إساءة الاستخدام ومعالجة الأعطال.',
           ],
         },
-        { type: 'p', text: 'لا نبيع بياناتك، ولا نستخدمها للإعلانات، ولا نقرأ نصوصك إلا إذا طلبت منا ذلك للمساعدة في مشكلة.' },
+        { type: 'p', text: 'لا نبيع بياناتك ولا نستخدمها للإعلانات.' },
+        { type: 'p', text: 'قد يطّلع الموظفون المخوّلون على نصوصك ونتائج التنسيق لمنع إساءة الاستخدام، ولتحسين النتائج، ولمساعدتك في حل مشكلة. ونسجّل كل اطلاع.' },
+        { type: 'p', text: 'عند تنسيق نص برصيدك نحتفظ بنسخة مشفّرة من النص ونتيجته للأغراض نفسها، وتبقى حتى لو حذفت النص، وتُحذف عند حذف حسابك. أما التنسيق بمفتاحك الخاص فلا يُحفظ له هذا السجل.' },
       ],
     },
     {
@@ -245,7 +247,7 @@ const s = (heading: string, ...blocks: LegalBlock[]): LegalSection => ({ heading
 
 const PRIVACY_EN: LegalDoc = {
   title: 'Privacy policy',
-  updated: '23 November 2026',
+  updated: '10 December 2026',
   intro:
     'This policy explains what data Tilw Prompter (Tilw or we) collects when you use the site and the app, and how we use and protect it. We wrote it in plain language; if you have any question, contact us.',
   sections: [
@@ -272,7 +274,9 @@ const PRIVACY_EN: LegalDoc = {
         'Sending necessary service messages, such as email confirmation and password reset.',
         'Protecting the service from abuse and fixing faults.',
       ),
-      p('We do not sell your data, we do not use it for advertising, and we do not read your scripts unless you ask us to in order to help with a problem.')),
+      p('We do not sell your data and we do not use it for advertising.'),
+      p('Authorised staff may review your scripts and formatting results to prevent abuse, to improve the results, and to help you with a problem. Every such view is recorded.'),
+      p('When you format a script with your credits, we keep an encrypted copy of the text and its result for the same purposes. It stays even if you delete the script, and is deleted when you delete your account. Formatting with your own key keeps no such record.')),
     s('Where your data is kept and who processes it',
       p('We rely on a small number of service providers to run Tilw, and they receive only what they need for their role:'),
       ul(

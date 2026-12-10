@@ -65,7 +65,7 @@ export async function cloudSpeech(page: Page) {
 }
 
 /**
- * Feature 005: change the AI mock's knobs (formatting, speech, own key refused) and, when given, set the balance
+ * Feature 005: change the AI mock's knobs (formatting, speech) and, when given, set the balance
  * through /__mock (it writes a correction entry). Knobs are read on every call, so they apply at once.
  */
 export async function aiKnobs(page: Page, patch: Record<string, unknown>, balance?: number) {

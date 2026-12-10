@@ -13,8 +13,8 @@
  *     stage-secondary · FormatDrawer (is a .ui-note) · PhoneDialog (margin only)
  *
  * .ui-note — muted small print, 400 14px/1.6. --sm 13px · --lg 15px · --tight line-height 1.5.
- *   exact: FormatDrawer `.note`/`.muted`/`.lede` · OwnKeyCard `.muted`
- *   --sm: OwnKeyCard `.note` · --sm --tight: TranscribePanel `.note`, AudioImportDialog `.muted`
+ *   exact: FormatDrawer `.note`/`.muted`/`.lede`
+ *   --sm --tight: TranscribePanel `.note`, AudioImportDialog `.muted`
  *   --lg: CaptionsDialog `.muted` · ConnectPanel `.hint`/`.meta` · --lg --tight: LinkHistory `.note`
  *   --tight: settings/account `.note`
  *   differ (local): VoiceFollowSetting 14px/22px (→ .ui-note + line-height 22px) · PlayerPicker (type-label + padding) ·

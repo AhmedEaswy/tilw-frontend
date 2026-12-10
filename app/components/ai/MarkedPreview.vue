@@ -6,13 +6,15 @@
  * underlined. Feature 012: bold in heavy ink, list lines with their bullet or number, quoted lines with a bar, and
  * verses with their two halves side by side, as the prompter draws them. The text direction follows the script.
  */
-import type { DeliveryMark } from '~/services/types'
+import type { DeliveryMark, FormatEdit } from '~/services/types'
 import { paragraphRanges } from '~/utils/marks'
 
-const props = defineProps<{ body: string; marks: DeliveryMark[]; direction?: 'auto' | 'rtl' | 'ltr' }>()
+/** `edits`: word changes to underline; pressing one emits `edit` with its id (the drawer undoes it). */
+const props = defineProps<{ body: string; marks: DeliveryMark[]; direction?: 'auto' | 'rtl' | 'ltr'; edits?: FormatEdit[] }>()
+const emit = defineEmits<{ edit: [id: string] }>()
 const { t } = useI18n()
 
-interface Seg { text: string; emph: boolean; note: boolean; bold: boolean; pause?: number; noteLabel?: string }
+interface Seg { text: string; emph: boolean; note: boolean; bold: boolean; pause?: number; noteLabel?: string; edit?: FormatEdit }
 interface Line { segs: Seg[][]; block?: { kind: 'li'; label: string } | { kind: 'quote' } | { kind: 'poem' } }
 
 const nf = new Intl.NumberFormat('en')
@@ -27,6 +29,10 @@ function line(a0: number, b0: number, verse = false): Seg[][] {
   for (const m of marks) {
     if (m.start > a0 && m.start < b0) cuts.add(m.start)
     if (m.end > a0 && m.end < b0) cuts.add(m.end)
+  }
+  for (const e of props.edits ?? []) {
+    if (e.start > a0 && e.start < b0) cuts.add(e.start)
+    if (e.end > a0 && e.end < b0) cuts.add(e.end)
   }
   const split = verse ? verseSplit(props.body.slice(a0, b0)) : null
   const gap = split ? { start: a0 + split.start, end: a0 + split.end } : null
@@ -46,7 +52,8 @@ function line(a0: number, b0: number, verse = false): Seg[][] {
       continue
     }
     const inside = (type: DeliveryMark['type']) => marks.find(m => m.type === type && m.start <= a && m.end >= b)
-    halves.at(-1)!.push({ text: props.body.slice(a, b), emph: !!inside('emphasis'), note: !!inside('note'), bold: !!inside('bold') })
+    const edit = props.edits?.find(e => e.start <= a && e.end >= b && e.end > e.start)
+    halves.at(-1)!.push({ text: props.body.slice(a, b), emph: !!inside('emphasis'), note: !!inside('note'), bold: !!inside('bold'), edit })
     for (const n of marks.filter(m => m.type === 'note' && m.end === b)) halves.at(-1)!.push({ text: '', emph: false, note: false, bold: false, noteLabel: n.note ?? '' })
   }
   return halves
@@ -93,6 +100,16 @@ const paragraphs = computed<Line[][]>(() => paragraphRanges(props.body).map((r) 
             <template v-for="(s, j) in half" :key="j">
               <span v-if="s.pause !== undefined" class="marked-preview__chip marked-preview__chip--pause">{{ t('ai.format.pause', { s: s.pause }) }}</span>
               <span v-else-if="s.noteLabel !== undefined" class="marked-preview__chip marked-preview__chip--note">{{ t('ai.format.noteMark', { note: s.noteLabel }) }}</span>
+              <button
+                v-else-if="s.edit"
+                type="button"
+                class="marked-preview__edit"
+                :class="[`is-${s.edit.kind}`, { 'marked-preview__emph': s.emph, 'marked-preview__bold': s.bold }]"
+                :title="t('ai.format.changes.was', { word: s.edit.original })"
+                :aria-label="t('ai.format.changes.undoOne', { word: s.text, was: s.edit.original })"
+                data-testid="format-edit"
+                @click="emit('edit', s.edit.id)"
+              >{{ s.text }}</button>
               <strong v-else-if="s.emph" class="marked-preview__emph" :class="{ 'marked-preview__noted': s.note, 'marked-preview__bold': s.bold }">{{ s.text }}</strong>
               <span v-else :class="{ 'marked-preview__noted': s.note, 'marked-preview__bold': s.bold }">{{ s.text }}</span>
             </template>

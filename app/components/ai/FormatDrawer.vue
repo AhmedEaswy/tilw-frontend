@@ -1,22 +1,19 @@
 <script setup lang="ts">
 /**
- * Format for reading: cost, formatting, preview, and refusals or failures (spec 005 US1). A full-screen window on the
- * stage colours (design canvas M). Wide: your script → what Tilw adds + style → preview or result. Phone: the tools
- * and style as one screen, the result as another.
+ * Format for reading, as a conversation with the formatter (design canvas A). Two panes side by side, resizable by a
+ * divider (each keeps at least a quarter): the formatter's thread with the styles, what it may change, the note and
+ * the format button; and the text, showing the result, the original or both, with every try a menu away.
  *
- * The cost and how it is paid show before anything is spent (US1 #1). Formatting can take a minute; the request keeps
- * going in the store if the drawer closes, and the waiting suggestion opens again later (research R7). Apply is a
- * versioned save: pending edits are saved first, and a newer copy elsewhere answers `conflict` (US1 #5, #6).
+ * The cost is never shown before a run, only the credits it used with its result. Formatting streams its steps
+ * (FormatSteps); the request keeps going in the store if the panel closes, and the waiting suggestion opens again
+ * later. Apply is a versioned save: pending edits are saved first, and a newer copy elsewhere answers `conflict`.
  *
- * Feature 012 (canvas M): "What Tilw adds" is a sideways-scrolling strip of tool badges (all on by default, each a
- * toggle) and a style (Natural, Short lines, Calm, Punchy, Minimal, or a custom style). The result shows the style and
- * tools as tags, with Discard · Apply (and Restyle on the phone), and "Earlier tries" from history that apply again with no new
- * charge. Buttons never show credits; the cost is information on the screen only.
+ * Word changes (spelling fixes, rewording) happen only when the person allows them before the run. Each one is
+ * underlined in the result; pressing it, or its row in the changes list, undoes it before applying.
  */
-import { FORMAT_STYLES, FORMAT_TOOLS, isPortError, PortError, type AiProvider, type FormatEstimate, type FormatStyle, type FormatSuggestion, type FormatTool, type ScriptVersion, type ScriptVersionSummary } from '~/services/types'
+import { FORMAT_STYLES, FORMAT_TOOLS, MAX_SAVED_STYLES, isPortError, PortError, type FormatEdit, type FormatEstimate, type FormatStyle, type FormatSuggestion, type FormatTool, type SavedFormatStyle, type ScriptVersion, type ScriptVersionSummary } from '~/services/types'
 import type { AiErrorKind } from '~/services/ai/errors'
-import { PROVIDER_NAMES } from '~/components/brand/ProviderMark.vue'
-import { formatSample } from '~/utils/formatSample'
+import { revertEdits } from '~/utils/formatEdits'
 
 const props = defineProps<{ scriptId: string; direction: 'rtl' | 'ltr' }>()
 const emit = defineEmits<{ close: [] }>()
@@ -33,56 +30,98 @@ type View = 'loading' | 'cost' | 'working' | 'preview' | 'error'
 const view = ref<View>('loading')
 const estimate = ref<FormatEstimate | null>(null)
 const error = ref<{ kind: AiErrorKind; title: string; text: string } | null>(null)
-const showOriginal = ref(false)
 const busy = ref(false)
 const live = ref('')
 
 const suggestion = computed<FormatSuggestion | null>(() => ai.suggestions[props.scriptId] ?? null)
 const working = computed(() => !!ai.formatting[props.scriptId])
 
-// ---------- feature 012: tools and style ----------
+// ---------- the choice: style, tools, what may change, note ----------
 const choice = useFormatChoice()
 const ruleError = ref('')
 const ruleId = useId()
-const toolsHelpId = useId()
+const builtIn = FORMAT_STYLES.filter(s => s !== 'custom')
 const toolName = (tool: FormatTool) => t(`ai.format.tools.${tool}`)
 const styleName = (style: FormatStyle) => t(`ai.format.styles.${style}.name`)
-const toolsCount = computed(() => t('ai.format.toolsCount', { n: choice.tools.value.length, total: FORMAT_TOOLS.length }))
-const toolsHelp = computed(() => {
-  const on = choice.tools.value
-  if (on.length === FORMAT_TOOLS.length) return t('ai.format.toolsAllHelp')
-  if (!on.length) return t('ai.format.toolsNoneHelp')
-  return t('ai.format.toolsSomeHelp', { tools: on.map(toolName).join(t('ai.format.listSep')) })
-})
-/** Result tags: the style, then "All tools" or the names of the tools that were on. */
-function tagsOf(s: { style?: FormatStyle | null; tools?: FormatTool[] | null }) {
-  const tools = s.tools ?? [...FORMAT_TOOLS]
-  return [
-    styleName(s.style ?? 'natural'),
-    ...(tools.length === FORMAT_TOOLS.length ? [t('ai.format.allTools')] : tools.length ? tools.map(toolName) : [t('ai.format.noTools')]),
-  ]
+const savedList = computed(() => ai.savedStyles ?? [])
+const savedName = (id: string | null | undefined) => savedList.value.find(s => s.id === id)?.name
+
+/** The style chip that is on: a built-in style, a saved one, or a new custom style. */
+const isOnStyle = (s: FormatStyle) => choice.style.value === s
+const isOnSaved = (id: string) => choice.style.value === 'custom' && choice.savedId.value === id
+const writingCustom = computed(() => choice.style.value === 'custom' && !choice.savedId.value)
+
+// Saved styles: kept on the account, used again with one tap; "+ Add style" writes a new one.
+const styleNameText = ref('')
+const saveError = ref('')
+const savingStyle = ref(false)
+const styleNameId = useId()
+const MAX_NAME = 40
+async function saveStyle() {
+  if (savingStyle.value) return
+  saveError.value = ''
+  const name = styleNameText.value.normalize('NFC').replace(/\s+/g, ' ').trim()
+  if (!name) return void (saveError.value = t('ai.format.saved.nameMissing'))
+  if (!choice.ruleOk.value || !choice.cleanRule.value) return void (saveError.value = t('ai.format.rule.length'))
+  savingStyle.value = true
+  try {
+    const st = await ai.saveStyle({ name, rule: choice.cleanRule.value })
+    choice.useSaved(st)
+    styleNameText.value = ''
+    show(t('ai.format.saved.done', { name: st.name }))
+  } catch (e) {
+    const f = isPortError(e, 'validation') ? e.fields : undefined
+    const nameKey = f?.name === 'too_long' || f?.name === 'too_short' ? f.name : 'other'
+    if (f?.styles) saveError.value = t('ai.format.saved.tooMany', { n: MAX_SAVED_STYLES })
+    else if (f?.name) saveError.value = t(`ai.format.saved.name_${nameKey}`, { n: MAX_NAME })
+    else if (f?.rule) saveError.value = t(`ai.format.rule.${f.rule}`)
+    else saveError.value = errorCopy(e).title
+  } finally {
+    savingStyle.value = false
+  }
 }
-const strip = ref<HTMLElement>()
-const stripEnd = ref(false)
-function onStripScroll() {
-  const el = strip.value
-  if (!el) return
-  // The fade sits at the row's end edge (left in Arabic) and goes once the row is scrolled to its end.
-  stripEnd.value = Math.abs(el.scrollLeft) + el.clientWidth >= el.scrollWidth - 2
+/** Deleting a saved style asks first: it goes from every device. */
+const deleting = ref<SavedFormatStyle | null>(null)
+const deletingOpen = ref(false)
+const deletingBusy = ref(false)
+function askDelete(st: SavedFormatStyle) {
+  deleting.value = st
+  deletingOpen.value = true
+}
+watch(deletingOpen, o => !o && (deleting.value = null))
+async function removeStyle() {
+  const st = deleting.value
+  if (!st || deletingBusy.value) return
+  deletingBusy.value = true
+  try {
+    await ai.deleteStyle(st.id)
+    if (choice.savedId.value === st.id) choice.savedId.value = null
+    deletingOpen.value = false
+    show(t('ai.format.saved.deleted', { name: st.name }))
+  } catch (e) {
+    show(errorCopy(e).title)
+  } finally {
+    deletingBusy.value = false
+  }
 }
 
+// What the formatter may change. Line breaks and marks are always on; the word changes are the person's call.
+const changeChips = computed(() => [
+  { key: 'spelling', label: t('ai.format.changes.spelling'), on: choice.fixSpelling.value, toggle: () => (choice.fixSpelling.value = !choice.fixSpelling.value) },
+  { key: 'reword', label: t('ai.format.changes.reword'), on: choice.allowRewording.value, toggle: () => (choice.allowRewording.value = !choice.allowRewording.value) },
+])
+
 /**
- * The strip is a slider for the mouse too: drag it sideways (touch scrolls it natively), and the wheel scrolls it
- * sideways. A drag past a few pixels is a scroll, not a press, so the badge under the pointer doesn't toggle.
+ * The change chips are a strip you drag sideways with the mouse (touch scrolls it natively). A drag past a few pixels
+ * is a scroll, so the chip under the pointer doesn't toggle.
  */
-const stripDragging = ref(false)
+const strip = ref<HTMLElement>()
 let drag: { id: number; x: number; left: number; moved: boolean } | null = null
+const stripDragged = ref(false)
 function onStripDown(e: PointerEvent) {
   const el = strip.value
   if (!el || e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth) return
-  // A press on the row's own scrollbar belongs to the scrollbar.
-  if (e.target === el && e.offsetY >= el.clientHeight) return
-  drag ={ id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false }
+  drag = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false }
 }
 function onStripMove(e: PointerEvent) {
   const el = strip.value
@@ -91,37 +130,41 @@ function onStripMove(e: PointerEvent) {
   if (!drag.moved && Math.abs(dx) < 5) return
   if (!drag.moved) {
     drag.moved = true
-    stripDragging.value = true
+    stripDragged.value = true
     el.setPointerCapture(e.pointerId)
   }
-  // Same sign in both directions: in Arabic scrollLeft runs negative from the start (right) edge.
   el.scrollLeft = drag.left - dx
 }
 function onStripUp(e: PointerEvent) {
   if (!drag || e.pointerId !== drag.id) return
   if (drag.moved) strip.value?.releasePointerCapture(e.pointerId)
-  // Leave the flag on for the click that follows this release, so it is swallowed.
   const moved = drag.moved
   drag = null
-  if (moved) setTimeout(() => (stripDragging.value = false))
-  else stripDragging.value = false
+  // The click that follows a drag is swallowed (onStripClick), then the flag goes.
+  if (moved) setTimeout(() => (stripDragged.value = false))
 }
 function onStripClick(e: MouseEvent) {
-  if (!stripDragging.value) return
+  if (!stripDragged.value) return
   e.preventDefault()
   e.stopPropagation()
 }
-function onStripWheel(e: WheelEvent) {
-  const el = strip.value
-  if (!el || el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
-  e.preventDefault()
-  el.scrollLeft += getComputedStyle(el).direction === 'rtl' ? -e.deltaY : e.deltaY
-}
 
-// ---------- feature 012: earlier tries (from history) ----------
+// The tools menu (pauses, emphasis…), opened from the composer.
+const toolsOpen = ref(false)
+const toolsLabel = computed(() => t('ai.format.toolsButton', { n: choice.tools.value.length, total: FORMAT_TOOLS.length }))
+
+// A note to the formatter, with any style. Kept for this panel only.
+const note = ref('')
+const noteError = ref('')
+const noteId = useId()
+const cleanNote = computed(() => note.value.normalize('NFC').replace(/\s+/g, ' ').trim())
+const noteLength = computed(() => [...cleanNote.value].length)
+
+// ---------- tries (from history) ----------
 const tries = ref<ScriptVersionSummary[]>([])
 const viewing = ref<ScriptVersion | null>(null)
 const opening = ref('')
+const triesOpen = ref(false)
 async function loadTries() {
   try {
     const all = await useServices().scripts.listVersions(props.scriptId)
@@ -131,28 +174,74 @@ async function loadTries() {
   }
 }
 const earlier = computed(() => tries.value.filter(v => v.id !== suggestion.value?.versionId))
+const tryCount = computed(() => earlier.value.length + (suggestion.value ? 1 : 0))
 async function openTry(v: ScriptVersionSummary) {
+  triesOpen.value = false
   if (opening.value) return
   opening.value = v.id
   try {
     viewing.value = await useServices().scripts.getVersion(props.scriptId, v.id)
-    showOriginal.value = false
+    mode.value = 'formatted'
     view.value = 'preview'
+    mobilePane.value = 'text'
   } catch (e) {
     fail(e)
   } finally {
     opening.value = ''
   }
 }
-/** Leave an earlier try: back to the waiting suggestion, or to the tools and style. */
+/** Back to the waiting suggestion, or to the empty text pane. */
 function closeTry() {
+  triesOpen.value = false
   viewing.value = null
   if (!suggestion.value) void loadCost()
 }
-/** What the preview shows: an earlier try being looked at, or the waiting suggestion. */
-const shown = computed(() => (viewing.value ? { body: viewing.value.body, marks: viewing.value.marks, style: viewing.value.style, tools: viewing.value.tools } : suggestion.value))
+function showOriginalFromMenu() {
+  triesOpen.value = false
+  mode.value = 'original'
+}
+const tryLine = (v: { style?: FormatStyle | null; tools?: FormatTool[] | null }) => t('ai.format.tryLine', { style: styleName(v.style ?? 'natural'), n: (v.tools ?? FORMAT_TOOLS).length })
 
-/** The cost and balance beside the result. A failure here only leaves them out: the result still works. */
+// ---------- the text pane ----------
+type Mode = 'formatted' | 'original' | 'both'
+const mode = ref<Mode>('formatted')
+/** Word changes undone before applying (the current suggestion only). */
+const reverted = ref<Set<string>>(new Set())
+watch(() => suggestion.value?.id, () => (reverted.value = new Set()))
+const base = computed(() => (viewing.value
+  ? { body: viewing.value.body, marks: viewing.value.marks, edits: viewing.value.edits ?? [], style: viewing.value.style, tools: viewing.value.tools }
+  : suggestion.value
+    ? { body: suggestion.value.body, marks: suggestion.value.marks, edits: suggestion.value.edits ?? [], style: suggestion.value.style, tools: suggestion.value.tools }
+    : null))
+/** What the result shows: the suggestion with the undone changes put back. */
+const shown = computed(() => {
+  const b = base.value
+  if (!b) return null
+  if (viewing.value || !reverted.value.size) return b
+  return { ...b, ...revertEdits(b.body, b.marks, b.edits, reverted.value) }
+})
+const allEdits = computed<FormatEdit[]>(() => base.value?.edits ?? [])
+const changesOpen = ref(false)
+function toggleEdit(id: string) {
+  if (viewing.value) return
+  const next = new Set(reverted.value)
+  if (next.has(id)) next.delete(id)
+  else next.add(id)
+  reverted.value = next
+}
+function undoAll() {
+  reverted.value = new Set(allEdits.value.map(e => e.id))
+}
+const editWord = (e: FormatEdit) => base.value ? base.value.body.slice(e.start, e.end) : ''
+const metaLine = computed(() => {
+  const s = shown.value
+  if (!s) return ''
+  const tools = s.tools ?? [...FORMAT_TOOLS]
+  const toolsText = tools.length === FORMAT_TOOLS.length ? t('ai.format.allTools') : tools.length ? tools.map(toolName).join(t('ai.format.listSep')) : t('ai.format.noTools')
+  return `${viewing.value ? `${t('ai.format.earlierTry')} · ` : ''}${styleName(s.style ?? 'natural')} · ${toolsText}`
+})
+
+/** The cost and balance with the result. A failure here only leaves them out: the result still works. */
 async function refreshEstimate() {
   estimate.value = await ai.estimate(props.scriptId).catch(() => estimate.value)
 }
@@ -170,6 +259,12 @@ async function loadCost() {
 onMounted(async () => {
   nextTick(() => panel.value?.focus())
   void loadTries()
+  if (ai.savedStyles === null) {
+    // A saved style that was deleted elsewhere leaves its text as a new custom style.
+    void ai.loadStyles().then((list) => {
+      if (choice.savedId.value && !list.some(s => s.id === choice.savedId.value)) choice.savedId.value = null
+    }).catch(() => {})
+  }
   if (working.value) {
     view.value = 'working'
     void refreshEstimate()
@@ -190,14 +285,22 @@ onMounted(async () => {
   }
   await loadCost()
 })
-// A request started before the drawer opened finishes while it is open.
+// A request started before the panel opened finishes while it is open.
 watch(working, (w) => {
   if (!w && view.value === 'working' && suggestion.value) {
     view.value = 'preview'
     live.value = t('ai.format.ready')
   }
 })
-onKeyStroke('Escape', () => emit('close'))
+onKeyStroke('Escape', () => {
+  // The delete dialog handles its own Escape.
+  if (deletingOpen.value) return
+  if (triesOpen.value || toolsOpen.value || changesOpen.value) {
+    triesOpen.value = toolsOpen.value = changesOpen.value = false
+    return
+  }
+  emit('close')
+})
 
 function fail(e: unknown) {
   const copy = errorCopy(e)
@@ -208,15 +311,6 @@ function fail(e: unknown) {
 
 const words = computed(() => estimate.value?.words ?? editor.words)
 const empty = computed(() => !editor.body.trim())
-const ownKey = computed(() => estimate.value?.ownKey ?? null)
-const paidLine = computed(() => {
-  const e = estimate.value
-  if (!e) return ''
-  if (e.paidWith === 'own_key' && e.ownKey) return t('ai.format.paidOwnKey', { provider: providerName(e.ownKey.provider), last4: e.ownKey.last4 })
-  if (e.ownKey && e.ownKey.reason) return t('ai.format.keyNotUsed')
-  if (e.ownKey && !e.ownKey.usable) return t('ai.format.keyFailing')
-  return t('ai.format.paidCredits')
-})
 const shortCopy = computed(() => {
   const e = estimate.value
   if (!e || e.enough) return null
@@ -224,13 +318,9 @@ const shortCopy = computed(() => {
 })
 const canFormat = computed(() => !!estimate.value?.enough && !empty.value && !editor.readOnly && !busy.value)
 
-function providerName(p: AiProvider) {
-  return PROVIDER_NAMES[p]
-}
-
 /**
- * Pending edits are saved first (US1 #5). Anything short of a clean save stops here: Apply would drop the unsaved
- * edits (adoptRestored clears the draft and undo), and Format would charge for the older saved text.
+ * Pending edits are saved first. Anything short of a clean save stops here: Apply would drop the unsaved edits, and
+ * Format would charge for the older saved text.
  */
 async function savedFirst(): Promise<boolean> {
   if (editor.dirty || editor.saveState !== 'saved') await editor.save()
@@ -247,18 +337,31 @@ async function savedFirst(): Promise<boolean> {
   }
   return true
 }
-/** Back from the save message: to the waiting suggestion, or to the cost. */
 function back() {
   error.value = null
   if (suggestion.value) view.value = 'preview'
   else void loadCost()
 }
 
-async function format(useCredits = false) {
+/** The request behind the run shown in the thread (this panel's last run, or the waiting suggestion's). */
+const lastAsk = ref<{ style: string; note: string } | null>(null)
+const askLine = computed(() => {
+  if (lastAsk.value) return lastAsk.value
+  const s = suggestion.value
+  if (!s) return null
+  return { style: s.style === 'custom' ? (savedName(choice.savedId.value) ?? styleName('custom')) : styleName(s.style ?? 'natural'), note: '' }
+})
+
+async function format() {
   if (busy.value) return
   ruleError.value = ''
   if (!choice.ruleOk.value) {
     ruleError.value = t('ai.format.rule.length')
+    return
+  }
+  noteError.value = ''
+  if (noteLength.value === 1 || noteLength.value > 300) {
+    noteError.value = t('ai.format.promptNote.length')
     return
   }
   busy.value = true
@@ -266,40 +369,45 @@ async function format(useCredits = false) {
   try {
     // The suggestion is made from the saved text.
     if (!(await savedFirst())) return
+    lastAsk.value = { style: choice.style.value === 'custom' ? (savedName(choice.savedId.value) ?? styleName('custom')) : styleName(choice.style.value), note: cleanNote.value }
     view.value = 'working'
+    mobilePane.value = 'text'
     live.value = t('ai.format.working')
     const rule = choice.cleanRule.value
     await ai.format(props.scriptId, {
-      useCredits,
       tools: [...choice.tools.value],
       style: choice.style.value,
       ...(choice.style.value === 'custom' ? { customRule: rule } : {}),
+      ...(cleanNote.value ? { note: cleanNote.value } : {}),
+      ...(choice.fixSpelling.value ? { fixSpelling: true } : {}),
+      ...(choice.allowRewording.value ? { allowRewording: true } : {}),
     })
-    madeRule.value = rule
-    showOriginal.value = false
+    mode.value = 'formatted'
     void refreshEstimate()
     viewing.value = null
     view.value = 'preview'
     live.value = t('ai.format.ready')
     void loadTries()
   } catch (e) {
-    // A refused custom style costs nothing: say why next to the field.
+    // A refused custom style or note costs nothing: say why next to the field.
     if (isPortError(e, 'validation') && e.fields?.customRule) {
       ruleError.value = t(`ai.format.rule.${e.fields.customRule}`)
-      view.value = 'cost'
+      view.value = suggestion.value ? 'preview' : 'cost'
+      mobilePane.value = 'agent'
       live.value = ruleError.value
+      return
+    }
+    if (isPortError(e, 'validation') && e.fields?.note) {
+      noteError.value = e.fields.note === 'too_short' || e.fields.note === 'too_long' ? t('ai.format.promptNote.length') : t(`ai.format.rule.${e.fields.note}`)
+      view.value = suggestion.value ? 'preview' : 'cost'
+      mobilePane.value = 'agent'
+      live.value = noteError.value
       return
     }
     fail(e)
   } finally {
     busy.value = false
   }
-}
-
-/** Phone: back to the tools and style, to format again (the waiting suggestion is replaced only once a new one is made). */
-function restyle() {
-  viewing.value = null
-  void loadCost()
 }
 
 async function apply() {
@@ -312,7 +420,7 @@ async function apply() {
       const s = await editor.applyTry(viewing.value.id)
       if (!s) return void emit('close') // the conflict screen takes over
     } else {
-      const s = await ai.apply(props.scriptId)
+      const s = await ai.apply(props.scriptId, [...reverted.value])
       editor.adoptRestored(s)
     }
     show(t('ai.format.applied'), 'success', 6000)
@@ -345,297 +453,320 @@ async function discard() {
 }
 
 const errorTone = computed(() => (['credits', 'negative', 'conflict', 'gone', 'rate_limited', 'read_only', 'words_limit', 'save_failed'].includes(error.value?.kind ?? '') ? 'warning' : 'error'))
-const expires = computed(() => (suggestion.value ? dateTime(suggestion.value.expiresAt) : ''))
 const spentLine = computed(() => {
   const s = suggestion.value
   if (!s || viewing.value) return ''
-  return s.paidWith === 'own_key' ? t('ai.format.spentOwnKey') : t('ai.format.spent', { cost: credits(s.credits), balance: ai.balance ?? s.balance })
+  return t('ai.format.spent', { cost: credits(s.credits), balance: ai.balance ?? s.balance })
 })
-// Feature 012: buttons never carry a credit amount.
-const goLabel = computed(() => (estimate.value?.paidWith === 'own_key' ? t('ai.format.goOwnKey') : t('ai.format.goPlain')))
-const tryLine = (v: ScriptVersionSummary) => t('ai.format.tryLine', { style: styleName(v.style ?? 'natural'), n: (v.tools ?? FORMAT_TOOLS).length })
+const ruleMissing = computed(() => writingCustom.value && !choice.cleanRule.value)
+const goText = computed(() => (ruleMissing.value ? t('ai.format.writeRule') : shown.value ? t('ai.format.goAgain') : t('ai.format.goPlain')))
+// Formatting again with the same choice is allowed: each run can come out differently.
+const goDisabled = computed(() => !canFormat.value || ruleMissing.value || view.value === 'working')
+const resultSummary = computed(() => {
+  const n = allEdits.value.length
+  return n ? t('ai.format.agent.changed', { n }) : t('ai.format.agent.kept')
+})
 
-// ---------- canvas M: the window ----------
-const sample = computed(() => formatSample(editor.body, choice.style.value, choice.tools.value))
-/** The custom rule behind the shown suggestion; unknown for one made earlier, so it counts as unchanged. */
-const madeRule = ref<string | null>(null)
-/** The choice differs from what is shown, so formatting again is offered beside the result. */
-const dirty = computed(() => {
-  const s = shown.value
-  if (view.value !== 'preview' || !s) return false
-  const style = s.style ?? 'natural'
-  const tools = s.tools ?? [...FORMAT_TOOLS]
-  return choice.style.value !== style
-    || [...choice.tools.value].sort().join() !== [...tools].sort().join()
-    || (style === 'custom' && madeRule.value !== null && choice.cleanRule.value !== madeRule.value)
-})
-const showGo = computed(() => view.value === 'cost' || dirty.value)
-const ruleMissing = computed(() => choice.style.value === 'custom' && !choice.cleanRule.value)
-const goText = computed(() => (ruleMissing.value ? t('ai.format.writeRule') : dirty.value ? t('ai.format.goAgain') : goLabel.value))
-const costText = computed(() => {
-  const e = estimate.value
-  if (!e) return ''
-  return t('ai.format.scriptMeta', { words: words.value, cost: e.paidWith === 'own_key' ? t('ai.tools.formatOwnKey') : credits(e.credits) })
-})
-const madeAt = computed(() => {
-  const at = viewing.value?.createdAt ?? suggestion.value?.createdAt
-  return at ? t('ai.format.formattedAt', { when: dateTime(at) }) : ''
-})
-/** Phone result: "⋯" shows the earlier tries under the text. */
-const more = ref(false)
-watch(view, () => {
-  more.value = false
-  nextTick(onStripScroll)
+// ---------- the divider: drag (or arrow keys) to share the width; each side keeps at least 25% ----------
+const MIN = 25
+const MAX = 75
+const PCT_KEY = 'tilw:format-split:v1'
+const chatPct = ref(Number((import.meta.client && localStorage.getItem(PCT_KEY)) || 34) || 34)
+const clampPct = (v: number) => Math.min(MAX, Math.max(MIN, v))
+const body = ref<HTMLElement>()
+const resizing = ref(false)
+function onDividerDown(e: PointerEvent) {
+  const el = body.value
+  if (!el || e.button !== 0) return
+  e.preventDefault()
+  resizing.value = true
+  const rtl = getComputedStyle(el).direction === 'rtl'
+  const move = (ev: PointerEvent) => {
+    const r = el.getBoundingClientRect()
+    const x = rtl ? r.right - ev.clientX : ev.clientX - r.left
+    chatPct.value = clampPct((x / r.width) * 100)
+  }
+  const up = () => {
+    resizing.value = false
+    window.removeEventListener('pointermove', move)
+    window.removeEventListener('pointerup', up)
+    try {
+      localStorage.setItem(PCT_KEY, String(Math.round(chatPct.value)))
+    } catch { /* not remembered */ }
+  }
+  window.addEventListener('pointermove', move)
+  window.addEventListener('pointerup', up)
+}
+function onDividerKey(e: KeyboardEvent) {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+  e.preventDefault()
+  // Right to left: the chat is on the right, so moving the divider left widens it.
+  const grow = props.direction === 'rtl' ? e.key === 'ArrowLeft' : e.key === 'ArrowRight'
+  chatPct.value = clampPct(chatPct.value + (grow ? 2 : -2))
+}
+
+// ---------- phone: one pane at a time ----------
+const mobilePane = ref<'agent' | 'text'>('agent')
+watch(view, (v) => {
+  if (v === 'preview' || v === 'working') mobilePane.value = 'text'
 })
 </script>
 
 <template>
   <section
     ref="panel"
-    class="format-drawer"
-    :class="`is-${view}`"
+    class="fa"
+    :class="[`is-${view}`, `is-pane-${mobilePane}`, { 'is-resizing': resizing }]"
     role="dialog"
     aria-modal="true"
     :aria-label="t('ai.format.title')"
     tabindex="-1"
     data-testid="format-drawer"
   >
-    <header class="format-drawer__head">
-      <button type="button" class="format-drawer__back" :aria-label="`${t('ai.format.editor')} · ${t('ai.common.close')}`" @click="emit('close')">
-        <span class="format-drawer__chev" aria-hidden="true" />{{ t('ai.format.editor') }}
+    <header class="fa__head">
+      <button type="button" class="fa__back" :aria-label="`${t('ai.format.editor')} · ${t('ai.common.close')}`" @click="emit('close')">
+        <span class="fa__chev" aria-hidden="true" />{{ t('ai.format.editor') }}
       </button>
-      <b class="format-drawer__name" dir="auto">{{ editor.title }}</b>
-      <span v-if="estimate" class="format-drawer__bal" data-testid="format-balance">{{ t('ai.format.balanceNow', { n: estimate.balance }) }}</span>
-      <h2 class="format-drawer__phone-title">{{ t('ai.format.pickStyle') }}</h2>
-      <button type="button" class="format-drawer__x" :aria-label="t('ai.common.close')" @click="emit('close')"><UiGlyph name="close" :size="18" /></button>
+      <div class="fa__title">
+        <b dir="auto">{{ editor.title }}</b>
+        <small data-testid="format-cost">{{ t('ai.format.scriptMeta', { words }) }}</small>
+      </div>
+      <span v-if="estimate" class="fa__bal" data-testid="format-balance">{{ t('ai.format.balanceNow', { n: estimate.balance }) }}</span>
+      <button type="button" class="fa__round" :aria-label="t('ai.common.close')" @click="emit('close')"><UiGlyph name="close" :size="16" /></button>
     </header>
-    <div class="format-drawer__hero">
-      <h2>{{ t('ai.format.heroTitle') }}</h2>
-      <p>{{ t('ai.format.heroSub') }}</p>
-    </div>
     <p class="visually-hidden" aria-live="polite">{{ live }}</p>
 
-    <div class="format-drawer__main">
-      <!-- your script, with what formatting it costs (shown before anything is spent) -->
-      <section class="format-drawer__script" :aria-label="t('ai.format.yourScript')">
-        <span class="format-drawer__over">{{ t('ai.format.yourScript') }}</span>
-        <p class="format-drawer__orig" dir="auto" tabindex="0">{{ editor.body }}</p>
-        <div v-if="estimate" class="format-drawer__meta" data-testid="format-cost">
-          <span>{{ costText }}</span>
-          <span v-if="estimate.ownKey">{{ paidLine }}</span>
+    <!-- phone: switch between the formatter and the text -->
+    <div class="fa__panes" role="group" :aria-label="t('ai.format.title')">
+      <button type="button" :aria-pressed="mobilePane === 'agent'" @click="mobilePane = 'agent'">{{ t('ai.format.agent.name') }}</button>
+      <button type="button" :aria-pressed="mobilePane === 'text'" @click="mobilePane = 'text'">{{ t('ai.format.mobileText') }}</button>
+    </div>
+
+    <div ref="body" class="fa__body" :style="{ '--fa-chat': String(chatPct / 100) }">
+      <!-- the formatter -->
+      <section class="fa__agent" :aria-label="t('ai.format.agent.name')">
+        <div class="fa__agent-head">
+          <span class="fa__avatar"><AiMark :size="22" :animate="view === 'working'" /></span>
+          <div>
+            <b>{{ t('ai.format.agent.name') }}</b>
+            <small>{{ t('ai.format.agent.sub') }}</small>
+          </div>
         </div>
-      </section>
-      <div class="format-drawer__link-line format-drawer__link-line--first" aria-hidden="true" />
 
-      <!-- what Tilw adds, and the style -->
-      <section class="format-drawer__pick" :aria-label="t('ai.format.pickStyle')">
-        <div class="format-drawer__pick-scroll">
-          <div class="format-drawer__adds">
-            <h3 :id="`${toolsHelpId}-h`" class="format-drawer__h3">{{ t('ai.format.addsTitle') }}</h3>
-            <div class="format-drawer__strip-wrap" :class="{ 'is-end': stripEnd }">
-              <div
-                ref="strip"
-                class="format-drawer__strip"
-                :class="{ 'is-dragging': stripDragging }"
-                role="group"
-                :aria-labelledby="`${toolsHelpId}-h`"
-                :aria-describedby="toolsHelpId"
-                data-testid="format-tools"
-                @scroll="onStripScroll"
-                @pointerdown="onStripDown"
-                @pointermove="onStripMove"
-                @pointerup="onStripUp"
-                @pointercancel="onStripUp"
-                @click.capture="onStripClick"
-                @wheel="onStripWheel"
-              >
-                <button
-                  v-for="tool in FORMAT_TOOLS"
-                  :key="tool"
-                  type="button"
-                  class="format-drawer__tool"
-                  :aria-pressed="choice.isOn(tool)"
-                  :data-tool="tool"
-                  @click="choice.toggle(tool)"
-                >
-                  <span class="format-drawer__tick" aria-hidden="true"><UiGlyph v-if="choice.isOn(tool)" name="check" :size="12" /></span>{{ toolName(tool) }}
-                </button>
-              </div>
-            </div>
-            <div class="format-drawer__tools-row">
-              <span aria-live="polite">{{ toolsCount }}</span>
-              <button type="button" class="format-drawer__text-btn" data-testid="format-tools-all" @click="choice.setAll(!choice.allOn.value)">{{ choice.allOn.value ? t('ai.format.allOff') : t('ai.format.allOn') }}</button>
-            </div>
-            <p :id="toolsHelpId" class="format-drawer__help">{{ toolsHelp }}</p>
-          </div>
+        <div class="fa__thread">
+          <p class="fa__say"><AiMark :size="16" />{{ t('ai.format.agent.hello') }}</p>
 
-          <div class="format-drawer__styles" role="radiogroup" :aria-labelledby="`${ruleId}-h`">
-            <h3 :id="`${ruleId}-h`" class="format-drawer__h3">{{ t('ai.format.styleTitle') }}</h3>
-            <label v-for="s in FORMAT_STYLES" :key="s" class="format-drawer__style" :class="{ 'is-on': choice.style.value === s, 'is-add': s === 'custom' }" :title="t(`ai.format.styles.${s}.hint`)">
-              <input v-model="choice.style.value" type="radio" name="format-style" :value="s" :data-testid="`format-style-${s}`">
-              <span class="format-drawer__style-text">
-                <span>{{ s === 'custom' ? t('ai.format.addCustom') : styleName(s) }}</span>
-                <small v-if="s !== 'custom'">{{ t(`ai.format.styles.${s}.hint`) }}</small>
-              </span>
-              <UiGlyph v-if="choice.style.value === s" name="check" :size="16" />
-            </label>
-            <div v-if="choice.style.value === 'custom'" class="format-drawer__custom">
-              <label :for="ruleId" class="visually-hidden">{{ t('ai.format.rule.label') }}</label>
-              <textarea
-                :id="ruleId"
-                v-model="choice.rule.value"
-                rows="3"
-                dir="auto"
-                maxlength="600"
-                :placeholder="t('ai.format.rule.placeholder')"
-                :aria-invalid="!!ruleError || undefined"
-                :aria-describedby="`${ruleId}-n ${ruleId}-e`"
-                data-testid="format-rule"
-              />
-              <span :id="`${ruleId}-n`" class="format-drawer__count">{{ t('ai.format.rule.count', { n: choice.ruleLength.value }) }}</span>
-              <p v-if="ruleError" :id="`${ruleId}-e`" class="format-drawer__err" role="alert">{{ ruleError }}</p>
-            </div>
-          </div>
-
-          <template v-if="view === 'cost'">
-            <AiMessage v-if="editor.readOnly" :title="t('ai.errors.read_only.title')" :text="t('ai.format.readOnly')" />
-            <!-- Nothing to format yet: the logo writes itself, and back to the editor to write. -->
-            <UiEmptyState v-else-if="empty" class="format-drawer__empty" compact motion="pen" :title="t('empty.format.title')" :text="t('empty.format.text')">
-              <UiButton tone="secondary" size="sm" @click="emit('close')">{{ t('empty.format.back') }}</UiButton>
-            </UiEmptyState>
-            <AiMessage v-else-if="shortCopy" :title="shortCopy.title" :text="shortCopy.text" data-testid="format-short">
-              <template #actions>
-                <UiButton v-if="!plan.isPro && upgrade.available.value" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
-                <UiButton tone="secondary" to="/app/settings/ai">{{ t('ai.common.creditsLink') }}</UiButton>
-              </template>
-            </AiMessage>
+          <template v-if="askLine && (view === 'working' || suggestion)">
+            <div class="fa__me" dir="auto">{{ askLine.style }}<template v-if="askLine.note"> · «{{ askLine.note }}»</template></div>
+            <p v-if="view === 'working'" class="fa__say fa__say--quiet"><AiMark :size="16" animate />{{ t('ai.format.agent.working') }}</p>
+            <button v-else-if="suggestion" type="button" class="fa__try" :class="{ 'is-shown': !viewing }" @click="closeTry">
+              <span><b>{{ tryLine(suggestion) }}</b><small>{{ resultSummary }}</small></span>
+              <em>{{ viewing ? t('ai.format.agent.view') : t('ai.format.agent.shown') }}</em>
+            </button>
           </template>
 
-          <!-- Earlier tries: from the script's history, applied again with no new charge -->
-          <div v-if="(view === 'cost' || view === 'preview') && earlier.length" class="format-drawer__tries" data-testid="format-tries">
-            <h3 class="format-drawer__h3">{{ t('ai.format.earlierTries') }}</h3>
-            <ul>
-              <li v-for="v in earlier" :key="v.id">
-                <button type="button" :aria-busy="opening === v.id || undefined" :aria-current="viewing?.id === v.id ? 'true' : undefined" @click="openTry(v)">
-                  <span>{{ tryLine(v) }}</span>
-                  <small>{{ dateTime(v.createdAt) }}</small>
-                  <span class="format-drawer__tag">{{ v.applied ? t('history.applied') : t('history.notApplied') }}</span>
-                </button>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div v-if="showGo" class="format-drawer__go">
-          <UiButton block :disabled="!canFormat || ruleMissing" :loading="busy" data-testid="format-go" @click="format()">{{ goText }}</UiButton>
-          <span v-if="estimate" class="format-drawer__go-note">{{ costText }} · {{ t('ai.format.balanceNow', { n: estimate.balance }) }}</span>
-        </div>
-      </section>
-      <div class="format-drawer__link-line" aria-hidden="true" />
-
-      <!-- preview before formatting; then progress, the result or what went wrong -->
-      <section class="format-drawer__stage" :aria-label="view === 'preview' ? t('ai.format.previewTitle') : t('ai.format.previewLabel')">
-        <div v-if="view === 'loading'" class="format-drawer__skel" aria-busy="true"><UiSkeleton h="22px" w="40%" /><UiSkeleton h="220px" r="10px" /><UiSkeleton h="48px" r="8px" /></div>
-
-        <template v-else-if="view === 'cost'">
-          <div class="format-drawer__stage-head">
-            <span class="format-drawer__over">{{ t('ai.format.previewLabel') }}</span>
-            <small>{{ t('ai.format.previewSub') }}</small>
-          </div>
-          <div class="format-drawer__sample" aria-hidden="true">
-            <MarkedPreview :body="sample.body" :marks="sample.marks" :direction="direction" />
-          </div>
-        </template>
-
-        <div v-else-if="view === 'working'" class="format-drawer__working" aria-busy="true">
-          <LogoMotion motion="load" :width="64" />
-          <b>{{ t('ai.format.working') }}</b>
-          <span>{{ t('ai.format.workingNote') }}</span>
-        </div>
-
-        <template v-else-if="view === 'preview' && shown">
-          <div class="format-drawer__bar">
-            <button type="button" class="format-drawer__round" :aria-label="`${t('ai.format.editor')} · ${t('ai.common.close')}`" @click="emit('close')"><span class="format-drawer__chev" aria-hidden="true" /></button>
-            <div class="format-drawer__seg" role="group" :aria-label="t('ai.format.previewTitle')">
-              <button type="button" :aria-pressed="!showOriginal" @click="showOriginal = false">{{ t('ai.format.formatted') }}</button>
-              <button type="button" :aria-pressed="showOriginal" @click="showOriginal = true">{{ t('ai.format.original') }}</button>
-            </div>
-            <button type="button" class="format-drawer__round" :class="{ 'is-hidden': !earlier.length }" :aria-label="t('ai.format.more')" :aria-expanded="more" @click="more = !more"><UiGlyph name="more" :size="18" /></button>
-          </div>
-          <article class="format-drawer__result">
-            <span class="format-drawer__when">{{ madeAt }}</span>
-            <b class="format-drawer__result-title" dir="auto">{{ editor.title }}</b>
-            <ul class="format-drawer__tags" :aria-label="t('ai.format.tagsLabel')" data-testid="format-tags">
-              <li v-if="viewing" class="format-drawer__tag">{{ t('ai.format.earlierTry') }}</li>
-              <li v-for="tag in tagsOf(shown)" :key="tag" class="format-drawer__tag">{{ tag }}</li>
-            </ul>
-            <div class="format-drawer__text" tabindex="0">
-              <!-- Original shows plain text: the words before any formatting. -->
-              <MarkedPreview v-if="showOriginal" :body="editor.body" :marks="[]" :direction="direction" />
-              <MarkedPreview v-else :body="shown.body" :marks="shown.marks" :direction="direction" data-testid="format-preview" />
-              <div v-if="more && earlier.length" class="format-drawer__tries format-drawer__tries--more">
-                <h3 class="format-drawer__h3">{{ t('ai.format.earlierTries') }}</h3>
-                <ul>
-                  <li v-for="v in earlier" :key="v.id">
-                    <button type="button" :aria-busy="opening === v.id || undefined" @click="openTry(v)">
-                      <span>{{ tryLine(v) }}</span>
-                      <small>{{ dateTime(v.createdAt) }}</small>
-                      <span class="format-drawer__tag">{{ v.applied ? t('history.applied') : t('history.notApplied') }}</span>
-                    </button>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </article>
-          <footer class="format-drawer__foot">
-            <p class="format-drawer__same">
-              <span>{{ viewing ? t('ai.format.tryNoCharge') : t('ai.format.sameShort', { when: expires }) }}</span>
-              <span v-if="spentLine">{{ spentLine }}</span>
-            </p>
-            <div class="format-drawer__acts">
-              <div class="format-drawer__minor">
-                <button type="button" class="format-drawer__phone-only" :disabled="busy || editor.readOnly" data-testid="format-restyle" @click="restyle">{{ t('ai.format.restyle') }}</button>
-                <button v-if="viewing" type="button" :disabled="busy" @click="closeTry">{{ t('library.back') }}</button>
-                <button v-else type="button" :disabled="busy" data-testid="format-discard" @click="discard">{{ t('ai.format.discard') }}</button>
-              </div>
-              <UiButton class="format-drawer__apply" :loading="busy" :disabled="editor.readOnly" data-testid="format-apply" @click="apply">{{ viewing ? t('ai.format.applyTry') : t('ai.format.apply') }}</UiButton>
-            </div>
-          </footer>
-        </template>
-
-        <!-- errors: own key refused, failures, negative balance -->
-        <div v-else-if="view === 'error' && error" class="format-drawer__problem">
-          <AiMessage :title="error.title" :text="error.text" :tone="errorTone" data-testid="format-error">
+          <AiMessage v-if="view === 'error' && error" :title="error.title" :text="error.text" :tone="errorTone" data-testid="format-error">
             <template #actions>
-              <template v-if="error.kind === 'key_refused'">
-                <UiButton :loading="busy" @click="format(true)">{{ t('ai.format.useCreditsPlain') }}</UiButton>
-                <UiButton tone="secondary" to="/app/settings/ai">{{ t('ai.format.checkKey') }}</UiButton>
-              </template>
-              <template v-else-if="error.kind === 'conflict'">
-                <UiButton :loading="busy" @click="loadCost()">{{ t('ai.format.formatAgain') }}</UiButton>
-                <UiButton tone="secondary" @click="discard">{{ t('ai.format.discard') }}</UiButton>
+              <template v-if="error.kind === 'conflict'">
+                <UiButton size="sm" :loading="busy" @click="loadCost()">{{ t('ai.format.formatAgain') }}</UiButton>
+                <UiButton size="sm" tone="secondary" @click="discard">{{ t('ai.format.discard') }}</UiButton>
               </template>
               <template v-else-if="error.kind === 'credits' || error.kind === 'negative'">
-                <UiButton v-if="!plan.isPro && upgrade.available.value" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
-                <UiButton tone="secondary" to="/app/settings/ai">{{ t('ai.common.creditsLink') }}</UiButton>
+                <UiButton v-if="!plan.isPro && upgrade.available.value" size="sm" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
+                <UiButton size="sm" tone="secondary" to="/app/settings/ai">{{ t('ai.common.creditsLink') }}</UiButton>
               </template>
               <template v-else-if="error.kind === 'words_limit'">
-                <UiButton v-if="!plan.isPro && upgrade.available.value" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
-                <UiButton tone="secondary" @click="emit('close')">{{ t('ai.common.close') }}</UiButton>
+                <UiButton v-if="!plan.isPro && upgrade.available.value" size="sm" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
               </template>
               <template v-else-if="error.kind === 'save_failed'">
-                <UiButton tone="secondary" @click="back">{{ t('library.back') }}</UiButton>
+                <UiButton size="sm" tone="secondary" @click="back">{{ t('library.back') }}</UiButton>
               </template>
-              <template v-else-if="error.kind === 'read_only'">
-                <UiButton tone="secondary" @click="emit('close')">{{ t('ai.common.close') }}</UiButton>
-              </template>
-              <template v-else>
-                <UiButton tone="secondary" @click="loadCost()">{{ t('ai.common.retry') }}</UiButton>
+              <template v-else-if="error.kind !== 'read_only'">
+                <UiButton size="sm" tone="secondary" @click="loadCost()">{{ t('ai.common.retry') }}</UiButton>
               </template>
             </template>
           </AiMessage>
-          <span v-if="ownKey && error.kind === 'key_refused'" class="ui-note">{{ providerName(ownKey.provider) }} ••••{{ ownKey.last4 }}</span>
+
+          <AiMessage v-if="view === 'cost' && editor.readOnly" :title="t('ai.errors.read_only.title')" :text="t('ai.format.readOnly')" />
+          <AiMessage v-else-if="view === 'cost' && shortCopy" :title="shortCopy.title" :text="shortCopy.text" data-testid="format-short">
+            <template #actions>
+              <UiButton v-if="!plan.isPro && upgrade.available.value" size="sm" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>
+              <UiButton size="sm" tone="secondary" to="/app/settings/ai">{{ t('ai.common.creditsLink') }}</UiButton>
+            </template>
+          </AiMessage>
+
+          <!-- the styles: Tilw's, the person's saved ones, and a new one -->
+          <p v-if="suggestion || viewing" class="fa__say"><AiMark :size="16" />{{ t('ai.format.agent.again') }}</p>
+          <div class="fa__chips" role="radiogroup" :aria-label="t('ai.format.styleTitle')">
+            <button v-for="s in builtIn" :key="s" type="button" role="radio" class="fa__chip" :aria-checked="isOnStyle(s)" :title="t(`ai.format.styles.${s}.hint`)" :data-testid="`format-style-${s}`" @click="choice.style.value = s">{{ styleName(s) }}</button>
+            <span v-for="st in savedList" :key="st.id" class="fa__saved">
+              <button type="button" role="radio" class="fa__chip" :aria-checked="isOnSaved(st.id)" :title="st.rule" data-testid="format-saved-style" @click="choice.useSaved(st)">{{ st.name }}</button>
+              <button type="button" class="fa__chip-x" :aria-label="t('ai.format.saved.delete', { name: st.name })" data-testid="format-saved-delete" @click="askDelete(st)"><UiGlyph name="close" :size="10" /></button>
+            </span>
+            <button type="button" role="radio" class="fa__chip fa__chip--add" :aria-checked="writingCustom" data-testid="format-style-custom" @click="choice.newCustom()">{{ t('ai.format.agent.addStyle') }}</button>
+          </div>
+          <div v-if="writingCustom" class="fa__custom">
+            <label :for="ruleId">{{ t('ai.format.rule.label') }}</label>
+            <textarea :id="ruleId" v-model="choice.rule.value" rows="3" dir="auto" maxlength="600" :placeholder="t('ai.format.rule.placeholder')" :aria-invalid="!!ruleError || undefined" data-testid="format-rule" />
+            <span class="fa__count">{{ t('ai.format.rule.count', { n: choice.ruleLength.value }) }}</span>
+            <p v-if="ruleError" class="fa__err" role="alert">{{ ruleError }}</p>
+            <div class="fa__save-row">
+              <label :for="styleNameId" class="visually-hidden">{{ t('ai.format.saved.nameLabel') }}</label>
+              <input :id="styleNameId" v-model="styleNameText" type="text" dir="auto" maxlength="80" :placeholder="t('ai.format.saved.namePlaceholder')" data-testid="format-style-name" @keydown.enter.prevent="saveStyle">
+              <button type="button" class="fa__text-btn" :disabled="savingStyle || !choice.cleanRule.value" data-testid="format-style-save" @click="saveStyle">{{ t('ai.format.saved.save') }}</button>
+            </div>
+            <p v-if="saveError" class="fa__err" role="alert">{{ saveError }}</p>
+          </div>
+        </div>
+
+        <!-- the composer: what may change, the note, the tools, and go -->
+        <div class="fa__composer">
+          <div class="fa__changes">
+            <span id="fa-changes" class="fa__changes-label">{{ t('ai.format.changes.label') }}</span>
+            <div
+              ref="strip"
+              class="fa__strip"
+              :class="{ 'is-dragging': stripDragged }"
+              role="group"
+              aria-labelledby="fa-changes"
+              @pointerdown="onStripDown"
+              @pointermove="onStripMove"
+              @pointerup="onStripUp"
+              @pointercancel="onStripUp"
+              @click.capture="onStripClick"
+            >
+              <span class="fa__chip is-locked" :title="t('ai.format.changes.linesAlways')"><UiGlyph name="check" :size="11" />{{ t('ai.format.changes.lines') }}</span>
+              <button v-for="c in changeChips" :key="c.key" type="button" class="fa__chip" :aria-pressed="c.on" :data-testid="`format-change-${c.key}`" @click="c.toggle()">{{ c.label }}</button>
+            </div>
+          </div>
+          <label :for="noteId" class="visually-hidden">{{ t('ai.format.promptNote.title') }}</label>
+          <textarea :id="noteId" v-model="note" class="fa__note" rows="2" dir="auto" maxlength="600" :placeholder="t('ai.format.promptNote.placeholder')" :aria-invalid="!!noteError || undefined" data-testid="format-note" />
+          <p v-if="noteError" class="fa__err" role="alert">{{ noteError }}</p>
+          <div class="fa__go-row">
+            <div class="fa__pop-wrap">
+              <button type="button" class="fa__pill" :aria-expanded="toolsOpen" aria-haspopup="dialog" @click="toolsOpen = !toolsOpen">{{ toolsLabel }}</button>
+              <div v-if="toolsOpen" class="fa__pop fa__pop--up" role="dialog" :aria-label="t('ai.format.addsTitle')">
+                <div class="fa__pop-head"><b>{{ t('ai.format.addsTitle') }}</b><button type="button" class="fa__text-btn" data-testid="format-tools-all" @click="choice.setAll(!choice.allOn.value)">{{ choice.allOn.value ? t('ai.format.allOff') : t('ai.format.allOn') }}</button></div>
+                <div class="fa__tools" role="group" data-testid="format-tools">
+                  <button v-for="tool in FORMAT_TOOLS" :key="tool" type="button" class="fa__chip fa__chip--light" :aria-pressed="choice.isOn(tool)" :data-tool="tool" @click="choice.toggle(tool)">{{ toolName(tool) }}</button>
+                </div>
+              </div>
+            </div>
+            <div class="fa__flex" />
+            <!-- While it works, the live steps take the button's place: nothing to press twice. -->
+            <span v-if="view === 'working'" class="fa__going" role="status"><AiMark :size="18" animate />{{ t('ai.format.working') }}</span>
+            <!-- The AI action: peach with the AI mark. Once a result shows, Apply leads and this one steps back. -->
+            <button
+              v-else
+              type="button"
+              class="fa__go"
+              :class="{ 'is-quiet': !!shown && view === 'preview' }"
+              :disabled="goDisabled"
+              :aria-busy="busy || undefined"
+              data-testid="format-go"
+              @click="format()"
+            >
+              <AiMark :size="18" :animate="busy" />{{ goText }}
+            </button>
+          </div>
         </div>
       </section>
+
+      <div
+        class="fa__divider"
+        role="separator"
+        aria-orientation="vertical"
+        :aria-label="t('ai.format.resize')"
+        :aria-valuemin="MIN"
+        :aria-valuemax="MAX"
+        :aria-valuenow="Math.round(chatPct)"
+        tabindex="0"
+        @pointerdown="onDividerDown"
+        @keydown="onDividerKey"
+      ><span /></div>
+
+      <!-- the text -->
+      <section class="fa__doc" :aria-label="t('ai.format.previewTitle')">
+        <div class="fa__doc-head">
+          <div class="fa__seg" role="group" :aria-label="t('ai.format.previewTitle')">
+            <button type="button" :aria-pressed="mode === 'formatted'" :disabled="!shown" @click="mode = 'formatted'">{{ t('ai.format.formatted') }}</button>
+            <button type="button" :aria-pressed="mode === 'original'" @click="mode = 'original'">{{ t('ai.format.original') }}</button>
+            <button type="button" :aria-pressed="mode === 'both'" :disabled="!shown" @click="mode = 'both'">{{ t('ai.format.both') }}</button>
+          </div>
+          <span v-if="shown" class="fa__meta" data-testid="format-tags">{{ metaLine }}</span>
+          <div class="fa__flex" />
+          <div v-if="allEdits.length" class="fa__pop-wrap">
+            <button type="button" class="fa__pill fa__pill--light fa__pill--edits" :aria-expanded="changesOpen" aria-haspopup="dialog" data-testid="format-changes" @click="changesOpen = !changesOpen">{{ t('ai.format.changes.count', { n: allEdits.length - (viewing ? 0 : reverted.size) }) }}</button>
+            <div v-if="changesOpen" class="fa__pop fa__pop--light" role="dialog" :aria-label="t('ai.format.changes.listTitle')">
+              <div class="fa__pop-head"><b>{{ t('ai.format.changes.listTitle') }}</b><button v-if="!viewing" type="button" class="fa__text-btn" @click="undoAll">{{ t('ai.format.changes.undoAll') }}</button></div>
+              <ul class="fa__edit-list">
+                <li v-for="e in allEdits" :key="e.id" :class="{ 'is-undone': reverted.has(e.id) }">
+                  <span dir="auto"><b :class="`is-${e.kind}`">{{ editWord(e) }}</b> ← {{ e.original }}</span>
+                  <button v-if="!viewing" type="button" class="fa__text-btn" @click="toggleEdit(e.id)">{{ reverted.has(e.id) ? t('ai.format.changes.redo') : t('ai.format.changes.undo') }}</button>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="fa__pop-wrap">
+            <button type="button" class="fa__pill fa__pill--light" :aria-expanded="triesOpen" aria-haspopup="dialog" :disabled="!tryCount" @click="triesOpen = !triesOpen"><UiGlyph name="clock" :size="14" />{{ t('ai.format.tries.button', { n: tryCount }) }}</button>
+            <div v-if="triesOpen" class="fa__pop fa__pop--light fa__pop--end" role="dialog" :aria-label="t('ai.format.tries.title')" data-testid="format-tries">
+              <b class="fa__pop-title">{{ t('ai.format.tries.title') }}</b>
+              <button v-if="suggestion" type="button" class="fa__try-row" :aria-current="!viewing && mode !== 'original' ? 'true' : undefined" @click="closeTry(); mode = 'formatted'">
+                <span><b>{{ tryLine(suggestion) }}</b><small>{{ dateTime(suggestion.createdAt) }}<template v-if="suggestion.edits?.length"> · {{ t('ai.format.changes.count', { n: suggestion.edits.length }) }}</template></small></span>
+                <em>{{ t('ai.format.tries.current') }}</em>
+              </button>
+              <button v-for="v in earlier" :key="v.id" type="button" class="fa__try-row" :aria-current="viewing?.id === v.id ? 'true' : undefined" :aria-busy="opening === v.id || undefined" @click="openTry(v)">
+                <span><b>{{ tryLine(v) }}</b><small>{{ dateTime(v.createdAt) }}<template v-if="v.editCount"> · {{ t('ai.format.changes.count', { n: v.editCount }) }}</template></small></span>
+                <em :class="{ 'is-applied': v.applied }">{{ v.applied ? t('history.applied') : t('ai.format.tries.preview') }}</em>
+              </button>
+              <button type="button" class="fa__try-row fa__try-row--original" @click="showOriginalFromMenu">
+                <span>{{ t('ai.format.tries.original') }}</span>
+                <em>{{ t('ai.format.tries.preview') }}</em>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="fa__page" :class="{ 'is-both': mode === 'both' && shown }">
+          <div v-if="view === 'loading'" class="fa__skel" aria-busy="true"><UiSkeleton h="22px" w="40%" /><UiSkeleton h="220px" r="10px" /></div>
+          <div v-else-if="view === 'working'" class="fa__working" aria-busy="true">
+            <FormatSteps :steps="ai.formatSteps[scriptId] ?? []" />
+            <span>{{ t('ai.format.workingNote') }}</span>
+          </div>
+          <template v-else-if="mode === 'original' || !shown">
+            <UiEmptyState v-if="empty" class="fa__empty" compact motion="pen" :title="t('empty.format.title')" :text="t('empty.format.text')">
+              <UiButton tone="secondary" size="sm" @click="emit('close')">{{ t('empty.format.back') }}</UiButton>
+            </UiEmptyState>
+            <MarkedPreview v-else :body="editor.body" :marks="[]" :direction="direction" />
+          </template>
+          <template v-else>
+            <div class="fa__col">
+              <span v-if="mode === 'both'" class="fa__col-label">{{ t('ai.format.formatted') }}</span>
+              <MarkedPreview :body="shown.body" :marks="shown.marks" :edits="viewing ? shown.edits : shown.edits.filter(e => !reverted.has(e.id))" :direction="direction" data-testid="format-preview" @edit="toggleEdit" />
+            </div>
+            <div v-if="mode === 'both'" class="fa__col fa__col--original">
+              <span class="fa__col-label">{{ t('ai.format.original') }}</span>
+              <MarkedPreview :body="editor.body" :marks="[]" :direction="direction" />
+            </div>
+          </template>
+        </div>
+
+        <footer v-if="view === 'preview' && shown" class="fa__foot">
+          <button v-if="viewing" type="button" class="fa__ghost" :disabled="busy" @click="closeTry">{{ t('library.back') }}</button>
+          <button v-else type="button" class="fa__ghost" :disabled="busy" data-testid="format-discard" @click="discard">{{ t('ai.format.discard') }}</button>
+          <div class="fa__flex" />
+          <UiButton class="fa__apply" :loading="busy" :disabled="editor.readOnly" data-testid="format-apply" @click="apply">{{ viewing ? t('ai.format.applyTry') : t('ai.format.apply') }}</UiButton>
+        </footer>
+        <p v-if="view === 'preview' && spentLine" class="fa__spent" data-testid="format-spent">{{ spentLine }}</p>
+      </section>
     </div>
+
+    <UiDialog v-if="deleting" v-model:open="deletingOpen" :title="t('ai.format.saved.deleteTitle', { name: deleting.name })">
+      <p class="ui-lede">{{ t('ai.format.saved.deleteLede') }}</p>
+      <template #actions>
+        <UiButton tone="danger" :loading="deletingBusy" data-testid="format-saved-delete-confirm" @click="removeStyle">{{ t('ai.format.saved.deleteConfirm') }}</UiButton>
+        <UiButton tone="secondary" :disabled="deletingBusy" @click="deletingOpen = false">{{ t('library.back') }}</UiButton>
+      </template>
+    </UiDialog>
   </section>
 </template>

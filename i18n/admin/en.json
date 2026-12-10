@@ -168,8 +168,6 @@
       "thisMonth": "This month {n}",
       "calls": "Calls",
       "failed": "{n} failed",
-      "ownKey": "Own key",
-      "noCredits": "No credits used",
       "storage": "Storage (in people’s own drives)",
       "drives": "Linked drives",
       "takes": "Takes",
@@ -185,8 +183,7 @@
         "scripts": "Scripts",
         "practiceSessions": "Practice sessions",
         "phoneLinks": "Phone links",
-        "drives": "Linked drives",
-        "ownKeyUsers": "Own-key users"
+        "drives": "Linked drives"
       }
     },
     "users": {
@@ -264,7 +261,6 @@
       "archived": "Archived",
       "ai": "AI this month",
       "failed": "Failed",
-      "ownKey": "Own key",
       "goneTitle": "This person no longer exists",
       "goneText": "The account was deleted. Open the users list to find someone else.",
       "backToUsers": "Back to users",
@@ -291,7 +287,7 @@
         },
         "scheduleDeletion": {
           "title": "Schedule deletion of {name}?",
-          "text": "The account is deleted in 14 days. {name} is signed out everywhere now, their own AI keys are erased and they get an email. Signing in won’t cancel it; you can cancel it before then."
+          "text": "The account is deleted in 14 days. {name} is signed out everywhere now and gets an email. Signing in won’t cancel it; you can cancel it before then."
         },
         "cancelDeletion": {
           "title": "Cancel the deletion of {name}?",
@@ -558,6 +554,33 @@
         "punchy": "Punchy",
         "minimal": "Minimal",
         "custom": "Custom style"
+      },
+      "model": "Model",
+      "cost": "Cost",
+      "margin": "Margin",
+      "marginNote": "Credits at {price} each, less provider cost",
+      "tokensLine": "{input} in · {output} out",
+      "detail": {
+        "open": "Details",
+        "title": "AI call",
+        "back": "Back to AI calls",
+        "prompt": "Prompt version",
+        "tokens": "Tokens",
+        "time": "Time",
+        "ms": "{n} ms",
+        "heldLine": "{charged} charged · {held} held",
+        "noTrace": "No record of the text for this call (speech, or made before this was kept).",
+        "failure": "Why it failed",
+        "detail": "Detail",
+        "chunk": "Failed part",
+        "firstDifference": "First changed word (number {n})",
+        "noPermission": "You need the Content permission to read this person's text.",
+        "before": "Before",
+        "after": "After",
+        "noResult": "No result.",
+        "dropped": "{n} marks were dropped (over the limits or a tool that was off).",
+        "request": "Request settings",
+        "answer": "Answer {n}"
       }
     },
     "ledger": {
@@ -623,7 +646,11 @@
         "settings_format_model": "Changed the model used on credits",
         "settings_seo": "Changed the landing page SEO",
         "flag_set": "Set a feature flag",
-        "flag_remove": "Removed a feature flag"
+        "flag_remove": "Removed a feature flag",
+        "settings_credit_price": "Changed the cost of a credit",
+        "settings_model_price": "Changed a model's token price",
+        "content_call_view": "Read an AI call's text",
+        "content_script_view": "Read a person's script"
       }
     },
     "settings": {
@@ -678,7 +705,7 @@
       },
       "format": {
         "label": "Formatting on Tilw credits",
-        "explain": "Scripts paid with Tilw credits are sent to this provider. People using their own key are not affected. A provider can be chosen once its key is added below.",
+        "explain": "Scripts are formatted with Tilw credits and sent to this provider. A provider can be chosen once its key is added below.",
         "needsKey": "Add a key for that provider first.",
         "inUse": "{provider} is formatting on credits. Choose another provider before removing its key.",
         "confirm": {
@@ -749,6 +776,17 @@
         "seo": "Search visibility",
         "ai": "AI",
         "flags": "Feature flags"
+      },
+      "pricing": {
+        "price": "Token price",
+        "perMillion": "US dollars per million tokens",
+        "input": "Input",
+        "output": "Output",
+        "credit": "Cost of one credit",
+        "creditExplain": "Provider dollars in one credit. A higher value means people spend fewer credits.",
+        "saved": "Pricing saved",
+        "multiple": "People will spend about {n}× the credits with this model.",
+        "needed": "Save a token price for {model} before choosing it."
       }
     },
     "analytics": {
@@ -802,11 +840,9 @@
       "scriptsArchived": "Archived",
       "scriptsCreated": "Created in the period",
       "drivesTitle": "Linked drives",
-      "keysTitle": "People with their own AI key",
       "now": "Now",
       "provider": "Provider",
       "linked": "Linked",
-      "people_col": "People",
       "aiTitle": "AI use by provider and who paid",
       "paidWith": "Paid with",
       "paid": {
@@ -875,7 +911,10 @@
         "pinned": "Pinned",
         "archived": "Archived",
         "untitled": "Untitled",
-        "empty": "No scripts yet."
+        "empty": "No scripts yet.",
+        "tries": "Saved tries",
+        "noTries": "No saved tries.",
+        "readFailed": "Couldn't open this script."
       },
       "conn": {
         "storage": "Linked storage",
@@ -885,11 +924,6 @@
           "linked": "Linked",
           "revoked": "Access revoked"
         },
-        "aiKey": "Own AI key",
-        "noKey": "No own key: AI tools use Tilw credits.",
-        "keyOk": "Works",
-        "keyFailed": "Last check failed",
-        "checked": "checked {date}",
         "devices": "Sessions and devices",
         "noDevices": "No app devices signed in.",
         "platform": {
@@ -1021,7 +1055,8 @@
         "settings": "Settings",
         "audit": "Audit log",
         "admins": "Admins",
-        "feedback": "Feedback"
+        "feedback": "Feedback",
+        "content": "Content (people's scripts)"
       },
       "sectionHint": {
         "users": "People, waitlist, invitations, analytics",

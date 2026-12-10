@@ -9,10 +9,10 @@ import type {
   UploadToken, User, WaitlistEntry,
   ConnectionState, LinkAck, LinkAuth, LinkCommand, LinkEvent, LinkParty, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode,
   PresenceMember, RealtimeSettings, StudioState,
-  AiProvider, Credits, ModelChoices, FormatEstimate, FormatOptions, FormatSuggestion, OwnKey, SpeechLanguage, SpeechPurpose, SpeechResult, SpeechUpload,
+  Credits, FormatEstimate, FormatOptions, FormatProgress, FormatSuggestion, SavedFormatStyle, SpeechLanguage, SpeechPurpose, SpeechResult, SpeechUpload,
   Transcription, TranscriptionEstimate, TranscriptionPermission,
   AddCreditsInput, AdminDashboard, AdminPeriodQuery, AdminOverride, AdminPlan, AdminPlanLimit, AdminSettings, AdminSubscription, AdminSubscriptionRow,
-  AdminUpgradeRequest, AdminUserDetail, AdminUserFilters, AdminUserRow, AdminAiCall, AiCallFilters, AiKeyState, AiUsage, AuditAction,
+  AdminUpgradeRequest, AdminAiCallDetail, AdminScriptContent, ModelPrice, AdminUserDetail, AdminUserFilters, AdminUserRow, AdminAiCall, AiCallFilters, AiKeyState, AiUsage, AuditAction,
   AuditEntry, AuditFilters, ChangePlanInput, CreditEntry, FeatureFlag, GrantSubscriptionInput, LedgerEntry, LedgerFilters,
   FormatProvider, LandingSeo, LimitDefinition, OverrideInput, Page, PaymentsPage, Period, PlanInput, PublicSettings, SignupMode, SubscriptionFilters,
   SubscriptionPatch, UsageGroupBy, AdminLimitValue, Locale,
@@ -218,6 +218,11 @@ export interface AdminPort {
   // ---------- AI ----------
   aiUsage(period: Period, groupBy: UsageGroupBy): Promise<AiUsage>
   aiCalls(filters: AiCallFilters, cursor?: string | null): Promise<Page<AdminAiCall>>
+  /** Feature 013 */
+  aiCall(id: string): Promise<AdminAiCallDetail>
+  userScript(userId: string, scriptId: string): Promise<AdminScriptContent>
+  setCreditUsd(creditUsd: number): Promise<AdminSettings>
+  setModelPrice(model: string, price: ModelPrice | null): Promise<AdminSettings>
   ledger(filters: LedgerFilters, cursor?: string | null): Promise<Page<LedgerEntry>>
 
   // ---------- settings ----------
@@ -342,25 +347,23 @@ export interface RealtimePort {
  * Never carries audio or transcribed text: only lengths, sizes, types and the provider's request id.
  */
 export interface AiPort {
-  /** What formatting this script costs, and how it would be paid. */
+  /** What formatting this script costs. */
   formatEstimate(scriptId: string): Promise<FormatEstimate>
-  /** Charges, formats and stores the suggestion (replacing any older one). Can take up to about 60 s. */
-  format(scriptId: string, opts?: FormatOptions): Promise<FormatSuggestion>
+  /** Charges, formats and stores the suggestion (replacing any older one). Can take up to about 60 s; `onStep` hears each step as it starts. */
+  format(scriptId: string, opts?: FormatOptions, onStep?: (p: FormatProgress) => void): Promise<FormatSuggestion>
   /** The waiting suggestion, or null when there is none (or it expired). */
   suggestion(scriptId: string): Promise<FormatSuggestion | null>
   /** Credits stay spent. */
   discard(scriptId: string): Promise<void>
   /** Versioned save against the suggestion's base version; `conflict` + the script when it changed since. */
-  apply(scriptId: string): Promise<Script>
+  apply(scriptId: string, revert?: string[]): Promise<Script>
   credits(): Promise<Credits>
-  keys(): Promise<OwnKey[]>
-  /** Checked with the provider first; `own_key_refused` and not saved when the provider refuses it. */
-  saveKey(input: { provider: AiProvider; key: string; model?: string | null }): Promise<OwnKey>
-  /** The saved key's model, without sending the key again; null = default. */
-  setKeyModel(model: string | null): Promise<OwnKey>
-  models(): Promise<ModelChoices[]>
-  deleteKey(): Promise<void>
-  checkKey(): Promise<OwnKey>
+  /** The person's saved custom styles, oldest first. */
+  savedStyles(): Promise<SavedFormatStyle[]>
+  /** `validation` with fields.name / fields.rule (too_short, too_long, markup…) or fields.styles = too_many (20). */
+  saveStyle(input: { name: string; rule: string }): Promise<SavedFormatStyle>
+  updateStyle(id: string, input: { name: string; rule: string }): Promise<SavedFormatStyle>
+  deleteStyle(id: string): Promise<void>
   /** `purpose` matters for the type check: video is allowed only for captions. */
   transcriptionEstimate(input: { seconds: number; bytes: number; mimeType: string; purpose?: SpeechPurpose }): Promise<TranscriptionEstimate>
   /** Pays for a short-lived permission to send this audio straight to the speech provider. */

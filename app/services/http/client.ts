@@ -23,14 +23,14 @@ export interface HttpClientOptions {
 export interface RequestOptions {
   body?: unknown
   headers?: Record<string, string>
-  /** `json` (default) parses the body, `blob` returns it as a Blob, `none` ignores it, `raw` returns `{ body, headers }`. */
-  as?: 'json' | 'blob' | 'none' | 'raw'
+  /** `json` (default) parses the body, `blob` returns it as a Blob, `none` ignores it, `raw` returns `{ body, headers }`, `response` the unread Response (streams). */
+  as?: 'json' | 'blob' | 'none' | 'raw' | 'response'
 }
 
 const CODES: readonly PortErrorCode[] = [
   'invalid_credentials', 'validation', 'unauthenticated', 'token_invalid', 'token_expired',
   'conflict', 'not_found', 'rate_limited', 'network', 'unknown',
-  'limit_reached', 'storage_full', 'storage_not_linked', 'partner_offline', 'own_key_refused', 'ai_unavailable',
+  'limit_reached', 'storage_full', 'storage_not_linked', 'partner_offline', 'ai_unavailable',
   'account_suspended', 'signup_closed', 'forbidden', 'super_admin_locked',
   'google_failed', 'google_denied', 'google_email_unverified', 'invitation_email_mismatch',
   'verification_required', 'code_invalid', 'code_expired', 'password_required',
@@ -140,6 +140,7 @@ export function createHttpClient(opts: HttpClientOptions) {
       res = await send(method, path, o, write)
     }
     if (!res.ok) throw await toPortError(res)
+    if (o.as === 'response') return res as T
     if (o.as === 'none' || res.status === 204) return undefined as T
     if (o.as === 'blob') return (await res.blob()) as T
     const text = await res.text()

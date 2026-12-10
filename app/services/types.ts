@@ -101,14 +101,41 @@ export const TOOL_MARK: Record<FormatTool, MarkType> = { pauses: 'pause', emphas
 export type FormatStyle = 'natural' | 'short_lines' | 'calm' | 'punchy' | 'minimal' | 'custom'
 export const FORMAT_STYLES: readonly FormatStyle[] = ['natural', 'short_lines', 'calm', 'punchy', 'minimal', 'custom']
 
+/** Where a running format is, as the server tells it (one step after another; `retrying` only when a part changed words). */
+export type FormatStep = 'reading' | 'writing' | 'retrying' | 'checking' | 'saving'
+export const FORMAT_STEPS: readonly FormatStep[] = ['reading', 'writing', 'retrying', 'checking', 'saving']
+export interface FormatProgress {
+  step: FormatStep
+  /** Parts of the script sent together (`writing`), or asked again (`retrying`). */
+  parts?: number
+}
+
 export interface FormatOptions {
-  useCredits?: boolean
   /** Missing = all seven; [] = line breaks only. */
   tools?: FormatTool[]
   style?: FormatStyle
   /** Required for `custom`: 8–300 characters, no markup, links, emails or hidden characters. */
   customRule?: string | null
+  /** A short note to the formatter with any style: 2–300 characters, same checks as `customRule`. */
+  note?: string | null
+  /** The formatter may fix spelling and grammar mistakes (each change listed and undoable). */
+  fixSpelling?: boolean
+  /** The formatter may swap a word or short phrase that is hard to say aloud. */
+  allowRewording?: boolean
 }
+
+/** A custom style the person saved to use again: formatting with it sends `rule` as `customRule`. */
+export interface SavedFormatStyle {
+  id: string
+  /** 1–40 characters. */
+  name: string
+  /** 8–300 characters. */
+  rule: string
+  createdAt: string
+  updatedAt: string
+}
+/** How many styles one person keeps. */
+export const MAX_SAVED_STYLES = 20
 
 export interface ReadingPosition {
   paragraph: number
@@ -209,7 +236,7 @@ export interface LegacyScript {
 // ---------- Release 2: plans, storage, history, account (specs/003-accounts-plans-storage/data-model.md) ----------
 
 /** Known keys: scripts.max_active, scripts.max_words, takes.max_minutes, ai.credits_monthly, storage.auto_sync,
- * storage.providers, history.versions, history.days, byok.allowed, phone_link.allowed. Others may appear later. */
+ * storage.providers, history.versions, history.days, phone_link.allowed. Others may appear later. */
 export type LimitKey = string
 
 export interface LimitValue {
@@ -320,6 +347,8 @@ export interface ScriptVersionSummary {
   style?: FormatStyle | null
   tools?: FormatTool[] | null
   applied?: boolean
+  /** Format tries: how many words the run changed. */
+  editCount?: number
 }
 
 export interface ScriptVersion extends ScriptVersionSummary {
@@ -327,6 +356,7 @@ export interface ScriptVersion extends ScriptVersionSummary {
   body: string
   marks: DeliveryMark[]
   direction: TextDirection
+  edits?: FormatEdit[]
 }
 
 export interface Device {
@@ -375,8 +405,6 @@ export type PortErrorCode
     | 'storage_not_linked'
   /** Feature 004 (phone link): the other side of the link isn't connected, so nothing was delivered. */
     | 'partner_offline'
-  /** Feature 005 (AI): the provider refused the person's own key; credits were not used. */
-    | 'own_key_refused'
   /** Feature 005 (AI): the provider failed or the formatter changed words; credits were refunded. */
     | 'ai_unavailable'
   /** Feature 006 (backend 005): the account is suspended; any signed-in call ends the session with this. */
@@ -580,21 +608,10 @@ export type SpeechLanguage = 'ar' | 'en' | 'auto'
 export type SpeechPurpose = 'text' | 'captions'
 export type AiCapability = 'format' | 'transcribe' | 'captions'
 
-export interface OwnKeyState {
-  provider: AiProvider
-  last4: string
-  usable: boolean
-  /** `byok.allowed` when the plan turned own keys off. */
-  reason: string | null
-}
-
 export interface FormatEstimate {
   words: number
   credits: number
   balance: number
-  /** What a call without `useCredits` would use. */
-  paidWith: PaidWith
-  ownKey: OwnKeyState | null
   enough: boolean
 }
 
@@ -617,6 +634,17 @@ export interface FormatSuggestion {
   customRule?: string | null
   /** The format try kept in history for this run. */
   versionId?: string | null
+  /** Word changes the person allowed (spelling fixes, rewording), each undoable before applying. */
+  edits?: FormatEdit[]
+}
+
+/** One word change in a formatted text: where the new words are (UTF-16 offsets) and what they replaced. */
+export interface FormatEdit {
+  id: string
+  start: number
+  end: number
+  original: string
+  kind: 'spelling' | 'reword'
 }
 
 export type CreditKind = 'monthly' | 'plan_change' | 'grant' | 'charge' | 'refund' | 'correction' | 'own_key' | 'overrun'
@@ -653,23 +681,10 @@ export interface ModelChoices {
   options: string[]
 }
 
-export interface OwnKey {
-  capability: 'text'
-  provider: AiProvider
-  /** Null = the provider's default. */
-  model: string | null
-  last4: string
-  checkOk: boolean
-  checkedAt: string
-  usable: boolean
-  reason: string | null
-}
-
 export interface TranscriptionEstimate {
   credits: number
   balance: number
   enough: boolean
-  ownKeyApplies: false
 }
 
 export type TranscriptionState = 'issued' | 'used' | 'failed' | 'expired'
@@ -735,8 +750,6 @@ export const AI_RULES = {
   audioMaxBytes: 200 * 1024 * 1024,
   audioMaxMinutes: 60,
   suggestionHours: 24,
-  ownKeyMin: 20,
-  ownKeyMax: 300,
   modelMax: 100,
   modelName: /^[A-Za-z0-9~][A-Za-z0-9._:/@~-]*$/,
 } as const
@@ -776,10 +789,10 @@ export interface AdminDashboard {
   signups: { total: number; byDay: { date: string; count: number }[] }
   active: { day: number; week: number; month: number }
   storage: { linkedDrives: number; takes: number; bytes: number; bytesInPeriod: number }
-  ai: { creditsUsed: number; creditsUsedThisMonth: number; calls: number; failedCalls: number; ownKeyCalls: number }
+  ai: { creditsUsed: number; creditsUsedThisMonth: number; calls: number; failedCalls: number }
   revenue: { currency: 'USD'; mrrCents: number; payingSubscriptions: number; payments: number; paymentsCents: number }
   attention: { pendingRequests: number; waitlistNotInvited: number }
-  /** Feature 007: headline counts for the period (ownKeyUsers is "now"). */
+  /** Feature 007: headline counts for the period. */
   headlines: DashboardHeadlines
 }
 
@@ -904,7 +917,7 @@ export interface AdminUserDetail {
   credits: { balance: number; monthly: number; monthlyLeft: number; granted: number; month: string }
   sessions: { web: number; devices: AdminDevice[] }
   scripts: { total: number; active: number; archived: number }
-  ai: { month: string; calls: number; failed: number; credits: number; ownKey: { provider: AiProvider; last4: string; checkedAt: string } | null }
+  ai: { month: string; calls: number; failed: number; credits: number }
 }
 
 export interface ChangePlanInput {
@@ -1018,10 +1031,13 @@ export interface UsageFigures {
   credits: number
   words: number
   seconds: number
-  ownKeyCalls: number
   /** Feature 012: formats refused for a custom style's text (no charge), and answers that failed the word checks. */
   ruleInvalid?: number
   failedChecks?: number
+  /** Feature 013: provider tokens, and what Tilw paid for the calls on credits. */
+  inputTokens?: number
+  outputTokens?: number
+  costUsd?: number
 }
 
 export interface UsageGroup extends UsageFigures {
@@ -1037,6 +1053,8 @@ export interface AiUsage {
   groups: UsageGroup[]
   /** Feature 012: format tries made in the period and how many were applied, per style. */
   formatTries?: { style: string; tries: number; applied: number; appliedRate: number }[]
+  /** Feature 013: what one credit sells for on Pro monthly; null without a paid plan. */
+  creditSaleUsd?: number | null
 }
 
 export interface AdminAiCall {
@@ -1058,6 +1076,53 @@ export interface AdminAiCall {
   overrun: boolean
   createdAt: string
   finishedAt: string | null
+  /** Feature 013 */
+  model?: string | null
+  promptVersion?: string | null
+  inputTokens?: number | null
+  outputTokens?: number | null
+  costUsd?: number | null
+  heldCredits?: number | null
+}
+
+/** Feature 013: the stored record of one credit-paid format. Text fields are left out without the `content` permission. */
+export interface AiCallTrace {
+  input?: string
+  output?: { body: string; marks: DeliveryMark[] }
+  request: { model: string; style: string; tools: string[]; rule?: string | null }
+  answers: { text?: string; inputTokens: number; outputTokens: number; stopReason: string | null }[]
+  droppedMarks?: number
+  error?: {
+    reason: string
+    detail: string
+    chunk?: number
+    httpStatus?: number
+    providerMessage?: string
+    firstDifference?: { word: number; original: string; answer: string } | null
+  }
+}
+
+export interface AdminAiCallDetail extends AdminAiCall {
+  canReadText: boolean
+  /** null for calls without one: own key, speech, or made before feature 013. */
+  trace: AiCallTrace | null
+}
+
+/** Feature 013: a person's script with its text and saved format tries (permission `content`). */
+export interface AdminScriptContent {
+  id: string
+  title: string
+  body: string
+  marks: DeliveryMark[]
+  direction: string | null
+  updatedAt: string
+  tries: { id: string; body: string; marks: DeliveryMark[]; style: string | null; tools: string[] | null; aiCallId: string | null; applied: boolean; createdAt: string }[]
+}
+
+/** USD per million input and output tokens. */
+export interface ModelPrice {
+  input: number
+  output: number
 }
 
 export interface AiCallFilters extends Period {
@@ -1115,6 +1180,9 @@ export interface AdminSettings {
   signupMode: SignupMode
   formatProvider: FormatProvider
   formatModels: FormatModel[]
+  /** Feature 013: provider dollars in one credit, and the token price of each priced model. */
+  creditUsd: number
+  modelPrices: Record<string, ModelPrice>
   aiKeys: AiKeyState[]
   flags: FeatureFlag[]
   /** Null until an admin saves it; the web app then uses its own wording (utils/seo.ts). */
@@ -1177,13 +1245,14 @@ export const FLAG_KEY = /^[a-z][a-z0-9_.-]{0,63}$/
 // product analytics, read-only views of one person's takes, scripts, links, connections and preferences, practice.
 // ---------------------------------------------------------------------------------------------------------------
 
-/** The admin sections, in display order. Feature 010 added `feedback` (ratings and reviews). */
-export const ADMIN_SECTIONS = ['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins', 'feedback'] as const
+/** The admin sections, in display order. Feature 010 added `feedback` (ratings and reviews),
+ * feature 013 `content` (people's scripts and format records). */
+export const ADMIN_SECTIONS = ['users', 'money', 'ai', 'plans', 'settings', 'audit', 'admins', 'feedback', 'content'] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
 /** `edit` includes `view`. */
 export type AdminLevel = 'none' | 'view' | 'edit'
 export type AdminRole = 'super' | 'admin'
-/** Always all seven sections in answers. */
+/** Always every section in answers. */
 export type AdminPermissions = Record<AdminSection, AdminLevel>
 /** Any of the sections; left out = none. */
 export type AdminPermissionsInput = Partial<AdminPermissions>
@@ -1212,8 +1281,6 @@ export interface DashboardHeadlines {
   scripts: number
   practiceSessions: number
   phoneLinks: number
-  /** People with an own AI key saved now. */
-  ownKeyUsers: number
 }
 
 export interface DayCount {
@@ -1264,7 +1331,6 @@ export interface AdminAnalytics {
     avgDurationS: number | null
   }
   drives: { linked: number; byProvider: Record<string, number> }
-  ownKeys: { users: number; byProvider: Record<AiProvider, number> }
   /** Feature 009: every account is in one of the first three now; the last counts Google links made in the period. */
   signIn: { passwordOnly: number; googleOnly: number; both: number; googleLinkedInPeriod: number }
   aiUsage: AnalyticsAiRow[]
@@ -1348,7 +1414,6 @@ export interface AdminLink {
 
 export interface AdminConnections {
   storage: { provider: string; accountEmail: string; state: 'linked' | 'revoked'; linkedAt: string }[]
-  aiKeys: { capability: 'text'; provider: AiProvider; last4: string; checkOk: boolean; checkedAt: string }[]
   devices: AdminDevice[]
   webSessions: number
 }

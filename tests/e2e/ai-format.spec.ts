@@ -22,12 +22,11 @@ test('shows the cost first, formats with the same words, and applies with an AI 
   await expect(page.getByTestId('tools-format')).toBeVisible()
   // Feature 012: credits are fractional; 53 words cost 0.1 (per started 100 words).
   await expect(page.getByTestId('format-cost-line')).toHaveText('0.1 رصيد · رصيدك 20')
-  await page.getByTestId('format-cost-line').hover()
-  await expect(page.getByRole('tooltip')).toHaveText('رصيد واحد = 1000 كلمة. يُحسب التنسيق لكل 100 كلمة (0.1 رصيد).')
 
   await page.getByTestId('tools-format').click()
   const drawer = page.getByTestId('format-drawer')
-  await expect(drawer.getByTestId('format-cost')).toContainText('0.1 رصيد')
+  // The cost shows only with the result: before it, the script's words only.
+  await expect(drawer.getByTestId('format-cost')).toHaveText('53 كلمة')
   await expect(drawer.getByTestId('format-balance')).toHaveText('رصيدك الآن: 20')
   const { violations } = await new AxeBuilder({ page }).include('[data-testid="format-drawer"]').withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze()
   expect(violations.map(v => v.id)).toEqual([])

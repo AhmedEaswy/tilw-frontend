@@ -147,7 +147,7 @@ const { dictation } = dictate
           :read-only="editor.readOnly"
           :format-state="format.state.value"
           :format-hint="format.hint.value"
-          :format-rule="format.rule.value"
+          :format-disabled="editor.words === 0"
           @format="formatOpen = true"
           @history="historyOpen = true"
           @marks="openMarks"

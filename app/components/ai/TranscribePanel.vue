@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /**
  * Feature 005 (A3 confirm/working `295:356`, A4 cost `295:428`, A5 cost/working `295:482`): the part every speech
- * flow shares. Shows the length, cost and balance, the language, that own keys don't apply to speech and that audio
- * goes straight to the provider, before anything is spent (US3 #2, US4 #8). Then runs the transcription with its
- * steps and hands the result over. Failures say what happens to the credits without promising a refund (spec
+ * flow shares. Shows the length, cost and balance, the language and that audio goes straight to the provider, before
+ * anything is spent (US3 #2, US4 #8). Then runs the transcription with its steps and hands the result over. Failures say what happens to the credits without promising a refund (spec
  * clarification 5).
  */
 import type { SpeechLanguage, SpeechPurpose, TranscriptionEstimate } from '~/services/types'
@@ -26,7 +25,6 @@ const props = defineProps<{
   afterStep?: string
 }>()
 const emit = defineEmits<{ done: [run: TranscribeRun]; cancel: []; busy: [boolean] }>()
-const ownKeys = useOwnKeys()
 const { t } = useI18n()
 const ai = useAiStore()
 const plan = usePlanStore()
@@ -141,7 +139,6 @@ const langOptions = computed(() => (['auto', 'ar', 'en'] as const).map(v => ({ v
         <div class="transcribe-panel__row"><dt class="transcribe-panel__term">{{ t('ai.speech.balance') }}</dt><dd class="transcribe-panel__value" dir="ltr" data-testid="transcribe-balance">{{ estimate?.balance ?? '…' }}</dd></div>
       </dl>
       <UiSegmented v-model="language" :label="t('ai.common.language')" :options="langOptions" />
-      <p v-if="ownKeys" class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.ownKeyNoSpeech') }}</p>
       <p class="ui-note ui-note--sm ui-note--tight">{{ t('ai.common.privacy') }}</p>
       <AiMessage v-if="short" :title="short.title" :text="short.text" data-testid="transcribe-short">
         <template #actions>

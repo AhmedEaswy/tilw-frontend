@@ -11,11 +11,11 @@
 import { cleanSeo, seoErrors } from '../../utils/seo'
 import type { AdminPort, PracticePort, SettingsPort } from '../ports'
 import {
-  PortError, ADMIN_SECTIONS, DURATION_BUCKETS,
+  PortError, ADMIN_SECTIONS, DURATION_BUCKETS, FORMAT_TOOLS,
   type AdminAnalytics, type AdminConnections, type AdminLevel, type AdminLink, type AdminPermissions, type AdminPermissionsInput,
-  type AdminPreferences, type AdminRole, type AdminRow, type AdminScript, type AdminSection, type AdminTake, type AiProvider,
+  type AdminPreferences, type AdminRole, type AdminRow, type AdminScript, type AdminSection, type AdminTake,
   type AnalyticsAiRow, type DashboardHeadlines, type DurationBucket, type PracticeSession, type PracticeVia, type RemoteTake, type Script,
-  type AddCreditsInput, type AdminAiCall, type AdminDashboard, type AdminPeriodQuery, type AdminLimitValue, type AdminOverride, type AdminPlan, type AdminSettings, type LandingSeo,
+  type AddCreditsInput, type AdminAiCall, type AdminAiCallDetail, type AdminScriptContent, type ModelPrice, type AdminDashboard, type AdminPeriodQuery, type AdminLimitValue, type AdminOverride, type AdminPlan, type AdminSettings, type LandingSeo,
   type AdminStatus, type AdminSubscription, type AdminSubscriptionRow, type AdminUpgradeRequest, type AdminUserDetail, type AdminUserRow,
   type AiCapability, type AiKeyState, type FormatProvider, type AiUsage, type AuditAction, type AuditEntry, type CreditEntry, type CreditKind, type FeatureFlag,
   type Invitation, type LedgerEntry, type Page, type PaymentsPage, type PendingRequestRef, type PersonRef, type SignupMode, type UsageFigures,
@@ -49,6 +49,7 @@ export const AUDIT_ACTIONS: AuditAction[] = [
   ['waitlist.remove', 'WaitlistEntry'], ['invitation.create', 'Invitation'], ['invitation.resend', 'Invitation'], ['invitation.withdraw', 'Invitation'],
   ['settings.signup_mode', 'Setting'], ['settings.ai_key_set', 'Setting'], ['settings.ai_key_remove', 'Setting'],
   ['settings.format_provider', 'Setting'], ['settings.seo', 'Setting'], ['settings.format_model', 'Setting'],
+  ['settings.credit_price', 'Setting'], ['settings.model_price', 'Setting'], ['content.call_view', 'AiCall'], ['content.script_view', 'Script'],
   ['flag.set', 'FeatureFlag'], ['flag.remove', 'FeatureFlag'],
 ].map(([action, targetType]) => ({ action: action!, targetType: targetType! }))
 
@@ -77,7 +78,7 @@ export const ADMIN_ACCESS: Record<keyof AdminPort, Access> = {
   plans: R('plans'), createPlan: W('plans'), updatePlan: W('plans'), setPlanLimit: W('plans'), unsetPlanLimit: W('plans'),
   limitDefinitions: R('plans'), defineLimit: W('plans'),
   subscriptions: R('money'), updateSubscription: W('money'), requests: R('money'), fulfilRequest: W('money'), rejectRequest: W('money'), payments: R('money'),
-  aiUsage: R('ai'), aiCalls: R('ai'), ledger: R('ai'),
+  aiUsage: R('ai'), aiCalls: R('ai'), aiCall: R('ai'), ledger: R('ai'), userScript: R('content'), setCreditUsd: W('settings'), setModelPrice: W('settings'),
   settings: R('settings'), setSignupMode: W('settings'), setFormatProvider: W('settings'), setLandingSeo: W('settings'), setFormatModel: W('settings'), setAiKey: W('settings'), removeAiKey: W('settings'), setFlag: W('settings'), removeFlag: W('settings'),
   auditLog: R('audit'), auditActions: R('audit'),
   analytics: R('users'), userTakes: R('users'), userScripts: R('users'), userLinks: R('users'), userConnections: R('users'), userPreferences: R('users'),
@@ -86,12 +87,19 @@ export const ADMIN_ACCESS: Record<keyof AdminPort, Access> = {
   ratings: R('feedback'), ratingSummary: R('feedback'), userRatings: R('feedback'),
 }
 
+/** Feature 013: the server's default token prices (config/tilw.php). */
+const MODEL_PRICES: Record<string, ModelPrice> = {
+  'claude-haiku-5-5': { input: 0.1, output: 0.5 },
+  'claude-sonnet-5-5': { input: 2, output: 10 },
+  'claude-opus-5-5': { input: 4, output: 20 },
+}
+
 const ALL_EDIT = Object.fromEntries(ADMIN_SECTIONS.map(x => [x, 'edit'])) as AdminPermissions
 /**
  * A grant without permissions (and the 007 migration): edit everywhere but admins. Feature 010: feedback is left out
  * too, so existing admins don't read people's reviews until someone decides to grant it.
  */
-export const DEFAULT_ADMIN_PERMISSIONS: AdminPermissions = { ...ALL_EDIT, admins: 'none', feedback: 'none' }
+export const DEFAULT_ADMIN_PERMISSIONS: AdminPermissions = { ...ALL_EDIT, admins: 'none', feedback: 'none', content: 'none' }
 export const allows = (level: AdminLevel | undefined, need: 'view' | 'edit') => (need === 'view' ? level === 'view' || level === 'edit' : level === 'edit')
 
 interface InsightPractice { id: string; userId: string; scriptId: string | null; startedAt: number; durationS: number; recorded: boolean; via: PracticeVia; createdAt: number }
@@ -115,6 +123,8 @@ interface AdminState {
   signupMode: SignupMode
   formatProvider: FormatProvider
   formatModels: Partial<Record<FormatProvider, string>>
+  creditUsd?: number
+  modelPrices?: Record<string, ModelPrice>
   seo: LandingSeo | null
   flags: FeatureFlag[]
   keys: Partial<Record<AiKeyState['provider'], { last4: string; updatedAt: string; project: string | null }>>
@@ -134,8 +144,6 @@ interface AdminState {
   practice: InsightPractice[]
   /** Seeded phone links (the live ones come from the link mock's own state). */
   links: InsightLink[]
-  /** Seeded own AI keys of other people (the signed-in person's real key comes from the AI mock). */
-  ownKeys: Record<string, { provider: AiProvider; last4: string; checkOk: boolean; checkedAt: number }>
   insightsSeeded: boolean
 }
 
@@ -159,8 +167,6 @@ export interface MockAdminDeps {
     credits: (userId: string) => { balance: number; monthly: number; monthlyLeft: number; granted: number; month: string }
     allEntries: () => (CreditEntry & { userId: string; month: string })[]
     adminEntry: (userId: string, input: AddCreditsInput) => CreditEntry
-    ownKey: (userId: string) => { provider: AiProvider; last4: string; checkedAt: string } | null
-    eraseKey: (userId: string) => void
   }
   /** /__mock: speech to text counts as set up even without a key typed in the console. */
   speechKnob: () => boolean
@@ -216,7 +222,6 @@ export function createMockAdmin(d: MockAdminDeps) {
       roles: s?.roles ?? {},
       practice: s?.practice ?? [],
       links: s?.links ?? [],
-      ownKeys: s?.ownKeys ?? {},
       insightsSeeded: s?.insightsSeeded ?? false,
     }
   }
@@ -299,18 +304,17 @@ export function createMockAdmin(d: MockAdminDeps) {
       })
       s.lastActive[MOCK_ADMIN_ID] = t
       s.suspensions.u_seed09 = { at: t - 3 * DAY, reason: '400 AI calls in an hour', byId: MOCK_ADMIN_ID }
-      // Seeded AI calls over the last 30 days (some failures, some own-key).
+      // Seeded AI calls over the last 30 days (some failures).
       const fails = ['timeout', 'provider_error', 'bad_answer', 'changed_words', 'unverified']
       for (let k = 0; k < 60; k++) {
         const u = people[(k * 5) % people.length]!
         const capability: AiCapability = k % 3 === 0 ? 'transcribe' : k % 7 === 0 ? 'captions' : 'format'
-        const ownKey = capability === 'format' && k % 6 === 1
         const failed = k % 9 === 4
         const units = capability === 'format' ? 400 + ((k * 137) % 2600) : 30 + ((k * 53) % 600)
-        const credits = ownKey || failed ? 0 : Math.max(1, Math.ceil(units / (capability === 'format' ? 1000 : 60)))
+        const credits = failed ? 0 : Math.max(1, Math.ceil(units / (capability === 'format' ? 1000 : 60)))
         s.calls.push({
-          id: `call_seed${k}`, userId: u.id, capability, provider: capability === 'format' ? (ownKey ? 'openai' : 'anthropic') : 'deepgram',
-          paidWith: ownKey ? 'own_key' : 'credits', units, credits, status: failed ? 'failed' : 'succeeded', failure: failed ? fails[k % fails.length]! : null,
+          id: `call_seed${k}`, userId: u.id, capability, provider: capability === 'format' ? 'anthropic' : 'deepgram',
+          paidWith: 'credits', units, credits, status: failed ? 'failed' : 'succeeded', failure: failed ? fails[k % fails.length]! : null,
           createdAt: t - Math.floor((k / 2) * DAY) - 3_600_000,
         })
       }
@@ -406,14 +410,9 @@ export function createMockAdmin(d: MockAdminDeps) {
             : [{ id: `rm_seed${k}`, kind: k % 3 ? 'browser' : 'app', name: k % 3 ? 'Safari on iPhone' : 'Pixel 8', status: open ? 'active' : 'ended', pairedAt: startedAt + 30_000, lastSeenAt: ended ?? t - 30_000, endedAt: ended }],
         })
       }
-      // Own AI keys, Anthropic and OpenAI.
-      people.forEach((u, i) => {
-        if (i % 6 === 2) s.ownKeys[u.id] = { provider: i % 12 === 2 ? 'openai' : 'anthropic', last4: String(1000 + i * 37).slice(-4), checkOk: i % 18 !== 2, checkedAt: t - (i + 1) * DAY }
-      })
-      s.ownKeys.u_seed07 = { provider: 'openai', last4: 'x9Qa', checkOk: true, checkedAt: t - 2 * DAY }
       // The demo admin is the super admin; the second admin has a narrower set of permissions.
       s.roles[MOCK_ADMIN_ID] = { role: 'super', permissions: { ...ALL_EDIT } }
-      s.roles.u_admin2 = { role: 'admin', permissions: { users: 'edit', money: 'view', ai: 'view', plans: 'none', settings: 'none', audit: 'view', admins: 'none', feedback: 'none' } }
+      s.roles.u_admin2 = { role: 'admin', permissions: { users: 'edit', money: 'view', ai: 'view', plans: 'none', settings: 'none', audit: 'view', admins: 'none', feedback: 'none', content: 'none' } }
       s.insightsSeeded = true
     })
   }
@@ -519,15 +518,6 @@ export function createMockAdmin(d: MockAdminDeps) {
       remotes: [...l.remotes].sort((a, b) => a.pairedAt - b.pairedAt).map(r => ({ id: r.id, kind: r.kind, name: r.name, status: r.status, pairedAt: iso(r.pairedAt), lastSeenAt: r.lastSeenAt ? iso(r.lastSeenAt) : null, endedAt: r.endedAt ? iso(r.endedAt) : null })),
     }
   }
-  /** Own AI keys saved now: the seeded ones plus real keys the AI mock holds. */
-  function ownKeysNow() {
-    const out = { ...read().ownKeys }
-    for (const u of db.s.users) {
-      const k = d.ai.ownKey(u.id)
-      if (k) out[u.id] = { provider: k.provider, last4: k.last4, checkOk: true, checkedAt: Date.parse(k.checkedAt) }
-    }
-    return out
-  }
   function bucketOf(ms: number): DurationBucket {
     const sec = ms / 1000
     return sec < 60 ? 'lt1m' : sec < 300 ? '1to5' : sec < 900 ? '5to15' : sec < 1800 ? '15to30' : 'gt30'
@@ -563,7 +553,6 @@ export function createMockAdmin(d: MockAdminDeps) {
     const practice = empty ? [] : read().practice.filter(x => inP(x.startedAt))
     const links = empty ? [] : allLinks().filter(x => inP(x.startedAt))
     const ended = links.filter(x => x.endedAt)
-    const keys = Object.values(empty ? {} : ownKeysNow())
     const calls = empty ? [] : callsAll().filter(c => inP(c.createdAt))
     const aiUsage: AnalyticsAiRow[] = []
     for (const c of calls) {
@@ -613,13 +602,12 @@ export function createMockAdmin(d: MockAdminDeps) {
         return { linked, byProvider: { google_drive: linked } }
       })(),
       signIn: signInCounts(p.from, p.to),
-      ownKeys: { users: keys.length, byProvider: { anthropic: keys.filter(k => k.provider === 'anthropic').length, openai: keys.filter(k => k.provider === 'openai').length, minimax: keys.filter(k => k.provider === 'minimax').length, deepseek: keys.filter(k => k.provider === 'deepseek').length, openrouter: keys.filter(k => k.provider === 'openrouter').length } },
       aiUsage,
     }
   }
   function headlinesOf(p: { from: number; to: number; days: number }): DashboardHeadlines {
     const a = analyticsOf(p)
-    return { takes: a.takes.count, minutes: a.takes.totalMinutes, scripts: a.scripts.createdInPeriod, practiceSessions: a.practice.sessions, phoneLinks: a.phoneLinks.started, ownKeyUsers: a.ownKeys.users }
+    return { takes: a.takes.count, minutes: a.takes.totalMinutes, scripts: a.scripts.createdInPeriod, practiceSessions: a.practice.sessions, phoneLinks: a.phoneLinks.started }
   }
 
   // subscriptions
@@ -714,7 +702,6 @@ export function createMockAdmin(d: MockAdminDeps) {
     const mine = callsAll().filter(x => x.userId === u.id && monthOf(x.createdAt) === month)
     const sus = st.suspensions[u.id]
     const storage = db.s.storage[u.id]
-    const key = d.ai.ownKey(u.id)
     return {
       id: u.id, email: u.email, name: u.name, locale: u.locale, isAdmin: !!u.isAdmin, adminRole: roleOf(u)?.role ?? null, adminPermissions: roleOf(u)?.permissions ?? null,
       status: statusOf(u.id), createdAt: u.createdAt,
@@ -743,7 +730,7 @@ export function createMockAdmin(d: MockAdminDeps) {
         devices: (db.s.devices[u.id] ?? []).filter(x => x.platform !== 'web').map(x => ({ id: x.id, name: x.name, platform: x.platform === 'ios' || x.platform === 'android' ? x.platform : 'other', lastUsedAt: x.lastUsedAt, createdAt: x.createdAt })),
       },
       scripts: { total: scripts.length, active: scripts.filter(x => !x.archivedAt).length, archived: scripts.filter(x => x.archivedAt).length },
-      ai: { month, calls: mine.length, failed: mine.filter(x => x.status === 'failed').length, credits: mine.reduce((n, x) => n + x.credits, 0), ownKey: key ? { provider: key.provider, last4: key.last4, checkedAt: key.checkedAt } : null },
+      ai: { month, calls: mine.length, failed: mine.filter(x => x.status === 'failed').length, credits: mine.reduce((n, x) => n + x.credits, 0) },
     }
   }
   /** Ends every session of the person (web cookie, device tokens). */
@@ -814,7 +801,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       calls: calls.length, succeeded: calls.filter(c => c.status === 'succeeded').length, failed: calls.filter(c => c.status === 'failed').length,
       pending: calls.filter(c => c.status === 'pending').length, credits: calls.reduce((n, c) => n + c.credits, 0),
       words: calls.filter(c => c.capability === 'format').reduce((n, c) => n + c.units, 0),
-      seconds: calls.filter(c => c.capability !== 'format').reduce((n, c) => n + c.units, 0), ownKeyCalls: calls.filter(c => c.paidWith === 'own_key').length,
+      seconds: calls.filter(c => c.capability !== 'format').reduce((n, c) => n + c.units, 0),
       ruleInvalid: calls.filter(c => c.failure === 'rule_invalid').length,
       failedChecks: calls.filter(c => c.failure === 'changed_words' || c.failure === 'failed_checks').length,
     }
@@ -843,7 +830,7 @@ export function createMockAdmin(d: MockAdminDeps) {
       ? { provider, set: true, source: 'stored', last4: k.last4, updatedAt: k.updatedAt, ...(provider === 'deepgram' ? { project: k.project } : {}) }
       : { provider, set: false, source: 'none', last4: null, updatedAt: null, ...(provider === 'deepgram' ? { project: null } : {}) }
   }
-  const settingsOf = (): AdminSettings => ({ signupMode: st.signupMode, formatProvider: st.formatProvider, formatModels: (['anthropic', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ ...modelChoices(p), model: st.formatModels[p] ?? null })), aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
+  const settingsOf = (): AdminSettings => ({ creditUsd: st.creditUsd ?? 0.002, modelPrices: { ...MODEL_PRICES, ...st.modelPrices }, signupMode: st.signupMode, formatProvider: st.formatProvider, formatModels: (['anthropic', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ ...modelChoices(p), model: st.formatModels[p] ?? null })), aiKeys: [keyState('anthropic'), keyState('minimax'), keyState('deepseek'), keyState('openrouter'), keyState('deepgram')], flags: [...st.flags].sort((a, b) => a.key.localeCompare(b.key)), seo: st.seo })
 
   // ---------- the port ----------
   const admin: AdminPort = {
@@ -931,7 +918,7 @@ export function createMockAdmin(d: MockAdminDeps) {
           linkedDrives: empty ? 0 : Object.values(db.s.storage).filter(x => x.state === 'linked').length, takes: takes.length,
           bytes: takes.reduce((n, x) => n + x.sizeBytes, 0), bytesInPeriod: takes.filter(x => Date.parse(x.recordedAt) >= from && Date.parse(x.recordedAt) <= to).reduce((n, x) => n + x.sizeBytes, 0),
         },
-        ai: { creditsUsed: inPeriod.reduce((n, c) => n + c.credits, 0), creditsUsedThisMonth: thisMonth.reduce((n, c) => n + c.credits, 0), calls: inPeriod.length, failedCalls: inPeriod.filter(c => c.status === 'failed').length, ownKeyCalls: inPeriod.filter(c => c.paidWith === 'own_key').length },
+        ai: { creditsUsed: inPeriod.reduce((n, c) => n + c.credits, 0), creditsUsedThisMonth: thisMonth.reduce((n, c) => n + c.credits, 0), calls: inPeriod.length, failedCalls: inPeriod.filter(c => c.status === 'failed').length },
         revenue: { currency: 'USD', mrrCents: mrr, payingSubscriptions: paying.length, payments: paid.length, paymentsCents: paid.reduce((n, r) => n + r.priceCents, 0) },
         attention: {
           pendingRequests: empty ? 0 : db.s.requests.filter(r => r.state === 'pending' && Date.parse(r.expiresAt) > t).length,
@@ -1046,11 +1033,9 @@ export function createMockAdmin(d: MockAdminDeps) {
       const due = d.now() + DELETION_GRACE
       db.write(s => (s.deletion[id] = due))
       signOutEverywhere(id)
-      d.ai.eraseKey(id)
       d.mail(u.email, 'email', null)
       tx((s) => {
         s.deletionBy[id] = a.id
-        delete s.ownKeys[id]
         audit(s, a.id, 'user.delete_schedule', 'User', id, null, { deletionDueAt: iso(due), reason: reason.trim() })
       })
       return detail(u)
@@ -1299,6 +1284,56 @@ export function createMockAdmin(d: MockAdminDeps) {
       return paged(all, cursor)
     }),
 
+    aiCall: id => adminRead((): AdminAiCallDetail => {
+      const c = callsAll().find(x => x.id === id)
+      if (!c) throw new PortError('not_found')
+      const failed = c.status === 'failed'
+      const input = 'Good evening everyone. Tonight I want to talk about one thing, patience.'
+      const body = 'Good evening everyone.\nTonight I want to talk about one thing,\npatience.'
+      return {
+        id: c.id, user: personOrGone(c.userId), capability: c.capability, provider: c.provider, paidWith: c.paidWith, units: c.units, unit: c.capability === 'format' ? 'words' : 'seconds',
+        credits: c.credits, status: c.status, failure: c.failure, style: styleOf(c), ruleLength: null, elapsedMs: 2100, durationSeconds: null, overrun: c.overrun,
+        createdAt: iso(c.createdAt), finishedAt: iso(c.createdAt + 2000), model: 'claude-haiku-5-5', promptVersion: '013.1', inputTokens: 1200, outputTokens: 900, costUsd: 0.00057, heldCredits: c.credits,
+        canReadText: true,
+        trace: c.capability === 'format' && c.paidWith === 'credits'
+          ? {
+              input,
+              ...(failed ? { error: { reason: c.failure ?? 'provider_error', detail: 'http 529', httpStatus: 529, providerMessage: 'Overloaded' } } : { output: { body, marks: [] }, droppedMarks: 0 }),
+              request: { model: 'claude-haiku-5-5', style: styleOf(c) ?? 'natural', tools: [...FORMAT_TOOLS] },
+              answers: failed ? [] : [{ text: body, inputTokens: 1200, outputTokens: 900, stopReason: 'end_turn' }],
+            }
+          : null,
+      }
+    }),
+    userScript: (id, scriptId) => adminRead((): AdminScriptContent => {
+      findUser(id)
+      const x = (db.s.scripts[id] ?? []).find(s => s.id === scriptId)
+      if (!x) throw new PortError('not_found')
+      return { id: x.id, title: x.title, body: x.body, marks: x.marks ?? [], direction: x.direction ?? null, updatedAt: x.updatedAt, tries: [] }
+    }),
+    setCreditUsd: creditUsd => adminWrite((a) => {
+      if (!(creditUsd >= 0.0001 && creditUsd <= 1)) throw new PortError('validation', { creditUsd: 'range' })
+      return tx((s) => {
+        const before = s.creditUsd ?? 0.002
+        if (before !== creditUsd) audit(s, a.id, 'settings.credit_price', 'Setting', 'ai.credit_usd', { creditUsd: before }, { creditUsd })
+        s.creditUsd = creditUsd
+        st = s
+        return settingsOf()
+      })
+    }),
+    setModelPrice: (model, price) => adminWrite((a) => {
+      if (!validModel(model)) throw new PortError('validation', { 'modelPrice.model': 'regex' })
+      return tx((s) => {
+        const prices = { ...s.modelPrices }
+        const before = prices[model] ?? null
+        if (price) prices[model] = price
+        else delete prices[model]
+        audit(s, a.id, 'settings.model_price', 'Setting', 'ai.model_prices', { model, price: before }, { model, price })
+        s.modelPrices = prices
+        st = s
+        return settingsOf()
+      })
+    }),
     settings: () => adminRead(() => {
       st = read()
       return settingsOf()
@@ -1443,12 +1478,10 @@ export function createMockAdmin(d: MockAdminDeps) {
       const u = findUser(id)
       st = read()
       const storage = db.s.storage[id]
-      const key = ownKeysNow()[id]
       return {
         storage: storage && storage.state !== 'none' && storage.accountEmail
           ? [{ provider: 'google_drive', accountEmail: storage.accountEmail, state: storage.state, linkedAt: iso(st.linkedAt[id] ?? Date.parse(u.createdAt)) }]
           : [],
-        aiKeys: key ? [{ capability: 'text', provider: key.provider, last4: key.last4, checkOk: key.checkOk, checkedAt: iso(key.checkedAt) }] : [],
         devices: (db.s.devices[id] ?? []).filter(x => x.platform !== 'web')
           .map(x => ({ id: x.id, name: x.name, platform: x.platform === 'ios' || x.platform === 'android' ? x.platform : 'other' as const, lastUsedAt: x.lastUsedAt, createdAt: x.createdAt }))
           .sort((a, b) => (b.lastUsedAt ?? '').localeCompare(a.lastUsedAt ?? '')),

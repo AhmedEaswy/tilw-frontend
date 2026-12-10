@@ -33,7 +33,6 @@ const headlines = computed(() => {
     { key: 'practiceSessions', value: num(h.practiceSessions), note: inPeriod.value },
     { key: 'phoneLinks', value: num(h.phoneLinks), note: inPeriod.value },
     { key: 'drives', value: num(d.storage.linkedDrives), note: t('admin.dash.now') },
-    { key: 'ownKeyUsers', value: num(h.ownKeyUsers), note: t('admin.dash.now') },
   ]
 })
 const chart = computed(() => (data.value?.signups.byDay ?? []).map(d => ({ label: d.date, value: d.count })))
@@ -118,7 +117,6 @@ const chart = computed(() => (data.value?.signups.byDay ?? []).map(d => ({ label
             <div class="adm-stats adm-strip">
               <AdminStat :label="t('admin.dash.creditsUsed')" :value="num(data.ai.creditsUsed)" :note="t('admin.dash.thisMonth', { n: num(data.ai.creditsUsedThisMonth) })" />
               <AdminStat :label="t('admin.dash.calls')" :value="num(data.ai.calls)" :note="t('admin.dash.failed', { n: data.ai.failedCalls })" />
-              <AdminStat :label="t('admin.dash.ownKey')" :value="num(data.ai.ownKeyCalls)" :note="t('admin.dash.noCredits')" />
             </div>
           </div>
         </section>

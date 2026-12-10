@@ -54,7 +54,6 @@ export const LIMIT_DEFINITIONS: MockLimitDefinition[] = [
   { key: 'history.days', type: 'int', default: null, counted: false, label: { ar: 'أيام السجل', en: 'History days' } },
   { key: 'ai.audio_max_minutes', type: 'int', default: 60, counted: false, label: { ar: 'أطول صوت للتحويل (دقائق)', en: 'Longest audio to transcribe (minutes)' } },
   { key: 'ai.cloud_speech', type: 'bool', default: false, counted: false, label: { ar: 'تحويل الصوت إلى نص (Deepgram)', en: 'Speech to text (Deepgram)' } },
-  { key: 'byok.allowed', type: 'bool', default: false, counted: false, label: { ar: 'مفاتيحك الخاصة للذكاء الاصطناعي', en: 'Your own AI keys' } },
   { key: 'phone_link.allowed', type: 'bool', default: false, counted: false, label: { ar: 'التحكم من الهاتف', en: 'Phone link' } },
 ]
 
@@ -75,7 +74,6 @@ export function seedPlans(): MockPlan[] {
         'storage.providers': ['google_drive'],
         'history.versions': 5,
         'history.days': null,
-        'byok.allowed': true,
         'phone_link.allowed': true,
       },
     },
@@ -94,7 +92,6 @@ export function seedPlans(): MockPlan[] {
         'storage.providers': ['google_drive'],
         'history.versions': null,
         'history.days': 365,
-        'byok.allowed': true,
         'phone_link.allowed': true,
       },
     },

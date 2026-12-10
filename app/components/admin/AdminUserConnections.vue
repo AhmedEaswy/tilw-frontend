@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Feature 007 · user detail · Connections: linked storage, the own AI key (provider and last 4 only), phone links with
- * their remotes (paged), device tokens and the web session count. Never a token, key or credential.
+ * Feature 007 · user detail · Connections: linked storage, phone links with their remotes (paged), device tokens
+ * and the web session count. Never a token, key or credential.
  */
 import type { AdminLink } from '~/services/types'
 import { dateTime, utc } from '~/utils/admin'
@@ -42,23 +42,6 @@ const reason = (r: string | null) => (!r ? '' : te(`admin.userTabs.links.reason.
             </div>
           </dl>
           <p v-else class="adm-muted">{{ t('admin.userTabs.conn.noStorage') }}</p>
-        </div>
-      </section>
-
-      <section class="adm-group" data-testid="own-key">
-        <div class="adm-ghead"><h2>{{ t('admin.userTabs.conn.aiKey') }}</h2></div>
-        <div class="adm-panel">
-          <dl v-if="data.aiKeys.length" class="adm-kv">
-            <div v-for="k in data.aiKeys" :key="`${k.capability}-${k.provider}`">
-              <dt class="adm-conn__prov"><ProviderMark :provider="k.provider" :size="16" />{{ providerName(k.provider) }}</dt>
-              <dd>
-                <span class="adm-ltr">…{{ k.last4 }}</span>
-                <span class="adm-chip" :class="k.checkOk ? 'success' : 'error'">{{ k.checkOk ? t('admin.userTabs.conn.keyOk') : t('admin.userTabs.conn.keyFailed') }}</span>
-                <small class="adm-muted" :title="utc(k.checkedAt)">{{ t('admin.userTabs.conn.checked', { date: dateTime(k.checkedAt, locale) }) }}</small>
-              </dd>
-            </div>
-          </dl>
-          <p v-else class="adm-muted">{{ t('admin.userTabs.conn.noKey') }}</p>
         </div>
       </section>
 

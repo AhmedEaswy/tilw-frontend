@@ -89,8 +89,6 @@ export default defineNuxtConfig({
       environment: 'local',
       /** Feature 006: named in the "account suspended" message when set (NUXT_PUBLIC_SUPPORT_EMAIL). */
       supportEmail: '',
-      /** People's own AI keys (NUXT_PUBLIC_OWN_KEYS=true). Off by default; the API has the matching AI_OWN_KEYS. */
-      ownKeys: false,
       /**
        * "New from audio" → From Google Drive (Google Picker). Both come from the Google Cloud project that owns the
        * OAuth client: a browser API key with the Picker API allowed (NUXT_PUBLIC_GOOGLE_PICKER_API_KEY) and the

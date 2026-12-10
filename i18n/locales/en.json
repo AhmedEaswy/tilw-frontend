@@ -133,7 +133,6 @@
     "storageFull": "There isn't enough space in Google Drive.",
     "storageNotLinked": "Google Drive isn't linked. Link it in Storage settings.",
     "partnerOffline": "The other device isn't connected right now.",
-    "ownKeyRefused": "The provider refused your own key. No credits were used.",
     "aiUnavailable": "AI is unavailable right now. Your credits were refunded.",
     "accountSuspended": "This account is suspended.",
     "accountSuspendedContact": "This account is suspended. Contact support at {email}.",
@@ -720,7 +719,6 @@
     "toHome": "Go to the home page",
     "storageHintNone": "Link Google Drive to keep a copy of your takes",
     "storageHintLinked": "Google Drive linked · Copying: {mode}",
-    "aiPlatforms": "Connect your AI platforms",
     "viewFullPlan": "View full plan",
     "signInMethods": {
       "title": "Sign-in methods",
@@ -797,9 +795,6 @@
       },
       "phone_link": {
         "allowed": "Phone link"
-      },
-      "byok": {
-        "allowed": "Your own AI key"
       }
     },
     "providers": {
@@ -825,8 +820,6 @@
       "archive": "Archive a script",
       "creditsTitle": "Not enough AI credits",
       "creditsText": "Your plan gives you {value} credits a month. Credits renew on the 1st.",
-      "byokTitle": "Your plan doesn't include own keys",
-      "byokText": "Upgrade to use your own key for formatting.",
       "audioTitle": "The audio is longer than your plan allows",
       "audioText": "Your plan allows audio up to {value} minutes."
     }
@@ -1250,7 +1243,6 @@
   "ai": {
     "common": {
       "credits": "{n} credit | {n} credits",
-      "ownKeyNoSpeech": "Own keys don't apply to speech: transcription uses Tilw credits.",
       "privacy": "The audio goes from your browser straight to the speech provider, not to Tilw.",
       "creditsLink": "Your AI credits",
       "upgrade": "Upgrade to Pro",
@@ -1267,13 +1259,12 @@
     "tools": {
       "group": "AI",
       "format": "Format for reading",
-      "formatHint": "{cost} · you have {balance}",
-      "formatOwnKey": "With your own key · no credits",
+      "formatHint": "Up to {cost} · you have {balance}",
       "waiting": "A suggestion is waiting",
       "formatting": "Formatting…",
       "dictate": "Dictate",
       "dictateRecordHint": "Dictate (uses credits: 1 per minute)",
-      "creditRule": "1 credit = {words} words. Formatting is counted per {stepWords} words ({step} credit)."
+      "formatHintShort": "Up to {cost}"
     },
     "format": {
       "title": "Format for reading",
@@ -1281,32 +1272,96 @@
       "heroTitle": "Make your script easy to read aloud",
       "heroSub": "Every word stays yours. Tilw only adds line breaks and reading marks.",
       "yourScript": "Your script",
-      "scriptMeta": "{words} words · {cost}",
+      "scriptMeta": "{words} words",
       "previewLabel": "Preview",
       "previewSub": "Your first lines",
+      "stageEmpty": "Pick a style and press Format. Your formatted text shows here.",
       "goAgain": "Restyle",
       "writeRule": "Write a rule to format",
       "pickStyle": "Pick a style",
       "addCustom": "+ Custom style",
       "formattedAt": "Formatted {when}",
-      "sameShort": "Same words as your script · expires {when}",
       "more": "More",
       "previewTitle": "Preview",
       "lede": "Splits the text into short paragraphs and adds pauses, emphasis and delivery notes. Your words stay your words: not one word changes.",
       "cost": "Cost",
-      "costRule": "1 credit per 1,000 words · this script has {words} words",
+      "costRule": "Credits follow the real cost · this script has {words} words",
       "balanceNow": "Your balance: {n}",
-      "paidCredits": "Paid with Tilw credits",
-      "paidOwnKey": "With your own key ({provider} ••••{last4}). No credits are used.",
-      "keyNotUsed": "Your own key isn't used on your plan, so credits pay.",
-      "keyFailing": "Your key failed its last check, so credits pay until you check it again.",
       "go": "Format · {cost}",
-      "goOwnKey": "Format with my key",
       "note": "The suggestion waits 24 hours. You can close this panel while it formats.",
       "empty": "Write something first.",
       "readOnly": "This script is read-only on your plan, so it can't be formatted.",
       "working": "Formatting…",
-      "workingNote": "This can take up to a minute. You can close this panel: the suggestion will wait for you for 24 hours.",
+      "workingNote": "You can close this panel. We'll keep going and save the suggestion for you.",
+      "both": "Side by side",
+      "mobileText": "Text",
+      "resize": "Width of the chat and the text",
+      "toolsButton": "Tools {n}/{total}",
+      "agent": {
+        "name": "Tilw formatter",
+        "sub": "Adds line breaks and marks · changes a word only if you allow it",
+        "hello": "I'll lay out your script for reading: lines, pauses and marks. Pick a style, or tell me what you want.",
+        "working": "Formatting your script…",
+        "again": "Try another style? Pick one, or tell me what you want.",
+        "addStyle": "+ Add style",
+        "changed": "Changed words ({n}); you can undo any of them",
+        "kept": "Your words as you wrote them",
+        "shown": "Showing",
+        "view": "View"
+      },
+      "changes": {
+        "label": "The formatter changes:",
+        "lines": "Line breaks and marks",
+        "linesAlways": "Always added",
+        "spelling": "Fix spelling and grammar",
+        "reword": "Allow rewording words when needed",
+        "count": "Changes: {n}",
+        "listTitle": "Changes to your words",
+        "undo": "Undo",
+        "redo": "Redo",
+        "undoAll": "Undo all",
+        "was": "Was: {word}",
+        "undoOne": "{word}, was {was}. Press to undo"
+      },
+      "tries": {
+        "button": "Tries ({n})",
+        "title": "All tries",
+        "current": "Current",
+        "preview": "Preview",
+        "original": "Original · before any formatting"
+      },
+      "saved": {
+        "deleteTitle": "Delete the style “{name}”?",
+        "deleteLede": "It goes from your styles on all your devices. Text you already formatted with it stays as it is.",
+        "deleteConfirm": "Delete style",
+        "deleted": "Deleted “{name}”",
+        "title": "My styles",
+        "save": "Save style",
+        "nameLabel": "Style name",
+        "namePlaceholder": "Style name, e.g. Podcast",
+        "nameMissing": "Name the style to save it.",
+        "name_too_short": "Name the style to save it.",
+        "name_too_long": "Keep the name to {n} characters.",
+        "name_other": "Use plain characters in the name.",
+        "tooMany": "You can keep up to {n} styles. Delete one first.",
+        "done": "Saved “{name}”",
+        "delete": "Delete style {name}"
+      },
+      "promptNote": {
+        "title": "Note to the formatter",
+        "optional": "(optional)",
+        "placeholder": "For example: slow down at names, a pause before the ending",
+        "length": "Write 2 to 300 characters, or leave the note empty."
+      },
+      "steps": {
+        "reading": "Reading your script",
+        "writing": "Adding line breaks and marks",
+        "writingParts": "Formatting {n} parts together",
+        "retrying": "A part changed a word, asking again",
+        "checking": "Checking every word is still yours",
+        "saving": "Saving the suggestion",
+        "seconds": "{n}s"
+      },
       "original": "Original",
       "formatted": "Formatted",
       "same": "Your own words in the same order · expires {when}",
@@ -1316,11 +1371,8 @@
       "applied": "Formatting applied. The previous text is in History.",
       "discarded": "Suggestion discarded; your script didn't change. The credits stay spent.",
       "formatAgain": "Format again",
-      "useCredits": "Use Tilw credits this time · {cost}",
-      "checkKey": "Check my key",
       "ready": "The suggestion is ready.",
       "spent": "{cost} used · you have {balance}",
-      "spentOwnKey": "With your own key · no credits used",
       "pause": "Pause {s} s",
       "noteMark": "Note: {note}",
       "saveFailed": {
@@ -1328,7 +1380,6 @@
         "text": "We stopped so your edits aren't lost and older text isn't formatted. Check your connection and save, then try again."
       },
       "goPlain": "Format",
-      "useCreditsPlain": "Use Tilw credits this time",
       "addsTitle": "What Tilw adds",
       "toolsCount": "{n} of {total} tools on · scroll for more",
       "allOn": "Turn all on",
@@ -1392,7 +1443,6 @@
       "earlierTries": "Earlier tries",
       "earlierTry": "Earlier try",
       "tryLine": "Format try · {style} · {n} tools",
-      "tryNoCharge": "Applying an earlier try costs nothing.",
       "applyTry": "Apply this try",
       "earlierText": {
         "title": "This try was made for an earlier text",
@@ -1408,10 +1458,6 @@
         "title": "Your balance is negative: {balance}",
         "text": "Your last audio was longer than declared and was charged in full. Credit-paid tools are paused until your balance covers their cost, at the latest when credits renew on {date}."
       },
-      "byok": {
-        "title": "Your plan doesn't include own keys",
-        "text": "Your current plan doesn't allow saving or using your own key."
-      },
       "words_limit": {
         "title": "Too long to format",
         "text": "Your plan allows up to {max} words in a script, and this one has {words}. No credits were used."
@@ -1423,10 +1469,6 @@
       "read_only": {
         "title": "This script is read-only",
         "text": "On your current plan this script can't be edited."
-      },
-      "key_refused": {
-        "title": "The provider refused your key",
-        "text": "No credits were used. The key may have been revoked or run out of quota."
       },
       "changed_words": {
         "title": "The formatter tried to change your words, so we stopped it",
@@ -1571,30 +1613,6 @@
       "perMonth": "{n} a month",
       "planLink": "Your AI credits"
     },
-    "key": {
-      "title": "Your own key for formatting",
-      "lede": "Use your Anthropic, OpenAI, MiniMax, DeepSeek or OpenRouter key and formatting won't use credits. Tilw checks it with the provider and stores it encrypted; it is never shown in full again.",
-      "provider": "Provider",
-      "field": "Key",
-      "save": "Check and save",
-      "saved": "Your key was checked and saved.",
-      "works": "Works",
-      "failing": "Refused by the provider",
-      "checked": "Last checked {when}",
-      "noCredits": "Formatting uses no credits.",
-      "check": "Check again",
-      "replace": "Replace",
-      "delete": "Delete",
-      "checkOk": "The key works.",
-      "checkFail": "The provider refused the key.",
-      "deleteTitle": "Delete your key?",
-      "deleteText": "It is erased at once, and formatting uses credits again.",
-      "deleted": "Your key was deleted.",
-      "lockedText": "Your current plan doesn't allow own keys.",
-      "notUsed": "Not used on your current plan.",
-      "speechNote": "Own keys are for formatting only. Speech always uses Tilw credits.",
-      "invalid": "A key is 20 to 300 characters."
-    },
     "model": {
       "label": "Model",
       "default": "Default · {model}",
@@ -1602,7 +1620,6 @@
       "name": "Model name",
       "hint": "Write it exactly as the provider does. A wrong name makes formatting fail.",
       "invalid": "A model name has no spaces: letters, numbers and . _ - / : {'@'} ~ only.",
-      "save": "Save model",
       "saved": "Model saved."
     },
     "dictate": {

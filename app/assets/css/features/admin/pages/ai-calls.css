@@ -3,3 +3,29 @@
   @apply text-error;
   font-size: 12px;
 }
+
+/* pages/admin/ai/call/[id] (feature 013): one call's facts, and before beside after. */
+.adm-call__facts {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+.adm-call__facts dt {
+  @apply text-muted;
+  font-size: 12px;
+}
+
+.adm-call__compare {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.adm-call__pre {
+  overflow: auto;
+  max-height: 20rem;
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

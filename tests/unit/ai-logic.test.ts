@@ -116,9 +116,7 @@ describe('error copy', () => {
   it('names each refusal', () => {
     expect(describeAiError(lim('ai.credits_monthly', { balance: 1, cost: 2 }))).toEqual({ kind: 'credits', params: { balance: 1, cost: 2 } })
     expect(describeAiError(lim('ai.credits_monthly', { balance: -4, cost: 2 })).kind).toBe('negative')
-    expect(describeAiError(lim('byok.allowed')).kind).toBe('byok')
     expect(describeAiError(lim('scripts.max_active')).kind).toBe('read_only')
-    expect(describeAiError(new PortError('own_key_refused')).kind).toBe('key_refused')
     expect(describeAiError(new PortError('ai_unavailable', undefined, undefined, undefined, { reason: 'changed_words' })).kind).toBe('changed_words')
     expect(describeAiError(new PortError('ai_unavailable', undefined, undefined, undefined, { reason: 'timeout', retryAfter: 30 }))).toEqual({ kind: 'unavailable', params: { wait: 30 } })
     expect(describeAiError(new PortError('not_found')).kind).toBe('gone')

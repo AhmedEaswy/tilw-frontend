@@ -1,0 +1,66 @@
+/* FormatSteps: a running format, one row per step. __mark (the logo), __now, __list, __step (--done / --now / --todo),
+   __dot, __time. Colours come from the drawer around it (--fd-muted), with the app's tokens as fallback. */
+.format-steps {
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  inline-size: min(100%, 320px);
+  margin-inline: auto;
+
+  & .format-steps__now {
+    font-size: 20px;
+    text-align: center;
+  }
+  & .format-steps__list {
+    @apply grid gap-10;
+    inline-size: 100%;
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .format-steps__step {
+    @apply flex items-center gap-10 text-ink;
+    font-size: 15px;
+    line-height: 1.5;
+    transition: color 0.2s ease;
+
+    &.format-steps__step--todo {
+      color: var(--fd-muted, var(--tilw-text-muted));
+    }
+    &.format-steps__step--now {
+      font-weight: 500;
+    }
+    & .ui-glyph,
+    & svg {
+      flex: none;
+      @apply text-primary;
+    }
+  }
+  & .format-steps__dot {
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+    margin-inline: 3px;
+    border-radius: 50%;
+    background: var(--tilw-border-strong);
+  }
+  & .format-steps__step--now .format-steps__dot {
+    @apply bg-primary;
+    animation: format-steps-pulse 1.2s ease-in-out infinite;
+  }
+  & .format-steps__time {
+    margin-inline-start: auto;
+    color: var(--fd-muted, var(--tilw-text-muted));
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@keyframes format-steps-pulse {
+  50% { opacity: 0.4; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .format-steps .format-steps__step--now .format-steps__dot { animation: none; }
+  .format-steps .format-steps__step { transition: none; }
+}

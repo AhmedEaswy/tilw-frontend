@@ -14,7 +14,7 @@ export default defineConfig({
     url: `http://localhost:${port}`,
     reuseExistingServer: true,
     // The flows run against the in-browser mock, whatever a local .env picks for development.
-    env: { NUXT_PUBLIC_SERVICES_MODE: 'mock', NUXT_PUBLIC_OWN_KEYS: 'true', NUXT_PUBLIC_API_BASE_URL: 'http://localhost:8000' },
+    env: { NUXT_PUBLIC_SERVICES_MODE: 'mock', NUXT_PUBLIC_API_BASE_URL: 'http://localhost:8000' },
     timeout: 240_000,
   },
   projects: [

@@ -35,10 +35,7 @@ test('dashboard headlines open analytics; analytics follows the period in the ad
   await expect(lengths.getByRole('row')).toHaveCount(6)
   await expect(lengths.getByRole('rowheader', { name: 'أكثر من ٣٠ دقيقة' })).toBeVisible()
   await expect(page.getByTestId('recorded-share')).toHaveText(/^\d+%$/)
-  await expect(page.getByTestId('an-keys').getByText('Anthropic')).toBeVisible()
-  await expect(page.getByTestId('an-keys').getByText('OpenAI')).toBeVisible()
   const ai = page.getByTestId('an-ai')
-  await expect(ai.getByRole('row').filter({ hasText: 'مفتاح خاص' })).not.toHaveCount(0)
   await expect(ai.getByRole('row').filter({ hasText: 'رصيد تلو' })).not.toHaveCount(0)
 
   await page.getByRole('button', { name: '7 يومًا' }).click()
@@ -70,11 +67,6 @@ test('user detail tabs: each tab in the address, loading its own list', async ({
 
   await tabs.getByRole('link', { name: 'النشاط' }).click()
   await expect(page.getByTestId('tab-activity')).toBeVisible()
-
-  // An own AI key shows its provider and last four only.
-  await page.goto('/admin/users/u_seed02?tab=connections')
-  await expect(page.getByTestId('own-key').getByText(/^…\w{4}$/)).toBeVisible()
-  await expect(page.getByTestId('own-key').getByText('OpenAI')).toBeVisible()
 })
 
 test('admins: super admin locked; add with people search, edit permissions, remove', async ({ page }) => {

@@ -15,6 +15,7 @@ export const qk = {
     requestsAll: ['admin', 'requests'] as const,
     payments: (filters: object) => ['admin', 'payments', filters] as const,
     aiCalls: (filters: object) => ['admin', 'ai-calls', filters] as const,
+    aiCall: (id: string) => ['admin', 'ai-call', id] as const,
     ledger: (filters: object) => ['admin', 'ledger', filters] as const,
     aiUsage: (filters: object) => ['admin', 'ai-usage', filters] as const,
     audit: (filters: object) => ['admin', 'audit', filters] as const,

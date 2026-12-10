@@ -9,10 +9,11 @@ import {
 } from '../types'
 import type { LinkAuth, Pairing, PairingCode, PhoneLink, PhoneLinkWithCode, RealtimeSettings, Device, MyPlan, PendingEmail, Plan, RemoteTake, Script,
   ScriptDetails, ScriptPage, ScriptPageMeta, TakePage, ScriptSummary, ScriptVersion, ScriptVersionSummary, StorageStatus, SyncMode, UpgradeRequest,
-  UploadToken, User, Verification, Credits, ModelChoices, FormatEstimate, FormatSuggestion, OwnKey, Transcription, TranscriptionEstimate, TranscriptionPermission, Rating, RatingPrompt } from '../types'
+  UploadToken, User, Verification, Credits, FormatEstimate, FormatSuggestion, SavedFormatStyle, Transcription, TranscriptionEstimate, TranscriptionPermission, Rating, RatingPrompt } from '../types'
 import { createHttpClient, type HttpClientOptions } from './client'
 import { fromMeta, type MetaPage } from '../paging'
 import { createHttpRealtime } from './realtime'
+import { readFormatStream } from './formatStream'
 import { createHttpAdmin, createHttpPractice, createHttpSettings } from './admin'
 import { createSpeech } from '../ai/speech'
 
@@ -194,12 +195,15 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
     // Only lengths, sizes, types and the provider's request id go to the API; audio goes to the provider (speech).
     ai: {
       formatEstimate: id => api.get<FormatEstimate>(`/api/scripts/${seg(id)}/format/estimate`),
-      format: (id, o = {}) => api.post<FormatSuggestion>(`/api/scripts/${seg(id)}/format`, {
-        ...(o.useCredits ? { useCredits: true } : {}),
+      // Streamed: the server tells each step as it starts, then the usual answer (formatStream.ts).
+      format: async (id, o = {}, onStep) => readFormatStream(await api.post<Response>(`/api/scripts/${seg(id)}/format`, {
         ...(o.tools ? { tools: o.tools } : {}),
         ...(o.style ? { style: o.style } : {}),
         ...(o.style === 'custom' ? { customRule: o.customRule ?? '' } : {}),
-      }),
+        ...(o.note ? { note: o.note } : {}),
+        ...(o.fixSpelling ? { fixSpelling: true } : {}),
+        ...(o.allowRewording ? { allowRewording: true } : {}),
+      }, { as: 'response', headers: { Accept: 'application/x-ndjson, application/json' } }), onStep),
       suggestion: async (id) => {
         try {
           return await api.get<FormatSuggestion>(`/api/scripts/${seg(id)}/format`)
@@ -209,17 +213,12 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
         }
       },
       discard: id => api.del<void>(`/api/scripts/${seg(id)}/format`),
-      apply: id => api.post<Script>(`/api/scripts/${seg(id)}/format/apply`),
+      apply: (id, revert = []) => api.post<Script>(`/api/scripts/${seg(id)}/format/apply`, revert.length ? { revert } : undefined),
       credits: () => api.get<Credits>('/api/ai/credits'),
-      keys: async () => {
-        const res = await api.get<OwnKey[] | { data: OwnKey[] }>('/api/ai/keys')
-        return Array.isArray(res) ? res : (res?.data ?? [])
-      },
-      saveKey: input => api.put<OwnKey>('/api/ai/keys/text', input),
-      setKeyModel: model => api.patch<OwnKey>('/api/ai/keys/text', { model }),
-      models: () => api.get<ModelChoices[]>('/api/ai/models'),
-      deleteKey: () => api.del<void>('/api/ai/keys/text'),
-      checkKey: () => api.post<OwnKey>('/api/ai/keys/text/check'),
+      savedStyles: () => api.get<SavedFormatStyle[]>('/api/ai/format-styles'),
+      saveStyle: input => api.post<SavedFormatStyle>('/api/ai/format-styles', input),
+      updateStyle: (id, input) => api.put<SavedFormatStyle>(`/api/ai/format-styles/${seg(id)}`, input),
+      deleteStyle: id => api.del<void>(`/api/ai/format-styles/${seg(id)}`),
       transcriptionEstimate: ({ seconds, bytes, mimeType, purpose }) =>
         api.get<TranscriptionEstimate>(`/api/ai/transcriptions/estimate?seconds=${seconds}&bytes=${bytes}&mimeType=${seg(mimeType)}${purpose ? `&purpose=${seg(purpose)}` : ''}`),
       startTranscription: input => api.post<TranscriptionPermission>('/api/ai/transcriptions', input),

@@ -2,7 +2,7 @@
 /**
  * Admin · analytics (feature 007, backend `GET /api/admin/analytics?days=` or `?from=&to=`): product use over the last 7/30/90/365 days or a custom range
  * (period in the address): recordings by length and by day, practice sessions, phone links, scripts, linked drives,
- * own AI keys, how accounts sign in, and AI use by provider × who paid. Aggregates only, no per-person data. Section users (view).
+ * how accounts sign in, and AI use by provider × who paid. Aggregates only, no per-person data. Section users (view).
  */
 import { DURATION_BUCKETS } from '~/services/types'
 import { dateTime, num } from '~/utils/admin'
@@ -31,7 +31,6 @@ const byKind = computed(() => [
 const byVia = computed(() => (['web', 'app', 'phone'] as const).map(v => ({ key: v, label: t(`admin.analytics.via.${v}`), value: data.value?.practice.byVia[v] ?? 0 })))
 const byHost = computed(() => (['web', 'app'] as const).map(v => ({ key: v, label: t(`admin.analytics.host.${v}`), value: data.value?.phoneLinks.byHostKind[v] ?? 0 })))
 const drives = computed(() => Object.entries(data.value?.drives.byProvider ?? {}).map(([p, n]) => ({ key: p, label: providerName(p), value: n, provider: providerMark(p) })))
-const keys = computed(() => (['anthropic', 'openai', 'minimax', 'deepseek', 'openrouter'] as const).map(p => ({ key: p, label: providerName(p), value: data.value?.ownKeys.byProvider[p] ?? 0, provider: providerMark(p) })))
 // Feature 009: how accounts sign in.
 const signIn = computed(() => (['passwordOnly', 'both', 'googleOnly'] as const).map(k => ({ key: k, label: t(`admin.analytics.signIn.${k}`), value: data.value?.signIn[k] ?? 0 })))
 const googleUsers = computed(() => (data.value ? data.value.signIn.both + data.value.signIn.googleOnly : 0))
@@ -153,12 +152,6 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
           <div class="adm-ghead"><h2>{{ t('admin.analytics.drivesTitle') }}</h2><span class="adm-gsub adm-end">{{ t('admin.analytics.now') }}</span></div>
           <div class="adm-card adm-card-pad">
             <AdminBreakdown :rows="drives" :caption="t('admin.analytics.drivesTitle')" :label-head="t('admin.analytics.provider')" :value-head="t('admin.analytics.linked')" />
-          </div>
-        </section>
-        <section class="adm-group" data-testid="an-keys">
-          <div class="adm-ghead"><h2>{{ t('admin.analytics.keysTitle') }}</h2><span class="adm-gsub adm-end">{{ t('admin.analytics.now') }}</span></div>
-          <div class="adm-card adm-card-pad">
-            <AdminBreakdown :rows="keys" :caption="t('admin.analytics.keysTitle')" :label-head="t('admin.analytics.provider')" :value-head="t('admin.analytics.people_col')" />
           </div>
         </section>
       </div>

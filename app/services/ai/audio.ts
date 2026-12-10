@@ -9,7 +9,8 @@ import { AI_RULES, type SpeechPurpose } from '../types'
 /** Credits to hundredths and back, so sums of fractional credits stay exact (18.9, not 18.900000000000002). */
 export const roundCredits = (n: number): number => Math.round(n * 100) / 100
 /**
- * Feature 012: 1 credit per 1,000 words, charged per started 0.1 credit (100 words), at least 0.1. Very long "words"
+ * Feature 013: the server prices formatting from the model's tokens; this is only the mock's stand-in.
+ * 1 credit per 1,000 words, charged per started 0.1 credit (100 words), at least 0.1. Very long "words"
  * count as one word per 6 characters.
  */
 export function creditsForWords(words: number, characters: number): number {

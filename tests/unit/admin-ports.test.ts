@@ -220,7 +220,7 @@ describe('admin port · mock', () => {
     expect(byDay.groups.length).toBeGreaterThanOrEqual(30)
     expect(byDay.groups.reduce((n, g) => n + g.calls, 0)).toBe(byDay.totals.calls)
     const byProvider = await api().aiUsage({}, 'provider')
-    expect(byProvider.groups.map(g => g.key).sort()).toEqual(['anthropic', 'deepgram', 'openai'])
+    expect(byProvider.groups.map(g => g.key).sort()).toEqual(['anthropic', 'deepgram'])
     const byUser = await api().aiUsage({}, 'user')
     expect(byUser.groups[0]!.user?.email).toBeTruthy()
     const failed = await api().aiCalls({ status: 'failed' }, null)

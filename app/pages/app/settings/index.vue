@@ -27,7 +27,6 @@ const planName = computed(() => (plan.my ? (plan.isPro ? t('plan.proName') : t('
 const ai = useAiStore()
 const { renewDate } = useAiText()
 onMounted(() => ai.refreshCredits())
-const ownKeys = useOwnKeys()
 const aiHint = computed(() => (ai.balance === null ? t('ai.credits.settingsHintLoading') : t('ai.credits.settingsHint', { n: ai.balance, date: renewDate.value })))
 const storageHint = computed(() => {
   const st = storage.status
@@ -99,7 +98,7 @@ const rating = useRatingPrompt()
       </NuxtLink>
       <NuxtLink to="/app/settings/ai" class="settings-page__row" data-testid="settings-ai">
         <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="ai" :size="24" /></span>
-        <span class="settings-page__text"><b class="settings-page__label">{{ ownKeys ? t('settings.aiPlatforms') : t('ai.credits.title') }}</b><small class="settings-page__hint">{{ aiHint }}</small></span>
+        <span class="settings-page__text"><b class="settings-page__label">{{ t('ai.credits.title') }}</b><small class="settings-page__hint">{{ aiHint }}</small></span>
         <span class="settings-page__go">{{ t('settings.open') }}</span>
       </NuxtLink>
       <NuxtLink to="/app/settings/phone-links" class="settings-page__row">

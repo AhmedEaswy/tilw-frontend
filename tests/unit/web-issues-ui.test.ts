@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
-/** Web issues that only show in what a component renders: the own-key card and the phone link history. */
+/** Web issues that only show in what a component renders: the phone link history. */
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { computed, onMounted, reactive, ref, useId, watch } from 'vue'
+import { computed, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import OwnKeyCard from '~/components/ai/OwnKeyCard.vue'
 import LinkHistory from '~/components/link/LinkHistory.vue'
 import { linkEndText } from '~/utils/link'
 import { relativeTime } from '~/utils/format'
@@ -26,29 +25,6 @@ function stubNuxt(extra: Record<string, unknown>) {
 afterEach(() => {
   vi.unstubAllGlobals()
   getQueryClient().clear()
-})
-
-describe('own key card: a key the provider refused', () => {
-  function card(checkOk: boolean) {
-    // The API reports `usable` from the plan alone; `checkOk` says whether the provider accepts the key.
-    const key = { capability: 'text', provider: 'anthropic', last4: '1234', checkOk, checkedAt: new Date().toISOString(), usable: true, reason: null }
-    stubNuxt({
-      useAiStore: () => reactive({ key, keyLoaded: true, models: [], loadModels: async () => [] }),
-      usePlanStore: () => ({ limit: () => true, isPro: true }),
-      useUpgrade: () => ({ available: ref(false), open: () => {} }),
-      useLimitError: () => ({ handle: () => false }),
-      useToast: () => ({ show: () => {} }),
-      useAiText: () => ({ errorCopy: () => null }),
-    })
-    return mount(OwnKeyCard, { global: global() })
-  }
-
-  it('does not promise that formatting uses no credits', () => {
-    expect(card(false).text()).not.toContain('Formatting uses no credits')
-  })
-  it('still says so for a working key', () => {
-    expect(card(true).text()).toContain('Formatting uses no credits')
-  })
 })
 
 describe('phone link history', () => {

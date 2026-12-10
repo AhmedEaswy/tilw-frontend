@@ -25,7 +25,6 @@ export function useErrorText() {
       case 'storage_full': return t('errors.storageFull')
       case 'storage_not_linked': return t('errors.storageNotLinked')
       case 'partner_offline': return t('errors.partnerOffline')
-      case 'own_key_refused': return t('errors.ownKeyRefused')
       case 'ai_unavailable': return t('errors.aiUnavailable')
       case 'account_suspended': return support ? t('errors.accountSuspendedContact', { email: support }) : t('errors.accountSuspended')
       case 'signup_closed': return t('errors.signupClosed')

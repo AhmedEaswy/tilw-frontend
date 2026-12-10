@@ -2,14 +2,13 @@
  * Feature 005: mock of backend 004 (AI writing tools), persisted in KV `tilw:mock:ai:v1` (research R9, data-model).
  *
  * - Ledger: a lazy `monthly` entry per UTC month (`ai.credits_monthly`), plan changes, grants (used first), charges,
- *   refunds linked to their charge, `own_key` entries of 0 and `overrun` charges that may take the balance below zero.
+ *   refunds linked to their charge and `overrun` charges that may take the balance below zero.
  *   A charge is refused while the balance is below its cost.
  * - Suggestions: one per script for 24 h, from a word-preserving fake formatter; apply is a versioned save (the
  *   `applyFormatted` hook, which keeps an `ai` history version).
  * - Permissions: `fake` uploads; `complete` takes `fake-<seconds>` (settles on that length), `fake-failed` (refund),
  *   refuses anything else as `not_this_permission`; `fail` refunds nothing; unused permissions expire after 10 min
  *   with their credits kept.
- * - Own key: never stored, only provider and last four; 60 own-key calls an hour.
  */
 import type { AiPort, SpeechPort } from '../ports'
 import {
@@ -21,15 +20,15 @@ import {
   type FormatStyle,
   type FormatSuggestion,
   type FormatTool,
-  type OwnKey,
+  type SavedFormatStyle,
   type Script,
   type SpeechPurpose,
   type Transcription,
   type TranscriptionPermission,
 } from '../types'
-import { AI_RULES, FORMAT_TOOLS, TOOL_MARK } from '../types'
-import { modelChoices, validModel } from './models'
+import { AI_RULES, FORMAT_TOOLS, MAX_SAVED_STYLES, TOOL_MARK } from '../types'
 import { countWords } from '../../utils/text'
+import { revertEdits } from '../../utils/formatEdits'
 import { creditsForSeconds, creditsForWords, isAllowedAudioType, roundCredits } from '../ai/audio'
 import { fakeLive, fakeSpeech, type FakeSpeechMode } from '../ai/speech'
 import type { KV } from './db'
@@ -38,12 +37,9 @@ import type { RawLimit } from './plans'
 const KEY = 'tilw:mock:ai:v1'
 const TOKEN_MS = 5 * 60_000
 const REFUND_WINDOW_MS = 10 * 60_000
-const OWN_KEY_PER_HOUR = 60
 
 export interface MockAiKnobs {
   format: 'ok' | 'slow' | 'unavailable' | 'changed_words'
-  /** The provider refuses own keys (on save, check and use). */
-  keyRefused: boolean
   speech: FakeSpeechMode
   /** Stands for "a Deepgram key is added and Speech to text is on for the plans". */
   cloudSpeech: boolean
@@ -53,7 +49,7 @@ export interface MockAiKnobs {
    */
   everyTool: boolean
 }
-export const DEFAULT_AI_KNOBS: MockAiKnobs = { format: 'ok', keyRefused: false, speech: 'ok', cloudSpeech: false, everyTool: false }
+export const DEFAULT_AI_KNOBS: MockAiKnobs = { format: 'ok', speech: 'ok', cloudSpeech: false, everyTool: false }
 
 interface MockEntry extends CreditEntry {
   userId: string
@@ -69,9 +65,8 @@ interface MockTranscription extends Transcription { userId: string; requestId: s
 interface AiState {
   entries: MockEntry[]
   suggestions: Record<string, FormatSuggestion & { userId: string }>
+  styles: (SavedFormatStyle & { userId: string })[]
   transcriptions: Record<string, MockTranscription>
-  keys: Record<string, OwnKey>
-  ownKeyCalls: Record<string, number[]>
   knobs: MockAiKnobs
 }
 
@@ -192,12 +187,15 @@ export function fakeReadingTools(body: string, every = false): DeliveryMark[] {
   return marks
 }
 
+/** NFC, whitespace collapsed: how the service measures a style, note or name. */
+export const cleanText = (s: string) => s.normalize('NFC').replace(/[ \t\r\n\u00A0]+/g, ' ').trim()
+
 /** Feature 012: a custom style's text, cleaned and checked like the service does; null when it is fine. */
-export function customRuleProblem(rule: string): string | null {
-  const clean = rule.normalize('NFC').replace(/[ \t\r\n\u00A0]+/g, ' ').trim()
+export function customRuleProblem(rule: string, min = 8, max = 300): string | null {
+  const clean = cleanText(rule)
   const n = [...clean].length
-  if (n < 8) return 'too_short'
-  if (n > 300) return 'too_long'
+  if (n < min) return 'too_short'
+  if (n > max) return 'too_long'
   if (/[<>`]/.test(clean)) return 'markup'
   if (/[\p{Cc}\p{Cf}\p{Co}]/u.test(clean)) return 'hidden_characters'
   if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(clean)) return 'email'
@@ -219,9 +217,8 @@ export function createMockAi(d: MockAiDeps) {
     return {
       entries: s?.entries ?? [],
       suggestions: s?.suggestions ?? {},
+      styles: s?.styles ?? [],
       transcriptions: s?.transcriptions ?? {},
-      keys: s?.keys ?? {},
-      ownKeyCalls: s?.ownKeyCalls ?? {},
       knobs: { ...DEFAULT_AI_KNOBS, ...s?.knobs },
     }
   }
@@ -240,6 +237,18 @@ export function createMockAi(d: MockAiDeps) {
     return id
   }
   const iso = (ms = d.now()) => new Date(ms).toISOString()
+  /** A saved style, cleaned and checked like the service does. */
+  function checkedStyle(input: { name: string; rule: string }) {
+    const name = cleanText(input.name)
+    const rule = cleanText(input.rule)
+    const fields: Record<string, string> = {}
+    const n = customRuleProblem(name, 1, 40)
+    const r = customRuleProblem(rule)
+    if (n) fields.name = n
+    if (r) fields.rule = r
+    if (Object.keys(fields).length) throw new PortError('validation', fields)
+    return { name, rule }
+  }
   const intLimit = (userId: string, key: string, fallback: number) => {
     const v = d.limit(userId, key)
     return typeof v === 'number' ? v : fallback
@@ -364,25 +373,6 @@ export function createMockAi(d: MockAiDeps) {
     }
   }
 
-  // ---------- own key ----------
-  const byokAllowed = (userId: string) => d.limit(userId, 'byok.allowed') === true
-  function keyOf(s: AiState, userId: string): OwnKey | null {
-    const k = s.keys[userId]
-    if (!k) return null
-    const allowed = byokAllowed(userId)
-    return { ...k, usable: allowed && k.checkOk, reason: allowed ? null : 'byok.allowed' }
-  }
-  function ownKeyCall(s: AiState, userId: string) {
-    const t = d.now()
-    const recent = (s.ownKeyCalls[userId] ?? []).filter(x => x > t - 3_600_000)
-    if (recent.length >= OWN_KEY_PER_HOUR) {
-      const e = new PortError('rate_limited', undefined, undefined, undefined, { retryAfter: Math.ceil((recent[0]! + 3_600_000 - t) / 1000) })
-      throw e
-    }
-    recent.push(t)
-    s.ownKeyCalls[userId] = recent
-  }
-
   // ---------- suggestions ----------
   function liveSuggestion(s: AiState, userId: string, scriptId: string) {
     const sg = s.suggestions[scriptId]
@@ -437,21 +427,23 @@ export function createMockAi(d: MockAiDeps) {
       const sc = scriptOrThrow(userId, scriptId)
       const words = countWords(sc.body)
       const credits = creditsForWords(words, [...sc.body].length)
-      const key = keyOf(s, userId)
       const b = balance(s, userId)
-      const own = !!key?.usable
-      return {
-        words,
-        credits,
-        balance: b,
-        paidWith: own ? 'own_key' as const : 'credits' as const,
-        ownKey: key ? { provider: key.provider, last4: key.last4, usable: key.usable, reason: key.reason } : null,
-        enough: own || b >= credits,
-      }
+      return { words, credits, balance: b, enough: b >= credits }
     })),
 
-    format: async (scriptId, opts = {}) => {
-      if (read().knobs.format === 'slow') await d.sleep(4000)
+    format: async (scriptId, opts = {}, onStep) => {
+      // The steps the server streams; `slow` spreads them over about four seconds.
+      const mode = read().knobs.format
+      const pause = (ms: number) => (mode === 'slow' ? d.sleep(ms) : Promise.resolve())
+      onStep?.({ step: 'reading', parts: 1 })
+      await pause(500)
+      onStep?.({ step: 'writing', parts: 1 })
+      await pause(2500)
+      if (mode === 'changed_words') onStep?.({ step: 'retrying', parts: 1 })
+      onStep?.({ step: 'checking' })
+      await pause(600)
+      onStep?.({ step: 'saving' })
+      await pause(400)
       return d.call(() => tx((s) => {
         const userId = me()
         const sc = scriptOrThrow(userId, scriptId)
@@ -462,25 +454,15 @@ export function createMockAi(d: MockAiDeps) {
           const problem = customRuleProblem(opts.customRule ?? '')
           if (problem) throw new PortError('validation', { customRule: problem })
         }
-        const cost = creditsForWords(words, [...sc.body].length)
-        const key = keyOf(s, userId)
-        const own = !!key?.usable && !opts.useCredits
-        let entry: MockEntry
-        if (own) {
-          ownKeyCall(s, userId)
-          if (s.knobs.keyRefused) {
-            s.keys[userId]!.checkOk = false
-            s.keys[userId]!.checkedAt = iso()
-            add(s, userId, { kind: 'own_key', amount: 0, monthlyAmount: 0, capability: 'format', status: 'failed' })
-            throw new PortError('own_key_refused')
-          }
-          entry = add(s, userId, { kind: 'own_key', amount: 0, monthlyAmount: 0, capability: 'format', status: 'pending' })
-        } else {
-          entry = charge(s, userId, cost, 'format')
+        if (opts.note && cleanText(opts.note)) {
+          const problem = customRuleProblem(opts.note, 2)
+          if (problem) throw new PortError('validation', { note: problem })
         }
+        const cost = creditsForWords(words, [...sc.body].length)
+        const entry = charge(s, userId, cost, 'format')
         const mode = s.knobs.format
         if (mode === 'unavailable' || mode === 'changed_words') {
-          if (!own) refund(s, entry.id)
+          refund(s, entry.id)
           entry.status = 'failed'
           throw new PortError('ai_unavailable', undefined, undefined, undefined, mode === 'changed_words' ? { reason: 'changed_words' } : { reason: 'provider_error', retryAfter: 30 })
         }
@@ -491,7 +473,7 @@ export function createMockAi(d: MockAiDeps) {
         const on = new Set(tools.map(t => TOOL_MARK[t]))
         out.marks = [...out.marks, ...fakeReadingTools(out.body, s.knobs.everyTool)].filter(m => on.has(m.type)).sort((a, b) => a.start - b.start)
         if (!sameWords(out.body, sc.body)) {
-          if (!own) refund(s, entry.id)
+          refund(s, entry.id)
           entry.status = 'failed'
           throw new PortError('ai_unavailable', undefined, undefined, undefined, { reason: 'changed_words' })
         }
@@ -505,8 +487,8 @@ export function createMockAi(d: MockAiDeps) {
           body: out.body,
           marks: out.marks,
           words,
-          credits: own ? 0 : cost,
-          paidWith: own ? 'own_key' : 'credits',
+          credits: cost,
+          paidWith: 'credits',
           balance: 0,
           expiresAt: iso(d.now() + AI_RULES.suggestionHours * 3_600_000),
           createdAt: iso(),
@@ -533,11 +515,12 @@ export function createMockAi(d: MockAiDeps) {
       delete s.suggestions[scriptId]
     })),
 
-    apply: scriptId => d.call(() => tx((s) => {
+    apply: (scriptId, revert = []) => d.call(() => tx((s) => {
       const userId = me()
       const sg = liveSuggestion(s, userId, scriptId)
       if (!sg) throw new PortError('not_found')
-      const out = d.applyFormatted(userId, scriptId, sg.body, sg.marks, sg.baseVersion)
+      const chosen = revertEdits(sg.body, sg.marks, sg.edits ?? [], new Set(revert))
+      const out = d.applyFormatted(userId, scriptId, chosen.body, chosen.marks, sg.baseVersion)
       if (sg.versionId) d.markTryApplied(scriptId, sg.versionId)
       delete s.suggestions[scriptId]
       return out
@@ -545,51 +528,31 @@ export function createMockAi(d: MockAiDeps) {
 
     credits: () => d.call(() => tx(s => creditsOf(s, me()))),
 
-    keys: () => d.call(() => tx((s) => {
-      const k = keyOf(s, me())
-      return k ? [k] : []
-    })),
-
-    saveKey: ({ provider, key, model = null }) => d.call(() => tx((s) => {
+    savedStyles: () => d.call(() => tx((s) => {
       const userId = me()
-      if (!byokAllowed(userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'byok.allowed', value: false, usage: null })
-      const fields: Record<string, string> = {}
-      if (provider !== 'anthropic' && provider !== 'openai' && provider !== 'minimax' && provider !== 'deepseek' && provider !== 'openrouter') fields.provider = 'in'
-      const k = (key ?? '').trim()
-      if (k.length < AI_RULES.ownKeyMin) fields.key = 'min'
-      else if (k.length > AI_RULES.ownKeyMax) fields.key = 'max'
-      if (!validModel(model)) fields.model = 'regex'
-      if (Object.keys(fields).length) throw new PortError('validation', fields)
-      if (s.knobs.keyRefused) throw new PortError('own_key_refused')
-      s.keys[userId] = { capability: 'text', provider, model, last4: k.slice(-4), checkOk: true, checkedAt: iso(), usable: true, reason: null }
-      return keyOf(s, userId)!
+      return s.styles.filter(x => x.userId === userId).map(({ userId: _u, ...x }) => x)
     })),
-
-    setKeyModel: model => d.call(() => tx((s) => {
+    saveStyle: input => d.call(() => tx((s) => {
       const userId = me()
-      if (!byokAllowed(userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'byok.allowed', value: false, usage: null })
-      const k = s.keys[userId]
-      if (!k) throw new PortError('not_found')
-      if (!validModel(model)) throw new PortError('validation', { model: 'regex' })
-      k.model = model
-      return keyOf(s, userId)!
+      const { name, rule } = checkedStyle(input)
+      if (s.styles.filter(x => x.userId === userId).length >= MAX_SAVED_STYLES) throw new PortError('validation', { styles: 'too_many' })
+      const at = iso()
+      const style = { id: uid('st'), userId, name, rule, createdAt: at, updatedAt: at }
+      s.styles.push(style)
+      const { userId: _u, ...out } = style
+      return out
     })),
-
-    models: () => d.call(() => (['anthropic', 'openai', 'minimax', 'deepseek', 'openrouter'] as const).map(p => modelChoices(p))),
-
-    deleteKey: () => d.call(() => tx((s) => {
-      const userId = me()
-      if (!s.keys[userId]) throw new PortError('not_found')
-      delete s.keys[userId]
+    updateStyle: (id, input) => d.call(() => tx((s) => {
+      const style = s.styles.find(x => x.id === id && x.userId === me())
+      if (!style) throw new PortError('not_found')
+      Object.assign(style, checkedStyle(input), { updatedAt: iso() })
+      const { userId: _u, ...out } = style
+      return out
     })),
-
-    checkKey: () => d.call(() => tx((s) => {
-      const userId = me()
-      const k = s.keys[userId]
-      if (!k) throw new PortError('not_found')
-      k.checkOk = !s.knobs.keyRefused
-      k.checkedAt = iso()
-      return keyOf(s, userId)!
+    deleteStyle: id => d.call(() => tx((s) => {
+      const i = s.styles.findIndex(x => x.id === id && x.userId === me())
+      if (i < 0) throw new PortError('not_found')
+      s.styles.splice(i, 1)
     })),
 
     transcriptionEstimate: input => d.call(() => tx((s) => {
@@ -597,7 +560,7 @@ export function createMockAi(d: MockAiDeps) {
       validateAudio(userId, input)
       const credits = creditsForSeconds(input.seconds)
       const b = balance(s, userId)
-      return { credits, balance: b, enough: b >= credits, ownKeyApplies: false as const }
+      return { credits, balance: b, enough: b >= credits }
     })),
 
     startTranscription: input => d.call(() => tx((s) => {
@@ -731,11 +694,6 @@ export function createMockAi(d: MockAiDeps) {
         ? add(s, userId, { kind: 'grant', amount: input.amount, monthlyAmount: 0, endsAt: input.endsAt ?? null, reason: input.reason })
         : add(s, userId, { kind: 'correction', amount: input.amount, monthlyAmount: input.amount, reason: input.reason })
       return publicEntry(e)
-    }),
-    ownKey: (userId: string) => tx(s => s.keys[userId] ?? null),
-    /** Account deletion by an admin erases the person's own keys. */
-    eraseKey: (userId: string) => tx((s) => {
-      delete s.keys[userId]
     }),
   }
 

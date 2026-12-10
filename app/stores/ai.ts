@@ -1,21 +1,22 @@
 import { defineStore } from 'pinia'
-import { isPortError, type AiProvider, type Credits, type FormatOptions, type FormatSuggestion, type ModelChoices, type OwnKey, type Script } from '~/services/types'
+import { isPortError, type Credits, type FormatOptions, type FormatProgress, type FormatSuggestion, type SavedFormatStyle, type Script } from '~/services/types'
 
 /**
- * Feature 005: AI writing tools state (data-model `useAiStore`). Server state only: the own key is never kept here in
- * full (SC-003), and no transcript or audio is stored. Every charging answer carries the balance, so the balance shown
- * follows each action without a reload (research R8).
+ * Feature 005: AI writing tools state (data-model `useAiStore`). Server state only: no transcript or audio is
+ * stored. Every charging answer carries the balance, so the balance shown follows each action without a reload
+ * (research R8).
  */
 export const useAiStore = defineStore('ai', () => {
   const credits = ref<Credits | null>(null)
   const balance = ref<number | null>(null)
-  const key = ref<OwnKey | null>(null)
-  const keyLoaded = ref(false)
-  const models = ref<ModelChoices[]>([])
   /** Waiting suggestion per script: null = none, missing = not asked yet. */
   const suggestions = ref<Record<string, FormatSuggestion | null>>({})
   /** A format request is running for this script (it survives closing the drawer; research R7). */
   const formatting = ref<Record<string, boolean>>({})
+  /** The step a running format is on, with the steps it passed (kept while the drawer is closed). */
+  const formatSteps = ref<Record<string, FormatProgress[]>>({})
+  /** The person's saved custom styles; null until loaded. */
+  const savedStyles = ref<SavedFormatStyle[] | null>(null)
 
   const api = () => useServices().ai
   const negative = computed(() => typeof balance.value === 'number' && balance.value < 0)
@@ -35,35 +36,6 @@ export const useAiStore = defineStore('ai', () => {
     void loadCredits().catch(() => {})
   }
 
-  async function loadKey() {
-    const list = await api().keys()
-    key.value = list.find(k => k.capability === 'text') ?? null
-    keyLoaded.value = true
-    return key.value
-  }
-  /** The key text goes straight to the port and is not kept anywhere in the app. */
-  async function saveKey(provider: AiProvider, secret: string, model: string | null = null) {
-    key.value = await api().saveKey({ provider, key: secret, model })
-    keyLoaded.value = true
-    return key.value
-  }
-  async function setKeyModel(model: string | null) {
-    key.value = await api().setKeyModel(model)
-    return key.value
-  }
-  async function loadModels() {
-    models.value = await api().models()
-    return models.value
-  }
-  async function checkKey() {
-    key.value = await api().checkKey()
-    return key.value
-  }
-  async function deleteKey() {
-    await api().deleteKey()
-    key.value = null
-  }
-
   async function estimate(scriptId: string) {
     const e = await api().formatEstimate(scriptId)
     setBalance(e.balance)
@@ -79,19 +51,42 @@ export const useAiStore = defineStore('ai', () => {
 
   async function format(scriptId: string, opts: FormatOptions = {}) {
     formatting.value = { ...formatting.value, [scriptId]: true }
+    formatSteps.value = { ...formatSteps.value, [scriptId]: [] }
+    const onStep = (p: FormatProgress) => {
+      formatSteps.value = { ...formatSteps.value, [scriptId]: [...(formatSteps.value[scriptId] ?? []), p] }
+    }
     try {
-      const s = await api().format(scriptId, opts)
+      const s = await api().format(scriptId, opts, onStep)
       suggestions.value = { ...suggestions.value, [scriptId]: s }
       setBalance(s.balance)
       refreshCredits()
       return s
     } catch (e) {
-      // A refused or failed call may have refunded credits, or changed the key's check result.
+      // A refused or failed call may have refunded credits.
       refreshCredits()
       throw e
     } finally {
+      // The steps stay until the next run starts, so the list doesn't jump back while the drawer switches view.
       formatting.value = { ...formatting.value, [scriptId]: false }
     }
+  }
+
+  async function loadStyles() {
+    savedStyles.value = await api().savedStyles()
+    return savedStyles.value
+  }
+  async function saveStyle(input: { name: string; rule: string }) {
+    const style = await api().saveStyle(input)
+    savedStyles.value = [...(savedStyles.value ?? []), style]
+    return style
+  }
+  async function deleteStyle(id: string) {
+    try {
+      await api().deleteStyle(id)
+    } catch (e) {
+      if (!isPortError(e, 'not_found')) throw e
+    }
+    savedStyles.value = (savedStyles.value ?? []).filter(s => s.id !== id)
   }
 
   function forget(scriptId: string) {
@@ -108,9 +103,9 @@ export const useAiStore = defineStore('ai', () => {
   }
 
   /** Applies the waiting suggestion; rethrows `conflict` (the script changed) and `not_found` (gone). */
-  async function apply(scriptId: string): Promise<Script> {
+  async function apply(scriptId: string, revert: string[] = []): Promise<Script> {
     try {
-      const s = await api().apply(scriptId)
+      const s = await api().apply(scriptId, revert)
       forget(scriptId)
       return s
     } catch (e) {
@@ -122,15 +117,16 @@ export const useAiStore = defineStore('ai', () => {
   function reset() {
     credits.value = null
     balance.value = null
-    key.value = null
-    keyLoaded.value = false
     suggestions.value = {}
     formatting.value = {}
+    formatSteps.value = {}
+    savedStyles.value = null
   }
 
   return {
-    credits, balance, key, keyLoaded, models, suggestions, formatting, negative,
-    setBalance, loadCredits, refreshCredits, loadKey, loadModels, saveKey, setKeyModel, checkKey, deleteKey,
+    credits, balance, suggestions, formatting, formatSteps, savedStyles, negative,
+    loadStyles, saveStyle, deleteStyle,
+    setBalance, loadCredits, refreshCredits,
     estimate, loadSuggestion, format, discard, apply, forget, reset,
   }
 })

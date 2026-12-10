@@ -370,7 +370,6 @@ async function endOpenLink() {
             <option value="network">fails at once (Brave, Opera)</option>
           </select>
         </label>
-        <label><input v-model="aiKnobs.keyRefused" type="checkbox"> Own key refused</label>
         <label><input v-model="aiKnobs.cloudSpeech" type="checkbox"> Speech to text (Deepgram key + plans)</label>
         <label><input v-model="aiKnobs.everyTool" type="checkbox"> Format answers with every tool (off ones are dropped)</label>
       </div>
