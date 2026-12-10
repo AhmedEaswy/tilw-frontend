@@ -15,7 +15,8 @@ describe('logo motion', () => {
   })
 
   it('keeps waiting until it is stopped, and leaves voice to the microphone', () => {
-    expect(logoTracks('load').every(t => t.timing.iterations === Infinity)).toBe(true)
+    for (const name of ['load', 'sleep', 'talk'] as LogoMotionName[])
+      expect(logoTracks(name).every(t => t.timing.iterations === Infinity)).toBe(true)
     expect(logoTracks('voice')).toEqual([])
   })
 

@@ -122,6 +122,7 @@ onBeforeUnmount(() => props.session.setDock(null))
             <span class="floating-monitor__count">{{ engine.countdown.value }}</span>
           </div>
           <div v-else-if="!reader.paragraphs.length" class="floating-monitor__overlay">
+            <LogoMotion motion="glass" surface="stage" :width="64" :every="5" />
             <p class="floating-monitor__overlay-text">{{ t('reader.empty') }}</p>
           </div>
           <div v-else-if="engine.ended.value" class="floating-monitor__overlay" role="status">

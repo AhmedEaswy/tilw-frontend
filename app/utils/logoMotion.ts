@@ -1,5 +1,5 @@
 /** The logo animations as data: which part moves, how, and when. LogoMotion.vue plays them. */
-export type LogoMotionName = 'pen' | 'drop' | 'glass' | 'open' | 'voice' | 'blink' | 'load'
+export type LogoMotionName = 'pen' | 'drop' | 'glass' | 'open' | 'voice' | 'blink' | 'load' | 'sleep' | 'talk'
 export type LogoPart = 'all' | 'mark' | 'bowl' | 'dot1' | 'dot2' | 'pen' | 'word' | 'word-window' | 'letter'
 export type DropFrom = 'top' | 'inside'
 
@@ -97,9 +97,27 @@ function load(): LogoTrack[] {
   ]
 }
 
+/** Nothing here yet (an empty archive, a quiet month): eyes closed, the bowl breathing slowly. Runs until stopped. */
+function sleep(): LogoTrack[] {
+  const shut = { duration: 4000, iterations: Infinity }
+  const closed = moves('scaleY(0.14)', 'scaleY(0.14)')
+  return [
+    { part: 'dot1', keyframes: closed, timing: shut },
+    { part: 'dot2', keyframes: closed, timing: shut },
+    { part: 'bowl', keyframes: moves('none', 'scale(1.03, 0.96)', 'none'), timing: { ...shut, easing: 'ease-in-out' } },
+  ]
+}
+
+/** Speaking, as to a phone across the room: the dots bob, the left one a beat behind. Runs until stopped. */
+function talk(): LogoTrack[] {
+  const bob = moves('none', 'translateY(-2.4px)', 'translateY(-0.6px)', 'translateY(-1.6px)', 'none')
+  const loop = { duration: 900, iterations: Infinity, easing: 'ease-in-out' }
+  return [{ part: 'dot2', keyframes: bob, timing: loop }, { part: 'dot1', keyframes: bob, timing: { ...loop, delay: 120 } }]
+}
+
 /** The tracks of one animation. `voice` has none: the microphone level moves the dots (dotLift). */
 export function logoTracks(name: LogoMotionName, from: DropFrom = 'top'): LogoTrack[] {
-  const tracks = { pen, drop: () => drop(from), glass, open, blink, load, voice: () => [] }[name]()
+  const tracks = { pen, drop: () => drop(from), glass, open, blink, load, sleep, talk, voice: () => [] }[name]()
   return tracks.map(t => ({ ...t, timing: { easing: EASE, fill: 'backwards', ...t.timing } }))
 }
 

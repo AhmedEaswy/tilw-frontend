@@ -20,7 +20,7 @@ const { t } = useI18n()
         <button type="button" class="adm-btn" @click="retry">{{ t('common.retry') }}</button>
       </div>
     </template>
-    <template #empty><p class="adm-empty">{{ emptyText ?? t('admin.list.empty') }}</p></template>
+    <template #empty><UiEmptyLine class="adm-empty" centered bare motion="blink" :text="emptyText ?? t('admin.list.empty')" /></template>
     <template #more="{ more, loading: busy }">
       <div class="adm-more">
         <span v-if="count !== undefined" class="adm-muted" aria-live="polite">{{ t('admin.list.shown', { n: count }) }}</span>

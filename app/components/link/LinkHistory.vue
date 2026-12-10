@@ -54,8 +54,10 @@ function detail(l: PhoneLink) {
 
 <template>
   <section class="link-history" aria-labelledby="links-h" data-link-history>
-    <h2 id="links-h" class="link-history__title">{{ links && !links.length ? t('link.history.emptyTitle') : t('link.history.title') }}</h2>
-    <p class="ui-note ui-note--lg ui-note--tight">{{ links && !links.length ? t('link.history.emptyHint') : t('link.history.lede') }}</p>
+    <h2 id="links-h" class="link-history__title">{{ t('link.history.title') }}</h2>
+    <!-- No phone linked yet: the logo talks, as to a phone across the room. -->
+    <UiEmptyState v-if="links && !links.length" class="link-history__empty" compact motion="talk" :title="t('link.history.emptyTitle')" :text="t('link.history.emptyHint')" />
+    <p v-else class="ui-note ui-note--lg ui-note--tight">{{ t('link.history.lede') }}</p>
     <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
     <SkeletonRegion v-if="!links && !error" data-testid="links-skeleton">
       <SkeletonRows :count="3" height="72px" title-h="17px" meta-h="14px" trail="text" />

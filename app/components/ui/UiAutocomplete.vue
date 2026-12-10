@@ -391,7 +391,7 @@ defineExpose({ focus: () => input.value?.focus(), clear: clearAll })
       </div>
       <div v-if="panel && panel !== 'list'" class="ui-listbox__note" :class="{ 'is-error': panel === 'error' }" aria-hidden="true">
         <template v-if="panel === 'loading'">{{ t('ui.autocomplete.loading') }}</template>
-        <template v-else-if="panel === 'empty'">{{ t('ui.autocomplete.empty') }}</template>
+        <span v-else-if="panel === 'empty'" class="ui-listbox__empty"><LogoMotion motion="blink" :width="22" :every="6" />{{ t('ui.autocomplete.empty') }}</span>
         <template v-else-if="panel === 'error'">{{ t('ui.autocomplete.error') }}</template>
         <template v-else>{{ t('ui.autocomplete.minChars', { n: minChars }) }}</template>
       </div>

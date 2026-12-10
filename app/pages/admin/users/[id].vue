@@ -278,7 +278,7 @@ const firstLimit = computed(() => d.value?.limits[0] ?? null)
             </div>
             <div class="adm-panel">
               <AuditTable v-if="activity.length" :entries="activity" compact />
-              <p v-else class="adm-empty">{{ t('admin.detail.noActivity') }}</p>
+              <UiEmptyLine v-else class="adm-empty" centered bare motion="sleep" :text="t('admin.detail.noActivity')" />
             </div>
           </section>
         </div>

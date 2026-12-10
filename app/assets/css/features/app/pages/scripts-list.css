@@ -88,9 +88,9 @@
     @apply flex justify-center;
     padding-block: 20px 8px;
   }
+  /* UiEmptyPrompter: nothing matches the search or the filter */
   & .library__none {
-    @apply text-muted type-body;
-    padding: 24px 14px;
+    margin-block-start: 12px;
   }
   /* UiBanner */
   & .library__err {

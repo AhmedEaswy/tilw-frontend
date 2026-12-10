@@ -272,7 +272,7 @@ defineExpose({ focus: () => trigger.value?.focus(), open: () => openList(), clos
             </div>
           </template>
         </template>
-        <div v-if="!flat.length" class="ui-listbox__note" role="presentation">{{ t('ui.select.empty') }}</div>
+        <div v-if="!flat.length" class="ui-listbox__note" role="presentation"><span class="ui-listbox__empty"><LogoMotion motion="blink" :width="22" :every="6" />{{ t('ui.select.empty') }}</span></div>
       </div>
     </div>
   </div>

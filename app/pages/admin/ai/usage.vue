@@ -86,7 +86,7 @@ const keyLabel = (k: string) => (groupBy.value === 'capability' ? t(`admin.capab
             </tbody>
           </table>
         </div>
-        <p v-if="!data.groups.length" class="adm-empty">{{ t('admin.ai.noCalls') }}</p>
+        <UiEmptyLine v-if="!data.groups.length" class="adm-empty" centered bare motion="sleep" :text="t('admin.ai.noCalls')" />
       </section>
 
       <!-- Feature 012: format tries per style and how many were applied -->

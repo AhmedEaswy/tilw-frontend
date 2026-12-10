@@ -64,8 +64,9 @@ async function add() {
   <!-- 6:69 -->
   <section v-else-if="step === 'choose'" class="recover-page">
     <h1 class="recover-page__title">{{ t('settings.legacyListTitle') }}</h1>
-    <p class="recover-page__lede">{{ found.length ? t('settings.legacyListLede') : t('settings.legacyNone') }}</p>
-    <ul class="recover-page__list">
+    <p v-if="found.length" class="recover-page__lede">{{ t('settings.legacyListLede') }}</p>
+    <UiEmptyLine v-else class="recover-page__empty" motion="blink" :text="t('settings.legacyNone')" />
+    <ul v-if="found.length" class="recover-page__list">
       <li v-for="s in found" :key="s.key" class="recover-page__item">
         <UiGlyph class="recover-page__icon" :name="s.kind === 'draft' ? 'file' : 'video'" :size="22" />
         <span class="recover-page__text"><b class="recover-page__name" dir="auto">{{ s.title }}</b><small class="recover-page__kind">{{ s.kind === 'draft' ? t('settings.legacyDraft') : t('settings.legacySaved') }}</small></span>

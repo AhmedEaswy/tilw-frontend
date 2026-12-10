@@ -11,6 +11,9 @@
   --fd-selected: #e9e2d6;
   --fd-solid: #9a4f31;
   --fd-clay: var(--tilw-brand-clay);
+  /* Scrollbars on the stage colours; the light cards set their own pair. */
+  --fd-bar-thumb: var(--tilw-stage-cue);
+  --fd-bar-track: var(--tilw-stage-surface);
 
   @apply z-drawer;
   position: fixed;
@@ -28,6 +31,44 @@
   & [tabindex='0']:focus-visible {
     outline: 3px solid var(--tilw-stage-cue);
     outline-offset: 2px;
+  }
+
+  /* Every scroll area in the cards: the takes slider's bar (take-chip-strip.css), a 6px quiet track with a copper thumb
+     that thickens under the pointer. The see-through borders make the 10px gutter look 6px wide. */
+  & ::-webkit-scrollbar {
+    inline-size: 10px;
+    block-size: 10px;
+  }
+  & ::-webkit-scrollbar-button {
+    display: none;
+  }
+  & ::-webkit-scrollbar-track,
+  & ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background-clip: padding-box;
+  }
+  & ::-webkit-scrollbar-track {
+    background-color: var(--fd-bar-track);
+  }
+  & ::-webkit-scrollbar-thumb {
+    min-block-size: 24px;
+    min-inline-size: 24px;
+    background-color: var(--fd-bar-thumb);
+  }
+  & ::-webkit-scrollbar-thumb:hover,
+  & ::-webkit-scrollbar-thumb:active {
+    border-width: 0;
+  }
+  & ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  /* Firefox has no such parts. Only there: these properties would switch the ones above off in Chromium. */
+  @supports not selector(::-webkit-scrollbar) {
+    & * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--fd-bar-thumb) var(--fd-bar-track);
+    }
   }
 
   /* "Back" points to where it came from: left, or right in Arabic. */
@@ -134,6 +175,7 @@
     flex: 1;
     min-block-size: 0;
     margin: 0;
+    padding-inline-end: 8px;
     overflow-y: auto;
     color: var(--tilw-stage-secondary);
     font-size: 15px;
@@ -177,6 +219,8 @@
   /* ---------- what Tilw adds + style ---------- */
   & .format-drawer__pick {
     @apply gap-10;
+    --fd-bar-thumb: var(--fd-clay);
+    --fd-bar-track: var(--fd-selected);
     color-scheme: light;
     flex: none;
     inline-size: 370px;
@@ -190,6 +234,7 @@
     flex-direction: column;
     gap: 12px;
     min-block-size: 0;
+    padding-inline-end: 6px;
     overflow-y: auto;
 
     & > * {
@@ -213,24 +258,24 @@
   & .format-drawer__strip-wrap {
     min-inline-size: 0;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    /* The second layer keeps the scrollbar's 10px out of the fade. */
+    -webkit-mask: linear-gradient(to right, #000 calc(100% - 36px), transparent), linear-gradient(#000 0 0) bottom / 100% 10px no-repeat;
+    mask: linear-gradient(to right, #000 calc(100% - 36px), transparent), linear-gradient(#000 0 0) bottom / 100% 10px no-repeat;
 
     &.is-end {
-      -webkit-mask-image: none;
-      mask-image: none;
+      -webkit-mask: none;
+      mask: none;
     }
   }
   [dir='rtl'] & .format-drawer__strip-wrap:not(.is-end) {
-    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
-    mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent);
+    -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent), linear-gradient(#000 0 0);
+    mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent), linear-gradient(#000 0 0);
   }
   & .format-drawer__strip {
     display: flex;
     gap: 8px;
     padding: 2px 2px 4px;
     overflow-x: auto;
-    scrollbar-width: none;
     scroll-snap-type: x proximity;
     /* A slider for the mouse too: it can be dragged sideways. */
     cursor: grab;
@@ -419,6 +464,8 @@
   /* ---------- preview and result ---------- */
   & .format-drawer__stage {
     @apply gap-12;
+    --fd-bar-thumb: var(--fd-clay);
+    --fd-bar-track: var(--fd-selected);
     color-scheme: light;
     flex: 1;
     min-inline-size: 0;
@@ -527,6 +574,7 @@
   & .format-drawer__text {
     flex: 1;
     min-block-size: 0;
+    padding-inline-end: 8px;
     overflow-y: auto;
   }
   & .format-drawer__foot {
@@ -646,6 +694,10 @@
       background: transparent;
       color: var(--fd-ivory);
     }
+    & .format-drawer__pick {
+      --fd-bar-thumb: var(--tilw-stage-cue);
+      --fd-bar-track: var(--tilw-stage-raised);
+    }
     & .format-drawer__stage {
       display: none;
     }
@@ -668,6 +720,8 @@
     & .format-drawer__tries:not(.format-drawer__tries--more) {
       padding: 16px 14px 14px;
       border-radius: 20px;
+      --fd-bar-thumb: var(--fd-clay);
+      --fd-bar-track: var(--fd-selected);
       background: var(--fd-ivory);
       color: var(--fd-ink);
     }

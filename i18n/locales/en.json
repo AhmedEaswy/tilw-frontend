@@ -457,6 +457,9 @@
     "takeLimit": "Takes can be up to 10 minutes",
     "maxTen": "10 minutes maximum",
     "remaining": "{time} left",
+    "chooseText": "Choose text",
+    "chooseTextTitle": "Choose a text to record",
+    "currentText": "Current",
     "changeScript": "Change script",
     "deniedVideo": "Couldn't access the camera and microphone",
     "deniedAudio": "Couldn't access the microphone",
@@ -617,6 +620,7 @@
     },
     "scriptEmptyTitle": "No recordings of this script yet",
     "scriptEmptyLede": "Open recording to make your first take of this script.",
+    "create": "Create record",
     "recordThis": "Record this script",
     "openScript": "Open script",
     "search": "Search your recordings",
@@ -1740,5 +1744,48 @@
     "settingsHint": "Tell us what you think of the app. You can change your rating any time.",
     "settingsButton": "Rate now",
     "settingsLatest": "Your last rating: {n} of 5"
+  },
+  "empty": {
+    "showArchive": "Show the archive",
+    "searchHint": "Try a shorter word or part of the title.",
+    "library": {
+      "none": "No scripts here.",
+      "noneHint": "All your scripts are in the archive. Open it to bring one back, or start a new script.",
+      "search": "No scripts match what you typed.",
+      "pinned": "You haven't pinned a script yet.",
+      "pinnedHint": "Pin a script from its options menu to see it here.",
+      "archived": "No scripts in the archive.",
+      "archivedHint": "A script you archive rests here until you bring it back.",
+      "showAll": "Show all scripts"
+    },
+    "recordings": {
+      "none": "No recordings here.",
+      "noneHint": "All your takes are in the archive. Open it to bring one back, or record a new take.",
+      "search": "No recordings match what you typed.",
+      "pinned": "You haven't pinned a take yet.",
+      "pinnedHint": "Pin a take from its options menu to see it here.",
+      "archived": "No recordings in the archive.",
+      "archivedHint": "A take you archive rests here until you bring it back.",
+      "showAll": "Show all recordings",
+      "rehearseFirst": "Rehearse first"
+    },
+    "marks": {
+      "title": "No marks yet",
+      "demoBefore": "Welcome to",
+      "demoWords": "the first episode",
+      "demoChip": "Emphasis",
+      "back": "Back to the text"
+    },
+    "history": {
+      "title": "No earlier versions yet",
+      "text": "A version is saved every ten minutes of editing, and you can go back to it here.",
+      "now": "Now",
+      "after": "In {n} min"
+    },
+    "format": {
+      "title": "Write something first",
+      "text": "Formatting needs text in the editor. Write a paragraph, then come back here.",
+      "back": "Back to the editor"
+    }
   }
 }

@@ -1,0 +1,78 @@
+/* ScriptPickerDialog — "Choose a text" for recording. Block .script-pick: __tools (search + tabs), __list of
+   __row buttons (__icon, __text, __pin, __now), __none, __more. */
+.script-pick {
+  & .script-pick__tools {
+    display: grid;
+    gap: 14px;
+    margin-block-end: 16px;
+  }
+  & .script-pick__list {
+    display: grid;
+    gap: 8px;
+    max-block-size: min(46vh, 420px);
+    margin: 0;
+    padding: 2px;
+    overflow-y: auto;
+    list-style: none;
+  }
+  & .script-pick__row {
+    @apply flex items-center gap-12 bg-white text-ink;
+    inline-size: 100%;
+    min-block-size: 58px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    text-align: start;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tilw-border-strong);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-focus-ring);
+      outline-offset: 2px;
+    }
+    &[aria-current="true"] {
+      border-color: var(--tilw-action-primary);
+    }
+  }
+  & .script-pick__icon,
+  & .script-pick__pin {
+    @apply text-muted;
+    flex: none;
+  }
+  & .script-pick__text {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+
+    & b,
+    & small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    & b {
+      font: 500 16px/1.4 var(--tilw-font-ar);
+    }
+    & small {
+      @apply text-muted;
+      font: 400 13px/1.4 var(--tilw-font-ar);
+    }
+  }
+  & .script-pick__now {
+    flex: none;
+    color: var(--tilw-action-primary);
+    font: 500 13px/1.4 var(--tilw-font-ar);
+  }
+  & .script-pick__none {
+    @apply text-muted;
+    margin: 12px 0;
+    font: 400 16px/1.5 var(--tilw-font-ar);
+  }
+  & .script-pick__more {
+    display: flex;
+    justify-content: center;
+    padding-block-start: 14px;
+  }
+}

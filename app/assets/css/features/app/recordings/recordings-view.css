@@ -13,34 +13,48 @@
     justify-content: center;
     padding-block: 20px 8px;
   }
-  /* The heading, with the list's search, tabs and sort at the row's end; they drop below when there isn't room. */
+  /* Two rows: the title with the create button at its end, then the description with the search block at its end. */
   & .rec-list__head {
-    @apply flex flex-wrap items-end justify-between gap-24;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 500px);
+    grid-template-areas:
+      "title create"
+      "intro tools";
+    align-items: end;
+    column-gap: 24px;
+    row-gap: 12px;
+  }
+  & .rec-list__head h1 {
+    grid-area: title;
+  }
+  & .rec-list__create {
+    grid-area: create;
+    justify-self: end;
+    align-self: center;
   }
   & .rec-list__intro {
-    flex: 1 1 280px;
+    grid-area: intro;
     min-inline-size: 0;
   }
   & .rec-list__head .rec-list__tools {
-    flex: 0 1 540px;
+    grid-area: tools;
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-    min-inline-size: min(100%, 520px);
   }
   & .rec-list__head h1 {
     margin: 0;
     font: 700 41px/1.36 var(--tilw-font-ar);
   }
-  /* also the mode line: this rule (element + class) outweighs .rec-list__mode, as it did before */
   & .rec-list__head p {
-    margin: 12px 0 0;
+    margin: 0;
     color: var(--tilw-text-muted);
     font: 400 18px/1.36 var(--tilw-font-ar);
     white-space: pre-line;
   }
-  & .rec-list__mode {
-    margin: 8px 0 0;
-    color: var(--tilw-text-muted);
-    font: 400 15px/1.5 var(--tilw-font-ar);
+  /* element + class: outweighs .rec-list__head p */
+  & .rec-list__head p.rec-list__mode {
+    margin-block-start: 8px;
+    font: 400 13px/1.5 var(--tilw-font-ar);
   }
   & .rec-list__mode a {
     color: var(--tilw-action-primary);
@@ -60,11 +74,17 @@
   .rec-list {
     padding-block: 24px 24px;
 
+    & .rec-list__head {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "title create"
+        "intro intro"
+        "tools tools";
+    }
     & .rec-list__head h1 {
       font-size: 34px;
     }
     & .rec-list__head p {
-      margin-block-start: 4px;
       font-size: 15px;
     }
   }

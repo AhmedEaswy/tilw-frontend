@@ -40,9 +40,15 @@ const listed = computed(() =>
 
 <template>
   <UiDialog v-model:open="open" class="marks-dialog" :title="t('editor.marks.title')">
-    <h3 class="marks-dialog__h3">{{ t('editor.marks.inScript', { n: marks.length }) }}</h3>
-    <p v-if="!marks.length" class="marks-dialog__empty">{{ t('editor.marks.none') }}</p>
-    <ul v-else class="marks-dialog__list">
+    <!-- No marks yet: what a mark looks like, and back to the text to add one. -->
+    <UiEmptyState v-if="!marks.length" class="marks-dialog__empty" compact motion="blink" :title="t('empty.marks.title')" :text="t('editor.marks.noSelection')">
+      <template #demo>
+        <p class="marks-dialog__demo">{{ t('empty.marks.demoBefore') }} <mark>{{ t('empty.marks.demoWords') }}</mark> <span class="marks-dialog__demo-chip">{{ t('empty.marks.demoChip') }}</span></p>
+      </template>
+      <UiButton size="sm" @click="open = false">{{ t('empty.marks.back') }}</UiButton>
+    </UiEmptyState>
+    <h3 v-else class="marks-dialog__h3">{{ t('editor.marks.inScript', { n: marks.length }) }}</h3>
+    <ul v-if="marks.length" class="marks-dialog__list">
       <li v-for="row in listed" :key="row.m.id">
         <button type="button" class="marks-dialog__jump" @click="emit('jump', row.m)">
           <span class="marks-dialog__sw" :class="row.sw.cls" aria-hidden="true">{{ row.sw.glyph }}</span>
@@ -55,7 +61,8 @@ const listed = computed(() =>
       </li>
     </ul>
 
-    <template #actions>
+    <!-- empty: the state carries its own way back -->
+    <template v-if="marks.length" #actions>
       <UiButton @click="open = false">{{ t('library.done') }}</UiButton>
     </template>
   </UiDialog>

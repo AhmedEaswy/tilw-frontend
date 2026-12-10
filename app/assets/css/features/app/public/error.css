@@ -18,8 +18,14 @@
     inline-size: min(628px, calc(100% - 48px));
     margin: 90px auto 48px;
   }
-  & .error-page__mark {
-    margin-block-end: 28px;
+  /* 404: the mark stands for the 0 */
+  & .error-page__lost {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    color: var(--tilw-surface-sage);
+    font: 700 64px/1 var(--tilw-font-lat);
   }
   & .error-page__code {
     @apply text-primary;

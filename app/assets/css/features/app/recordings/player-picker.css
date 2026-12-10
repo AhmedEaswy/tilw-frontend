@@ -133,6 +133,10 @@
     color: var(--tilw-text-muted);
     font: var(--tilw-type-label);
   }
+  /* UiEmptyLine (bare): no takes, or none match the search */
+  & .player-picker__empty {
+    padding: 12px 8px;
+  }
   & .player-picker__item {
     display: flex;
     align-items: center;

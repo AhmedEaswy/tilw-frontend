@@ -21,6 +21,7 @@ const props = defineProps<{
   composite?: MediaStream | null
   take?: ScreenTake
 }>()
+const emit = defineEmits<{ chooseText: [] }>()
 const { t } = useI18n()
 
 const both = computed(() => !!props.take && props.take.screenOn.value && props.take.cameraOn.value)
@@ -81,7 +82,7 @@ function onUp() {
     <slot />
     <div class="rec-page__script">
       <span class="rec-page__script-name"><UiGlyph name="file" :size="20" /><UiSkeleton v-if="loading" h="18px" w="180px" r="4px" inline /><span v-else dir="auto">{{ title }}</span></span>
-      <NuxtLink to="/app/scripts" class="rec-page__link rec-page__link--sm">{{ t('studio.changeScript') }}</NuxtLink>
+      <button type="button" class="rec-page__link rec-page__link--sm" data-testid="choose-text" @click="emit('chooseText')">{{ t('studio.chooseText') }}</button>
     </div>
   </div>
 </template>

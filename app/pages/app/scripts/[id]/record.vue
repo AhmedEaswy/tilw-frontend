@@ -146,6 +146,12 @@ watch(
   () => player.changed(),
 )
 
+// ---------- choose a text: the setup moves to the picked script ----------
+const chooseOpen = ref(false)
+function chooseText(s: { id: string }) {
+  void navigateTo(`/app/scripts/${s.id}/record`, { replace: true })
+}
+
 // ---------- permission help ----------
 const helpOpen = ref(false)
 const scriptLoading = computed(() => !reader.script && (reader.status === 'idle' || reader.status === 'loading'))
@@ -261,6 +267,7 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
           :title="reader.script?.title"
           :loading="scriptLoading"
           :take="screen"
+          @choose-text="chooseOpen = true"
         >
           <RecordAsk
             :take="screen"
@@ -287,6 +294,7 @@ const scriptLoading = computed(() => !reader.script && (reader.status === 'idle'
       </footer>
     </main>
 
+    <ScriptPickerDialog v-model:open="chooseOpen" :title="t('studio.chooseTextTitle')" :current-id="id" @pick="chooseText" />
     <RecordDialogs
       v-model:help-open="helpOpen"
       :help-note="session.helpNote.value"

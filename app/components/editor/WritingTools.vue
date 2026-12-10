@@ -83,7 +83,7 @@ defineExpose({ openSearch: () => !searchOpen.value && toggleSearch() })
         <button type="button" :aria-expanded="searchOpen" @click="toggleSearch"><UiGlyph name="search" :size="18" />{{ t('editor.search') }}</button>
         <div v-if="searchOpen" class="writing-tools__find">
           <input ref="input" v-model="query" type="search" :dir="query ? 'auto' : undefined" :aria-label="t('editor.search')" :placeholder="t('editor.searchPlaceholder')" @keydown="onSearchKey">
-          <span class="writing-tools__n" aria-live="polite">{{ query.trim() ? (matchCount ? `${activeMatch + 1}/${matchCount}` : t('editor.noMatches')) : '' }}</span>
+          <span class="writing-tools__n" :class="{ 'is-none': query.trim() && !matchCount }" aria-live="polite"><LogoMotion v-if="query.trim() && !matchCount" motion="blink" :width="18" :every="6" />{{ query.trim() ? (matchCount ? `${activeMatch + 1}/${matchCount}` : t('editor.noMatches')) : '' }}</span>
           <button type="button" class="writing-tools__mini" :disabled="!matchCount" :aria-label="t('editor.prevMatch')" @click="emit('prev')"><UiGlyph name="up" :size="16" /></button>
           <button type="button" class="writing-tools__mini" :disabled="!matchCount" :aria-label="t('editor.nextMatch')" @click="emit('next')"><UiGlyph name="down" :size="16" /></button>
         </div>

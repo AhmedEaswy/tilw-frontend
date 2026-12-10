@@ -22,9 +22,9 @@
     font: 500 17px/1.4 var(--tilw-font-ar);
   }
   & .credit-entries__meta,
-  & .credit-entries__item--none {
-    @apply text-muted;
-    font: 400 13px/1.5 var(--tilw-font-ar);
+  /* UiEmptyLine: no movements this month */
+  & .credit-entries__none {
+    list-style: none;
   }
   & .credit-entries__amt {
     font: 700 18px/1.4 var(--tilw-font-ar);

@@ -43,4 +43,12 @@
   & .ui-listbox__note {
     @apply py-8 px-10 text-muted type-meta;
   }
+  /* nothing to choose: the small logo looking around, then the line */
+  & .ui-listbox__empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding-block: 6px;
+  }
 }

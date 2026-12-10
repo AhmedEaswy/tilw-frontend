@@ -112,7 +112,16 @@ const paragraphs = computed(() => splitParagraphs(preview.value?.body ?? ''))
       <template v-else>
         <UiBanner v-if="error" tone="error">{{ error }}</UiBanner>
         <div v-else-if="!versions" class="history-drawer__skel" aria-busy="true"><UiSkeleton v-for="i in 3" :key="i" h="62px" r="8px" /></div>
-        <p v-else-if="!versions.length" class="history-drawer__none">{{ t('history.none') }}</p>
+        <!-- No versions yet: when the first ones come, on a 10-minute line. -->
+        <UiEmptyState v-else-if="!versions.length" class="history-drawer__none" compact motion="load" :title="t('empty.history.title')" :text="t('empty.history.text')">
+          <template #demo>
+            <ol class="history-drawer__demo">
+              <li class="is-now">{{ t('empty.history.now') }}</li>
+              <li>{{ t('empty.history.after', { n: 10 }) }}</li>
+              <li>{{ t('empty.history.after', { n: 20 }) }}</li>
+            </ol>
+          </template>
+        </UiEmptyState>
         <ul v-else class="history-drawer__list">
           <li v-for="v in versions" :key="v.id">
             <button type="button" :aria-busy="previewing === v.id || undefined" @click="open(v)">

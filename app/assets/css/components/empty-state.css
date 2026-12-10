@@ -1,7 +1,11 @@
-/* UiEmptyState — centred empty state (6:22, 6:77). Block .ui-empty; elements __icon, __title, __text, __actions. */
+/* UiEmptyState — centred empty state (6:22, 6:77). Block .ui-empty; elements __mark (moving logo), __icon, __title,
+   __text, __demo (a small picture of how the place fills), __actions; .ui-empty--compact for dialogs and drawers. */
 .ui-empty {
   @apply grid justify-items-center gap-16 py-48 text-center;
 
+  & .ui-empty__mark {
+    margin-block-end: var(--tilw-space-4);
+  }
   & .ui-empty__icon {
     @apply grid place-items-center rounded-lg bg-quiet text-primary;
     inline-size: 64px;
@@ -14,8 +18,146 @@
     @apply text-muted type-body;
     max-inline-size: 42ch;
   }
+  & .ui-empty__demo {
+    justify-self: stretch;
+    margin-block-start: var(--tilw-space-8);
+  }
   & .ui-empty__actions {
     @apply flex flex-wrap justify-center gap-12;
     margin-block-start: var(--tilw-space-8);
+  }
+
+  &.ui-empty--compact {
+    gap: var(--tilw-space-10);
+    padding: 28px 22px 26px;
+
+    & .ui-empty__mark {
+      margin-block-end: var(--tilw-space-6);
+    }
+    & .ui-empty__title {
+      margin: 0;
+      color: var(--tilw-text-ink);
+      font: 700 19px/1.4 var(--tilw-font-ar);
+    }
+    & .ui-empty__text {
+      margin: 0;
+      font: 400 15px/1.6 var(--tilw-font-ar);
+      max-inline-size: 30ch;
+    }
+  }
+}
+
+/* UiEmptyLine — one quiet line in a card or panel. Block .ui-empty-line; __mark, __text, __action;
+   --centered stacks it (table bodies, pickers), --stage sits on the dark stage panels, --bare drops the band. */
+.ui-empty-line {
+  display: flex;
+  align-items: center;
+  gap: var(--tilw-space-12);
+  padding: 14px 16px;
+  border-radius: var(--tilw-radius-field);
+  background: var(--tilw-band);
+
+  & .ui-empty-line__text {
+    flex: 1;
+    margin: 0;
+    color: var(--tilw-text-muted);
+    font: 400 15px/1.55 var(--tilw-font-ar);
+  }
+  & .ui-empty-line__action {
+    flex: none;
+  }
+
+  &.ui-empty-line--centered {
+    flex-direction: column;
+    gap: var(--tilw-space-10);
+    padding: 32px 18px;
+    text-align: center;
+
+    & .ui-empty-line__text {
+      flex: none;
+    }
+  }
+  &.ui-empty-line--bare {
+    background: none;
+  }
+  &.ui-empty-line--stage {
+    background: var(--tilw-stage-well);
+
+    & .ui-empty-line__text {
+      color: var(--tilw-stage-secondary);
+    }
+  }
+}
+
+/* UiEmptyPrompter — a filtered list with nothing to show, as a prompter with nothing to read. Block
+   .ui-empty-prompter; __mark, __before (faded line above), __line (the reading line on the cue band, between two
+   __cue wedges), __after (the hint), __action. */
+.ui-empty-prompter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tilw-space-12);
+  padding: 26px 24px 24px;
+  border-radius: var(--tilw-radius-panel);
+  background: var(--tilw-band);
+  text-align: center;
+
+  & .ui-empty-prompter__mark {
+    margin-block-end: var(--tilw-space-4);
+  }
+  & .ui-empty-prompter__before {
+    margin: 0;
+    color: var(--tilw-text-muted);
+    font: 400 15px/1.5 var(--tilw-font-ar);
+    opacity: 0.55;
+    overflow-wrap: anywhere;
+  }
+  & .ui-empty-prompter__line {
+    display: flex;
+    align-items: center;
+    gap: var(--tilw-space-12);
+    align-self: stretch;
+    padding: 12px 6px;
+    border-radius: var(--tilw-radius-field);
+    background: var(--tilw-surface-selected);
+
+    & p {
+      flex: 1;
+      margin: 0;
+      color: var(--tilw-text-ink);
+      font: 700 19px/1.5 var(--tilw-font-ar);
+    }
+  }
+  /* the wedge at the start points into the line; the one at the end mirrors it */
+  & .ui-empty-prompter__cue {
+    flex: none;
+    inline-size: 10px;
+    block-size: 16px;
+    background: var(--tilw-action-primary);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+
+    &:dir(rtl) {
+      transform: scaleX(-1);
+    }
+    &.ui-empty-prompter__cue--end {
+      transform: scaleX(-1);
+
+      &:dir(rtl) {
+        transform: none;
+      }
+    }
+  }
+  & .ui-empty-prompter__action {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--tilw-space-10);
+    margin-block-start: var(--tilw-space-4);
+  }
+  & .ui-empty-prompter__after {
+    margin: 0;
+    max-inline-size: 34ch;
+    color: var(--tilw-text-muted);
+    font: 400 15px/1.55 var(--tilw-font-ar);
   }
 }

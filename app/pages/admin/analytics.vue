@@ -200,7 +200,7 @@ const aiTotals = computed(() => (data.value?.aiUsage ?? []).reduce((n, r) => ({ 
               </tfoot>
             </table>
           </div>
-          <p v-else class="adm-empty">{{ t('admin.analytics.noAi') }}</p>
+          <UiEmptyLine v-else class="adm-empty" centered bare motion="sleep" :text="t('admin.analytics.noAi')" />
         </div>
       </section>
     </template>

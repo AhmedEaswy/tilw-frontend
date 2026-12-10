@@ -113,7 +113,7 @@ function pick(x: TakeMeta) {
       <div class="player-picker__scroll">
         <p v-if="!takes.loaded && !failed" class="player-picker__note">{{ t('player.loading') }}</p>
         <p v-else-if="failed" class="player-picker__note">{{ t('recordings.loadFailed') }}</p>
-        <p v-else-if="!list.length" class="player-picker__note">{{ takes.all.length ? t('player.noMatch') : t('player.none') }}</p>
+        <UiEmptyLine v-else-if="!list.length" class="player-picker__empty" bare :motion="takes.all.length ? 'blink' : 'load'" :text="takes.all.length ? t('player.noMatch') : t('player.none')" />
         <button
           v-for="x in list"
           :key="x.id"

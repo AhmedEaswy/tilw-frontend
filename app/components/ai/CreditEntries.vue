@@ -34,6 +34,6 @@ const amount = (e: CreditEntry) => (e.kind === 'own_key' ? t('ai.credits.noCredi
       <span class="credit-entries__txt"><b class="credit-entries__title">{{ title(e) }}</b><small class="credit-entries__meta">{{ meta(e) }}</small></span>
       <span class="credit-entries__amt" :class="{ 'credit-entries__amt--plus': e.amount > 0, 'credit-entries__amt--zero': e.kind === 'own_key' }" dir="ltr">{{ amount(e) }}</span>
     </li>
-    <li v-if="!entries.length" class="credit-entries__item credit-entries__item--none">{{ t('ai.credits.none') }}</li>
+    <li v-if="!entries.length" class="credit-entries__none"><UiEmptyLine motion="sleep" :text="t('ai.credits.none')" /></li>
   </ul>
 </template>

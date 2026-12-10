@@ -117,12 +117,13 @@ const reloadWaiting = useSkeletonDelay(() => library.reloading.value)
 const listWaiting = computed(() => reloadWaiting.value && !library.visible.value.length)
 const moreWaiting = useSkeletonDelay(() => library.fetchingMore.value, 0)
 
-const emptyText = computed(() => {
-  if (store.query.trim()) return t('library.noResults', { q: store.query.trim() })
-  if (store.filter === 'pinned') return t('library.noPinned')
-  if (store.filter === 'archived') return t('library.noArchived')
-  return ''
-})
+// Nothing matches the search or the filter: the list as a prompter with nothing to read, and the way back.
+const empty = useEmptyFilter('library', () => store.query, () => store.filter)
+function leaveEmpty() {
+  if (empty.value.action === 'clear') search.value = ''
+  else store.filter = empty.value.action === 'archive' ? 'archived' : 'all'
+}
+const leaveLabel = computed(() => ({ clear: t('ui.search.clear'), all: t('empty.library.showAll'), archive: t('empty.showArchive') })[empty.value.action])
 </script>
 
 <template>
@@ -213,7 +214,10 @@ const emptyText = computed(() => {
             @action="a => onAction(s, a)"
           />
         </ul>
-        <p v-else-if="!library.reloading.value" class="library__none">{{ emptyText }}</p>
+        <UiEmptyPrompter v-else-if="!library.reloading.value" class="library__none" :motion="empty.motion" :before="empty.before" :line="empty.line" :after="empty.after">
+          <UiButton v-if="empty.action === 'archive'" size="sm" @click="dialog = 'new'">{{ t('library.new') }}</UiButton>
+          <UiButton tone="ghost" size="sm" @click="leaveEmpty">{{ leaveLabel }}</UiButton>
+        </UiEmptyPrompter>
         <!-- The paged footer, in the library's own markup. -->
         <UiListState v-if="!listWaiting" v-bind="library.footer.value" @more="library.more">
           <template #more="{ more, loading }">

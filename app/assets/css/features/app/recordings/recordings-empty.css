@@ -29,17 +29,78 @@
   & .rec-list__first-text .ui-btn {
     min-inline-size: 243px;
   }
+  /* a script's tab: Record, or rehearse first (a quiet link on the stage) */
+  & .rec-list__first-acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  & .rec-list__first-alt {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--tilw-control-h);
+    padding-inline: 18px;
+    border: 1px solid #3a4d58;
+    border-radius: var(--tilw-radius-control);
+    color: var(--tilw-stage-text);
+    font: var(--tilw-type-control);
+    text-decoration: none;
+    transition: border-color var(--tilw-duration-hover) var(--tilw-ease-hover);
+
+    &:hover {
+      border-color: var(--tilw-stage-secondary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
+  /* the picture: a camera screen with the logo waiting on it, the mic in front */
   & .rec-list__first-art {
     position: relative;
+    justify-self: center;
+    inline-size: 210px;
+    block-size: 170px;
+  }
+  & .rec-list__first-screen {
+    position: absolute;
+    inset: 14px 10px 26px 30px;
     display: grid;
     place-items: center;
-    color: var(--tilw-stage-secondary);
+    border-radius: 16px;
+    background: var(--tilw-stage-raised);
+    box-shadow: inset 0 0 0 1px #34495a;
   }
-  & .rec-list__first-art .rec-list__first-mic {
+  & .rec-list__first-rec {
     position: absolute;
-    inset-block-start: 58%;
-    inset-inline-start: calc(50% - 82px);
-    color: var(--tilw-stage-cue);
+    inset-block-start: 14px;
+    inset-inline-start: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font: 600 12px/1 var(--tilw-font-lat);
+
+    &::before {
+      content: "";
+      inline-size: 9px;
+      block-size: 9px;
+      border-radius: 50%;
+      background: #c94a52;
+    }
+  }
+  & .rec-list__first-mic {
+    position: absolute;
+    inset-block-end: 4px;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 58px;
+    block-size: 58px;
+    border-radius: 50%;
+    background: var(--tilw-stage-cue);
+    color: var(--tilw-stage-background);
+    box-shadow: 0 0 0 6px var(--tilw-stage-background);
   }
 }
 

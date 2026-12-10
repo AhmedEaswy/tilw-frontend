@@ -80,7 +80,9 @@ let drag: { id: number; x: number; left: number; moved: boolean } | null = null
 function onStripDown(e: PointerEvent) {
   const el = strip.value
   if (!el || e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth) return
-  drag = { id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false }
+  // A press on the row's own scrollbar belongs to the scrollbar.
+  if (e.target === el && e.offsetY >= el.clientHeight) return
+  drag ={ id: e.pointerId, x: e.clientX, left: el.scrollLeft, moved: false }
 }
 function onStripMove(e: PointerEvent) {
   const el = strip.value
@@ -497,7 +499,10 @@ watch(view, () => {
 
           <template v-if="view === 'cost'">
             <AiMessage v-if="editor.readOnly" :title="t('ai.errors.read_only.title')" :text="t('ai.format.readOnly')" />
-            <AiMessage v-else-if="empty" :title="t('ai.format.empty')" tone="info" />
+            <!-- Nothing to format yet: the logo writes itself, and back to the editor to write. -->
+            <UiEmptyState v-else-if="empty" class="format-drawer__empty" compact motion="pen" :title="t('empty.format.title')" :text="t('empty.format.text')">
+              <UiButton tone="secondary" size="sm" @click="emit('close')">{{ t('empty.format.back') }}</UiButton>
+            </UiEmptyState>
             <AiMessage v-else-if="shortCopy" :title="shortCopy.title" :text="shortCopy.text" data-testid="format-short">
               <template #actions>
                 <UiButton v-if="!plan.isPro && upgrade.available.value" @click="upgrade.open()">{{ t('ai.common.upgrade') }}</UiButton>

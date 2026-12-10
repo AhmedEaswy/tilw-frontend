@@ -186,6 +186,13 @@
     font: 500 12px/1 var(--tilw-font-lat);
     white-space: nowrap;
   }
+  /* no match: the small logo looking around beside "no results" */
+  & .writing-tools__n.is-none {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--tilw-font-ar);
+  }
   & .writing-tools__mini {
     @apply grid text-ink;
     place-items: center;

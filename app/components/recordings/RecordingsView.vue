@@ -35,12 +35,13 @@ const sortOptions = computed<{ value: TakeSort; label: string }[]>(() =>
 /** Search typing settles for a moment before the list follows it. */
 const search = ref(takes.query)
 watchDebounced(search, v => (takes.query = v), { debounce: 200 })
-const noneText = computed(() => {
-  if (takes.query.trim()) return t('recordings.noResults', { q: takes.query.trim() })
-  if (takes.filter === 'pinned') return t('recordings.noPinned')
-  if (takes.filter === 'archived') return t('recordings.noArchived')
-  return t('recordings.noneHere')
-})
+// Nothing matches the search or the filter: the list as a prompter with nothing to read, and the way back.
+const empty = useEmptyFilter('recordings', () => takes.query, () => takes.filter)
+function leaveEmpty() {
+  if (empty.value.action === 'clear') search.value = ''
+  else takes.filter = empty.value.action === 'archive' ? 'archived' : 'all'
+}
+const leaveLabel = computed(() => ({ clear: t('ui.search.clear'), all: t('empty.recordings.showAll'), archive: t('empty.showArchive') })[empty.value.action])
 
 /** There are takes to search and sort (or the read failed): the same states that show the list. */
 const hasList = computed(() => (takes.loaded ? list.all.value.length > 0 : failed.value))
@@ -55,9 +56,10 @@ const modeLine = computed(() => {
 <template>
   <div class="rec-list">
     <header class="rec-list__head">
+      <h1 v-if="titlePending && !title" class="rec-list__title-skel" aria-hidden="true"><UiSkeleton h="40px" w="min(320px, 70%)" r="8px" /></h1>
+      <h1 v-else dir="auto">{{ title ?? (phone ? t('nav.recordings') : t('recordings.title')) }}</h1>
+      <UiButton class="rec-list__create" tone="cue" :to="scriptId ? `/app/scripts/${scriptId}/record` : '/app/record'" data-testid="recordings-create">{{ t('recordings.create') }}</UiButton>
       <div class="rec-list__intro">
-        <h1 v-if="titlePending && !title" class="rec-list__title-skel" aria-hidden="true"><UiSkeleton h="40px" w="min(320px, 70%)" r="8px" /></h1>
-        <h1 v-else dir="auto">{{ title ?? (phone ? t('nav.recordings') : t('recordings.title')) }}</h1>
         <p>{{ phone ? t('recordings.onDevice') : t('recordings.lede') }}</p>
         <p v-if="modeLine" class="rec-list__mode">{{ modeLine }} <NuxtLink to="/app/settings/storage">{{ storage.linked ? t('uploads.change') : t('storage.link') }}</NuxtLink></p>
         <p v-else-if="storage.loading" class="rec-list__mode" aria-hidden="true"><UiSkeleton h="15px" w="min(300px, 80%)" r="4px" /></p>
@@ -85,7 +87,10 @@ const modeLine = computed(() => {
     <RecordingsEmpty v-else-if="takes.loaded && !list.all.value.length" :script-id="scriptId" />
     <template v-else>
       <RecordingsList v-if="list.shown.value.length" :takes="list.shown.value" :script-id="scriptId" />
-      <p v-else class="rec-list__none">{{ noneText }}</p>
+      <UiEmptyPrompter v-else class="rec-list__none" :motion="empty.motion" :before="empty.before" :line="empty.line" :after="empty.after">
+        <UiButton v-if="empty.action === 'archive'" size="sm" :to="scriptId ? `/app/scripts/${scriptId}/record` : '/app/record'">{{ t('recordings.create') }}</UiButton>
+        <UiButton tone="ghost" size="sm" @click="leaveEmpty">{{ leaveLabel }}</UiButton>
+      </UiEmptyPrompter>
     </template>
 
     <template v-if="takes.loaded && list.shown.value.length">

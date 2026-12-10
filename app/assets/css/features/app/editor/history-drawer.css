@@ -72,14 +72,12 @@
   & .history-drawer__main small,
   & .history-drawer__when,
   & .history-drawer__keep,
-  & .history-drawer__none,
   & .history-drawer__ro {
     @apply text-muted;
     font: 400 14px/1.5 var(--tilw-font-ar);
   }
   & .history-drawer__when,
   & .history-drawer__keep,
-  & .history-drawer__none,
   & .history-drawer__ro {
     margin: 0;
   }
@@ -113,6 +111,46 @@
   }
   & .history-drawer__skel {
     @apply grid gap-8;
+  }
+  /* UiEmptyState (compact): no versions yet, with the 10-minute line they arrive on */
+  & .history-drawer__demo {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0 12px;
+    list-style: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-inline: 30px;
+      inset-block-start: 6px;
+      border-block-start: 2px dashed var(--tilw-border-subtle);
+    }
+    & li {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      gap: 6px;
+      color: var(--tilw-text-muted);
+      font: 500 12.5px/1.3 var(--tilw-font-ar);
+      white-space: nowrap;
+
+      &::before {
+        content: "";
+        box-sizing: border-box;
+        inline-size: 14px;
+        block-size: 14px;
+        border: 2px dashed var(--tilw-border-strong);
+        border-radius: 50%;
+        background: var(--tilw-surface-white);
+      }
+      &.is-now::before {
+        border: 0;
+        background: var(--tilw-action-primary);
+      }
+    }
   }
 }
 

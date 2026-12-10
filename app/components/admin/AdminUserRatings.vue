@@ -19,7 +19,7 @@ const latest = computed(() => data.value?.[0] ?? null)
       {{ errorText(error) }} <button type="button" class="adm-link" @click="load">{{ t('common.retry') }}</button>
     </div>
     <UiSkeleton v-else-if="!data" h="160px" />
-    <p v-else-if="!data.length" class="adm-empty" data-testid="ratings-empty">{{ t('admin.feedback.notYet') }}</p>
+    <UiEmptyLine v-else-if="!data.length" class="adm-empty" data-testid="ratings-empty" centered bare motion="sleep" :text="t('admin.feedback.notYet')" />
     <template v-else>
       <section class="adm-group">
         <div class="adm-ghead"><h2>{{ t('admin.feedback.latest') }}</h2></div>

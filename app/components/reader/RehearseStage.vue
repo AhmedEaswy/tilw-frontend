@@ -52,6 +52,7 @@ const errorText = useErrorText()
       :smooth="smooth"
     >
       <div v-if="!reader.paragraphs.length" class="rehearse__overlay">
+        <LogoMotion motion="glass" surface="stage" :width="64" :every="5" />
         <p class="rehearse__overlay-text">{{ t('reader.empty') }}</p>
         <UiButton tone="cue" :to="editorPath">{{ t('reader.openEditor') }}</UiButton>
       </div>

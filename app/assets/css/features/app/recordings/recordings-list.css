@@ -5,9 +5,9 @@
     margin-block-start: 10px;
     padding-inline: 4px;
   }
+  /* UiEmptyPrompter: nothing matches the search or the filter */
   & .rec-list__none {
-    @apply text-muted type-body;
-    padding: 24px 4px;
+    margin-block-start: 24px;
   }
   & .rec-list__grid {
     display: grid;
