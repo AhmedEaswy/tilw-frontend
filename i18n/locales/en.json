@@ -1833,5 +1833,11 @@
       "text": "Formatting needs text in the editor. Write a paragraph, then come back here.",
       "back": "Back to the editor"
     }
+  },
+  "appLink": {
+    "title": "Open in the Tilw app",
+    "lede": "This link is for the Tilw app on your phone. If the app didn't open, tap the button below on the phone where it's installed.",
+    "open": "Open the app",
+    "web": "Continue on the web instead"
   }
 }

@@ -128,6 +128,10 @@ export default defineNuxtConfig({
     '/auth/google': { ssr: false },
     // Feature 004: the public phone remote. Its pairing secret is in the hash; it runs only in the browser.
     '/remote': { ssr: false },
+    // Phone-app links (`/m/...`, claimed by App Links / universal links); this page only shows when the app didn't open.
+    '/m/**': { ssr: false },
+    // iOS reads this file as JSON although it has no extension; static hosts must send the same header.
+    '/.well-known/apple-app-site-association': { headers: { 'content-type': 'application/json' } },
   }, compatibilityDate: '2025-07-15',
 
   nitro: {

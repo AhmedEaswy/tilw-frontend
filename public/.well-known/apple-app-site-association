@@ -1,0 +1,15 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["88GVZJR268.app.tilwprompter"],
+        "components": [
+          { "/": "/confirm-signup", "comment": "Sign-up confirmation link (/confirm-signup?token=...)" },
+          { "/": "/reset-password", "comment": "Password reset link (/reset-password?token=...)" },
+          { "/": "/invite/*", "comment": "Invitation link (/invite/<token>)" },
+          { "/": "/m/*", "comment": "Links meant for the phone app only (e.g. the Drive return /m/settings/storage)" }
+        ]
+      }
+    ]
+  }
+}
