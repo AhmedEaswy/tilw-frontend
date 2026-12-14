@@ -326,6 +326,8 @@ export function createMockAdmin(d: MockAdminDeps) {
       if (!s.flags.length) s.flags.push({ key: 'studio.new_editor', enabled: true, description: 'New script editor', updatedAt: iso(t - DAY) })
       // Feature 010: on in the mock so the rating card can be seen in dev (the API's migration creates it off).
       if (!s.flags.some(f => f.key === 'ratings.prompt')) s.flags.push({ key: 'ratings.prompt', enabled: true, description: 'Ask people to rate Tilw', updatedAt: iso(t - DAY) })
+      // Off, as the API's migration creates it: the apps ask for a store review only once published.
+      if (!s.flags.some(f => f.key === 'ratings.store_prompt')) s.flags.push({ key: 'ratings.store_prompt', enabled: false, description: 'Ask for a store review in the apps after a high rating', updatedAt: iso(t - DAY) })
       // A few past admin actions, so the audit log and the user detail's activity are not empty.
       const past: [string, string, string | null, unknown, unknown, number][] = [
         ['user.suspend', 'User', 'u_seed09', { status: 'active' }, { status: 'suspended', reason: '400 AI calls in an hour' }, 3],

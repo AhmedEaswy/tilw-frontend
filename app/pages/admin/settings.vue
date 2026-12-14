@@ -263,8 +263,14 @@ const ratingSwitch = computed(() => pendingFlags.value.get(RATING_FLAG) ?? data.
 async function setRating(on: boolean) {
   if (await toggleFlag(RATING_FLAG, on)) show(t(`admin.settings.features.${on ? 'ratingOn' : 'ratingOff'}`), 'success')
 }
+/** Feature 010: the apps' store review prompt after a high rating. Off until the apps are published (the API creates it off). */
+const STORE_RATING_FLAG = 'ratings.store_prompt'
+const storeRatingSwitch = computed(() => pendingFlags.value.get(STORE_RATING_FLAG) ?? data.value?.flags.find(f => f.key === STORE_RATING_FLAG)?.enabled ?? false)
+async function setStoreRating(on: boolean) {
+  if (await toggleFlag(STORE_RATING_FLAG, on)) show(t(`admin.settings.features.${on ? 'storeRatingOn' : 'storeRatingOff'}`), 'success')
+}
 /** Named switches have their own row above; the list shows the rest. */
-const NAMED_FLAGS = [FLOATING_FLAG, RATING_FLAG]
+const NAMED_FLAGS = [FLOATING_FLAG, RATING_FLAG, STORE_RATING_FLAG]
 const otherFlags = computed(() => data.value?.flags.filter(f => !NAMED_FLAGS.includes(f.key)) ?? [])
 
 // ---------- tabs: every section, or one at a time (in the address as `?tab=`) ----------
@@ -329,6 +335,7 @@ async function removeFlag() {
         <div class="adm-panel">
           <UiToggle :model-value="floatingSwitch" class="adm-line" :label="t('admin.settings.features.floating')" :description="t('admin.settings.features.floatingExplain')" :busy="pendingFlags.has(FLOATING_FLAG)" data-testid="floating-toggle" @update:model-value="setFloating($event)" />
           <UiToggle :model-value="ratingSwitch" class="adm-line" :label="t('admin.settings.features.rating')" :description="t('admin.settings.features.ratingExplain')" :busy="pendingFlags.has(RATING_FLAG)" data-testid="rating-toggle" @update:model-value="setRating($event)" />
+          <UiToggle :model-value="storeRatingSwitch" class="adm-line" :label="t('admin.settings.features.storeRating')" :description="t('admin.settings.features.storeRatingExplain')" :busy="pendingFlags.has(STORE_RATING_FLAG)" data-testid="store-rating-toggle" @update:model-value="setStoreRating($event)" />
         </div>
       </section>
 
