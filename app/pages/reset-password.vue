@@ -65,7 +65,7 @@ async function submit() {
     <p v-if="state === 'checking'" class="reset-password__checking" role="status">{{ t('auth.reset.checking') }}</p>
 
     <template v-else-if="state === 'form'">
-      <AuthHeading icon="field-lock" :title="t('auth.reset.title')">
+      <AuthHeading :title="t('auth.reset.title')" peek>
         <i18n-t keypath="auth.reset.lede" tag="p" class="reset-password__lede" scope="global">
           <template #email><bdi class="reset-password__email">{{ email }}</bdi></template>
         </i18n-t>

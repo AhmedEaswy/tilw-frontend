@@ -1,0 +1,33 @@
+/* LogoPeek (components/brand/LogoPeek.vue) — the mark watching a password field. Block .logo-peek; surfaces --light /
+   --stage; state --shut (the password is shown); parts __eyes (where they look: --peek-x/--peek-y), __eye, __dot. */
+.logo-peek {
+  --logo-mark: var(--tilw-brand-mark);
+  display: block;
+  flex: none;
+  block-size: auto;
+  overflow: visible;
+  fill: var(--logo-mark);
+
+  &.logo-peek--stage { --logo-mark: var(--tilw-stage-cue); }
+
+  & g,
+  & path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  & .logo-peek__eyes {
+    transform: translate(var(--peek-x, 0px), var(--peek-y, 0px));
+    transition: transform 0.42s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+  & .logo-peek__eye { transition: transform 0.42s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  /* Must match PEEK_SHUT in utils/passwordPeek.ts. Shutting is quick; opening springs back. */
+  &.logo-peek--shut .logo-peek__eye {
+    transform: translateY(0.9px) scaleY(0.13);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 1, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-peek .logo-peek__eyes,
+  .logo-peek .logo-peek__eye { transition: none; }
+}

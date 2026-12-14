@@ -1,5 +1,5 @@
-/* AuthHeading — tile, title and lede at the top of the auth frames. Block .auth-heading; elements __tile, __title,
-   __lede. */
+/* AuthHeading — tile, title and lede at the top of the auth frames. Block .auth-heading; elements __tile, __peek (the
+   logo watching the password), __title, __lede; --peek centres it all under the logo. */
 .auth-heading {
   @apply grid gap-12;
   margin-block-end: 28px;
@@ -19,6 +19,11 @@
     @apply text-muted;
     font: 400 18px/29px var(--tilw-font-ar);
   }
+  &.auth-heading--peek {
+    justify-items: center;
+    text-align: center;
+  }
+  & .auth-heading__peek { margin-block-end: 8px; }
   & :is(.auth-heading__title, .auth-heading__lede):lang(en) {
     @apply font-lat;
   }
@@ -27,4 +32,5 @@
 @media (max-width: 860px) {
   .auth-heading .auth-heading__title { font-size: 31px; line-height: 45px; }
   .auth-heading .auth-heading__lede { font-size: 17px; line-height: 26px; }
+  .auth-heading .auth-heading__peek { inline-size: 60px !important; }
 }

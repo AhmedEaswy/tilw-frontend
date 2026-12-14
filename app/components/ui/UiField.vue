@@ -30,6 +30,9 @@ const reveal = ref(false)
 const inputType = computed(() => (props.type === 'password' && reveal.value ? 'text' : props.type))
 const isLtr = computed(() => props.ltr ?? (props.type === 'email' || props.type === 'password'))
 const { t } = useI18n()
+// A password field tells the logo watching it (LogoPeek) whether it is shown, focused and how long it is.
+const focused = ref(false)
+if (props.type === 'password') usePasswordPeekField(id, () => ({ shown: reveal.value, focused: focused.value, length: model.value.length }))
 
 const input = ref<HTMLInputElement>()
 onMounted(() => {
@@ -62,6 +65,8 @@ defineExpose({ focus: () => input.value?.focus() })
         :dir="isLtr ? 'ltr' : model ? 'auto' : undefined"
         :aria-invalid="error ? 'true' : undefined"
         :aria-describedby="error ? `${id}-err` : hint ? `${id}-hint` : undefined"
+        @focus="focused = true"
+        @blur="focused = false"
       >
       <button
         v-if="type === 'password'"
