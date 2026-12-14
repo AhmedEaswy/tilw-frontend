@@ -753,7 +753,11 @@
         "rating": "Ask people to rate Tilw",
         "ratingExplain": "The \"How are you finding Tilw so far?\" card after every saved take until the person rates once, and \"Rate Tilw\" in the menu and Settings. When off, all of it is hidden.",
         "ratingOn": "Rating requests turned on.",
-        "ratingOff": "Rating requests turned off."
+        "ratingOff": "Rating requests turned off.",
+        "storeRating": "Ask for a store review in the apps",
+        "storeRatingExplain": "After someone gives the phone or desktop app 4 or 5 stars, the app store's own review prompt follows. Turn on once the apps are published; while off, the apps still collect stars and reviews.",
+        "storeRatingOn": "Store review requests turned on.",
+        "storeRatingOff": "Store review requests turned off."
       },
       "flags": {
         "title": "Feature flags",
