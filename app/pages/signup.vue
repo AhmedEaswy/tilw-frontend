@@ -75,7 +75,7 @@ async function submit() {
     </div>
 
     <template v-else-if="open">
-      <AuthHeading :title="t('signup.title')" :lede="t('signup.lede')" />
+      <AuthHeading :title="t('signup.title')" :lede="t('signup.lede')" peek />
       <AuthForm :error="errors.form" @submit="submit">
         <UiField v-model="name" :label="t('auth.invite.name')" name="name" autocomplete="name" :placeholder="t('auth.invite.namePlaceholder')" :maxlength="120" :error="errors.name" autofocus />
         <UiField v-model="email" :label="t('auth.email')" type="email" name="email" autocomplete="email" placeholder="name@example.com" icon="field-mail" :error="errors.email" />

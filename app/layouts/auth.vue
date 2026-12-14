@@ -13,6 +13,8 @@ const { t } = useI18n()
 const route = useRoute()
 const photo = computed(() => (route.meta.authPhoto === 'glass' ? '/media/glass.jpg' : '/media/portrait.jpg'))
 const back = computed(() => route.meta.authBack as string | undefined)
+// The password fields on these screens and the logo watching them (AuthHeading `peek`).
+providePasswordPeek()
 </script>
 
 <template>

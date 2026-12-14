@@ -62,7 +62,7 @@ async function submit() {
 
 <template>
   <div class="signin">
-    <AuthHeading :title="t('auth.signIn')" :lede="t('auth.signInLede')" />
+    <AuthHeading :title="t('auth.signIn')" peek />
     <AuthForm :error="errors.form" @submit="submit">
       <UiField
         v-model="email"
