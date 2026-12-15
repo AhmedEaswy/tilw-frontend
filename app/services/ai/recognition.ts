@@ -6,7 +6,8 @@
  * `stop()`. Final text is kept across those sessions; the live (interim) part is replaced on every result.
  */
 
-export type RecognitionProblem = 'denied' | 'missing' | 'offline' | 'unavailable'
+/** `browser`: this browser exposes the API but nothing serves it (Brave, Opera); the person needs Chrome, Edge or Safari. */
+export type RecognitionProblem = 'denied' | 'missing' | 'offline' | 'unavailable' | 'browser'
 
 /** The parts of `SpeechRecognition` we use (the DOM typings don't ship it everywhere). */
 export interface RecognitionLike {
@@ -30,7 +31,9 @@ export function recognitionCtor(w: unknown = typeof window === 'undefined' ? glo
   return g.SpeechRecognition ?? g.webkitSpeechRecognition ?? null
 }
 
-export function recognitionSupported(w?: unknown): boolean {
+export function recognitionSupported(w: unknown = typeof window === 'undefined' ? globalThis : window): boolean {
+  // Brave exposes webkitSpeechRecognition but every session fails with `network`: treat it as missing.
+  if ((w as { navigator?: { brave?: unknown } } | null)?.navigator?.brave) return false
   return recognitionCtor(w) !== null
 }
 
@@ -50,13 +53,13 @@ export function recognitionProblem(error: string, heardAnything: boolean): Recog
     case 'audio-capture':
       return 'missing'
     case 'not-allowed':
-    case 'service-not-allowed':
-      // Brave and Opera expose the API but refuse at once with no prompt; Safari refuses this way when Siri is off.
-      // Before any text, we can't tell that from a refused microphone, so both say how to allow it.
       return 'denied'
+    case 'service-not-allowed':
+      // Brave and Opera expose the API but refuse at once with no prompt: before any word, point to a browser that works.
+      return heardAnything ? 'denied' : 'browser'
     case 'network':
       // Brave/Opera also fail like this before any word: the API is there but nothing serves it.
-      return heardAnything ? 'offline' : 'unavailable'
+      return heardAnything ? 'offline' : 'browser'
     case 'language-not-supported':
     case 'bad-grammar':
     default:
@@ -192,12 +195,14 @@ export function createRecognizer(opts: RecognizerOptions): Recognizer {
 }
 
 /** Dictation languages offered in the dialog; rtl scripts use the saved Arabic one, ltr scripts English. */
-export const DICTATION_LANGS = ['ar-EG', 'ar-SA', 'ar-AE', 'ar-JO', 'en-US'] as const
+export const DICTATION_LANGS = ['ar-EG', 'en-US'] as const
 export type DictationLang = (typeof DICTATION_LANGS)[number]
 export const DICTATION_LANG_KEY = 'tilw:dictate:lang'
 
+/** Any saved Arabic code (older builds offered several dialects) counts as Arabic, `ar-EG`. */
 export function dictationLang(direction: 'rtl' | 'ltr' | string, saved: string | null): DictationLang {
-  const known = (DICTATION_LANGS as readonly string[]).includes(saved ?? '') ? (saved as DictationLang) : null
+  const arabic = !!saved && /^ar(-|$)/.test(saved)
+  const known: DictationLang | null = arabic ? 'ar-EG' : (DICTATION_LANGS as readonly string[]).includes(saved ?? '') ? (saved as DictationLang) : null
   if (direction === 'ltr') return known && !known.startsWith('ar') ? known : 'en-US'
   return known && known.startsWith('ar') ? known : 'ar-EG'
 }

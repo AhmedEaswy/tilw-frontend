@@ -32,7 +32,10 @@ function write(key: string, value: string) {
 export function useVoicePreference() {
   // Phones and tablets stay off until recording with recognition passes a test on them (a shared microphone can
   // stop recognition or spoil the take).
-  const supported = import.meta.client && recognitionSupported() && !window.matchMedia('(pointer: coarse)').matches
+  const touch = import.meta.client && window.matchMedia('(pointer: coarse)').matches
+  const supported = import.meta.client && recognitionSupported() && !touch
+  /** The setting is listed on computers even without recognition, so turning it on can say which browsers work. */
+  const shown = import.meta.client && !touch
   const stored = useState('voice-follow', () => ({
     on: import.meta.client ? read(VOICE_FOLLOW_KEY) !== 'off' : true,
     lang: import.meta.client ? read(VOICE_LANG_KEY) : null,
@@ -58,7 +61,7 @@ export function useVoicePreference() {
     stored.value = { ...stored.value, lang }
     write(VOICE_LANG_KEY, lang)
   }
-  return { supported, enabled, stored, choice, autoLang, langFor, setLang }
+  return { supported, shown, enabled, stored, choice, autoLang, langFor, setLang }
 }
 
 export function useVoiceFollow(o: {
@@ -71,6 +74,7 @@ export function useVoiceFollow(o: {
   const { t } = useI18n()
   const { show } = useToast()
   const preference = useVoicePreference()
+  const browserAlert = useVoiceBrowserAlert()
   /** Recognition stopped for good during this run. */
   const failed = ref(false)
   const following = computed(() => preference.supported && preference.enabled.value && !failed.value && o.settings.value.mode === 'constant')
@@ -113,7 +117,8 @@ export function useVoiceFollow(o: {
           current = null
           listening.value = false
           failed.value = true
-          show(t('reader.voice.stopped'), 'info', 5000)
+          if (problem === 'browser') browserAlert.show()
+          else show(t('reader.voice.stopped'), 'info', 5000)
         },
       })
       current = mine

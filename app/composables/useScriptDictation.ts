@@ -15,6 +15,7 @@ export function useScriptDictation(o: { cloud: () => boolean; direction: () => '
   const plan = usePlanStore()
   const { show } = useToast()
   const { errorCopy } = useAiText()
+  const browserAlert = useVoiceBrowserAlert()
 
   const say = (title: string, text?: string) => show(text ? `${title}. ${text}` : title, 'error', 7000)
 
@@ -46,6 +47,7 @@ export function useScriptDictation(o: { cloud: () => boolean; direction: () => '
     else if (s === 'missing') say(t('ai.speech.micMissing'))
     else if (s === 'offline') say(t('ai.dictate.offlineTitle'), t('ai.dictate.offline'))
     else if (s === 'unavailable') say(t('ai.dictate.unavailableTitle'), t('ai.dictate.unavailable'))
+    else if (s === 'browser') browserAlert.show()
   })
 
   // ----- pending words -----

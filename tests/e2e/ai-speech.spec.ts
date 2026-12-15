@@ -79,16 +79,16 @@ test('Esc throws the waiting words away; stopping keeps them', async ({ page }) 
   await expect(body).toHaveValue(before)
 })
 
-test('the chosen dialect is remembered', async ({ page }) => {
+test('the chosen language is remembered', async ({ page }) => {
   await recognition(page, 'ok')
   await signIn(page)
   await page.goto('/app/scripts/s_letter')
   await page.getByTestId('dictate-mic').click()
   const lang = page.getByTestId('dictation').getByRole('combobox')
-  await expect(lang).toContainText('العربية (مصر)')
+  await expect(lang).toContainText('العربية')
   await lang.click()
-  await page.getByRole('option', { name: 'العربية (السعودية)' }).click()
-  expect(await page.evaluate(() => localStorage.getItem('tilw:dictate:lang'))).toBe('ar-SA')
+  await page.getByRole('option', { name: 'الإنجليزية' }).click()
+  expect(await page.evaluate(() => localStorage.getItem('tilw:dictate:lang'))).toBe('en-US')
 })
 
 test('microphone refused: says how to allow it and adds nothing', async ({ page }) => {

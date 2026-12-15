@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /**
  * Voice follow switch and language (specs/007-voice-follow), in the recording setup and the reading settings.
- * Renders nothing where voice follow can't run. No Figma frame yet (specs/007-voice-follow/gaps.md).
+ * Hidden on phones and tablets. On a computer whose browser can't recognise speech it stays listed, but turning it on
+ * shows the Chrome / Edge / Safari alert and leaves it off. No Figma frame yet (specs/007-voice-follow/gaps.md).
  */
 import { DICTATION_LANGS } from '~/services/ai/recognition'
 import type { VoiceLang } from '~/composables/useVoiceFollow'
@@ -14,6 +15,14 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const voice = useVoicePreference()
+const browserAlert = useVoiceBrowserAlert()
+const on = computed({
+  get: () => voice.supported && voice.enabled.value,
+  set: (v) => {
+    if (v && !voice.supported) return browserAlert.show()
+    voice.enabled.value = v
+  },
+})
 // "Auto" listens for the script's own language and says which; every language can also be chosen by hand.
 const options = computed(() => [
   { value: 'auto' as VoiceLang, label: t('reader.voice.auto', { lang: t(`ai.dictate.langs.${voice.autoLang(props.direction)}`) }) },
@@ -26,9 +35,9 @@ const lang = computed<VoiceLang | null>({
 </script>
 
 <template>
-  <div v-if="voice.supported" class="voice-follow-setting">
-    <UiToggle v-model="voice.enabled.value" :label="t('reader.voice.label')" :description="t('reader.voice.note')" />
-    <template v-if="voice.enabled.value">
+  <div v-if="voice.shown" class="voice-follow-setting">
+    <UiToggle v-model="on" :label="t('reader.voice.label')" :description="t('reader.voice.note')" />
+    <template v-if="on">
       <UiSelect v-model="lang" size="sm" :options="options" :label="t('reader.voice.lang')" />
       <p v-if="speedNote" class="ui-note voice-follow-setting__note">{{ t('reader.voice.speed') }}</p>
     </template>

@@ -24,12 +24,13 @@ defineProps<{
 const lang = defineModel<DictationLang>('lang', { required: true })
 const emit = defineEmits<{ toggle: []; confirm: []; discard: [] }>()
 const { t } = useI18n()
+const browserAlert = useVoiceBrowserAlert()
 </script>
 
 <template>
   <div class="dictation-control" data-testid="dictation">
     <UiTooltip v-if="!supported" v-slot="{ describedby }" :text="t('ai.dictate.unsupported')">
-      <button type="button" class="dictation-control__sq dictation-control__sq--off" aria-disabled="true" :aria-label="t('ai.tools.dictate')" :aria-describedby="describedby" data-testid="dictate-mic">
+      <button type="button" class="dictation-control__sq dictation-control__sq--off" aria-disabled="true" :aria-label="t('ai.tools.dictate')" :aria-describedby="describedby" data-testid="dictate-mic" @click="browserAlert.show()">
         <UiGlyph name="mic" :size="16" />
       </button>
     </UiTooltip>

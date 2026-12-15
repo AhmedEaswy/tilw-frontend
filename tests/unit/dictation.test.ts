@@ -62,6 +62,10 @@ describe('recognition helpers', () => {
     expect(recognitionSupported({ webkitSpeechRecognition: Fake })).toBe(true)
     expect(recognitionSupported({ SpeechRecognition: Fake })).toBe(true)
   })
+  it('treats Brave as unsupported: it exposes the API but nothing serves it', () => {
+    expect(recognitionSupported({ webkitSpeechRecognition: Fake, navigator: { brave: {} } })).toBe(false)
+    expect(recognitionSupported({ webkitSpeechRecognition: Fake, navigator: {} })).toBe(true)
+  })
   it('joins speech with one space', () => {
     expect(joinSpeech('مرحبا ', ' بكم')).toBe('مرحبا بكم')
     expect(joinSpeech('', ' x')).toBe('x')
@@ -70,15 +74,19 @@ describe('recognition helpers', () => {
     expect(recognitionProblem('no-speech', false)).toBeNull()
     expect(recognitionProblem('aborted', true)).toBeNull()
     expect(recognitionProblem('not-allowed', false)).toBe('denied')
-    expect(recognitionProblem('service-not-allowed', false)).toBe('denied')
+    expect(recognitionProblem('service-not-allowed', false)).toBe('browser')
+    expect(recognitionProblem('service-not-allowed', true)).toBe('denied')
     expect(recognitionProblem('audio-capture', false)).toBe('missing')
     expect(recognitionProblem('network', true)).toBe('offline')
-    expect(recognitionProblem('network', false)).toBe('unavailable')
+    expect(recognitionProblem('network', false)).toBe('browser')
     expect(recognitionProblem('language-not-supported', false)).toBe('unavailable')
   })
   it('picks the language from the script direction and the saved choice', () => {
     expect(dictationLang('rtl', null)).toBe('ar-EG')
-    expect(dictationLang('rtl', 'ar-SA')).toBe('ar-SA')
+    expect(dictationLang('rtl', 'ar-SA')).toBe('ar-EG')
+    expect(dictationLang('rtl', 'ar-JO')).toBe('ar-EG')
+    expect(dictationLang('rtl', 'ar')).toBe('ar-EG')
+    expect(dictationLang('ltr', 'en-US')).toBe('en-US')
     expect(dictationLang('rtl', 'en-US')).toBe('ar-EG')
     expect(dictationLang('ltr', 'ar-SA')).toBe('en-US')
     expect(dictationLang('rtl', 'xx')).toBe('ar-EG')
@@ -135,8 +143,8 @@ describe('createRecognizer', () => {
     expect(onEnd).toHaveBeenCalledWith('unavailable')
   })
 
-  it('ends with the problem: denied, missing, Brave-style unavailable, offline after words', () => {
-    for (const [error, said, want] of [['not-allowed', false, 'denied'], ['audio-capture', false, 'missing'], ['network', false, 'unavailable'], ['network', true, 'offline']] as const) {
+  it('ends with the problem: denied, missing, Brave-style browser, offline after words', () => {
+    for (const [error, said, want] of [['not-allowed', false, 'denied'], ['audio-capture', false, 'missing'], ['network', false, 'browser'], ['service-not-allowed', false, 'browser'], ['network', true, 'offline']] as const) {
       Fake.all = []
       const onEnd = vi.fn()
       createRecognizer({ lang: 'ar-EG', ctor: Fake, onEnd }).start()
@@ -191,9 +199,9 @@ describe('useDictation', () => {
     d.start('ar-EG')
     expect(d.state.value).toBe('listening')
     Fake.all[0]!.say('مرحبا', true)
-    d.setLang('ar-SA')
+    d.setLang('en-US')
     expect(Fake.all[0]!.aborted).toBe(true)
-    expect(Fake.all[1]!.lang).toBe('ar-SA')
+    expect(Fake.all[1]!.lang).toBe('en-US')
     Fake.all[1]!.say('بكم', false)
     expect(d.text.value).toBe('مرحبا بكم')
     d.stop()

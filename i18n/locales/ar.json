@@ -1654,10 +1654,7 @@
     "dictate": {
       "lang": "اللغة",
       "langs": {
-        "ar-EG": "العربية (مصر)",
-        "ar-SA": "العربية (السعودية)",
-        "ar-AE": "العربية (الخليج)",
-        "ar-JO": "العربية (الشام)",
+        "ar-EG": "العربية",
         "en-US": "الإنجليزية"
       },
       "insert": "إدراج",
@@ -1669,6 +1666,8 @@
       "unavailableTitle": "الإملاء غير متاح هنا",
       "unavailable": "الإملاء غير متاح في هذا المتصفح. استخدم ميكروفون لوحة المفاتيح، أو افتح Tilw في Chrome أو Safari.",
       "unsupported": "الإملاء غير متاح في هذا المتصفح. استخدم ميكروفون لوحة المفاتيح، أو افتح Tilw في Chrome أو Safari.",
+      "browserAlertTitle": "استخدم Chrome أو Edge أو Safari",
+      "browserAlert": "ميزات الصوت تعمل في Chrome أو Edge أو Safari. افتح Tilw في أحدها لتستخدم الإملاء والتتبّع الصوتي.",
       "listeningHint": "يستمع… اضغط Enter لإضافة الكلام أو Esc لتجاهله",
       "listeningCloud": "يستمع… رصيد واحد لكل دقيقة. Enter للإضافة وEsc للتجاهل",
       "pendingHint": "اضغط Enter لإضافة الكلام أو Esc لتجاهله",

@@ -25,6 +25,8 @@ useHead(() => ({
   </NuxtLayout>
   <UiToast />
   <ClientOnly><OfflineBanner /></ClientOnly>
+  <!-- Voice features (dictation, follow my voice) need Chrome, Edge or Safari. -->
+  <ClientOnly><VoiceBrowserAlert /></ClientOnly>
   <!-- Floating mini player: stays on screen across pages, like YouTube's. -->
   <ClientOnly><MiniPlayer /></ClientOnly>
   <!-- Feature 008: the floating prompter window; keeps reading across pages. -->
