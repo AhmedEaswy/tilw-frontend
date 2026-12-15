@@ -417,8 +417,16 @@
     scrollbar-width: none;
     cursor: grab;
     user-select: none;
-    -webkit-mask-image: linear-gradient(to var(--fa-strip-end, left), #000 85%, transparent);
-    mask-image: linear-gradient(to var(--fa-strip-end, left), #000 85%, transparent);
+    --fa-strip-end: left;
+
+    &:dir(ltr) {
+      --fa-strip-end: right;
+    }
+    /* The fade shows only while chips wait past the end (FormatDrawer's has-more). */
+    &.has-more {
+      -webkit-mask-image: linear-gradient(to var(--fa-strip-end), #000 85%, transparent);
+      mask-image: linear-gradient(to var(--fa-strip-end), #000 85%, transparent);
+    }
 
     &.is-dragging {
       cursor: grabbing;

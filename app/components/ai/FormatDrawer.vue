@@ -144,6 +144,17 @@ function onStripUp(e: PointerEvent) {
   // The click that follows a drag is swallowed (onStripClick), then the flag goes.
   if (moved) setTimeout(() => (stripDragged.value = false))
 }
+// The fade at the strip's end shows only while more chips wait past it: not when they all fit, nor once the end is reached.
+const stripMore = ref(false)
+function updateStripMore() {
+  const el = strip.value
+  if (!el) return
+  const room = el.scrollWidth - el.clientWidth
+  // scrollLeft counts from the start edge, negative in right-to-left.
+  stripMore.value = room > 1 && Math.abs(el.scrollLeft) < room - 1
+}
+useResizeObserver(strip, updateStripMore)
+onMounted(() => void nextTick(updateStripMore))
 function onStripClick(e: MouseEvent) {
   if (!stripDragged.value) return
   e.preventDefault()
@@ -712,9 +723,10 @@ watch(view, (v) => {
             <div
               ref="strip"
               class="fa__strip"
-              :class="{ 'is-dragging': stripDragged }"
+              :class="{ 'is-dragging': stripDragged, 'has-more': stripMore }"
               role="group"
               aria-labelledby="fa-changes"
+              @scroll.passive="updateStripMore"
               @pointerdown="onStripDown"
               @pointermove="onStripMove"
               @pointerup="onStripUp"
