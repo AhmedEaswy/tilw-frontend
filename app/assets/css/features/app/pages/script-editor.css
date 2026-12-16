@@ -53,6 +53,12 @@
     @apply grid items-start;
     grid-template-columns: minmax(0, 831fr) minmax(260px, 298fr);
     gap: 33px;
+
+    /* The tools stay in view under the header while a long script scrolls. */
+    & > .writing-tools {
+      position: sticky;
+      inset-block-start: calc(var(--tilw-header-h) + 16px);
+    }
   }
   & .script-page__err {
     margin-block-start: 32px;
@@ -65,6 +71,10 @@
 @media (max-width: 1000px) {
   .script-page .script-page__grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* Under the canvas: no longer a side panel, so it scrolls with the page. */
+  .script-page .script-page__grid > .writing-tools {
+    position: static;
   }
 }
 /* Phone (6:21): back arrow only, no side panel chrome, actions pinned to the bottom. */
