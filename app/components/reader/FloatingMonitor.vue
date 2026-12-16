@@ -76,6 +76,7 @@ onBeforeUnmount(() => props.session.setDock(null))
         :settings-open="session.menuOpen.value"
         :share-open="shareOpen"
         :bare="attached"
+        :said-word="said"
         @update="session.updateSettings"
         @settings="session.toggleMenu()"
         @share="shareOpen = $event"

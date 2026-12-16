@@ -315,6 +315,15 @@
     font-family: var(--tilw-font-lat);
     font-weight: 700;
   }
+  /* Voice follow: the last word heard, as in the main prompter (reader-surface __said). */
+  & .floating-strip__said {
+    @apply text-stage-cue;
+    border-radius: 0.25em;
+    background: color-mix(in srgb, var(--tilw-stage-cue) 22%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in srgb, var(--tilw-stage-cue) 22%, transparent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
   & .floating-strip__next {
     @apply text-stage-secondary;
     margin: 0;

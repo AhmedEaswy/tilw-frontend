@@ -17,6 +17,8 @@ const props = defineProps<{
   shareOpen: boolean
   /** Spec 011: the record bar is attached and carries the controls; the strip shows only the lines. */
   bare?: boolean
+  /** Word position voice follow heard last, or null. */
+  saidWord?: number | null
 }>()
 const emit = defineEmits<{ update: [patch: Partial<ReadingSettings>]; settings: []; share: [open: boolean] }>()
 const { t } = useI18n()
@@ -27,6 +29,13 @@ const phrases = computed(() => reader.units.flat())
 const index = computed(() => Math.min(props.engine.phrase.value, Math.max(0, phrases.value.length - 1)))
 const now = computed(() => phrases.value[index.value]?.text ?? '')
 const next = computed(() => phrases.value[index.value + 1]?.text ?? '')
+/** The line to say now, cut at the word voice follow heard last (when it is in this line). */
+const nowPieces = computed(() => {
+  const start = phrases.value.slice(0, index.value).reduce((n, p) => n + p.words, 0)
+  const k = (props.saidWord ?? -1) - start
+  const words = phrases.value[index.value]?.words ?? 0
+  return markedPieces(now.value, [], k >= 0 && k < words ? wordRange(now.value, k) : null)
+})
 const pct = computed(() => {
   const total = props.engine.timeline.value.total
   return total ? Math.min(100, (props.engine.progress.value / total) * 100) : 0
@@ -68,7 +77,7 @@ const shareOpen = computed(() => props.shareOpen)
       </template>
       <Transition v-else name="floating-strip-line" mode="out-in">
         <div :key="index" class="floating-strip__pair">
-          <p class="floating-strip__now" :style="{ fontSize: `${nowPx}px` }">{{ now }}</p>
+          <p class="floating-strip__now" :style="{ fontSize: `${nowPx}px` }"><template v-for="(piece, k) in nowPieces" :key="k"><span v-if="piece.said" class="floating-strip__said">{{ piece.text }}</span><template v-else>{{ piece.text }}</template></template></p>
           <p v-if="next" class="floating-strip__next" :style="{ fontSize: `${nextPx}px` }">{{ next }}</p>
         </div>
       </Transition>

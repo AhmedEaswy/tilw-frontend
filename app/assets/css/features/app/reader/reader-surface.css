@@ -209,9 +209,15 @@
     @apply text-stage-cue;
     background: none;
   }
-  /* Voice follow: the last word heard takes the stage's primary colour; nothing reflows. */
+  /* Voice follow: the last word heard keeps the cue text colour and sits on a soft cue pill, so it stands apart from
+     the line and from emphasis. Background and shadow only: nothing reflows. */
   & .reader-surface__column .reader-surface__said {
     @apply text-stage-cue;
+    border-radius: 0.25em;
+    background: color-mix(in srgb, var(--tilw-stage-cue) 22%, transparent);
+    box-shadow: 0 0 0 0.12em color-mix(in srgb, var(--tilw-stage-cue) 22%, transparent);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
   }
   & .reader-surface__column .reader-surface__pz.is-hold {
     @apply text-stage-cue;
