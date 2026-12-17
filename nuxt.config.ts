@@ -126,6 +126,8 @@ export default defineNuxtConfig({
     '/confirm-email': { ssr: false },
     // Feature 009: the way back from Google carries its outcome in the query, like the emailed links.
     '/auth/google': { ssr: false },
+    // The desktop app's Google sign-in ends here in the browser; its outcome is in the query.
+    '/auth/app-done': { ssr: false },
     // Feature 004: the public phone remote. Its pairing secret is in the hash; it runs only in the browser.
     '/remote': { ssr: false },
     // Phone-app links (`/m/...`, claimed by App Links / universal links); this page only shows when the app didn't open.
@@ -144,7 +146,7 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: false,
       // Add routes here as their pages land (waitlist, forgot-password, privacy, terms…).
-      routes: ['/', '/signin', '/auth/google', '/forgot-password', '/forgot-password/sent', '/reset-password', '/waitlist', '/waitlist/confirmed', '/privacy', '/terms', '/app', '/__mock', '/remote', '/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known/ard.json'],
+      routes: ['/', '/signin', '/auth/google', '/auth/app-done', '/forgot-password', '/forgot-password/sent', '/reset-password', '/waitlist', '/waitlist/confirmed', '/privacy', '/terms', '/app', '/__mock', '/remote', '/robots.txt', '/sitemap.xml', '/llms.txt', '/.well-known/ard.json'],
     },
     hooks: {
       // An empty catalog means "not published" (no site address, staging or indexing off): write no file.

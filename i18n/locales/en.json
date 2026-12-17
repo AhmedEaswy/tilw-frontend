@@ -110,6 +110,12 @@
       "linked": "Google is now linked to your account.",
       "linkTaken": "That Google account can't be linked here. It may already belong to another account.",
       "signupClosed": "Sign-up is by invitation only right now. Join the waitlist below, or open your invitation link."
+    },
+    "appDone": {
+      "title": "Signed in",
+      "lede": "Go back to tilwprompter. You can close this tab.",
+      "errorTitle": "Sign-in didn't finish",
+      "errorLede": "Go back to tilwprompter to try again. You can close this tab."
     }
   },
   "waitlist": {
@@ -1069,6 +1075,9 @@
     "platform": {
       "ios": "iPhone",
       "android": "Android",
+      "windows": "Windows",
+      "macos": "Mac",
+      "linux": "Linux",
       "other": "Phone",
       "web": "Browser"
     }

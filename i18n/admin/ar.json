@@ -962,6 +962,9 @@
         "platform": {
           "ios": "iOS",
           "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
           "other": "أخرى"
         }
       },

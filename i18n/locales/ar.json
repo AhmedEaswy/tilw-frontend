@@ -110,6 +110,12 @@
       "linked": "رُبط Google بحسابك.",
       "linkTaken": "لا يمكن ربط حساب Google هذا هنا. قد يكون مرتبطاً بحساب آخر.",
       "signupClosed": "التسجيل بالدعوة فقط حالياً. انضم إلى قائمة الانتظار أدناه، أو افتح رابط دعوتك."
+    },
+    "appDone": {
+      "title": "تم تسجيل الدخول",
+      "lede": "ارجع إلى tilwprompter. يمكنك إغلاق هذه الصفحة.",
+      "errorTitle": "لم يكتمل تسجيل الدخول",
+      "errorLede": "ارجع إلى tilwprompter وحاول مرة أخرى. يمكنك إغلاق هذه الصفحة."
     }
   },
   "waitlist": {
@@ -1069,6 +1075,9 @@
     "platform": {
       "ios": "iPhone",
       "android": "Android",
+      "windows": "Windows",
+      "macos": "Mac",
+      "linux": "Linux",
       "other": "هاتف",
       "web": "متصفح"
     }

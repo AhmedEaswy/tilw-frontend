@@ -385,7 +385,7 @@ export interface Device {
   /** Token id, or "browser" for the cookie session. */
   id: string
   name: string
-  platform: 'ios' | 'android' | 'other' | 'web'
+  platform: 'ios' | 'android' | 'windows' | 'macos' | 'linux' | 'other' | 'web'
   createdAt: string
   lastUsedAt: string | null
   current: boolean
@@ -906,7 +906,7 @@ export interface AdminLimitRow {
 export interface AdminDevice {
   id: string
   name: string
-  platform: 'ios' | 'android' | 'other'
+  platform: 'ios' | 'android' | 'windows' | 'macos' | 'linux' | 'other'
   lastUsedAt: string | null
   createdAt: string
 }
