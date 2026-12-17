@@ -8,6 +8,23 @@
     @apply flex items-center justify-between gap-12;
     padding: max(16px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 8px max(20px, env(safe-area-inset-left, 0px));
   }
+  & .remote-layout__back {
+    @apply grid place-items-center text-stage-text;
+    inline-size: var(--tilw-hit);
+    block-size: var(--tilw-hit);
+    border: 1px solid var(--tilw-stage-secondary);
+    border-radius: 11px;
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--tilw-stage-cue);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--tilw-stage-cue);
+      outline-offset: 2px;
+    }
+  }
   & .remote-layout__lang {
     @apply inline-flex items-center gap-6 text-stage-secondary;
     min-block-size: 44px;
