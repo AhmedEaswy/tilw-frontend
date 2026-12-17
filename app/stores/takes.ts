@@ -243,6 +243,20 @@ export const useTakesStore = defineStore('takes', () => {
     }
   }
 
+  /** A Drive-only take's streaming URL: nothing is downloaded; the player reads it as the person plays. */
+  async function streamUrlFor(id: string): Promise<string | null> {
+    const t = find(id)
+    const fileId = t?.remote?.providerFileId
+    if (!t || !fileId) return null
+    try {
+      const tok = await useServices().storage.uploadToken(t.scriptId === 'none' ? null : t.scriptId)
+      return await useServices().storage.uploader().streamUrl(fileId, tok.accessToken)
+    } catch (e) {
+      if (isPortError(e, 'not_found')) await markUnreachable(t.remote!.id)
+      throw e
+    }
+  }
+
   async function markUnreachable(remoteId: string) {
     try {
       const r = await useServices().remoteTakes.update(remoteId, { state: 'unreachable' })
@@ -278,6 +292,6 @@ export const useTakesStore = defineStore('takes', () => {
     list, loaded, estimate, free, lowStorage, remote, remoteLoaded, all, countByScript, countFor,
     load, refreshEstimate, save, remove, removeTake, unsync, setStarred, setPinned, setArchived, setPoster,
     filter, sort, reversed, ascending, query, setSort, forScript, nextNumber,
-    remotePage, loadRemote, remember, ensure, find, blobFor, markUnreachable, refreshOne, reset,
+    remotePage, loadRemote, remember, ensure, find, blobFor, streamUrlFor, markUnreachable, refreshOne, reset,
   }
 })

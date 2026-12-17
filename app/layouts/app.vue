@@ -22,6 +22,8 @@ const isCurrent = (to: string) => route.path === to || route.path.startsWith(`${
 
 // ---------- release 2: plan, one-time notices, upload queue ----------
 const plan = usePlanStore()
+// Header Upgrade: on Free while a paid plan is on sale (the same rule as the account menu's Upgrade).
+const upgrade = useUpgrade()
 const { show } = useToast()
 const { locale } = useI18n()
 
@@ -66,7 +68,16 @@ const rating = useRatingPrompt({ host: true })
             :aria-current="isCurrent(s.to) ? 'page' : undefined"
           >{{ t(s.key) }}</NuxtLink>
         </nav>
-        <ClientOnly><PlayerPicker class="app-shell__player" /></ClientOnly>
+        <ClientOnly>
+          <UiButton
+            v-if="plan.my && !plan.isPro && upgrade.available.value"
+            class="app-shell__upgrade"
+            tone="cue"
+            size="sm"
+            :aria-label="t('upgrade.cta')"
+            @click="upgrade.open()"
+          >{{ t('upgrade.short') }}</UiButton>
+        </ClientOnly>
         <ProfileMenu class="app-shell__profile" />
       </div>
     </header>

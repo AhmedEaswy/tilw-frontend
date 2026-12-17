@@ -141,6 +141,10 @@ export function createFakeDrive(deps: FakeDriveDeps): DriveUploader {
       return blob
     },
 
+    async streamUrl(fileId, token) {
+      return URL.createObjectURL(await this.download(fileId, token))
+    },
+
     async remove(fileId, token) {
       auth(token)
       await deps.blobs.del(fileId)

@@ -127,6 +127,8 @@ export interface DriveUploader {
   /** Sends the rest of the file from the offset Google reports; resolves with the Drive file id. */
   resume(session: DriveSession, file: Blob, token: string, onProgress: (sent: number, total: number) => void, signal?: AbortSignal): Promise<{ fileId: string }>
   download(fileId: string, token: string): Promise<Blob>
+  /** A URL a media element can stream from (range requests), without reading the file first. */
+  streamUrl(fileId: string, token: string): Promise<string>
   remove(fileId: string, token: string): Promise<void>
 }
 

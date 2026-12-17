@@ -93,7 +93,12 @@ export function useTakePage(id: Ref<string>, opts: TakePageOptions = {}) {
       }
       // Another take in the mini player gives way to this page's player (as on YouTube).
       if (mini.take) mini.close()
-      // A Drive-only take streams from Drive (research §8); a device take reads from this browser.
+      // A Drive-only take opens without touching Drive: it streams when the person presses play (see `streamRemote`).
+      if (take.value.driveOnly) {
+        status.value = 'ready'
+        return
+      }
+      // A device take reads from this browser.
       const blob = await takes.blobFor(id.value)
       if (!blob) {
         status.value = 'missing'
@@ -103,6 +108,27 @@ export function useTakePage(id: Ref<string>, opts: TakePageOptions = {}) {
       status.value = 'ready'
     } catch {
       status.value = 'error'
+    }
+  }
+  /** Drive-only take: fetch a streaming URL on the first play, then start playing from the top. */
+  const streaming = ref(false)
+  async function streamRemote() {
+    const tid = id.value
+    if (src.value || streaming.value) return
+    streaming.value = true
+    try {
+      const url = await takes.streamUrlFor(tid)
+      if (tid !== id.value) return
+      if (!url) {
+        status.value = 'missing'
+        return
+      }
+      start.value = { at: 0, autoplay: true }
+      src.value = url
+    } catch {
+      if (tid === id.value) status.value = 'error'
+    } finally {
+      streaming.value = false
     }
   }
   onMounted(open)
@@ -206,7 +232,7 @@ export function useTakePage(id: Ref<string>, opts: TakePageOptions = {}) {
   const captionTitle = computed(() => (take.value ? [take.value.scriptTitle, t('recordings.take', { n: num(take.value.number) })].join(' · ') : ''))
 
   return {
-    take, siblings, place, canBackUp, status, src, start, player, downloaded, busy, confirmDelete, deleting,
+    take, siblings, place, canBackUp, status, src, start, player, streaming, streamRemote, downloaded, busy, confirmDelete, deleting,
     subtitle, endedNote, captionTitle, download, toggleStar, toggleArchive, minimize, remove, uploads,
   }
 }

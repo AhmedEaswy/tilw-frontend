@@ -20,7 +20,7 @@ const plan = usePlanStore()
 
 const id = computed(() => props.takeId)
 const page = useTakePage(id, { link: props.link, listPath: props.listPath })
-const { take, siblings, status, src, start, player, downloaded, confirmDelete } = page
+const { take, siblings, status, src, start, player, downloaded, confirmDelete, streaming } = page
 const captionsOpen = ref(false)
 </script>
 
@@ -73,7 +73,7 @@ const captionsOpen = ref(false)
         />
 
         <div class="take-page__main">
-          <TakePlayer ref="player" class="take-page__player" :take="take" :src="src" :start="start" @mini="page.minimize" />
+          <TakePlayer ref="player" class="take-page__player" :take="take" :src="src" :start="start" :lazy="!!take.driveOnly" :loading="streaming" @load="page.streamRemote" @mini="page.minimize" />
           <section v-if="siblings.length > 1" class="take-page__takes" :aria-label="t('recordings.takes')">
             <p class="take-page__takes-label">{{ t('recordings.takes') }}</p>
             <TakeChipStrip :takes="siblings" :current="take.id" :link="link" replace />

@@ -1,4 +1,4 @@
-/* layouts/app.vue — the studio shell: sticky header (signature, section nav, player picker, profile) and, on
+/* layouts/app.vue — the studio shell: sticky header (signature, section nav, Upgrade, profile) and, on
    phones, the bottom tab bar. Modifier .app-shell--phone-minimal hides both on phones (route meta phoneMinimal). */
 .app-shell {
   @apply bg-paper text-ink;
@@ -22,9 +22,12 @@
   & .app-shell__brand {
     display: flex;
   }
-  /* The recordings menu takes the auto margin; the profile button sits right after it. Heavier than the
+  /* Upgrade takes the auto margin; the profile button sits right after it. Heavier than the
      components' own `margin-inline-start: auto` (same layer). */
-  & .app-shell__inner > .app-shell__player + .app-shell__profile {
+  & .app-shell__upgrade {
+    margin-inline-start: auto;
+  }
+  & .app-shell__inner > .app-shell__upgrade + .app-shell__profile {
     margin-inline-start: -16px;
   }
   & .app-shell__nav {
@@ -76,7 +79,7 @@
       padding-inline: 10px;
       white-space: nowrap;
     }
-    & .app-shell__inner > .app-shell__player + .app-shell__profile {
+    & .app-shell__inner > .app-shell__upgrade + .app-shell__profile {
       margin-inline-start: -8px;
     }
     & .app-shell__main {

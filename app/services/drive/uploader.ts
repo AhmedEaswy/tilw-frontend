@@ -128,6 +128,11 @@ export function createDriveUploader(opts: { fetch?: typeof fetch; chunkBytes?: n
       return res.blob()
     },
 
+    // A <video>/<audio> can't send an Authorization header, so the short-lived token rides in the URL; Drive serves ranges.
+    async streamUrl(fileId, token) {
+      return `${DRIVE_FILES}/${encodeURIComponent(fileId)}?alt=media&access_token=${encodeURIComponent(token)}`
+    },
+
     async remove(fileId, token) {
       const res = await send(`${DRIVE_FILES}/${encodeURIComponent(fileId)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
       if (!res.ok && res.status !== 404) await fail(res)

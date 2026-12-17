@@ -14,8 +14,11 @@ const props = defineProps<{
   src: string | null
   /** Where to start once the file is ready (handed over from the mini player). */
   start?: { at: number; autoplay: boolean } | null
+  /** The file isn't loaded yet (a Drive-only take): pressing play asks the page for it. */
+  lazy?: boolean
+  loading?: boolean
 }>()
-const emit = defineEmits<{ mini: [] }>()
+const emit = defineEmits<{ mini: []; load: [] }>()
 const { t } = useI18n()
 const el = ref<HTMLMediaElement>()
 const playing = ref(false)
@@ -66,6 +69,7 @@ function applyStart() {
 
 function toggle() {
   const m = el.value
+  if (!props.src && props.lazy) return emit('load')
   if (!m) return
   if (m.paused) void m.play().catch(() => {})
   else m.pause()
@@ -120,7 +124,7 @@ defineExpose({
       </template>
     </div>
     <figcaption class="take-player__bar">
-      <button type="button" class="take-player__play" :aria-label="playing ? t('recordings.pause') : t('recordings.play')" :disabled="!src" @click="toggle">
+      <button type="button" class="take-player__play" :aria-label="playing ? t('recordings.pause') : t('recordings.play')" :disabled="(!src && !lazy) || loading" @click="toggle">
         <UiGlyph :name="playing ? 'pause' : 'play'" :size="19" />
       </button>
       <template v-if="take.kind === 'video'">
