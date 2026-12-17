@@ -1,14 +1,17 @@
 <script setup lang="ts">
 /**
  * Feature 004: the public phone remote (Figma L4 `278:164` / `278:218`, L5 `278:273` / `278:331`, L6 section `284:276`).
- * No account. Opened from the studio's QR (the one-time secret is in the hash and removed at once) or by typing the
- * 6-digit code; reconnects on its own with the pairing it kept for up to 10 minutes.
+ * No account needed. Opened from the studio's QR (the one-time secret is in the hash and removed at once) or by typing
+ * the 6-digit code; reconnects on its own with the pairing it kept for up to 10 minutes. Signed in ("Use as remote" in
+ * the profile menu or Settings), it also lists the person's own waiting studios to join with one tap.
  */
 import type { CommandType } from '~/services/types'
 
 definePageMeta({ layout: 'remote' })
 const { t } = useI18n()
 const remote = useRemoteStore()
+const auth = useAuthStore()
+const signedIn = computed(() => auth.status === 'authed')
 const router = useRouter()
 useHead({ title: () => `${t('remote.pageTitle')} · tilwprompter`, meta: [{ name: 'robots', content: 'noindex' }] })
 
@@ -43,7 +46,12 @@ function send(type: CommandType, extra?: { paragraph?: number; wpm?: number }) {
 function again() {
   code.value = ''
   remote.again()
+  if (signedIn.value) void remote.loadStudios()
   nextTick(() => codeInput.value?.focus())
+}
+function join(linkId: string) {
+  if (phase.value === 'pairing') return
+  void remote.join(linkId)
 }
 
 const endText = computed(() => linkEndText(t, s.value?.ended))
@@ -58,6 +66,12 @@ onMounted(() => {
   // Through the router, so its own record of the current location (history.state) loses the secret too.
   if (secret) void router.replace({ path: '/remote', query: {}, hash: '' })
   void remote.start(secret || null)
+  // Signed in: the person's own waiting studios, one tap each. The page stays public; this is only extra.
+  if (!secret) {
+    void auth.init().then(() => {
+      if (auth.status === 'authed' && phase.value === 'start') void remote.loadStudios()
+    }).catch(() => {})
+  }
   window.addEventListener('online', wake)
   document.addEventListener('visibilitychange', wake)
 })
@@ -71,6 +85,22 @@ onBeforeUnmount(() => {
   <!-- Code entry (L4) -->
   <form v-if="phase === 'start' || phase === 'pairing'" class="remote-page__start" novalidate @submit.prevent="connect">
     <h1 class="remote-page__title">{{ t('remote.heading') }}</h1>
+    <section v-if="signedIn && remote.studios" class="remote-page__studios" aria-labelledby="remote-studios-title" data-testid="remote-studios">
+      <div class="remote-page__studios-head">
+        <h2 id="remote-studios-title" class="remote-page__section">{{ t('remote.yourStudios') }}</h2>
+        <UiButton type="button" tone="dark" size="sm" :loading="remote.studiosLoading" @click="remote.loadStudios()">{{ t('common.retry') }}</UiButton>
+      </div>
+      <p v-if="!remote.studios.length" class="remote-page__hint">{{ t('remote.yourStudiosEmpty') }}</p>
+      <ul v-else class="remote-page__studio-list">
+        <li v-for="studio in remote.studios" :key="studio.id">
+          <button type="button" class="remote-page__studio" :disabled="phase === 'pairing'" data-testid="remote-studio" @click="join(studio.id)">
+            <span class="remote-page__studio-title">{{ studio.scriptTitle || t('remote.yourStudioUntitled') }}</span>
+            <span class="remote-page__studio-meta">{{ studio.host.label }}</span>
+          </button>
+        </li>
+      </ul>
+      <h2 class="remote-page__section">{{ t('remote.orTypeCode') }}</h2>
+    </section>
     <p class="remote-page__lede">{{ t('remote.enterCode') }}</p>
     <label class="remote-page__field">
       <span class="remote-page__label">{{ t('remote.codeLabel') }}</span>

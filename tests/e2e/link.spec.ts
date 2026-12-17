@@ -71,6 +71,22 @@ test('the QR address pairs without typing, and the secret leaves the address bar
   expect(new URL(phone.url()).hash).toBe('')
 })
 
+test('Use as remote: from Settings, a signed-in device joins its waiting studio with one tap', async ({ page, context }) => {
+  await signIn(page)
+  await openPanel(page)
+  // A second tab of the same account (the mock shares the session, as a second device signed in would).
+  const phone = await context.newPage()
+  await phone.goto('/app/settings')
+  await phone.getByTestId('settings-remote').click()
+  await expect(phone).toHaveURL(/\/remote$/)
+  const studios = phone.getByTestId('remote-studios')
+  await expect(studios.getByRole('heading', { name: 'استوديوهاتك التي تنتظر هاتفاً' })).toBeVisible()
+  await studios.getByTestId('remote-studio').first().click()
+  // Your own studio: no code and no Accept.
+  await expect(phone.getByText('متصل بالاستوديو')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'الهاتف متصل' })).toBeVisible()
+})
+
 test('Connect phone is locked when the plan does not include it', async ({ page }) => {
   await signIn(page)
   await setFreeLimit(page, 'phone_link.allowed', false)

@@ -29,7 +29,8 @@
     "profile": "Profile",
     "darkMode": "Dark mode",
     "backToSite": "Back to website",
-    "admin": "Admin"
+    "admin": "Admin",
+    "useAsRemote": "Use as remote"
   },
   "menu": {
     "appearance": "Appearance",
@@ -748,7 +749,9 @@
       "code": "6-digit code",
       "codeRequired": "Enter the code.",
       "submit": "Verify"
-    }
+    },
+    "remoteRowTitle": "Use as remote",
+    "remoteRowHint": "Control the prompter on another device"
   },
   "errorPage": {
     "notFoundTitle": "Page not found",
@@ -1238,7 +1241,11 @@
       "saving": "Saving the take…",
       "saved": "Take saved",
       "failed": "The take wasn't saved. Download it from the studio."
-    }
+    },
+    "yourStudios": "Your studios waiting for a phone",
+    "yourStudiosEmpty": "None of your studios is waiting. On your computer, open Connect phone in rehearsal or the recording studio.",
+    "yourStudioUntitled": "Untitled script",
+    "orTypeCode": "Or type the code"
   },
   "ai": {
     "common": {
