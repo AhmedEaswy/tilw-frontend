@@ -4,7 +4,7 @@
     "target": {
       "namespace": "android_app",
       "package_name": "app.tilwprompter",
-      "sha256_cert_fingerprints": ["REPLACE_WITH_RELEASE_SHA256_CERT_FINGERPRINT"]
+      "sha256_cert_fingerprints": ["84:B4:68:D4:1D:19:76:C7:30:55:3A:CA:98:0D:7C:0A:FE:A4:E4:87:B6:33:A9:19:1C:40:E0:57:84:FC:1F:03"]
     }
   }
 ]
