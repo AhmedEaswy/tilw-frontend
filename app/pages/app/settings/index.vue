@@ -106,6 +106,11 @@ const rating = useRatingPrompt()
         <span class="settings-page__text"><b class="settings-page__label">{{ t('link.history.pageTitle') }}</b><small class="settings-page__hint">{{ t('link.history.rowHint') }}</small></span>
         <span class="settings-page__go">{{ t('settings.open') }}</span>
       </NuxtLink>
+      <NuxtLink to="/remote" class="settings-page__row" data-testid="settings-remote">
+        <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="play" :size="24" /></span>
+        <span class="settings-page__text"><b class="settings-page__label">{{ t('settings.remoteRowTitle') }}</b><small class="settings-page__hint">{{ t('settings.remoteRowHint') }}</small></span>
+        <span class="settings-page__go">{{ t('settings.open') }}</span>
+      </NuxtLink>
       <button type="button" class="settings-page__row" @click="openReading">
         <span class="settings-page__lead"><UiGlyph class="settings-page__icon" name="settings" :size="24" /></span>
         <span class="settings-page__text"><b class="settings-page__label">{{ t('reader.settings.title') }}</b><small class="settings-page__hint">{{ t('settings.readingHint') }}</small></span>

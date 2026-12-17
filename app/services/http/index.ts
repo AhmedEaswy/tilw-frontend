@@ -171,6 +171,11 @@ export function createHttpServices(opts: HttpClientOptions & { realtime?: Realti
         const res = await api.get<PhoneLink[] | { data: PhoneLink[] }>('/api/links')
         return Array.isArray(res) ? res : (res?.data ?? [])
       },
+      joinable: async () => {
+        const res = await api.get<PhoneLink[] | { data: PhoneLink[] }>('/api/links/joinable')
+        return Array.isArray(res) ? res : (res?.data ?? [])
+      },
+      join: id => api.post<Pairing>(`/api/links/${seg(id)}/join`),
       newCode: id => api.post<PairingCode>(`/api/links/${seg(id)}/codes`),
       update: (id, patch) => api.patch<PhoneLink>(`/api/links/${seg(id)}`, patch),
       end: id => api.del<void>(`/api/links/${seg(id)}`),

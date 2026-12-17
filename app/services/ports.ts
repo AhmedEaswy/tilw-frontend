@@ -307,6 +307,10 @@ export interface LinkPort {
   current(scriptId: string): Promise<PhoneLink | null>
   /** Open links and links ended within 30 days, newest first. */
   list(): Promise<PhoneLink[]>
+  /** The person's studios waiting for a phone ("Use as remote": one tap instead of a code). */
+  joinable(): Promise<PhoneLink[]>
+  /** This signed-in browser becomes the remote of one of the person's own studios, with no code or approval. */
+  join(linkId: string, name?: string): Promise<Pairing>
   newCode(linkId: string): Promise<PairingCode>
   update(linkId: string, patch: { previews: boolean }): Promise<PhoneLink>
   end(linkId: string): Promise<void>

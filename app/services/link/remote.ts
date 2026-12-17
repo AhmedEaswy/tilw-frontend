@@ -11,7 +11,7 @@
  * - US2: reconnects on its own when the network or the page comes back; a pairing unused for 10 minutes ends as idle.
  */
 import { uuid } from '../../utils/uuid'
-import type { LinkRelayPort, RealtimeConnection, RealtimePort } from '../ports'
+import type { LinkPort, LinkRelayPort, RealtimeConnection, RealtimePort } from '../ports'
 import {
   LINK_RULES, isPortError, type CommandType, type ConnectionState, type LinkAuth, type LinkEndReason, type LinkEvent,
   type Pairing, type RealtimeSettings, type RefusalReason, type StudioState,
@@ -91,6 +91,8 @@ export interface RemoteState {
 
 export interface RemoteDeps {
   relay: LinkRelayPort
+  /** Signed in: join one of the person's own waiting studios without a code ("Use as remote"). */
+  links?: Pick<LinkPort, 'join'>
   realtime: RealtimePort
   store: PairingStore
   now?: () => number
@@ -266,10 +268,15 @@ export function createLinkRemote(deps: RemoteDeps) {
     await connectOrRetry()
   }
 
-  async function pair(input: { code: string } | { secret: string }) {
+  async function pair(input: { code: string } | { secret: string } | { linkId: string }) {
     set({ phase: 'pairing', pairError: null })
     try {
-      await adopt(await deps.relay.pair(input, deps.deviceName))
+      if ('linkId' in input) {
+        if (!deps.links) throw new Error('Joining needs a signed-in session')
+        await adopt(await deps.links.join(input.linkId, deps.deviceName))
+      } else {
+        await adopt(await deps.relay.pair(input, deps.deviceName))
+      }
     } catch (e) {
       const err: PairError = isPortError(e, 'rate_limited')
         ? 'tooMany'
@@ -328,6 +335,9 @@ export function createLinkRemote(deps: RemoteDeps) {
     },
 
     pairWithCode: (code: string) => pair({ code: code.replace(/\D/g, '') }),
+
+    /** Signed in: one tap on one of the person's own waiting studios, with no code. */
+    join: (linkId: string) => pair({ linkId }),
 
     /** Back to the code entry after an end screen. */
     again() {

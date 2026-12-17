@@ -7,6 +7,7 @@
           { "/": "/confirm-signup", "comment": "Sign-up confirmation link (/confirm-signup?token=...)" },
           { "/": "/reset-password", "comment": "Password reset link (/reset-password?token=...)" },
           { "/": "/invite/*", "comment": "Invitation link (/invite/<token>)" },
+          { "/": "/remote", "comment": "Studio QR code (/remote#<secret>): the app pairs as the remote" },
           { "/": "/m/*", "comment": "Links meant for the phone app only (e.g. the Drive return /m/settings/storage)" }
         ]
       }

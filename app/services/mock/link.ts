@@ -279,6 +279,19 @@ export function createMockLinks(d: MockLinkDeps): { links: LinkPort; relay: Link
         .sort((a, b) => b.lastUsedAt - a.lastUsedAt)
         .map(l => view(l))
     })),
+    joinable: () => run(() => tx((s) => {
+      const userId = owner()
+      return s.links
+        .filter(x => x.userId === userId && x.state === 'waiting')
+        .sort((a, b) => b.startedAt - a.startedAt)
+        .map(l => view(l))
+    })),
+    join: (id, name) => run(() => tx((s) => {
+      const l = ownedOpen(s, owner(), id)
+      if (!allowed(l.userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'phone_link.allowed', value: false, usage: null })
+      // The session proves it is the owner: no approval, unless the studio already has a phone.
+      return addRemote(l, 'browser', name, !!activeRemote(l))
+    })),
     newCode: id => run(() => tx(s => makeCode(s, ownedOpen(s, owner(), id)))),
     update: (id, patch) => run(() => tx((s) => {
       const l = ownedOpen(s, owner(), id)
@@ -332,7 +345,12 @@ export function createMockLinks(d: MockLinkDeps): { links: LinkPort; relay: Link
     if (!allowed(l.userId)) throw new PortError('limit_reached', undefined, undefined, { key: 'phone_link.allowed', value: false, usage: null })
     c.usedAt = t
     // A browser that typed the code waits for the owner even on an empty link (008: six digits can be guessed).
-    const waits = !!activeRemote(l) || (kind === 'browser' && 'code' in input)
+    return addRemote(l, kind, name, !!activeRemote(l) || (kind === 'browser' && 'code' in input))
+  }))
+
+  /** A new remote on [l]; [waits]: pending until the host accepts. */
+  const addRemote = (l: MockLink, kind: 'browser' | 'app', name: string | undefined, waits: boolean): Pairing => {
+    const t = d.now()
     const remote: MockRemote = {
       id: ulid('R'), kind, name: (name ?? '').trim().slice(0, 80) || (kind === 'app' ? 'Tilw app' : 'Phone browser'),
       status: waits ? 'pending' : 'active', credential: `rl_${rand(40, '0123456789abcdef')}`, lastSeenAt: iso(t),
@@ -354,7 +372,7 @@ export function createMockLinks(d: MockLinkDeps): { links: LinkPort; relay: Link
       channels: { own: remoteChannel(l.id, remote.id), presence: presenceChannel(l.id) },
       realtime: { key: 'mock', host: 'mock', port: 0, scheme: 'https' },
     }
-  }))
+  }
 
   const relay: LinkRelayPort = {
     pair: (input, name) => pairAs(input, name, 'browser'),

@@ -141,6 +141,10 @@ async function onSignOut() {
       <NuxtLink to="/app/settings" class="profile-menu__item" role="menuitem" tabindex="-1">
         <UiGlyph name="settings" :size="18" />{{ t('nav.settings') }}
       </NuxtLink>
+      <!-- This device as the remote of a studio (another computer, the app or a phone). -->
+      <NuxtLink to="/remote" class="profile-menu__item" role="menuitem" tabindex="-1" data-testid="menu-remote">
+        <UiGlyph name="play" :size="18" />{{ t('nav.useAsRemote') }}
+      </NuxtLink>
       <button v-if="rating.enabled.value" type="button" class="profile-menu__item" role="menuitem" tabindex="-1" data-testid="menu-rate" @click="openRating">
         <UiGlyph name="star-outline" :size="18" />{{ t('rating.menu') }}
       </button>
